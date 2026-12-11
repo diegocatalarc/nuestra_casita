@@ -7,6 +7,7 @@ import { idx } from '../game/worldGen';
 import { me } from '../game/runtime';
 import { makeChunks, useChunkSet, ChunkLayer } from './chunks';
 import { WIND } from './wind';
+import { applyCloudShade } from './clouds';
 import { hash2, sampleGround, buildAO, aoAt, footprintKey } from './ground';
 
 /**
@@ -97,7 +98,7 @@ function grassMaterial() {
     sh.fragmentShader = sh.fragmentShader.replace('float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;', 'float faceDirection = 1.0;');
   };
   m.customProgramCacheKey = () => 'grass1';
-  return m;
+  return applyCloudShade(m, '(instanceMatrix * vec4(transformed, 1.0)).xyz');
 }
 
 const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), v3 = new THREE.Vector3(), s3 = new THREE.Vector3(), col = new THREE.Color();

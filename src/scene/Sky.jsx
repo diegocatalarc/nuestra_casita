@@ -1,6 +1,7 @@
 import { useMemo, useRef, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { stepClouds } from './clouds';
 import { L, isWet } from '../game/lighting';
 import { clamp } from '../game/rng';
 
@@ -145,32 +146,8 @@ export function Backdrop() {
   );
 }
 
-/** Nubes "solo sombra": no se ven, pero proyectan sombras suaves que cruzan el terreno. */
+/** Sombras de nube: solo avanza los uniformes de clouds.js (las pintan el terreno y la hierba, sin mallas). */
 export function CloudShadows() {
-  const refs = useRef([]);
-  const clouds = useMemo(() => Array.from({ length: 5 }, (_, i) => ({ x: i * 11, z: 4 + ((i * 17) % 44), s: 3.5 + (i % 3) * 1.6, v: 0.25 + (i % 4) * 0.08 })), []);
-  useFrame((s) => {
-    const t = s.clock.elapsedTime;
-    const size = 0.22 + L.cloud * 0.3;
-    clouds.forEach((c, i) => {
-      const el = refs.current[i];
-      if (!el) return;
-      el.position.x = ((c.x + t * c.v) % 100) - 25;
-      el.scale.setScalar(size);
-    });
-  });
-  return (
-    <group>
-      {clouds.map((c, i) => (
-        <group key={i} ref={(el) => (refs.current[i] = el)} position={[c.x, 16, c.z]}>
-          {[[0, 0, 0, 1], [1.4, 0.1, 0.4, 0.8], [-1.3, 0, -0.3, 0.75]].map(([x, y, z, k], j) => (
-            <mesh key={j} position={[x * c.s * 0.5, y, z * c.s * 0.5]} scale={[c.s * k, c.s * 0.35, c.s * k * 0.8]} castShadow>
-              <icosahedronGeometry args={[1, 1]} />
-              <meshBasicMaterial colorWrite={false} depthWrite={false} />
-            </mesh>
-          ))}
-        </group>
-      ))}
-    </group>
-  );
+  useFrame((_, dt) => stepClouds(Math.min(dt, 0.1), L));
+  return null;
 }

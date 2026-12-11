@@ -7,6 +7,7 @@ import { idx } from '../game/worldGen';
 import { L, isWet } from '../game/lighting';
 import { N, sm, hash2, sampleGround, buildAO, aoAt, footprintKey } from './ground';
 import { rbGeo } from './rb';
+import { applyCloudShade } from './clouds';
 import { WATER_U, WATER_Y, shoreTexture, makeWaterMaterial } from './water';
 
 const COARSE = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches;
@@ -134,7 +135,7 @@ export default function Terrain() {
   useEffect(() => () => waterM.dispose(), [waterM]);
   WATER_U.uShore.value = shore; WATER_U.uMap.value = MAP; WATER_U.uN.value = N;
   const grain = useMemo(detailTexture, []);
-  const landM = useMemo(() => new THREE.MeshStandardMaterial({ vertexColors: true, map: grain, roughness: 1 }), [grain]);
+  const landM = useMemo(() => applyCloudShade(new THREE.MeshStandardMaterial({ vertexColors: true, map: grain, roughness: 1 })), [grain]);
   landMat.current = landM; // material compartido por todos los bloques; useFrame lo ajusta con la lluvia
 
   const { planks, rails, water } = useMemo(() => {
