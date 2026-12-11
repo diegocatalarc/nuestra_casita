@@ -1,0 +1,46 @@
+{
+  "name": "nuestra-casita",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "lint": "eslint src",
+    "smoke": "node tests/e2e/smoke.mjs",
+    "bench": "node tests/e2e/bench.mjs",
+    "perf": "node tests/e2e/perf.mjs",
+    "shots": "node tests/e2e/shots.mjs",
+    "test:rules": "npx --yes firebase-tools@13 emulators:exec --only firestore --project demo-nuestra-casita \"node --test tests/rules/firestore.rules.test.mjs\"",
+    "buildmove": "node tests/e2e/buildmove.mjs",
+    "metrics": "node tools/metrics.mjs",
+    "story": "node tests/e2e/story.mjs",
+    "emotes": "node tests/e2e/emotes.mjs",
+    "scenes": "node tests/e2e/scenes.mjs",
+    "progressive": "node tests/e2e/progressive.mjs",
+    "install-prompt": "node tests/e2e/install.mjs",
+    "startover": "node tests/e2e/startover.mjs"
+  },
+  "dependencies": {
+    "@react-three/drei": "^9.114.0",
+    "@react-three/fiber": "^8.17.10",
+    "@react-three/postprocessing": "^2.16.3",
+    "firebase": "^10.14.1",
+    "postprocessing": "^6.36.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "three": "^0.169.0",
+    "zustand": "^4.5.5"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^3.0.4",
+    "@vitejs/plugin-react": "^4.3.3",
+    "@vitest/coverage-v8": "^2.1.9",
+    "eslint": "^9.39.5",
+    "playwright": "^1.63.0",
+    "vite": "^5.4.10",
+    "vitest": "^2.1.9"
+  }
+}

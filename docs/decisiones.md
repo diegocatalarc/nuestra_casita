@@ -1,0 +1,185 @@
+# Bitácora de decisiones
+
+Formato: qué elegimos / qué descartamos / por qué. Lo que no se pudo confirmar va como **[POR CONFIRMAR]**. Más reciente abajo dentro de cada bloque.
+
+## Arquitectura
+
+## Backend intercambiable (Firebase / local)
+- **Elegimos:** una interfaz única (`getBackend()`: auth, couple, `write(ops)`, subscribe, presencia) con dos implementaciones: `firebaseBackend` y `localBackend` (localStorage + BroadcastChannel).
+- **Por qué:** se puede jugar y testear con dos pestañas sin proyecto Firebase ni red. Mantener las dos con la misma semántica de ops (`set/del/inc/patch`).
+- **Cuidado:** si cambias una, cambia la otra.
+
+## Sin servidor de juego: simulación perezosa + cliente "tonto"
+- **Elegimos:** estado en Firestore + una `seed`; crecimiento, hambre, producción y reaparición de recursos se calculan al leer con marcas de tiempo. Presencia de alta frecuencia en Realtime DB (efímera).
+- **Descartamos:** Cloud Functions / ticks de servidor (coste y complejidad; sigue en la hoja de ruta, ver `docs/estado.md`).
+- **Consecuencia conocida:** todas las reglas (monedas, corazones, límites diarios `HEART_RULES`) corren en el cliente → se pueden manipular. Aceptado de momento por ser un juego de pareja.
+
+## Mundo determinista por semilla y día UTC
+- **Elegimos:** terreno, POIs, pedidos, eventos, excavaciones, cofre semanal, rivales del concurso… salen de `seed + día UTC` (`mulberry32(hashStr(...))`). Las dos personas ven lo mismo sin sincronizar nada.
+- **Descartamos:** guardar esos datos en Firestore (más escrituras, riesgo de divergencia).
+- **No repetir:** no usar `Math.random()` para nada que ambos deban ver igual.
+
+## Ampliación del mundo sin romper partidas
+- **Elegimos:** `MAP=80`, `MAP_BASE=50`; la generación base 50×50 queda intacta y las ampliaciones vienen de `expandZone`/`withFree`. `TILE.VOID` marca zonas bloqueadas.
+- **Por qué:** las partidas guardadas dependen del terreno exacto de la semilla.
+- **Zonas:** este y sur son `free:true` (sin comprar; la persona usuaria pidió más espacio gratis); sureste cuesta 900 monedas + 8 cristales (`ZONES` en `constants.js`).
+
+## Modelos procedurales en vez de assets
+- **Elegimos:** objetos/edificios/POIs como listas de piezas `[forma,pos,tamaño,color,opts]` (`PartsModel`), con AO horneado en vértices (`rbGeo`), sombras de contacto y materiales nocturnos compartidos (`scene/nightmats.js`).
+- **Por qué:** cero descargas, estética coherente low-poly, fácil de añadir y de animar. Los únicos assets externos son modelos Kenney (licencia en `public/models/LICENSE-Kenney.md`).
+- **Descartamos:** una sala de pruebas ad hoc por objeto → se creó `?showroom` para revisarlos aislados.
+
+## Colecciones nuevas
+- **Elegimos:** una subcolección por sistema (gifts, crafts, soil…). El comodín de reglas `/{collection}/{docId}` evita tocar reglas. Receta de alta en AGENTS.md → Zonas sensibles.
+- **Chat:** consulta `orderBy('at') + limitToLast(150)`.
+
+## Niebla de exploración compartida
+- **Elegimos:** celdas de 4×4 casillas, estado en `couple.explored` como cadena de 400 caracteres `0/1` (mezcla con `mergeStr`, nunca pierde lo local), escritura limitada a 1 cada 3,5 s. Las nubes son un `InstancedMesh` (4 puñados por celda) que se encogen al descubrir.
+- **Por qué:** pocas escrituras y un solo documento; descubrir es cosa de la pareja, no individual. (Motivo exacto frente a alternativas **[POR CONFIRMAR]**; no se probó otra.)
+- **Petición del usuario que originó esto:** "pueblo más grande, mapa que se descubre al avanzar, cosas en el camino" → pueblo al este (`TOWN`), 15 POIs, mapa 🧭.
+
+## Niebla: rendimiento (2 intentos)
+- **Problema (usuario, dos veces):** la niebla hacía el juego ir a tirones; sin ella iba mucho más fluido.
+- **Intento 1 (insuficiente):** seguían siendo ~1.200 nubes 3D instanciadas; se les quitó la iluminación, se hizo culling y se descubrió a 5 Hz. Mejoró (≈ +50 % → +6 % en swiftshader) pero el usuario seguía notándolo en su dispositivo real.
+- **Elegimos (versión actual, `scene/Fog.jsx`):** 1 plano (calidad baja) o 2 (calidad alta) con shader. Una textura diminuta CH×CH guarda qué celdas están sin descubrir (se sube solo cuando cambia); el contorno se deforma con ruido y se suaviza en el shader; cada plano muestrea la máscara en el punto del suelo que tapa (`uF`, dirección de cámara) para corregir la perspectiva isométrica; si todo está descubierto no se dibuja. Coste fijo, sin objetos 3D por celda.
+- **Aspecto:** la textura de ruido lleva en el canal G cúpulas tipo Worley; el shader las ilumina con 3 tonos (sombra azulada, medio, luz) para que los bordes y el relieve parezcan lóbulos de nube dibujados, no una bruma plana. Se compara con las nubes 3D de la primera versión: más plano, mismo carácter. El usuario aclaró que le gustaba el aspecto de las nubes pero no su coste.
+- **Cuidado:** el material es un `ShaderMaterial` con `#include <tonemapping_fragment>` y `<colorspace_fragment>` para verse igual con y sin postproceso. Los colores se mantienen por debajo del umbral del Bloom (0,82) para que la niebla no brille.
+- **Medición:** swiftshader, caminata de 9 s: con niebla 768–783 ms/imagen, sin niebla 769 (calidad baja); 1212 vs 1194 (calidad alta). Dentro del ruido. **[POR CONFIRMAR en el dispositivo del usuario]**.
+- **Posible fuente de tirones restante:** al descubrir un lugar se montan de golpe sus mallas (pueblo, POIs) y se suben a la GPU; no se ha medido. Si persiste, precargar los lugares antes de que se despeje la niebla.
+
+## Props del pueblo viejo vs. terreno del jugador
+- **Problema (usuario):** una fuente apareció encima de un invernadero ya construido. El pueblo viejo (`VILLAGE`) está sobre terreno construible y `validateBuilding` no sabía de sus props.
+- **Elegimos:** `game/villageProps.js` con huellas de fuente/bancos/puesto/adoquines: (a) `validateBuilding` rechaza obras nuevas encima (fuente, bancos, puesto); (b) en partidas ya existentes el prop se oculta y deja de colisionar si hay un edificio del jugador encima. Las casas de los vecinos no se ocultan **[POR CONFIRMAR si también se solapan casos reales]**.
+
+## Cosechar muchas veces (carrera entre clic y snapshot)
+- **Bug (usuario):** se podía cosechar un cultivo casi infinitamente y tardaba en desaparecer.
+- **Causa:** las acciones comprueban el store ("¿está listo?"), escriben a la nube y el store solo cambiaba cuando volvía el snapshot. Durante esa latencia el cultivo seguía "listo" y cada clic cobraba otra vez (también valía para recursos y animales).
+- **Elegimos:** `commit()` aplica al instante en el store las operaciones `set` sobre `crops`, `nodes` y `animals` (actualización optimista) y las deshace si la escritura falla (`game/actions/core.js`).
+- **Descartamos:** un bloqueo por clave con temporizador (no refleja el estado real) y transacciones (más caras; siguen siendo una opción para la carrera *entre las dos personas*).
+- **Sigue abierto:** si ambas personas cosechan la misma planta en el mismo instante, los `inc` de ambas se suman. **[POR CONFIRMAR si importa]**
+- **Probado:** con 3 s de latencia simulada y 6 clics en 1,5 s: 1 escritura de cosecha y +1 lechuga.
+
+## Chat fuera del menú y menús con descripciones
+- **Petición del usuario:** el menú no era intuitivo y el chat debía estar fuera y a mano.
+- **Elegimos:** botón flotante fijo (`ChatFab`) con vista previa del último mensaje sin leer y atajo Enter; menús como lista con una línea de descripción por opción; "Ayuda" deja de ser grupo (queda el ⚙️ en el rincón junto a sonido/efectos). Se renombró "Casita" a "Hogar" y se movió Eventos y Mapa dentro de Mundo.
+- **Descartamos:** dejar el chat en "Pareja" con un badge (seguía a dos clics).
+
+## Detalle visual y rendimiento
+- **Textura de grano del terreno:** con `anisotropy = 4` costaba ≈ +20 % de tiempo por imagen en la prueba con swiftshader; con `anisotropy = 1` el coste desaparece en la medición (ruido ≈ ±5 %). **No volver a subir la anisotropía sin medir** (`?nofog` y `bench` en una sesión de pruebas; el script de medición no está en el repo).
+- Todo lo añadido usa instancias o una textura; no se añadieron mallas sueltas.
+
+## Controles táctiles (iPad)
+- **Problema:** una de las dos personas juega en iPad sin teclado; la cámara solo giraba con Q/E y hacía zoom con la rueda (ver `docs/auditoria-sistemas.md`).
+- **Elegimos:** pellizco = zoom y giro de dos dedos = girar cámara (listeners de puntero en el canvas, `scene/CameraRig.jsx`); botones en pantalla ＋ － ↺ ↻ (`ui/TouchControls.jsx`, solo en pantallas táctiles); estado de cámara compartido en `game/cameraControl.js`; Abrazar y Saludar pasaron al menú Pareja. Tras un gesto de dos dedos se ignoran 350 ms los toques sueltos para no caminar al soltar.
+- **Probado:** emulación táctil en Chromium (CDP): botón ＋, pellizco, giro; el jugador no se mueve. **[POR CONFIRMAR en un iPad real / Safari]**: rendimiento, gestos y conflicto con los gestos del sistema.
+
+## Fallos de iPad reportados por la persona usuaria (v14)
+- **«Solo me muevo si toco algo, no el suelo» y «no puedo plantar»:** el toque en el suelo se ignoraba mientras `gesture.until` estuviera en el futuro. Se contaban los dedos con eventos de puntero; un `pointerup` perdido dejaba dedos «fantasma» y el gesto quedaba activo hasta 60 s. Los objetos (gallina) no pasaban por esa comprobación, por eso sí respondían. **Arreglo:** eventos `touch` (`e.touches` refleja los dedos reales) y la ventana del gesto caduca sola (≤ 400 ms tras la última actividad). No volver a contar dedos a mano ni usar ventanas largas.
+- **«Mi personaje va muy lento»:** el movimiento usaba `dt = min(dt, 0.05)`: por debajo de 20 fps el juego iba a cámara lenta. Ahora el movimiento usa el tiempo real (hasta 0,5 s) en subpasos de ≤ 50 ms. Además, en pantallas táctiles los efectos (postproceso) empiezan apagados y el `dpr` máximo es 1,5; se activan con ✨.
+- **Mover la cámara por el mapa:** un dedo arrastrando (solo con Mano/Plantar/Pesca, no en Construir/Decorar) o dos dedos; la cámara vuelve sola al caminar y el botón 🎯 la recentra. Estado en `camTarget.px/pz`.
+- **Pruebas:** `tests/e2e/touch.mjs` ahora comprueba toque en el suelo, toque tras un gesto, arrastre y plantar. **[POR CONFIRMAR en iPad real]**.
+
+## Niebla retirada definitivamente (v16)
+- **Decisión de la persona usuaria:** «quitaría la niebla definitivamente». Se eliminaron `scene/Fog.jsx`, `game/fog.js`, la escritura de `couple.explored`, `fogVer` y los tests de niebla. El Mapa ya no se cubre; los lugares secretos se siguen descubriendo al acercarse (`discovered.*`). `Reveal` se conserva como envoltorio que siempre dibuja.
+- **Coste:** el pueblo y los rincones ahora siempre se montan (~+10 % de tiempo por fotograma en el banco de pruebas por software). Las secciones anteriores sobre la niebla quedan como historia: no repetir el intento.
+- **Datos antiguos:** el campo `explored` de partidas guardadas queda sin uso (inofensivo).
+
+## Producto y diseño
+
+## Cada función nueva lleva aviso en el juego
+- **Regla fija pedida por el usuario:** modal "Novedades" (`ui/news.js`) + badges 🆕, y entrega con zip nuevo para Netlify. Ver AGENTS.md.
+
+## Barra de herramientas agrupada en menús
+- **Elegimos:** menús (Casita, Pareja, Mundo, Comercio, Ayuda) en `HUD.jsx`. El usuario dijo "sí" a agruparlos cuando la barra se llenó de botones.
+
+## Pueblo "con poco espacio" fue rechazado
+- **Qué pasó:** una primera versión del pueblo (`VILLAGE=[39,9,50,23]`, junto a la casa) pareció pequeña al usuario.
+- **Decisión:** se mantiene el pueblo viejo (tras `Reveal`), y se añade un pueblo grande al este (`TOWN=[51,7,79,33]`) más la niebla. No volver a acotar el pueblo a un recinto pequeño.
+
+## Crafteo y estética
+- **El usuario eligió** el sistema de crafteo ("me interesa un sistema de crafteo") y luego pidió pulido estético tomándose el tiempo necesario. Los surcos del huerto se rehicieron: las primeras crestas parecían tablones de madera; quedaron como montículos de tierra alargados, uno por fila y casilla.
+
+## Idiomas
+- **Elegimos:** el texto en español es la clave de `t()`; inglés en `en.js` + `en-extra.js`; cambiar idioma **recarga la página** (el contenido se evalúa al cargar). Detecta el idioma del dispositivo.
+- **Deuda:** claves frágiles (ver `docs/estado.md`). Una codemod histórica en `tools/i18n-*.cjs` envolvió los textos en `t()`.
+
+## Despliegue y entornos
+
+## Artifact de Claude = solo demo
+- La versión publicada como Artifact no puede usar Firebase (CSP). Se compila con `vite build --base=./` y se genera `dist/page.html` a mano. **No sirve para probar multijugador real.** El proceso de publicación lo hacía el asistente con la herramienta Artifact (no está scripteado en el repo).
+- **Netlify:** el usuario sube `dist` (zip sin `page.html`, build con base `/`). **[POR CONFIRMAR: dominio, y si Firebase está configurado allí]**.
+- **No verificado:** nunca se probó contra un Firebase real desde estas sesiones; el multijugador solo se probó con dos pestañas en modo demo.
+
+## Errores cometidos y qué no repetir
+- **`t is not a function` al crear terraza:** una variable local `const t` tapaba la función i18n `t`. Usa otro nombre (`tl`).
+- **`PRICES` no definido (TDZ) en `constants.js`:** bloques que usaban `PRICES` antes de definirlo. Mantener el orden (COLLECT antes del bloque Economía; entradas de PRICES añadidas después de `PRICES`).
+- **Doble `onClick`** en `DecorItem`: fusionar los manejadores (cama + estación).
+- **Editor de decoración:** (a) el listener de arrastre se registraba tras un render y perdía clics rápidos → ahora un `pointerup` permanente; (b) el `onClick` del plano deseleccionaba justo tras soltar → guarda `lastDrop`.
+- **Vista previa "corrupta" al cambiar de tipo:** rotaciones viejas en `PartsModel` → `key={tipo}`.
+- **`</Suspense>` duplicado** al insertar `<Fog />` en `GameCanvas.jsx`.
+- **Cofre semanal se renovaba en domingo** (`weekIdx` con offset de 3 días en vez de 4): detectado por el primer test de Vitest; corregido (puede dejar abrir un cofre extra en la transición).
+- **División de `actions.js` con script:** el análisis de nombres ignoró `...NOMBRE` (spread) y faltó un import (`DISCOVERIES_FIXED`) → pantalla en blanco en runtime aunque `vite build` pasaba. **Por eso existe `npm run lint` (no-undef): ejecutarlo siempre tras mover código.** `vite build` NO detecta nombres sin definir.
+- **`constants.js` solo se partió en `exploreData.js`:** los demás bloques se referencian entre sí y el orden de evaluación importa.
+- **Capturas engañosas** ("láminas" en vez de modelos) eran fotos a medio cambio de tipo: esperar ~1700 ms antes de capturar.
+
+## Pruebas (cómo se verificó lo visual)
+- Playwright + Chromium con swiftshader contra `vite --port 5173` (a veces el servidor se cae: relanzar con `nohup npx vite --port 5173 &`). Es lento: `nc_fx='0'`, viewport pequeño, espera por polling dentro de `evaluate`. Con dos páginas WebGL se arrastra. Los scripts de Playwright **no están en el repo** (vivían en el scratchpad de las sesiones).
+- Hooks de test: `?debug=1` → `window.__nc.runtime.me.x/z` para teletransportar al jugador, `window.__camTarget.zoom`, `useGame.getState()`.
+- Atajo del entorno del asistente: `sleep` suelto bloqueado; no usar `pkill -f` con patrones que casen con la propia shell.
+
+## Ideas descartadas o aplazadas
+- **Aplazadas (el usuario aún no las eligió):** minijuego cooperativo de cocina, aniversarios/cápsula del tiempo, mover/eliminar edificios (decoración sí se puede), notificaciones push con la app cerrada (hoy solo con la pestaña abierta).
+
+## Pedidos 2.0 (pedido semanal)
+- La estación puede cambiar a mitad de semana (`SEASON_MS`), pero el pedido grande se guarda (`orders.w<N>.need`) en el primer aporte para que no cambie bajo los pies de la pareja; mientras nadie aporta se recalcula con la estación actual.
+- El progreso vive en `couple.orders` con clave `w<weekIdx>` (no choca con las claves de día ni activa el paso de tutorial «completa un pedido», que busca un uid como valor directo).
+- `TodayPanel.jsx` (no tocado) sigue llamando `dailyOrders(seed, day)` sin estación: solo cuenta huecos entregados, así que el contador es correcto; conviene pasarle `env.season` y el bonus cuando se integre.
+
+## Taller sencillo (crafteo demasiado complejo)
+- **Problema (usuario):** el crafteo (estaciones + cadenas de materiales + nivel + esperas) era tan complejo que no se usaba.
+- **Elegimos:** `SIMPLE_RECIPES` aparte (ids `s_*`, `simple: true`) que producen objetos/prendas ya existentes con recursos crudos, y `ALL_RECIPES` para resolver trabajos guardados. `RECIPES` queda intacto; `craftDur` no acorta las `simple`. Las prendas ya conseguidas se marcan «Ya la tienes».
+- **Recogida:** `autoCollectCrafts` (tick de 1 s) solo recoge trabajos `simple` propios; un `Set` evita doble cobro durante la latencia (misma carrera que en «Cosechar muchas veces»).
+- **Descartamos:** mutar `RECIPES` (rompería el test de datos originales y la vista avanzada) y recetas con friend/lv (la progresión se saltaría).
+- **Balance [POR CONFIRMAR]:** orejas de gato/conejo y gafas de corazón también se compran con monedas (120-150 🪙); ahora hay vía alternativa barata en materiales.
+
+## Historia: giro del muelle y arco de Remedios
+- **Decidido:** el muelle del reloj lo guardó **Tomás** en su cajón de cartas sin entregar (Íñigo, en shock, se lo dio sin recordarlo; Remedios lo intuía). El «alguien lejano» de Remedios es su hermana **Pilar**, y sus respuestas estaban en ese mismo cajón (se entregan en la última historia de amistad de Remedios).
+- Cap. 6 no usa `project`: el proyecto `clocktower` se completa en el cap. 7 (paso a), con las 5 piezas; el cap. 6 da la 5.ª pieza (el muelle) al colocarlo los dos juntos (`together clock`).
+- `deliver omelette` en el cap. 2 (no hay harina en ITEMS): «cocinar» se mide entregando un plato.
+## Vecinos vivos: agenda por hora en vez de simulación
+- **Problema:** «el pueblo se siente muerto»; los 3 vecinos estaban quietos y los paseantes eran solo decorado.
+- **Elegimos:** agenda declarativa (`SCHEDULES` en `game/story/routines.js`) → línea temporal de tramos «quieto/caminando» calculada con `findPath` una vez por mundo; posición = función pura de la hora. Así es idéntico para las dos personas sin guardar nada ni sincronizar, y barato (un `useFrame`, sin pathfinding por fotograma).
+- **Lluvia:** la agenda alternativa se genera igual (puesto → portal de casa, resto → dentro). Si el clima cambia, el vecino aparece/desaparece (salto >3 casillas) o corre hacia su sitio (≤3): no se intenta caminar «en directo» hacia el refugio.
+- **Descartamos:** guardar posiciones en Firestore (escrituras constantes, riesgo de desincronía); pathfinding por fotograma; vagabundeo aleatorio (rompe el determinismo entre jugadores).
+- **Detalle:** el embarcadero de Pablo está sobre casillas de agua (bloqueadas): ahora pesca en la orilla. Las horas de salida están calculadas con margen (la caminata más larga ≈ 12 s reales); `tests/routines.test.js` falla si una caminata no llega antes de la siguiente salida.
+
+## Niebla eliminada del todo (v19)
+- Se quitaron: `<fog>` de la escena y su interpolación (`GameCanvas.jsx`, `Lighting.jsx`, `game/lighting.js`), los bancos de bruma a ras de suelo de `Ambient.jsx` (salían también en días despejados al amanecer) y el clima `fog` (`game/time.js` ya no lo genera). Quedan referencias inertes a `'fog'` en audio, LightPool y diálogos (por si se fuerza `?weather=fog`).
+- Se quitó el botón ✨ de efectos (esquina inferior izquierda, `App.jsx`). El postproceso sigue activo según `quality` (por defecto apagado en táctil).
+
+## Pantalla de carga (v19)
+- `ui/LoadingScreen.jsx` cubre el juego hasta que: (1) `useProgress` de drei termina (modelos/texturas), (2) `ctx.ready` (mundo y colisiones) y (3) hay 30 fotogramas seguidos < 45 ms (`scene/BootProbe.jsx` → `game/boot.js`). Entonces pide pulsar «Entrar al valle» (también arranca el audio, que el navegador bloquea sin gesto). Tope de 15 s: entra igualmente con aviso de que puede ir lento. Las escenas de la historia esperan a que se pulse.
+- Pruebas automáticas: `localStorage.nc_noboot='1'` la salta (el harness lo hace; `npm run scenes` la activa con `boot: true`). Es [POR CONFIRMAR] que el umbral de 45 ms sea adecuado en iPad real.
+
+## Rendimiento: bloques, sombras ajustadas y carga diferida (rama feature/rendimiento)
+- Medido con `npm run perf` (ver `docs/rendimiento.md`): el 55-65 % del trabajo de dibujo era la pasada de sombras y las capas instanciadas/terreno se dibujaban enteras. **Elegimos:** terreno y vegetación en bloques espaciales con descarte, volumen de sombras centrado en la vista y ajustado al zoom (12-26 u), precalentamiento de geometrías/shaders tras la carga, piezas por datos fusionadas, diccionario inglés y paneles diferidos.
+- **Descartado:** horneado genérico de mallas estáticas en `Buildings`/`Props` (rompe raycasting de grupos con `onClick` y animaciones por `ref`); el recorte de draw calls queda en −12 %/−21 %, no −30 %.
+- **Cuidado:** `main.jsx` espera `loadDictionary()` antes de importar `App` (los módulos llaman a `t()` al evaluarse); los tests que comprueban inglés deben llamarlo. `GameCanvas` está memoizado: no pasarle props que cambien cada segundo.
+- Cajas redondeadas con 2 segmentos (`scene/rb.js`) y mapa de sombras 1536² (1024² táctil): no volver a subirlos sin medir con `npm run perf`.
+
+## Descubrimiento progresivo (v23)
+- **Decisiones de la persona responsable:** desbloqueo **por capítulos de la historia**; las partidas existentes **mantienen todo visible**; lo que más abrumaba: barra inferior, chips/avisos y pestañas dentro de los paneles.
+- `game/unlocks.js` (puro): `FEATURE_CHAPTER` (qué capítulo abre cada función), `isUnlocked(couple, id)`. «Partida existente» = `couple.startedAt < LEGACY_BEFORE` (22/11/2026 UTC): sin migraciones ni campos nuevos en la nube. Interruptor por dispositivo `nc_showall`; `?progressive`/`nc_progressive=1` fuerzan el modo (pruebas). Afecta a: menús y barra (HUD.jsx), chips, barras de energía/hambre, recursos (solo desde que se desbloquea Construir, cap. 2), Mochila (cap. 2), emotes, el tutorial (solo enseña lo desbloqueado), pestañas de Mercado (Tienda c4, Mejoras c5) y Exploración (Diario c6).
+- **Cuidado al cambiar la historia:** si un capítulo pide una acción, su función debe desbloquearse en ese capítulo o antes (hay un test: `tests/unlocks.test.js`). Cocinar (c2) exige construir la cocina → Construir y Comer se abren en c2.
+- **[POR CONFIRMAR]** el reparto por capítulos, y si conviene también que las funciones tengan una escena/aviso más narrativo al abrirse.
+
+### Atasco de los huevos (hallado en revisión, corregido en v24)
+- La tortilla del capítulo 2 necesita 2 huevos y la partida nueva trae justo 2 (se podían gastar en un pedido, comer o aportar a la panadería); las gallinas estaban ocultas hasta el capítulo 4. Corrección: `animals` se abre en el capítulo 2 (gallina: 15 💗 corazones, sin granero), el capítulo 1 recompensa con 2 huevos y `tests/unlocks.test.js` comprueba ahora la **procedencia** de cada objeto que la historia pide entregar (`ITEM_SOURCE`). Al añadir un `deliver` nuevo, registrar su fuente allí.
+
+## Empezar una casita nueva y pantalla limpia para partidas existentes (v25)
+- **Empezar una casita nueva** (Ajustes): `startOver()` en App.jsx → `leaveHouse(user, coupleId, { clearUser: true })` (lote atómico: quita al usuario de `members`/`players` Y borra su puntero `users/<uid>`; sin lo segundo, tras recargar se intentaba abrir la casita vieja sin permiso y la pantalla se quedaba en «Preparando…»; hallado en revisión). `subscribe` pasa `onError`: con `permission-denied` se vuelve a la pantalla de crear/unirse. **No se borra nada del servidor**, pero si la persona era la única miembro la casita queda inaccesible (las reglas exigen ser miembro para leer y `join` exige 1 miembro): el aviso lo dice. `switchHouse` NO usa `clearUser` (ahí `join` ya reescribe el puntero). No hay test de reglas de esta escritura (requiere emulador con Java).
+- **Pantalla limpia opcional en partidas existentes** (`nc_progressive='1'`, por dispositivo): `evidenceFeatures` deduce lo que ya se usa (animales, hijos/plan de bebé, construcciones, decoración, ventas, pesca, recuerdos, misiones, cartas, abrazos, citas, exploración, terreno de pago…) y NUNCA se oculta; además una partida anterior a LEGACY_BEFORE conserva siempre Hoy, Mochila, barras, Vestidor, Comer y Dormir. `couple.zones` solo guarda zonas de pago (cualquiera ⇒ Terreno). El aviso «Desbloqueado» espera a que las colecciones estén cargadas.
+- Pendiente [POR CONFIRMAR]: que `evidenceFeatures` cubra todo lo que usáis de verdad; si algo queda oculto, se puede quitar la pantalla limpia desde el mismo botón.
+
+## Métricas semanales y agente (v26+)
+Decidido: frecuencia semanal, informe en Notion, solo `nuestra_casita`. El flujo de GitHub publica en la rama `metrics-data` (no en `casita-sync`) para no ensuciar el historial del código. El agente de Claude solo lee y propone. Rojo a propósito mientras las reglas de Firestore no estén desplegadas.
