@@ -21,7 +21,7 @@ export default function Weather() {
     const t = s.clock.elapsedTime;
     const storm = L.weather === 'storm', isRain = isWet(L.weather), isSnow = L.weather === 'snow';
     const rm = rain.current.material, sm = snow.current.material;
-    rm.opacity += ((isRain ? (storm ? 0.7 : 0.5) : 0) - rm.opacity) * Math.min(1, dt * 2);
+    rm.opacity += ((isRain ? (storm ? 0.5 : 0.35) : 0) - rm.opacity) * Math.min(1, dt * 2);
     sm.opacity += ((isSnow ? 0.9 : 0) - sm.opacity) * Math.min(1, dt * 2);
     rain.current.visible = rm.opacity > 0.02;
     snow.current.visible = sm.opacity > 0.02;
@@ -32,7 +32,7 @@ export default function Weather() {
         if (r.y[i] < 0) { r.y[i] = TOP + Math.random() * 4; r.x[i] = Math.random(); r.z[i] = Math.random(); }
         const x = me.x + (r.x[i] - 0.5) * AREA, z = me.z + (r.z[i] - 0.5) * AREA, y = r.y[i];
         p[i * 6] = x; p[i * 6 + 1] = y; p[i * 6 + 2] = z;
-        const gust = 0.1 + (storm ? 0.25 : 0.05) * (1 + Math.sin(t * 0.7 + 1)); p[i * 6 + 3] = x - gust; p[i * 6 + 4] = y + (storm ? 1.0 : 0.7); p[i * 6 + 5] = z - gust * 0.5;
+        const gust = 0.12 + (storm ? 0.3 : 0.06) * (1 + Math.sin(t * 0.7 + 1)), len = (storm ? 0.9 : 0.6) * r.v[i]; p[i * 6 + 3] = x - gust * len; p[i * 6 + 4] = y + len; p[i * 6 + 5] = z - gust * len * 0.5;
       }
       rainGeo.attributes.position.needsUpdate = true;
     }
@@ -52,7 +52,7 @@ export default function Weather() {
   return (
     <>
       <lineSegments ref={rain} geometry={rainGeo} frustumCulled={false}>
-        <lineBasicMaterial color="#cfe6ff" transparent opacity={0} depthWrite={false} />
+        <lineBasicMaterial color="#d6e8ff" transparent opacity={0} depthWrite={false} />
       </lineSegments>
       <points ref={snow} geometry={snowGeo} frustumCulled={false}>
         <pointsMaterial color="#ffffff" size={4} sizeAttenuation={false} transparent opacity={0} depthWrite={false} />
