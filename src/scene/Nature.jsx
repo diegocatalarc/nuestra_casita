@@ -2,12 +2,12 @@ import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useGame } from '../store/gameStore';
-import { NODE_DEFS, TILE } from '../game/constants';
+import { NODE_DEFS, TILE, MAP } from '../game/constants';
 import { SEASON_COLORS } from '../game/lighting';
 import { nodeAlive } from '../game/logic';
 import { gatherNode } from '../game/actions';
 import { idx } from '../game/worldGen';
-import { hashStr } from '../game/rng';
+import { hashStr, mulberry32 } from '../game/rng';
 import { useKGeo } from '../game/models';
 import { makeChunks, useChunkSet, ChunkLayer } from './chunks';
 import { WIND, WIND_BY_WEATHER, windMaterial } from './wind';
@@ -24,6 +24,62 @@ const eul = new THREE.Euler();
 const v3 = new THREE.Vector3();
 const s3 = new THREE.Vector3();
 const col = new THREE.Color();
+
+// Marrón cálido del tronco del pino (sustituye al naranja-rojizo del colormap de Kenney)
+const TRUNK_BROWN = new THREE.Color('#7a5238');
+// Luminancia lineal del tono medio del tronco en el colormap (204,120,84): referencia para conservar su sombreado
+const TRUNK_REF_LUM = (() => { const c = new THREE.Color().setRGB(204 / 255, 120 / 255, 84 / 255, THREE.SRGBColorSpace); return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b; })();
+
+/**
+ * Parchea (encadenando con el viento) el material del pino de Kenney: el tronco ocupa la columna u≈0.84 del colormap
+ * (la copa usa u≈0.34 en las 4 estaciones), así que `vMapUv.x > 0.6` lo detecta sin coste extra. Ahí se pone un marrón
+ * cálido conservando el sombreado del mapa y NO se aplica el tinte por instancia (solo a la copa).
+ */
+function patchPineTrunk(mat) {
+  const prev = mat.onBeforeCompile;
+  mat.onBeforeCompile = (sh, rend) => {
+    prev(sh, rend);
+    sh.uniforms.uTrunk = { value: TRUNK_BROWN };
+    sh.uniforms.uTrunkRef = { value: TRUNK_REF_LUM };
+    sh.fragmentShader = 'uniform vec3 uTrunk;\nuniform float uTrunkRef;\n' + sh.fragmentShader.replace('#include <color_fragment>', `
+#if defined(USE_MAP) && defined(USE_COLOR)
+  if (vMapUv.x > 0.6) {
+    float tl = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)) / uTrunkRef;
+    diffuseColor.rgb = uTrunk * clamp(tl, 0.55, 1.35);
+  } else {
+    diffuseColor.rgb *= vColor.rgb;
+  }
+#else
+  #include <color_fragment>
+#endif`);
+  };
+  const key = mat.customProgramCacheKey;
+  mat.customProgramCacheKey = () => key.call(mat) + 'pineTrunk';
+  return mat;
+}
+
+// Variación de tinte de la copa del pino por instancia. r: aleatorios 0..1 deterministas; dens: 0 (linde) .. 1 (bosque denso)
+const AUTUMN_TINTS = [[1.18, 0.66, 0.55], [1.12, 0.92, 0.62], [1.02, 1.0, 0.72], [0.9, 0.72, 0.5], [0.8, 1.05, 0.72]];
+function pineTint(out, season, r0, r1, dens) {
+  if (season === 2) {
+    const a = AUTUMN_TINTS[Math.floor(r0 * AUTUMN_TINTS.length) % AUTUMN_TINTS.length];
+    const v = 0.9 + r1 * 0.2;
+    out.setRGB(a[0] * v, a[1] * v, a[2] * v);
+  } else if (season === 3) {
+    const v = 0.95 + r1 * 0.08;
+    out.setRGB(v * (0.96 + r0 * 0.02), v * (0.98 + r0 * 0.02), v * 1.02); // nieve: casi neutro, algo más fría
+  } else {
+    // r0: 0 = verde azulado oscuro .. 1 = verde amarillento claro
+    const val = 0.86 + r1 * 0.2;
+    out.setRGB(THREE.MathUtils.lerp(0.86, 1.1, r0) * val, THREE.MathUtils.lerp(0.96, 1.05, r0) * val, THREE.MathUtils.lerp(1.04, 0.84, r0) * val);
+  }
+  // profundidad: dentro del bosque más oscuro y apagado, en la linde más claro
+  const lum = (out.r + out.g + out.b) / 3;
+  const k = season === 3 ? 0.5 : 1;
+  out.r += (lum - out.r) * 0.18 * dens * k; out.g += (lum - out.g) * 0.18 * dens * k; out.b += (lum - out.b) * 0.18 * dens * k;
+  out.multiplyScalar(1.06 - 0.24 * dens * k);
+  return out;
+}
 
 function put(mesh, i, x, y, z, sx, sy, sz, ry = 0) {
   eul.set(0, ry, 0); q.setFromEuler(eul);
@@ -51,7 +107,7 @@ export default function Nature() {
     const t = new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}models/Textures/colormap_${n}.png`);
     t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; return t;
   }), []);
-  const kMat = useMemo(() => swayMaterial(0.02, true, { map: treeMaps[1] }), [treeMaps]);
+  const kMat = useMemo(() => patchPineTrunk(swayMaterial(0.02, true, { map: treeMaps[1] })), [treeMaps]);
   useLayoutEffect(() => { kMat.map = treeMaps[season]; kMat.needsUpdate = true; }, [season, kMat, treeMaps]);
 
   // Geometrías y materiales compartidos por todos los bloques
@@ -98,12 +154,22 @@ export default function Nature() {
       const alive = nodeAlive(n, nodesState, now);
       const { pine, k } = groups.treeRef[i];
       const sc = 0.85 + n.v * 0.5, ry = n.v * 6.28;
-      const x = n.x + 0.5, z = n.z + 0.5;
+      // desplazamiento visual dentro del casillero (±0.22), determinista por nodo y común a todas las capas del árbol
+      const rnd = mulberry32(hashStr(n.key));
+      const x = n.x + 0.5 + (rnd() - 0.5) * 0.44, z = n.z + 0.5 + (rnd() - 0.5) * 0.44;
       if (pine) {
+        const rs = rnd(), rh = rnd(), rw = rnd(), rc = rnd(), rv = rnd();
         if (alive) {
-          // pino de Kenney (incluye tronco)
-          put(r.kpine.current, k, x, 0, z, 1.15 * sc, 1.15 * sc, 1.15 * sc, ry);
-          r.kpine.current.setColorAt(k, col.setRGB(1, 1, 1).multiplyScalar(0.9 + n.v * 0.2));
+          // pino de Kenney (incluye tronco): tamaño y proporción variables
+          const ps = 1.2 * (0.75 + rs * 0.6);
+          put(r.kpine.current, k, x, 0, z, ps * (1 + (rw - 0.5) * 0.24), ps * (1 + (rh - 0.5) * 0.24), ps * (1 + (rw - 0.5) * 0.24), ry);
+          let dn = 0; // casillas de bosque en 5x5 alrededor (incluida la propia): profundidad dentro del bosque
+          for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) {
+            const tx = n.x + dx, tz = n.z + dz;
+            if (tx >= 0 && tz >= 0 && tx < MAP && tz < MAP && world.tiles[idx(tx, tz)] === TILE.FOREST) dn++;
+          }
+          pineTint(col, season, rc, rv, THREE.MathUtils.clamp((dn - 8) / 17, 0, 1));
+          r.kpine.current.setColorAt(k, col);
           HIDE(r.trunk.current, i, x, z);
         } else {
           // talado: solo queda el tocón
