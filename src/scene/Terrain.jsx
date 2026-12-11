@@ -203,7 +203,6 @@ export default function Terrain() {
     const low = 1 - Math.sin(Math.min(1, Math.max(0, (L.hour - 6) / 12)) * Math.PI);
     WATER_U.uGlint.value = (isWet(L.weather) ? 0.12 : 0.5 * (1 + low * 0.9)) * (1 - L.night) * Math.min(1, L.sunI / 1.2) + L.night * 0.16;
     WATER_U.uReflect.value = (isWet(L.weather) ? 0.14 : 0.14 + low * 0.26) * (1 - L.night * 0.5);
-    if (waterMat.current) waterMat.current.color.setHSL(0.52, 0.55, 0.52 + Math.sin(t * 1.2) * 0.03);
     if (landMat.current) {
       const wet = isWet(L.weather), k = Math.min(1, dt * 1.2);
       landMat.current.roughness += ((wet ? 0.5 : 1) - landMat.current.roughness) * k;

@@ -1,11 +1,13 @@
 import * as THREE from 'three';
 
+const RIVER = { x0: 35 }; // centro del cauce: worldGen.riverX = 35 + 3 sin(0,14 z) + 1,5 sin(0,31 z + 1)
+
 /**
  * Agua con carácter, todo en el shader del plano de agua (sin render targets de reflexión):
  *  · color somero→profundo según la distancia al lecho (textura de alturas del terreno, 201² de 8 bits, se hornea con el mapa),
  *  · espuma animada en la orilla (línea que va y viene + un segundo frente fino),
  *  · reflejo «falso»: mezcla con el color del horizonte del cielo (`L.horizon`, cambia con la hora y el clima),
- *  · ondas suaves (normal perturbada para el brillo del sol) y destellos que parpadean con el color del sol/luna.
+ *  · corriente: cintas que bajan a lo largo del cauce (riverX), casi quietas en la bahía; ondas y destellos dispersos que viajan con el agua.
  * En táctil (`pointer: coarse`) la versión simple: sin ondas de normal y sin el segundo frente de espuma ni segundo destello.
  * Ajuste: constantes FOAM_*, REFLECT y GLINT de abajo (en el GLSL).
  */
@@ -25,8 +27,18 @@ export function shoreTexture(geo, N) {
   return t;
 }
 
+// Cauce del río (mismo trazado que worldGen.riverX) y ruido para la corriente.
+const RIVER_GLSL = /* glsl */`
+float wHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float wNoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(wHash(i), wHash(i + vec2(1.0, 0.0)), f.x), mix(wHash(i + vec2(0.0, 1.0)), wHash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+float riverX(float z) { return ${RIVER.x0.toFixed(1)} + 3.0 * sin(z * 0.14) + 1.5 * sin(z * 0.31 + 1.0); }
+`;
+
 export function makeWaterMaterial(coarse) {
-  const m = new THREE.MeshStandardMaterial({ color: '#6cc3d8', roughness: 0.22, metalness: 0.1, transparent: true, opacity: 0.8 });
+  const m = new THREE.MeshStandardMaterial({ color: '#6cc3d8', roughness: 0.22, metalness: 0.1, transparent: true, opacity: 0.92 });
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, WATER_U);
     sh.vertexShader = 'varying vec3 vWp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vWp = (modelMatrix * vec4(transformed, 1.0)).xyz;');
@@ -34,15 +46,29 @@ export function makeWaterMaterial(coarse) {
 uniform float uTime, uGlint, uMap, uN, uReflect;
 uniform vec3 uSky, uSunCol;
 uniform sampler2D uShore;
+${RIVER_GLSL}
 ${sh.fragmentShader
     .replace('#include <color_fragment>', `#include <color_fragment>
   vec2 suv = (vWp.xz / uMap * uN + 0.5) / (uN + 1.0);
   float bed = texture2D(uShore, suv).r * 0.7 - 0.5;
   float dep = max(0.0, ${WATER_Y.toFixed(2)} - bed);               // profundidad sobre el lecho
-  vec3 shallow = diffuseColor.rgb * vec3(0.92, 1.12, 1.06) + vec3(0.0, 0.03, 0.02);
-  vec3 deep = diffuseColor.rgb * vec3(0.5, 0.72, 1.0);
-  vec3 wcol = mix(shallow, deep, smoothstep(0.0, 0.22, dep));
-  wcol = mix(wcol, uSky * 0.9, uReflect);                               // REFLECT: reflejo falso del cielo
+  // CORRIENTE: coordenadas a lo largo del cauce (acr = distancia al centro); en la bahía y lejos del cauce, casi quieta
+  float acr = vWp.x - riverX(vWp.z);
+  float spd = (0.55 * (1.0 - smoothstep(2.5, 5.5, abs(acr))) + 0.05) * (1.0 - 0.85 * smoothstep(58.0, 64.0, vWp.z));
+  float fz = vWp.z - uTime * spd;
+  // color propio (no el del material): turquesa somero → azul profundo; el cielo se refleja poco (antes lo volvía lila)
+  vec3 shallow = vec3(0.09, 0.44, 0.44), deep = vec3(0.02, 0.16, 0.31);
+  vec3 wcol = mix(shallow, deep, smoothstep(0.02, 0.17, dep));
+  wcol = mix(wcol, mix(uSky, uSunCol, 0.4), uReflect * 0.4);                            // REFLECT
+  // cintas de corriente: curvas de nivel de un ruido estirado a lo largo del cauce que bajan con el agua
+  float n1 = wNoise(vec2(acr * 1.3, fz * 0.32)) * 0.65 + wNoise(vec2(acr * 3.0 + 5.1, fz * 0.75)) * 0.35;
+  float flowL = (1.0 - smoothstep(0.0, 0.045, abs(n1 - 0.52))) * 0.6;
+  #ifndef WATER_SIMPLE
+  float n2 = wNoise(vec2(acr * 2.1 + 9.0, (vWp.z - uTime * spd * 1.6) * 0.5));
+  flowL += (1.0 - smoothstep(0.0, 0.035, abs(n2 - 0.5))) * 0.35;
+  #endif
+  wcol += flowL * smoothstep(0.03, 0.12, dep) * vec3(0.16, 0.24, 0.24);
+  // espuma de orilla (va y viene) + segundo frente fino
   float wave = 0.5 + 0.5 * sin(uTime * 1.3 + (vWp.x + vWp.z) * 2.5 + sin(vWp.x * 3.1) * 1.5);
   float brk = smoothstep(-0.6, 0.25, sin(vWp.x * 13.0 + uTime * 0.6) * sin(vWp.z * 11.0 - uTime * 0.5)); // espuma rota
   float edge = 0.035 + 0.035 * wave;                                // FOAM: ancho de la franja que va y viene
@@ -52,22 +78,21 @@ ${sh.fragmentShader
   #endif
   foam = clamp(foam, 0.0, 1.0);
   diffuseColor.rgb = mix(wcol, vec3(0.97, 0.96, 0.92), foam);
-  diffuseColor.a = mix(mix(0.55, opacity, smoothstep(0.0, 0.14, dep)), 1.0, foam);`)
+  diffuseColor.a = mix(mix(0.72, opacity, smoothstep(0.0, 0.12, dep)), 1.0, foam);`)
     .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
   #ifndef WATER_SIMPLE
-  vec3 rip = vec3(sin(vWp.x * 5.0 + uTime * 1.1) * cos(vWp.z * 4.0 + uTime * 0.8), 0.0, cos(vWp.x * 3.5 - uTime * 0.9) * sin(vWp.z * 5.5 + uTime * 1.2)) * 0.05;
+  vec3 rip = vec3(sin(vWp.x * 5.0 + uTime * 1.1) * cos(fz * 4.0), 0.0, cos(vWp.x * 3.5 - uTime * 0.9) * sin(fz * 5.5)) * 0.05;
   normal = normalize(normal + (viewMatrix * vec4(rip, 0.0)).xyz);
   #endif`)
-    .replace('#include <opaque_fragment>', `  float s1 = sin(vWp.x * 6.0 + uTime * 1.7 + sin(vWp.z * 3.0 + uTime * 0.7) * 1.5);
-  float s2 = sin(vWp.z * 7.0 - uTime * 1.3 + sin(vWp.x * 4.0 - uTime * 0.9) * 1.3);
-  float glint = pow(clamp(s1 * s2, 0.0, 1.0), 16.0) * 0.8;               // GLINT: destellos del sol/luna
-  #ifndef WATER_SIMPLE
-  glint += pow(clamp(sin(vWp.x * 11.0 - uTime * 2.1) * sin(vWp.z * 9.0 + uTime * 1.6), 0.0, 1.0), 14.0) * 0.6;
-  #endif
-  outgoingLight += uSunCol * glint * uGlint * (1.0 - foam);
+    .replace('#include <opaque_fragment>', `  // GLINT: destellos dispersos que bajan con la corriente y parpadean (no una rejilla de puntos)
+  float sp = wNoise(vec2(acr * 4.5, fz * 2.2) + vec2(0.0, uTime * 0.35));
+  float glint = smoothstep(0.8, 0.97, sp) * (0.55 + 0.45 * sin(uTime * 4.0 + sp * 40.0)) * 1.2;
+  outgoingLight += uSunCol * glint * uGlint * (1.0 - foam) * smoothstep(0.03, 0.1, dep);
+  // brillo propio del agua (el cielo reflejado ilumina): evita que al atardecer quede gris violácea; de noche el cielo es oscuro
+  outgoingLight += mix(diffuseColor.rgb, uSky, 0.12) * (1.0 - foam) * 0.16 * clamp(dot(uSky, vec3(0.333)) * 1.4, 0.0, 1.0);
   #include <opaque_fragment>`)}`;
     if (coarse) sh.fragmentShader = '#define WATER_SIMPLE\n' + sh.fragmentShader;
   };
-  m.customProgramCacheKey = () => 'water' + (coarse ? 's' : 'f');
+  m.customProgramCacheKey = () => 'water2' + (coarse ? 's' : 'f');
   return m;
 }

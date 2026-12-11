@@ -139,3 +139,12 @@ Medidas (`perf-results/base.json` = `casita-sync` original, `f1.json` = fases 2 
 | Draw calls moviéndose p50 escritorio / iPad | 948 / 1053 | 932 / 1023 | −1,7 % / −2,8 % |
 | Triángulos quieta p50 escritorio / iPad | 597 k / 658 k | 714 k / 726 k | +20 % / +10 % (la hierba) |
 | Fugas | — | ninguna | |
+
+# Fase 4 del plan gráfico: el río (`scene/water.js`)
+- **Color propio** (no el del material): turquesa en lo somero → azul profundo (profundidad máx. ≈ 0,2, por eso el umbral es bajo); el reflejo del cielo pesa menos y toma algo del color del sol (antes, al atardecer, el horizonte lo volvía lila). Más opaco en lo somero (no se transparenta tanto la arena).
+- **Corriente**: coordenadas a lo largo del cauce (`riverX`, el mismo trazado que `worldGen`); cintas claras que bajan con el agua (curvas de nivel de un ruido estirado), casi quietas en la bahía (z > 58). Ondas de normal también siguen la corriente.
+- **Destellos dispersos** que viajan con el agua y parpadean, en vez de la rejilla regular de puntos.
+- **Brillo propio** suave proporcional a la luz del cielo (de noche casi nada), para que al atardecer no quede gris.
+- Táctil (`WATER_SIMPLE`): una sola capa de cintas, sin ondas de normal ni segundo frente de espuma.
+- Coste: mismo número de llamadas; unas 4 lecturas de ruido por píxel de agua.
+- Si cambia `riverX` en `worldGen.js`, actualizar `riverX` del GLSL (`RIVER.x0` y coeficientes).
