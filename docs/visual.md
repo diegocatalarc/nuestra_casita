@@ -121,3 +121,21 @@ Medidas (`npm run perf`, swiftshader; `perf-results/base.json` = `casita-sync` 1
 | JS total gzip | 805 305 B | 807 831 B | +0,3 % |
 
 Pendiente de GPU real: el coste de la hierba en iPad (triángulos +10 %, relleno de píxeles de las briznas). Si pesa, bajar `DENS_K` en táctil. El terreno se reconstruye (≈100–300 ms) al construir o mover un edificio.
+
+# Fase 1 del plan gráfico: arreglos rápidos
+
+| Pieza | Fichero | Qué hace | Ajuste |
+|---|---|---|---|
+| Sombras de nube | `scene/clouds.js`, `Sky.jsx` (`CloudShadows`), `Terrain.jsx`, `Grass.jsx` | Sin mallas: el terreno y la hierba atenúan la luz directa del sol con ruido suave que avanza con el viento (`applyCloudShade`). Bordes difusos; más cobertura con cielo cubierto; nada de noche. Los objetos (casa, árboles) no se oscurecen bajo la nube. | escala y umbral en `CLOUD_GLSL`, `dark` en `stepClouds`. |
+| Pétalos y hojas | `scene/Ambient.jsx` | Plaquitas texturizadas instanciadas (pétalo en primavera, hoja en otoño) que giran al caer y derivan con el viento; colores por instancia; se apagan de noche; no escriben profundidad. Sustituyen los puntos cuadrados. 150 / 75 táctil. | `sz`, `PET`. |
+| Lluvia | `scene/Weather.jsx`, `Ambient.jsx` | Estrías finas translúcidas con inclinación por viento; anillos de salpicadura pequeños, azulados y translúcidos. | opacidades y longitudes en los mismos ficheros. |
+| Bosque | `scene/Nature.jsx` | Desplazamiento determinista en la casilla (sin filas), escala y proporción variadas, tinte por instancia (otoño mezclado), bosque interior más oscuro. Tronco del pino marrón cálido detectado por UV del colormap (`vMapUv.x > 0.6`) en el shader. | `patchPineTrunk`, tintes en el efecto de árboles. |
+
+Medidas (`perf-results/base.json` = `casita-sync` original, `f1.json` = fases 2 + 1):
+
+| Métrica | Original | Ahora | Cambio |
+|---|---|---|---|
+| Draw calls quieta p50 escritorio / iPad | 944 / 1022 | 924 / 997 | −2,1 % / −2,4 % |
+| Draw calls moviéndose p50 escritorio / iPad | 948 / 1053 | 932 / 1023 | −1,7 % / −2,8 % |
+| Triángulos quieta p50 escritorio / iPad | 597 k / 658 k | 714 k / 726 k | +20 % / +10 % (la hierba) |
+| Fugas | — | ninguna | |
