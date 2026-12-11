@@ -4,24 +4,12 @@ import * as THREE from 'three';
 import { useGame } from '../store/gameStore';
 import { MAP, TILE } from '../game/constants';
 import { idx } from '../game/worldGen';
-import { SEASON_COLORS, L, isWet } from '../game/lighting';
-import { hashStr } from '../game/rng';
+import { L, isWet } from '../game/lighting';
+import { N, sm, hash2, sampleGround, buildAO, aoAt } from './ground';
 import { rbGeo } from './rb';
 import { WATER_U, WATER_Y, shoreTexture, makeWaterMaterial } from './water';
 
 const COARSE = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches;
-
-const RES = 4; // vértices por tile
-const N = MAP * RES;
-const TOP = { [TILE.GRASS]: 0, [TILE.MEADOW]: 0, [TILE.FOREST]: 0, [TILE.SAND]: -0.07, [TILE.SOIL]: 0.02, [TILE.PATH]: -0.015, [TILE.WATER]: -0.46, [TILE.BRIDGE]: -0.46, [TILE.VOID]: 0 };
-const sm = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
-const hash2 = (x, z) => ((hashStr(`${x},${z}`) % 10000) / 10000);
-// ruido de valor suave (para bordes orgánicos y variación de color)
-const vnoise = (x, z) => {
-  const ix = Math.floor(x), iz = Math.floor(z), fx = sm(0, 1, x - ix), fz = sm(0, 1, z - iz);
-  const a = hash2(ix, iz), b = hash2(ix + 1, iz), c = hash2(ix, iz + 1), d = hash2(ix + 1, iz + 1);
-  return a + (b - a) * fx + (c - a) * fz + (a - b - c + d) * fx * fz;
-};
 
 /** Textura de grano que se repite sobre todo el terreno: briznas, motas y granos. Da detalle fino sin geometría ni coste por frame. */
 function detailTexture() {
@@ -45,56 +33,26 @@ function detailTexture() {
   return t;
 }
 
-const tmp = new THREE.Color();
-function baseColor(t, season, out) {
-  const g = SEASON_COLORS.grass[season];
-  switch (t) {
-    case TILE.MEADOW: out.set(g).offsetHSL(0.015, 0.06, 0.05); break;
-    case TILE.FOREST: out.set(g).offsetHSL(0.0, -0.02, -0.07); break;
-    case TILE.SAND: out.set(season === 3 ? '#ece7da' : '#ecd9aa'); break;
-    case TILE.SOIL: out.set('#7d533a'); break;
-    case TILE.PATH: out.set('#dcc99f'); break;
-    case TILE.VOID: out.set('#b9c7ad'); break; // terreno aún sin comprar (entre la niebla)
-    case TILE.WATER: case TILE.BRIDGE: out.set('#c9bb92'); break; // lecho del río (visible bajo el agua)
-    default: out.set(g);
-  }
-  return out;
-}
+const tmp = new THREE.Color(), foamC = new THREE.Color('#f6f3e8');
 
-/** Terreno suave: una sola malla con colores por vértice mezclados entre tiles, orillas en pendiente y ruido. */
-function buildTerrain(world, season) {
+/**
+ * Terreno suave: una sola malla con colores por vértice (ver ground.js: mezcla entre casillas, manchas del prado,
+ * ribetes de camino y huerto) + oclusión horneada bajo árboles y edificios + espuma junto al agua.
+ */
+function buildTerrain(world, season, buildings) {
   const geo = new THREE.PlaneGeometry(MAP, MAP, N, N);
   geo.rotateX(-Math.PI / 2);
   geo.translate(MAP / 2, 0, MAP / 2);
   const pos = geo.attributes.position;
   const colors = new Float32Array(pos.count * 3);
-  const cA = new THREE.Color(), cB = new THREE.Color(), cc = new THREE.Color();
-  const tileAt = (i, j) => world.tiles[idx(Math.min(MAP - 1, Math.max(0, i)), Math.min(MAP - 1, Math.max(0, j)))];
+  const ao = buildAO(world, buildings);
   for (let k = 0; k < pos.count; k++) {
     const px = pos.getX(k), pz = pos.getZ(k);
-    // bordes orgánicos: se deforma ligeramente el punto de muestreo
-    const wx = px + (vnoise(px * 1.7, pz * 1.7) - 0.5) * 0.45, wz = pz + (vnoise(px * 1.7 + 40, pz * 1.7 + 40) - 0.5) * 0.45;
-    const u = wx - 0.5, v = wz - 0.5;
-    const i = Math.floor(u), j = Math.floor(v);
-    const fx = sm(0.3, 0.7, u - i), fz = sm(0.3, 0.7, v - j);
-    const t00 = tileAt(i, j), t10 = tileAt(i + 1, j), t01 = tileAt(i, j + 1), t11 = tileAt(i + 1, j + 1);
-    // altura (mezcla suave)
-    const hx0 = TOP[t00] + (TOP[t10] - TOP[t00]) * sm(0, 1, u - i), hx1 = TOP[t01] + (TOP[t11] - TOP[t01]) * sm(0, 1, u - i);
-    let h = hx0 + (hx1 - hx0) * sm(0, 1, v - j);
-    // ondulación muy suave en tierra firme
-    if (h > -0.02) h += (vnoise(px * 0.35, pz * 0.35) - 0.5) * 0.06;
-    // color
-    baseColor(t00, season, cA); baseColor(t10, season, cB); const c0 = cc.copy(cA).lerp(cB, fx);
-    const r0 = c0.r, g0 = c0.g, b0 = c0.b;
-    baseColor(t01, season, cA); baseColor(t11, season, cB); const c1 = cA.lerp(cB, fx);
-    tmp.setRGB(r0, g0, b0).lerp(c1, fz);
-    // variación de color a dos escalas (manchas + grano)
-    const patch = (vnoise(px * 0.18, pz * 0.18) - 0.5) * 0.09 + (vnoise(px * 0.9, pz * 0.9) - 0.5) * 0.05;
-    tmp.offsetHSL(0, 0, patch);
-    tmp.multiplyScalar(1.07); // compensa el tono medio de la textura de grano
+    const h = sampleGround(world, season, px, pz, tmp);
+    tmp.multiplyScalar(1.07 * (1 - aoAt(ao, px, pz))); // 1,07 compensa el tono medio de la textura de grano
     // franja de espuma / arena mojada junto al agua
     const foam = sm(-0.36, -0.27, h) * (1 - sm(-0.27, -0.2, h));
-    if (foam > 0) tmp.lerp(cA.set('#f6f3e8'), foam * 0.75);
+    if (foam > 0) tmp.lerp(foamC, foam * 0.75);
     pos.setY(k, h);
     colors[k * 3] = tmp.r; colors[k * 3 + 1] = tmp.g; colors[k * 3 + 2] = tmp.b;
   }
@@ -161,9 +119,10 @@ function buildSkirt(terrain) {
 export default function Terrain() {
   const world = useGame((s) => s.world);
   const season = useGame((s) => s.env.season);
+  const buildings = useGame((s) => s.buildings);
   const landMat = useRef(), waterMat = useRef(), plankRef = useRef(), railRef = useRef();
 
-  const terrain = useMemo(() => buildTerrain(world, season), [world, season]);
+  const terrain = useMemo(() => buildTerrain(world, season, buildings), [world, season, buildings]);
   const skirt = useMemo(() => buildSkirt(terrain), [terrain]);
   const chunks = useMemo(() => chunkTerrain(terrain), [terrain]);
   useEffect(() => () => { chunks.forEach((g) => g.dispose()); terrain.dispose(); skirt.dispose(); }, [chunks, terrain, skirt]);

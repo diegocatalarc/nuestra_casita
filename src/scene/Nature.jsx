@@ -58,7 +58,7 @@ export default function Nature() {
   const G = useMemo(() => ({
     trunk: new THREE.CylinderGeometry(0.1, 0.15, 0.9, 6), round: new THREE.IcosahedronGeometry(0.55, 1),
     rock: new THREE.DodecahedronGeometry(0.6, 0), crystal: new THREE.OctahedronGeometry(0.7, 0), clay: new THREE.CylinderGeometry(0.6, 0.9, 1, 8),
-    cotton: new THREE.IcosahedronGeometry(0.7, 0), ico1: new THREE.IcosahedronGeometry(1, 0), stem: new THREE.CylinderGeometry(1, 1, 1, 4), tuft: new THREE.ConeGeometry(1, 1.4, 4),
+    cotton: new THREE.IcosahedronGeometry(0.7, 0), ico1: new THREE.IcosahedronGeometry(1, 0), stem: new THREE.CylinderGeometry(1, 1, 1, 4),
   }), []);
   const M = useMemo(() => ({
     vc: new THREE.MeshStandardMaterial({ roughness: 1, flatShading: true }),
@@ -79,13 +79,13 @@ export default function Nature() {
     return {
       trunk: makeChunks(groups.tree.map(pt)), pine: makeChunks(groups.pine.map(pt)), broad: makeChunks(groups.broad.map(pt)),
       rock: makeChunks(groups.rock.map(pt)), crystal: makeChunks(groups.crystal.map(pt)), clay: makeChunks(groups.clay.map(pt)), cotton: makeChunks(groups.cotton.map(pt)),
-      flower: makeChunks(groups.flower3.map(pt)), tuft: makeChunks(world.tufts.map((t) => [t.x, t.z])), wild: makeChunks(groups.wild.map((t) => [t.x, t.z])),
+      flower: makeChunks(groups.flower3.map(pt)), wild: makeChunks(groups.wild.map((t) => [t.x, t.z])),
     };
   }, [groups, world]);
   const r = {
     trunk: useChunkSet(P.trunk), kpine: useChunkSet(P.pine), round: useChunkSet(P.broad), round2: useChunkSet(P.broad),
     rock: useChunkSet(P.rock), crystal: useChunkSet(P.crystal), clay: useChunkSet(P.clay), cotton: useChunkSet(P.cotton),
-    flower: useChunkSet(P.flower), stem: useChunkSet(P.flower), tuft: useChunkSet(P.tuft), wild: useChunkSet(P.wild), wildStem: useChunkSet(P.wild),
+    flower: useChunkSet(P.flower), stem: useChunkSet(P.flower), wild: useChunkSet(P.wild), wildStem: useChunkSet(P.wild),
   };
 
   // Árboles y piezas (se recalculan al cambiar estado de nodos / estación)
@@ -159,14 +159,8 @@ export default function Nature() {
     upd(r.flower.current); upd(r.stem.current);
   }, [groups, nodesState, season, tick, world]);
 
-  // Matas de hierba decorativas
+  // Florecillas silvestres sobre la hierba (la hierba en sí está en Grass.jsx)
   useLayoutEffect(() => {
-    const m = r.tuft.current;
-    world.tufts.forEach((t, i) => {
-      put(m, i, t.x, 0.1 * t.s, t.z, 0.18 * t.s, 0.22 * t.s, 0.18 * t.s, t.r);
-      m.setColorAt(i, col.set(SEASON_COLORS.grass[season]).offsetHSL(0, 0, -0.07 + (i % 5) * 0.01));
-    });
-    m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; m.refresh();
     // florecillas silvestres: una de cada 7 matas lleva una flor
     const WILD = ['#f7a8c4', '#fff6c4', '#ffffff', '#cbb2f2', '#ffb48a'];
     world.tufts.forEach((t, i) => {
@@ -194,7 +188,6 @@ export default function Nature() {
       {L(r.cotton, groups.cotton, G.cotton, M.vc, pick)}
       {L(r.flower, groups.flower3, G.ico1, swayFlower, pick)}
       {L(r.stem, groups.flower3, G.stem, swayGrass)}
-      {L(r.tuft, null, G.tuft, swayGrass, { receiveShadow: true })}
       {L(r.wildStem, null, G.stem, swayGrass)}
       {L(r.wild, null, G.ico1, swayGrass)}
       <Fence />

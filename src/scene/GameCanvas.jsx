@@ -17,6 +17,7 @@ import Life from './Life';
 import { OutlineSync } from './toon';
 import Terrain from './Terrain';
 import Nature from './Nature';
+import Grass from './Grass';
 import Details from './Details';
 import Props from './Props';
 import Buildings from './Buildings';
@@ -93,6 +94,7 @@ export default memo(function GameCanvas() {
       <Suspense fallback={null}>
         <Terrain />
         <Nature />
+        <Grass />
         <Details />
         <Props />
         <Buildings />

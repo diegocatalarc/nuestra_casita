@@ -5,7 +5,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { useGame } from '../store/gameStore';
 import { TILE, MAP, HOUSE } from '../game/constants';
 import { idx } from '../game/worldGen';
-import { L, isWet, SEASON_COLORS } from '../game/lighting';
+import { L, isWet } from '../game/lighting';
 import { mulberry32 } from '../game/rng';
 import { me } from '../game/runtime';
 import { windMaterial } from './wind';
@@ -21,7 +21,7 @@ import { windMaterial } from './wind';
  */
 const COARSE = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches;
 const ZONE = { x0: 6, x1: 28, z0: 12, z1: 34 }; // alrededor de la casa (HOUSE) y el huerto
-const BUT_MAX = COARSE ? 6 : 12, BIRD_MAX = COARSE ? 2 : 4, GRASS_N = COARSE ? 70 : 120, FLOWER_N = COARSE ? 40 : 80, SPARK_N = 40;
+const BUT_MAX = COARSE ? 6 : 12, BIRD_MAX = COARSE ? 2 : 4, FLOWER_N = COARSE ? 40 : 80, SPARK_N = 40;
 const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v3 = new THREE.Vector3(), s3 = new THREE.Vector3(), col = new THREE.Color();
 const rnd = (a, b) => a + Math.random() * (b - a);
 
@@ -163,9 +163,9 @@ function Plants() {
   const world = useGame((s) => s.world);
   const buildings = useGame((s) => s.buildings);
   const season = useGame((s) => s.env.season);
-  const grassRef = useRef(), stemRef = useRef(), headRef = useRef();
+  const stemRef = useRef(), headRef = useRef();
   const spots = useMemo(() => {
-    const r = mulberry32(777), g = [], f = [];
+    const r = mulberry32(777), f = [];
     const ok = (x, z) => {
       const ix = Math.floor(x), iz = Math.floor(z);
       if (ix < 0 || iz < 0 || ix >= MAP || iz >= MAP) return false;
@@ -178,28 +178,21 @@ function Plants() {
       return true;
     };
     let tries = 0;
-    while ((g.length < GRASS_N || f.length < FLOWER_N) && tries++ < 4000) {
+    while (f.length < FLOWER_N && tries++ < 4000) {
       const x = ZONE.x0 + r() * (ZONE.x1 - ZONE.x0), z = ZONE.z0 + r() * (ZONE.z1 - ZONE.z0);
       if (!ok(x, z)) continue;
       // más densidad cerca de la casa y de los caminos (el camino sale de la puerta hacia el sureste)
       const near = Math.hypot(x - (HOUSE.x + 2.5), z - (HOUSE.z + 2)) < 9 || r() < 0.35;
       if (!near) continue;
-      if (g.length < GRASS_N && r() < 0.6) g.push([x, z, 0.8 + r() * 0.7, r() * 6.28, r()]); else if (f.length < FLOWER_N) f.push([x, z, 0.8 + r() * 0.5, r()]);
+      if (f.length < FLOWER_N) f.push([x, z, 0.8 + r() * 0.5, r()]);
     }
-    return { g, f };
+    return { f };
   }, [world, buildings]);
-  const grassMat = useMemo(() => windMaterial(0.28, { flatShading: true }), []);
   const stemMat = useMemo(() => windMaterial(0.25), []);
   const headMat = useMemo(() => windMaterial(0.25, { roughness: 0.8 }), []);
   useLayoutEffect(() => {
-    const gm = grassRef.current, sm = stemRef.current, hm = headRef.current;
+    const sm = stemRef.current, hm = headRef.current;
     const winter = season === 3, spring = season === 0;
-    spots.g.forEach(([x, z, k, ry, c], i) => {
-      e.set(0, ry, 0); q.setFromEuler(e);
-      m4.compose(v3.set(x, 0.22 * k, z), q, s3.set(0.16 * k, 0.5 * k, 0.16 * k)); gm.setMatrixAt(i, m4);
-      gm.setColorAt(i, col.set(SEASON_COLORS.grass[season]).offsetHSL(0.01, 0.05, -0.04 + c * 0.1));
-    });
-    gm.count = spots.g.length; gm.instanceMatrix.needsUpdate = true; gm.instanceColor.needsUpdate = true;
     const PAL = spring ? ['#f7a8c4', '#fff3b0', '#ffffff', '#c9a6f0', '#ff9ec8'] : ['#fff3b0', '#ffd24a', '#f6a07a', '#ffffff', '#f7a8c4'];
     spots.f.forEach(([x, z, k, c], i) => {
       const sc = winter ? 0.0001 : k * (spring ? 1.25 : 1);
@@ -212,7 +205,6 @@ function Plants() {
   }, [spots, season]);
   return (
     <group>
-      <instancedMesh ref={grassRef} args={[null, grassMat, GRASS_N]} receiveShadow><coneGeometry args={[1, 1.6, 4]} /></instancedMesh>
       <instancedMesh ref={stemRef} args={[null, stemMat, FLOWER_N]}><cylinderGeometry args={[1, 1, 1, 4]} /></instancedMesh>
       <instancedMesh ref={headRef} args={[null, headMat, FLOWER_N]}><icosahedronGeometry args={[1, 0]} /></instancedMesh>
     </group>

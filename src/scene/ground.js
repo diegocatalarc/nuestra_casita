@@ -1,0 +1,152 @@
+import * as THREE from 'three';
+import { MAP, TILE, HOUSE } from '../game/constants';
+import { idx } from '../game/worldGen';
+import { SEASON_COLORS } from '../game/lighting';
+
+/**
+ * Color y altura del suelo, compartidos por el terreno (Terrain.jsx) y la hierba (Grass.jsx): así cada brizna nace
+ * del mismo color que el suelo que tiene debajo y el prado se funde con él.
+ * Todo es determinista (mismo mundo = mismo suelo en los dos dispositivos) y no toca worldGen: es solo aspecto.
+ * Ajustes: GROUND_PAL (paleta por estación), las escalas de ruido de grassColor y los parámetros de buildAO.
+ */
+
+export const RES = 4; // vértices por casilla del terreno
+export const N = MAP * RES;
+export const TOP = { [TILE.GRASS]: 0, [TILE.MEADOW]: 0, [TILE.FOREST]: 0, [TILE.SAND]: -0.07, [TILE.SOIL]: 0.02, [TILE.PATH]: -0.015, [TILE.WATER]: -0.46, [TILE.BRIDGE]: -0.46, [TILE.VOID]: 0 };
+export const sm = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+/** Hash entero rápido → [0, 1). */
+export const hash2 = (x, z) => {
+  let h = (Math.imul(x | 0, 374761393) + Math.imul(z | 0, 668265263)) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+};
+/** Ruido de valor suave. */
+export const vnoise = (x, z) => {
+  const ix = Math.floor(x), iz = Math.floor(z), fx = sm(0, 1, x - ix), fz = sm(0, 1, z - iz);
+  const a = hash2(ix, iz), b = hash2(ix + 1, iz), c = hash2(ix, iz + 1), d = hash2(ix + 1, iz + 1);
+  return a + (b - a) * fx + (c - a) * fz + (a - b - c + d) * fx * fz;
+};
+
+// Paleta del prado por estación: base, «jugoso» (manchas más oscuras y saturadas), «seco» (claro y cálido), trébol.
+const P = (base, lush, dry, clover) => ({ base: new THREE.Color(base), lush: new THREE.Color(lush), dry: new THREE.Color(dry), clover: new THREE.Color(clover) });
+export const GROUND_PAL = [
+  P(SEASON_COLORS.grass[0], '#6cb453', '#c4d98a', '#5aa257'), // primavera
+  P(SEASON_COLORS.grass[1], '#5ea443', '#bfc067', '#4f9644'), // verano
+  P(SEASON_COLORS.grass[2], '#8e9a46', '#d69a4c', '#a8693a'), // otoño: restos verdes, ocre y manchas rojizas
+  P(SEASON_COLORS.grass[3], '#dbe6ee', '#fbfcfd', '#e6edf2'), // invierno: nieve con sombras azuladas
+];
+const DIRT = new THREE.Color('#a08259'), PATH_C = new THREE.Color('#dcc99f'), PATH_LIGHT = new THREE.Color('#e8d9b2');
+
+/** Color del prado en un punto: manchas grandes jugosas/secas, trébol y grano fino. */
+function grassColor(season, px, pz, out) {
+  const p = GROUND_PAL[season];
+  out.copy(p.base);
+  const big = vnoise(px * 0.11 + 17, pz * 0.11 - 9), mid = vnoise(px * 0.32 - 5, pz * 0.32 + 31);
+  out.lerp(p.lush, sm(0.5, 0.78, big) * 0.75);
+  out.lerp(p.dry, sm(0.6, 0.85, mid) * (season === 2 ? 0.75 : 0.5));
+  const clover = vnoise(px * 1.15 + 3, pz * 1.15 + 7);
+  out.lerp(p.clover, sm(0.74, 0.84, clover) * 0.55);
+  return out;
+}
+
+const tmpC = new THREE.Color();
+function tileColor(t, season, px, pz, out) {
+  switch (t) {
+    case TILE.GRASS: return grassColor(season, px, pz, out);
+    case TILE.MEADOW: return grassColor(season, px, pz, out).offsetHSL(0.015, 0.05, 0.04);
+    case TILE.FOREST: return grassColor(season, px, pz, out).offsetHSL(0, -0.03, -0.08); // suelo de bosque, más oscuro
+    case TILE.SAND: return out.set(season === 3 ? '#ece7da' : '#ecd9aa');
+    case TILE.SOIL: return out.set('#7d533a');
+    case TILE.PATH: {
+      // camino gastado: centro más claro, motas de tierra
+      out.copy(PATH_C).lerp(PATH_LIGHT, sm(0.45, 0.75, vnoise(px * 0.7, pz * 0.7)) * 0.7);
+      return out.lerp(tmpC.copy(DIRT), sm(0.7, 0.85, vnoise(px * 2.3 + 11, pz * 2.3)) * 0.35);
+    }
+    case TILE.VOID: return out.set('#b9c7ad'); // terreno aún sin comprar
+    default: return out.set('#c9bb92'); // lecho del río (agua, puente)
+  }
+}
+
+/** Mundo → casilla con borde acotado. */
+const tileAt = (world, i, j) => world.tiles[idx(Math.min(MAP - 1, Math.max(0, i)), Math.min(MAP - 1, Math.max(0, j)))];
+
+const cA = new THREE.Color(), cB = new THREE.Color(), cC = new THREE.Color(), cD = new THREE.Color();
+/**
+ * Altura y color del suelo en (px, pz), sin oclusión. Devuelve la altura y escribe el color en `out`.
+ * Mezcla suave entre las 4 casillas vecinas con bordes orgánicos; los bordes de camino y huerto llevan un ribete de tierra.
+ */
+export function sampleGround(world, season, px, pz, out) {
+  // bordes orgánicos: se deforma ligeramente el punto de muestreo
+  const wx = px + (vnoise(px * 1.7, pz * 1.7) - 0.5) * 0.45, wz = pz + (vnoise(px * 1.7 + 40, pz * 1.7 + 40) - 0.5) * 0.45;
+  const u = wx - 0.5, v = wz - 0.5;
+  const i = Math.floor(u), j = Math.floor(v);
+  const fx = sm(0.3, 0.7, u - i), fz = sm(0.3, 0.7, v - j);
+  const t00 = tileAt(world, i, j), t10 = tileAt(world, i + 1, j), t01 = tileAt(world, i, j + 1), t11 = tileAt(world, i + 1, j + 1);
+  // altura (mezcla suave)
+  const gx = sm(0, 1, u - i), gz = sm(0, 1, v - j);
+  const hx0 = TOP[t00] + (TOP[t10] - TOP[t00]) * gx, hx1 = TOP[t01] + (TOP[t11] - TOP[t01]) * gx;
+  let h = hx0 + (hx1 - hx0) * gz;
+  if (h > -0.02) h += (vnoise(px * 0.35, pz * 0.35) - 0.5) * 0.06; // ondulación muy suave en tierra firme
+  // color: mezcla bilineal de las 4 casillas
+  tileColor(t00, season, px, pz, cA); tileColor(t10, season, px, pz, cB); cA.lerp(cB, fx);
+  tileColor(t01, season, px, pz, cC); tileColor(t11, season, px, pz, cD); cC.lerp(cD, fx);
+  out.copy(cA).lerp(cC, fz);
+  // ribete de tierra donde el camino o el huerto se encuentran con la hierba (peso de la casilla entre 0 y 1 → máximo en el borde)
+  const w = [(1 - fx) * (1 - fz), fx * (1 - fz), (1 - fx) * fz, fx * fz], ts = [t00, t10, t01, t11];
+  let wp = 0, ws = 0;
+  for (let k = 0; k < 4; k++) { if (ts[k] === TILE.PATH) wp += w[k]; else if (ts[k] === TILE.SOIL) ws += w[k]; }
+  const rim = Math.max(4 * wp * (1 - wp) * 0.45, 4 * ws * (1 - ws) * 0.55);
+  if (rim > 0 && season !== 3) out.lerp(tmpC.copy(DIRT).multiplyScalar(ws > wp ? 0.72 : 0.9), rim);
+  // grano fino de luminosidad
+  out.offsetHSL(0, 0, (vnoise(px * 0.9, pz * 0.9) - 0.5) * 0.05);
+  return h;
+}
+
+/**
+ * Oclusión ambiental horneada sobre la rejilla del terreno ((N+1)² valores, 0 = sin sombra): el suelo se oscurece bajo
+ * árboles, rocas, la casa y los edificios, para que los objetos «se asienten» en vez de flotar. Se calcula una vez
+ * (al generar el mundo o cambiar edificios), sin coste por fotograma, y vale para todas las calidades (iPad incluido).
+ */
+const aoCache = new WeakMap();
+export function buildAO(world, buildings) {
+  const hit = aoCache.get(world);
+  if (hit && hit.buildings === buildings) return hit.ao;
+  const S = N + 1, ao = new Float32Array(S * S);
+  const add = (k, v) => { if (v > ao[k]) ao[k] = v; };
+  // mancha circular suave
+  const disc = (cx, cz, r, s) => {
+    const x0 = Math.max(0, Math.floor((cx - r) * RES)), x1 = Math.min(N, Math.ceil((cx + r) * RES));
+    const z0 = Math.max(0, Math.floor((cz - r) * RES)), z1 = Math.min(N, Math.ceil((cz + r) * RES));
+    for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) {
+      const d = Math.hypot(x / RES - cx, z / RES - cz) / r;
+      if (d < 1) add(z * S + x, s * (1 - sm(0.15, 1, d)));
+    }
+  };
+  // rectángulo (planta de un edificio) con caída suave hacia fuera
+  const rect = (rx, rz, rw, rd, m, s) => {
+    const x0 = Math.max(0, Math.floor((rx - m) * RES)), x1 = Math.min(N, Math.ceil((rx + rw + m) * RES));
+    const z0 = Math.max(0, Math.floor((rz - m) * RES)), z1 = Math.min(N, Math.ceil((rz + rd + m) * RES));
+    for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) {
+      const px = x / RES, pz = z / RES;
+      const dx = Math.max(rx - px, 0, px - (rx + rw)), dz = Math.max(rz - pz, 0, pz - (rz + rd));
+      add(z * S + x, s * (1 - sm(0, m, Math.hypot(dx, dz))));
+    }
+  };
+  for (const n of world.nodes) {
+    const cx = n.x + 0.5, cz = n.z + 0.5;
+    if (n.type === 'tree') {
+      const pine = world.tiles[idx(n.x, n.z)] === TILE.FOREST;
+      disc(cx, cz, pine ? 1.25 : 1.1, pine ? 0.3 : 0.34);
+    } else if (n.type === 'rock' || n.type === 'clay') disc(cx, cz, 0.75, 0.3);
+    else if (n.type === 'crystal') disc(cx, cz, 0.55, 0.2);
+  }
+  rect(HOUSE.x, HOUSE.z, HOUSE.w, HOUSE.d, 0.9, 0.38);
+  for (const b of Object.values(buildings || {})) if (b && b.w && b.d) rect(b.x, b.z, b.w, b.d, 0.8, 0.34);
+  aoCache.set(world, { buildings, ao });
+  return ao;
+}
+/** Valor de oclusión en (px, pz) (vértice más cercano). */
+export const aoAt = (ao, px, pz) => {
+  const x = Math.min(N, Math.max(0, Math.round(px * RES))), z = Math.min(N, Math.max(0, Math.round(pz * RES)));
+  return ao[z * (N + 1) + x];
+};

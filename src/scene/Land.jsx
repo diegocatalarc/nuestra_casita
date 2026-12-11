@@ -7,7 +7,13 @@ import { idx } from '../game/worldGen';
 import { rbGeo } from './rb';
 import { zoneAvailable, zoneOwned } from '../game/actions';
 
-/** Surcos: caballones de tierra suelta (montoncitos alargados y escalonados), para que el huerto parezca labrado. */
+/** Terrón de caballón: media esfera facetada (7×3 segmentos, 21 triángulos). Se escala por instancia (largo, alto, ancho). */
+const ridgeGeo = new THREE.SphereGeometry(1, 7, 3, 0, Math.PI * 2, 0, Math.PI / 2);
+
+/**
+ * Surcos: 3 caballones por casilla, cada uno hecho de 2 terrones alargados que se solapan con algo de variación de
+ * altura, giro y tono: se lee como tierra removida (no como tablones). Sombreado facetado y mate.
+ */
 function Furrows({ tiles }) {
   const ref = useRef();
   useEffect(() => {
@@ -17,19 +23,24 @@ function Furrows({ tiles }) {
     const H = (x, z, k) => (((x * 73856093) ^ (z * 19349663) ^ (k * 83492791)) >>> 0) % 1000 / 1000;
     for (const [x, z] of tiles) {
       for (let r = 0; r < 3; r++) {
-        {
-          const h = H(x, z, r + 1);
-          d.position.set(x + 0.5, 0.03, z + 0.17 + r * 0.33);
-          d.scale.set(0.56, 0.05 + h * 0.008, 0.1); // caballón continuo: enlaza con el de la casilla vecina d.rotation.y = 0; d.updateMatrix();
-          m.setMatrixAt(i, d.matrix); m.setColorAt(i, c.set(r === 1 ? '#6f4a32' : '#7c5439').offsetHSL(0, 0, (h - 0.45) * 0.02)); i++;
+        for (let s = 0; s < 2; s++) {
+          const h = H(x, z, r * 2 + s + 1), h2 = H(z, x, r * 2 + s + 7);
+          // el central queda más bajo: las plantas nacen en el centro de la casilla (y≈0.08)
+          const hh = (r === 1 ? 0.055 : 0.085) * (0.85 + h * 0.3);
+          d.position.set(x + 0.25 + s * 0.5 + (h2 - 0.5) * 0.06, 0.03, z + 0.17 + r * 0.33 + (h - 0.5) * 0.025);
+          d.rotation.set(0, (h2 - 0.5) * 0.12, 0);
+          d.scale.set(0.34 + h * 0.06, hh, 0.13 + h2 * 0.02); // 0,34 de semilargo: solapa con el terrón vecino
+          d.updateMatrix();
+          m.setMatrixAt(i, d.matrix);
+          m.setColorAt(i, c.set(r === 1 ? '#6c4632' : '#7a5139').offsetHSL((h - 0.5) * 0.015, -0.03, (h2 - 0.5) * 0.06)); i++;
         }
       }
     }
     m.count = i; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
   }, [tiles]);
   return (
-    <instancedMesh ref={ref} args={[null, null, 6 * 1200]} frustumCulled={false} castShadow receiveShadow>
-      <sphereGeometry args={[1, 10, 5]} /><meshStandardMaterial roughness={1} />
+    <instancedMesh ref={ref} args={[ridgeGeo, null, 6 * 1200]} frustumCulled={false} castShadow receiveShadow>
+      <meshStandardMaterial roughness={1} flatShading />
     </instancedMesh>
   );
 }
@@ -47,7 +58,7 @@ export function TilledSoil() {
     const d = new THREE.Object3D(), c = new THREE.Color();
     list.forEach((o, i) => {
       d.position.set(o.x + 0.5, 0.025, o.z + 0.5); d.updateMatrix(); m.setMatrixAt(i, d.matrix);
-      m.setColorAt(i, c.set('#7d533a').offsetHSL(0, 0, ((o.x * 7 + o.z * 13) % 5) * 0.006 - 0.012));
+      m.setColorAt(i, c.set('#5e3d2a').offsetHSL(0, 0, ((o.x * 7 + o.z * 13) % 5) * 0.006 - 0.012));
     });
     m.count = list.length; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
   }, [list]);
