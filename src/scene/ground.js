@@ -108,9 +108,12 @@ export function sampleGround(world, season, px, pz, out) {
  * (al generar el mundo o cambiar edificios), sin coste por fotograma, y vale para todas las calidades (iPad incluido).
  */
 const aoCache = new WeakMap();
+/** Firma de las plantas de los edificios: solo cambia si se construye o se mueve algo (no con cualquier escritura del documento). */
+export const footprintKey = (buildings) => Object.values(buildings || {}).filter((b) => b && b.w && b.d).map((b) => `${b.x},${b.z},${b.w},${b.d}`).sort().join('|');
 export function buildAO(world, buildings) {
+  const key = footprintKey(buildings);
   const hit = aoCache.get(world);
-  if (hit && hit.buildings === buildings) return hit.ao;
+  if (hit && hit.key === key) return hit.ao;
   const S = N + 1, ao = new Float32Array(S * S);
   const add = (k, v) => { if (v > ao[k]) ao[k] = v; };
   // mancha circular suave
@@ -132,6 +135,8 @@ export function buildAO(world, buildings) {
       add(z * S + x, s * (1 - sm(0, m, Math.hypot(dx, dz))));
     }
   };
+  // Los nodos son los del mundo base: al talar un árbol o picar una roca la mancha se queda (como la sombra del tocón)
+  // hasta que vuelve a crecer; rehacerla con cada recolección obligaría a reconstruir el terreno.
   for (const n of world.nodes) {
     const cx = n.x + 0.5, cz = n.z + 0.5;
     if (n.type === 'tree') {
@@ -142,7 +147,7 @@ export function buildAO(world, buildings) {
   }
   rect(HOUSE.x, HOUSE.z, HOUSE.w, HOUSE.d, 0.9, 0.38);
   for (const b of Object.values(buildings || {})) if (b && b.w && b.d) rect(b.x, b.z, b.w, b.d, 0.8, 0.34);
-  aoCache.set(world, { buildings, ao });
+  aoCache.set(world, { key, ao });
   return ao;
 }
 /** Valor de oclusión en (px, pz) (vértice más cercano). */

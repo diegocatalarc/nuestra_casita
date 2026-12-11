@@ -5,7 +5,7 @@ import { useGame } from '../store/gameStore';
 import { MAP, TILE } from '../game/constants';
 import { idx } from '../game/worldGen';
 import { L, isWet } from '../game/lighting';
-import { N, sm, hash2, sampleGround, buildAO, aoAt } from './ground';
+import { N, sm, hash2, sampleGround, buildAO, aoAt, footprintKey } from './ground';
 import { rbGeo } from './rb';
 import { WATER_U, WATER_Y, shoreTexture, makeWaterMaterial } from './water';
 
@@ -120,9 +120,10 @@ export default function Terrain() {
   const world = useGame((s) => s.world);
   const season = useGame((s) => s.env.season);
   const buildings = useGame((s) => s.buildings);
+  const fpKey = footprintKey(buildings); // el terreno solo se rehace si cambia la planta de algún edificio
   const landMat = useRef(), waterMat = useRef(), plankRef = useRef(), railRef = useRef();
 
-  const terrain = useMemo(() => buildTerrain(world, season, buildings), [world, season, buildings]);
+  const terrain = useMemo(() => buildTerrain(world, season, buildings), [world, season, fpKey]);
   const skirt = useMemo(() => buildSkirt(terrain), [terrain]);
   const chunks = useMemo(() => chunkTerrain(terrain), [terrain]);
   useEffect(() => () => { chunks.forEach((g) => g.dispose()); terrain.dispose(); skirt.dispose(); }, [chunks, terrain, skirt]);

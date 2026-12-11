@@ -98,3 +98,26 @@ Escritorio queda por debajo del original (se quitó el TiltShift y el contorno e
 - `store.qualityTier`: `normal` (sin postproceso) · `media` (contorno ligero = mitad de lecturas de profundidad, MSAA×2, sin bloom/viñeta) · `alta` (todo, MSAA×4). `nc_fx`: `0`/`m`/`1`. Resolución máxima por escalón en `game/quality.js` (`DPR_CAP`: 1,5 / 1,25 / 1,5; antes 2 en escritorio: en Retina eran 4× los píxeles).
 - **Regulador** (`scene/QualityGovernor.jsx`): 3 s tras entrar en el juego mide 90 fotogramas; si la mediana pasa de 26 ms (< ~38 fps) baja un escalón, lo recuerda en este dispositivo (`nc_fx`) y avisa. No actúa si la persona eligió calidad a mano en la sesión, con `?debug` ni con `nc_nogov=1`.
 - **No medido en GPU real** (solo swiftshader): los umbrales (26 ms, 90 fotogramas, 3 s) son estimaciones. Para ajustar: `SLOW_MS`, `MIN_SAMPLES`, `SETTLE_MS` en `game/quality.js`.
+
+---
+
+# Fase 2 del plan gráfico: suelo y hierba (`plan-graficos/PLAN.md`)
+
+| Pieza | Fichero | Qué hace | Ajuste |
+|---|---|---|---|
+| Prado | `scene/Grass.jsx` | Matas de 5 briznas curvadas (25 triángulos) instanciadas por bloques (`chunks.jsx`): 4/casilla de hierba, 5 de prado, 2 de bosque (la mitad en táctil). Cada mata toma el color del suelo de debajo; la brizna va de raíz oscura a punta clara. Normales hacia arriba (se ilumina como el suelo) y las dos caras iguales. Olas de viento que cruzan el prado (`WIND` de `wind.js`) y la hierba se aparta al pasar el personaje. No escribe profundidad y se dibuja tras lo opaco (`renderOrder` 1): el contorno global no dibuja una línea por brizna. No hay hierba en invierno, ni en casa, edificios, decoración, tierra arada, rocas, arcilla y cristales. Sustituye los conos de `Nature.jsx` y `Life.jsx`. | `DENSITY`, `BLADES`, `HEIGHT`; amplitudes en el vertex shader. |
+| Color del suelo | `scene/ground.js` (`sampleGround`) | Compartido por terreno y hierba. Paleta del prado por estación (`GROUND_PAL`: base, manchas jugosas, secas y trébol; otoño con ocre y rojizo). Camino con centro gastado y motas; ribete de tierra en el borde de caminos y huerto. Hash entero rápido (el dibujo del ruido cambió respecto a antes, igual para las dos personas). | `GROUND_PAL`, escalas de ruido en `grassColor`. |
+| Oclusión horneada | `scene/ground.js` (`buildAO`) | Oscurece el suelo y la hierba bajo árboles, rocas, la casa y los edificios: los objetos se asientan. Se calcula al generar el mundo y solo se rehace si cambia la planta de algún edificio (`footprintKey`). La mancha de un árbol talado se queda (como la sombra del tocón). Vale en todas las calidades. | radios e intensidades en `buildAO`. |
+| Huerto | `scene/Land.jsx` (`Furrows`) | 3 caballones por casilla hechos de terrones facetados con variación de alto, giro y tono. Antes no se veían: `updateMatrix()` había quedado dentro de un comentario. | colores y escalas en `Furrows`. |
+
+Medidas (`npm run perf`, swiftshader; `perf-results/base.json` = `casita-sync` 1ef10b8, `f2.json`):
+
+| Métrica | Antes | Después | Cambio |
+|---|---|---|---|
+| Draw calls quieta p50 escritorio / iPad | 944 / 1022 | 951 / 1030 | +0,7 % / +0,8 % |
+| Draw calls moviéndose p50 escritorio / iPad | 948 / 1053 | 963 / 1058 | +1,6 % / +0,5 % |
+| Triángulos quieta p50 escritorio / iPad | 597 k / 658 k | 715 k / 727 k | +20 % / +10 % |
+| `useFrame` p95 solo JS quieta / moviéndose (escritorio) | 0,6 / 0,8 ms | 0,5 / 0,6 ms | = |
+| JS total gzip | 805 305 B | 807 831 B | +0,3 % |
+
+Pendiente de GPU real: el coste de la hierba en iPad (triángulos +10 %, relleno de píxeles de las briznas). Si pesa, bajar `DENS_K` en táctil. El terreno se reconstruye (≈100–300 ms) al construir o mover un edificio.

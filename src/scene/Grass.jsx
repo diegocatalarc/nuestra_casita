@@ -7,7 +7,7 @@ import { idx } from '../game/worldGen';
 import { me } from '../game/runtime';
 import { makeChunks, useChunkSet, ChunkLayer } from './chunks';
 import { WIND } from './wind';
-import { hash2, sampleGround, buildAO, aoAt } from './ground';
+import { hash2, sampleGround, buildAO, aoAt, footprintKey } from './ground';
 
 /**
  * Prado: matas de briznas finas y curvadas que sustituyen a los antiguos conos de 4 caras.
@@ -19,7 +19,7 @@ import { hash2, sampleGround, buildAO, aoAt } from './ground';
  *  · Viento: olas que recorren el prado (uniformes compartidos de wind.js) + la hierba se aparta al pasar el personaje.
  *  · No escribe profundidad y se dibuja después de lo opaco (renderOrder): el contorno global no dibuja una línea por
  *    brizna, y sigue tapando correctamente los pies de quien la pisa.
- * Táctil: la mitad de matas. Ajustes: DENSITY, BLADES, HEIGHT y las amplitudes del vertex shader.
+ * En invierno no hay hierba (la cubre la nieve: las briznas cortas parecían grietas). Táctil: la mitad de matas. Ajustes: DENSITY, BLADES, HEIGHT y las amplitudes del vertex shader.
  */
 const COARSE = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches;
 const DENSITY = { [TILE.GRASS]: 4, [TILE.MEADOW]: 5, [TILE.FOREST]: 2 }; // matas por casilla (escritorio)
@@ -78,7 +78,8 @@ function grassMaterial() {
     sh.vertexShader = 'uniform float uTime;\nuniform float uWind;\nuniform vec2 uPlayer;\nattribute float bh;\n' + sh.vertexShader.replace('#include <project_vertex>', `
   vec4 gw = instanceMatrix * vec4(transformed, 1.0);
   {
-    float k = bh * bh;
+    // mata oculta (escala ~0): sin desplazamiento, para que no asome nada dentro de edificios
+    float k = bh * bh * step(0.01, length(instanceMatrix[0].xyz));
     // olas de viento que cruzan el prado + temblor fino por mata
     float wave = sin(dot(gw.xz, vec2(0.31, 0.19)) - uTime * 1.6) * 0.5 + 0.5;
     float ph = instanceMatrix[3].x * 1.7 + instanceMatrix[3].z * 2.3;
@@ -135,6 +136,17 @@ export default function Grass() {
   }, [spots, world, season]);
   const set = useChunkSet(plan);
 
+  // Casillas sin hierba (decoración, tierra arada, rocas, arcilla y cristales) como firma: el reparto solo se rehace
+  // si cambian de verdad, no con cualquier escritura de esas colecciones.
+  const nearKey = useMemo(() => {
+    const k = [];
+    for (const o of Object.values(decor)) if (o) k.push(`${Math.floor(o.x)},${Math.floor(o.z)}`);
+    for (const o of Object.values(soil)) if (o) k.push(`${o.x},${o.z}`);
+    for (const n of world.nodes) if (n.type === 'rock' || n.type === 'clay' || n.type === 'crystal') k.push(`${n.x},${n.z}`);
+    return k.sort().join(';');
+  }, [decor, soil, world]);
+  const fpKey = footprintKey(buildings);
+
   useLayoutEffect(() => {
     const ao = buildAO(world, buildings);
     const blocked = (x, z) => {
@@ -142,14 +154,12 @@ export default function Grass() {
       for (const b of Object.values(buildings)) if (b && b.w && x > b.x - 0.1 && x < b.x + b.w + 0.1 && z > b.z - 0.1 && z < b.z + b.d + 0.1) return true;
       return false;
     };
-    const near = new Set(); // casillas con decoración o tierra arada
-    for (const o of Object.values(decor)) if (o) near.add(`${Math.floor(o.x)},${Math.floor(o.z)}`);
-    for (const o of Object.values(soil)) if (o) near.add(`${o.x},${o.z}`);
+    const near = new Set(nearKey ? nearKey.split(';') : []);
     const winter = season === 3;
     const S = set.current;
     spots.forEach(([x, z, r], i) => {
-      const hide = blocked(x, z) || near.has(`${Math.floor(x)},${Math.floor(z)}`);
-      const h = (HEIGHT[0] + (HEIGHT[1] - HEIGHT[0]) * r) * (winter ? 0.45 : 1);
+      const hide = winter || blocked(x, z) || near.has(`${Math.floor(x)},${Math.floor(z)}`);
+      const h = HEIGHT[0] + (HEIGHT[1] - HEIGHT[0]) * r;
       q.setFromAxisAngle(up, r * 40);
       m4.compose(v3.set(x, ground.ys[i] - 0.01, z), q, hide ? s3.set(0.0001, 0.0001, 0.0001) : s3.set(1, h, 1));
       S.setMatrixAt(i, m4);
@@ -157,7 +167,7 @@ export default function Grass() {
       S.setColorAt(i, col);
     });
     S.instanceMatrix.needsUpdate = true; S.instanceColor.needsUpdate = true; S.refresh();
-  }, [spots, set, ground, world, season, buildings, decor, soil]);
+  }, [spots, set, ground, world, season, fpKey, nearKey]);
 
   useFrame(() => { GRASS_U.uPlayer.value.set(me.x, me.z); });
 
