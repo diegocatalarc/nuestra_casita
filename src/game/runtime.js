@@ -12,7 +12,7 @@ export const me = {
 };
 
 /** Cámara: guiñada actual (la usa el movimiento relativo a la cámara) */
-export const cam = { yaw: Math.PI / 4, zoom: 46 };
+export const cam = { yaw: Math.PI / 4, zoom: 50 };
 
 /** Jugadores remotos: uid → {x,z,rot,anim,tx,tz,trot,name,online,t,inside} */
 export const others = {};

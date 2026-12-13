@@ -159,3 +159,8 @@ Medidas (`perf-results/base.json` = `casita-sync` original, `f1.json` = fases 2 
 - `scene/Grade.jsx`: capa HTML sobre el lienzo con `mix-blend-mode: soft-light` y un color según hora y clima (`gradeColor`): cálido al amanecer y atardecer, azul de noche y gris frío con lluvia o tormenta. Se actualiza cada 400 ms sin rerender de React.
 - Sin postproceso, así que la ven todos los escalones, también iPad «Normal». Viñeta HTML solo si no es «Alta» (que ya tiene la suya en `Effects.jsx`).
 - Pendiente: medir en iPad real el coste de la mezcla a pantalla completa, y probar si «Media» aguanta 60 fps para ponerla por defecto. SSAO y rayos de sol en «Alta» quedan descartados de momento por presupuesto.
+
+## Fase 6: personajes y cámara
+- Ya existían: parpadeo, estirar y encoger al andar o saltar (`Avatar.jsx`) y hierba que se aparta al pasar (fase 2).
+- `CameraRig.jsx`: la cámara se adelanta hasta ~1,2 casillas hacia donde camina el personaje (velocidad suavizada) y se acerca un 7 % durante las acciones (`ACT_ZOOM`: cosechar, regar, cavar, construir, amor, abrazo, pescar, comer). El acercamiento multiplica `c.zoom` sin tocar el zoom elegido.
+- Zoom por defecto 46 → 50 (`cameraControl.js`, `runtime.js`, `GameCanvas.jsx`).

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { me, cam } from '../game/runtime';
+import { me, cam, currentAnim } from '../game/runtime';
 import { keys } from '../game/input';
 import { clamp } from '../game/rng';
 import { camTarget, gesture, MAX_OFF, PAN_MAX, clampZoom } from '../game/cameraControl';
@@ -13,6 +13,9 @@ const DIST = 70;
 const focus = new THREE.Vector3(me.x, 0, me.z);
 /** Punto del suelo al que mira la cámara (lo usa la luz para centrar el mapa de sombras en lo que se ve). */
 export const camFocus = focus;
+// Sensación de cámara: se adelanta un poco hacia donde camina el personaje y se acerca levemente en las acciones
+const ACT_ZOOM = new Set(['harvest', 'water', 'dig', 'build', 'love', 'emo_hug', 'emo_heart', 'reel', 'eat']);
+const lead = { x: 0, z: 0, px: me.x, pz: me.z, punch: 1 };
 
 export default function CameraRig() {
   const { gl } = useThree();
@@ -78,15 +81,24 @@ export default function CameraRig() {
     cam.yaw += (BASE_YAW + t.off - cam.yaw) * k;
     cam.zoom += (t.zoom - cam.zoom) * k;
     if (me.moving && (camTarget.px || camTarget.pz)) { const d = Math.min(1, dt * 1.2); camTarget.px -= camTarget.px * d; camTarget.pz -= camTarget.pz * d; } // al caminar, la cámara vuelve al personaje
-    focus.x += (me.x + camTarget.px - focus.x) * Math.min(1, dt * 4);
-    focus.z += (me.z + camTarget.pz - focus.z) * Math.min(1, dt * 4);
+    if (dt > 0) {
+      // velocidad suavizada → adelanto de hasta ~1,2 casillas; se pierde al parar (o tras un salto de posición)
+      let vx = (me.x - lead.px) / dt, vz = (me.z - lead.pz) / dt;
+      if (!me.moving || vx * vx + vz * vz > 400) { vx = 0; vz = 0; }
+      const kl = Math.min(1, dt * 2.5);
+      lead.x += (clamp(vx * 0.3, -1.2, 1.2) - lead.x) * kl; lead.z += (clamp(vz * 0.3, -1.2, 1.2) - lead.z) * kl;
+    }
+    lead.px = me.x; lead.pz = me.z;
+    lead.punch += ((ACT_ZOOM.has(currentAnim()) ? 1.07 : 1) - lead.punch) * Math.min(1, dt * 3);
+    focus.x += (me.x + lead.x + camTarget.px - focus.x) * Math.min(1, dt * 4);
+    focus.z += (me.z + lead.z + camTarget.pz - focus.z) * Math.min(1, dt * 4);
     const c = state.camera;
     c.position.set(
       focus.x + Math.sin(cam.yaw) * Math.cos(PITCH) * DIST,
       Math.sin(PITCH) * DIST,
       focus.z + Math.cos(cam.yaw) * Math.cos(PITCH) * DIST,
     );
-    c.zoom = cam.zoom;
+    c.zoom = cam.zoom * lead.punch;
     c.lookAt(focus.x, 0, focus.z);
     c.updateProjectionMatrix();
   });

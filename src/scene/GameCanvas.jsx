@@ -80,7 +80,7 @@ export default memo(function GameCanvas() {
       shadows={{ type: THREE.PCFSoftShadowMap }}
       orthographic
       dpr={[1, DPR_CAP[tier] || 1.5]} /* tope por escalón: se reaplica en cada reconfiguración del lienzo (redimensionar, cambiar de monitor) */
-      camera={{ zoom: 46, position: [40, 40, 40], near: 0.1, far: 1000 }}
+      camera={{ zoom: 50, position: [40, 40, 40], near: 0.1, far: 1000 }}
       gl={{ antialias: true, powerPreference: 'high-performance' }}
       onCreated={(state) => { try { state.gl.debug.onShaderError = () => { setQualityTier('normal'); /* solo en memoria: puede ser transitorio */ }; } catch { /* sin depuración de shaders */ } if (location.search.includes('debug')) { window.__cam = state.camera; window.__gl = state.gl; window.__r3f = state; } }}
     >
