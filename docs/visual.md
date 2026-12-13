@@ -148,3 +148,9 @@ Medidas (`perf-results/base.json` = `casita-sync` original, `f1.json` = fases 2 
 - Táctil (`WATER_SIMPLE`): una sola capa de cintas, sin ondas de normal ni segundo frente de espuma.
 - Coste: mismo número de llamadas; unas 4 lecturas de ruido por píxel de agua.
 - Si cambia `riverX` en `worldGen.js`, actualizar `riverX` del GLSL (`RIVER.x0` y coeficientes).
+
+## Fase 3: árboles, flores y bosque
+- Árboles de hoja ancha (`Nature.jsx`): tres tipos deterministas por nodo (`BROAD_TYPES`: roble ancho, álamo alto, frutal bajo), copa de 3 grupos (capas `round`, `round2`, `round3`), las copas altas algo más claras y brillo propio por árbol.
+- Matorral en la linde: casillas de bosque que tocan hierba o pradera llevan 1–2 arbustos desplazados hacia fuera (`groups.bush`, semilla `bush{x},{z}`). Van sobre casillas de bosque, así que no chocan con edificios.
+- Flores (de nodo y silvestres): cabeza de 5 pétalos inclinados y centro amarillo (`makeFlowerGeo`, colores de vértice × tinte de instancia) en vez de icosaedros.
+- Pendiente opcional: objetos nuevos con Sculta.
