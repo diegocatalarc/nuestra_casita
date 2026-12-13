@@ -164,3 +164,8 @@ Medidas (`perf-results/base.json` = `casita-sync` original, `f1.json` = fases 2 
 - Ya existían: parpadeo, estirar y encoger al andar o saltar (`Avatar.jsx`) y hierba que se aparta al pasar (fase 2).
 - `CameraRig.jsx`: la cámara se adelanta hasta ~1,2 casillas hacia donde camina el personaje (velocidad suavizada) y se acerca un 7 % durante las acciones (`ACT_ZOOM`: cosechar, regar, cavar, construir, amor, abrazo, pescar, comer). El acercamiento multiplica `c.zoom` sin tocar el zoom elegido.
 - Zoom por defecto 46 → 50 (`cameraControl.js`, `runtime.js`, `GameCanvas.jsx`).
+
+## Personajes con Sculta
+- El sombrero de paja (`hats[1]`) ahora se modela con Sculta (`sculta-3d`, GPL-3.0, solo herramienta: no va en el bundle): perfil de revolución con ala curvada hacia arriba, copa con la parte de arriba hundida y cinta aparte.
+- Fuentes en `tools/sculta/*.sculta`. Para regenerar: `npx sculta eval --out paja.obj paja.sculta` (ídem `cinta`) y `node tools/sculta/obj2js.cjs STRAW_HAT=paja.obj STRAW_BAND=cinta.obj > src/game/sculptModels.js`. El conversor pasa de Z arriba a Y arriba y triangula; las normales se calculan al cargar (`Avatar.jsx`, `sculptGeo`).
+- ~20 KB de código y 560 triángulos más solo si se lleva el sombrero. Captura de prueba: `npm run shots -- --label x --only sombrero-h12`.

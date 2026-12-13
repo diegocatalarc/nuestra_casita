@@ -4,8 +4,18 @@ import { Html } from '@react-three/drei';
 import { AVATAR_OPTS, normAvatar } from '../game/constants';
 import * as THREE from 'three';
 import { P, geo, basicMat } from './toon';
+import { STRAW_HAT, STRAW_BAND } from '../game/sculptModels';
 
 const SPH = (r, w = 22, h = 16) => geo('Sphere', r, w, h);
+// Modelos hechos con Sculta (tools/sculta): geometría compartida, normales suaves calculadas aquí
+const sculptGeo = (m) => {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(m.p, 3));
+  g.setIndex(m.i); g.computeVertexNormals(); g.computeBoundingSphere();
+  return g;
+};
+let HAT_GEO = null;
+const hatGeo = () => HAT_GEO || (HAT_GEO = { hat: sculptGeo(STRAW_HAT), band: sculptGeo(STRAW_BAND) });
 const EYE = '#2a1f24';
 
 function Hair({ style, color }) {
@@ -72,10 +82,9 @@ function Hair({ style, color }) {
 function HatWear({ kind, hairC }) {
   switch (kind) {
     case 1: return (
-      <group position={[0, 0.26, 0]}>
-        <P g={geo('Cylinder', 0.56, 0.56, 0.035, 24)} color="#e8c987" />
-        <P g={geo('Cylinder', 0.27, 0.31, 0.2, 18)} color="#e8c987" p={[0, 0.1, 0]} />
-        <P g={geo('Cylinder', 0.315, 0.315, 0.05, 18)} color="#d9695f" p={[0, 0.04, 0]} out={0} />
+      <group position={[0, 0.25, 0]} rotation={[-0.08, 0, 0.05]}>
+        <P g={hatGeo().hat} color="#e8c987" />
+        <P g={hatGeo().band} color="#d9695f" out={0} />
       </group>
     );
     case 2: return (

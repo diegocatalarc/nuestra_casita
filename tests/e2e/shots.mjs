@@ -29,6 +29,7 @@ const DESKTOP = [
   ['h12-lluvia', 12, 0, 'rain'], ['h12-nieve', 12, 3, 'snow'], ['h18-tormenta', 18, 1, 'storm'],
   // cámara arrastrada hasta el borde del mapa y alejada: se ve el cielo/horizonte que rodea el diorama (y el agua)
   ['borde-h06', 6, 0, 'clear', EDGE], ['borde-h12', 12, 1, 'clear', EDGE], ['borde-h18', 18, 2, 'clear', EDGE], ['borde-h22', 22, 0, 'clear', EDGE], ['borde-lluvia', 12, 0, 'rain', EDGE],
+  ['sombrero-h12', 12, 0, 'clear', { zoom: 170, hat: 1 }], // primer plano del personaje con el sombrero de paja (Sculta)
   ['agua-h12', 12, 1, 'clear', { px: 8, pz: 16, zoom: 62 }], ['agua-h18', 18, 1, 'clear', { px: 8, pz: 16, zoom: 62 }],
 ];
 const QUICK = [['h12-primavera', 12, 0, 'clear'], ['h18-verano', 18, 1, 'clear'], ['h22-primavera', 22, 0, 'clear'], ['h12-otono', 12, 2, 'clear']];
@@ -81,6 +82,10 @@ async function run(browser, url, key) {
       const m = await import('/src/game/time.js');
       m.DEBUG.hour = h; m.DEBUG.season = s; m.DEBUG.weather = w;
     }, [hour, season, weather]);
+    if (cam?.hat != null) await page.evaluate((hat) => {
+      const { useGame } = window.__nc; const s = useGame.getState(); const uid = s.user.uid; const pl = s.couple?.players?.[uid] || {};
+      useGame.setState({ couple: { ...s.couple, players: { ...s.couple.players, [uid]: { ...pl, avatar: { ...(pl.avatar || {}), hat } } } } });
+    }, cam.hat);
     await page.evaluate((c) => { const t = window.__camTarget; t.px = c?.px ?? 0; t.pz = c?.pz ?? 0; t.zoom = c?.zoom ?? 46; t.off = 0; }, cam);
     await page.waitForFunction((s) => window.__nc.useGame.getState().env?.season === s, season, { timeout: 30000 }).catch(() => {});
     await page.waitForTimeout(key.startsWith('ipad') ? 9000 : 7000); // transiciones de luz, terreno nuevo, precalentamiento, lluvia/nieve
