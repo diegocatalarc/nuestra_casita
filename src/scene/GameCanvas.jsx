@@ -6,6 +6,7 @@ import { useGame, setQualityTier } from '../store/gameStore';
 import { rebuildCollision } from '../game/movement';
 import { serverNow } from '../game/time';
 import Lighting from './Lighting';
+import Grade from './Grade';
 import { Backdrop, CloudShadows } from './Sky';
 import BootProbe from './BootProbe';
 import QualityGovernor from './QualityGovernor';
@@ -74,6 +75,7 @@ export default memo(function GameCanvas() {
   const fx = useGame((s) => s.quality);
   const tier = useGame((s) => s.qualityTier);
   return (
+    <>
     <Canvas
       shadows={{ type: THREE.PCFSoftShadowMap }}
       orthographic
@@ -125,5 +127,7 @@ export default memo(function GameCanvas() {
       <CameraRig />
       {fx && <Suspense fallback={null}><Effects /></Suspense>}
     </Canvas>
+    <Grade vignette={tier !== 'alta'} />
+    </>
   );
 });

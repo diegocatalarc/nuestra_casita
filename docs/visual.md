@@ -154,3 +154,8 @@ Medidas (`perf-results/base.json` = `casita-sync` original, `f1.json` = fases 2 
 - Matorral en la linde: casillas de bosque que tocan hierba o pradera llevan 1–2 arbustos desplazados hacia fuera (`groups.bush`, semilla `bush{x},{z}`). Van sobre casillas de bosque, así que no chocan con edificios.
 - Flores (de nodo y silvestres): cabeza de 5 pétalos inclinados y centro amarillo (`makeFlowerGeo`, colores de vértice × tinte de instancia) en vez de icosaedros.
 - Pendiente opcional: objetos nuevos con Sculta.
+
+## Fase 5: luz y ambiente (gradación de color)
+- `scene/Grade.jsx`: capa HTML sobre el lienzo con `mix-blend-mode: soft-light` y un color según hora y clima (`gradeColor`): cálido al amanecer y atardecer, azul de noche y gris frío con lluvia o tormenta. Se actualiza cada 400 ms sin rerender de React.
+- Sin postproceso, así que la ven todos los escalones, también iPad «Normal». Viñeta HTML solo si no es «Alta» (que ya tiene la suya en `Effects.jsx`).
+- Pendiente: medir en iPad real el coste de la mezcla a pantalla completa, y probar si «Media» aguanta 60 fps para ponerla por defecto. SSAO y rayos de sol en «Alta» quedan descartados de momento por presupuesto.
