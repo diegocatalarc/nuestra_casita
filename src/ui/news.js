@@ -190,6 +190,16 @@ export const NEWS = [
       { emoji: '🎯', text: t("En pantallas pequeñas (iPad en vertical) la guía de la misión ya no tapa la vista: ahora es más compacta y va en la esquina.") },
     ],
   },
+  {
+    v: 27, title: t("El valle, más bonito"),
+    items: [
+      { emoji: '🌿', text: t("Hierba de verdad que se mueve con el viento y se aparta al pasar, suelo con más matices y sombras de nubes.") },
+      { emoji: '🌳', text: t("Árboles de varios tipos, matorral en el borde del bosque y flores con pétalos.") },
+      { emoji: '🏞️', text: t("Río nuevo: más profundo, con corriente y reflejos del cielo.") },
+      { emoji: '🌅', text: t("Luz que cambia con la hora y el tiempo: dorada al atardecer, azul de noche, gris con lluvia (también en iPad).") },
+      { emoji: '👒', text: t("Cámara que acompaña al caminar y se acerca en los momentos especiales, y un sombrero de paja nuevo en el Vestidor.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 

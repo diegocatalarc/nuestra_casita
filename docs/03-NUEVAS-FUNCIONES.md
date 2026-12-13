@@ -176,3 +176,6 @@ En 🛋️ *Decorar* (sin elegir objeto nuevo): **toca un objeto para selecciona
 ## Mover edificios y guía compacta (v26)
 - **Cambiar un edificio de sitio:** 🔨 Construir → «Cambiar un edificio de sitio» → elegir el edificio → tocar el lugar nuevo (verde = válido). Gratis; la casa y los edificios fijos no se mueven. Acción `moveBuilding` (`game/actions/base.js`); `validateBuilding(..., ignoreId)` ignora el propio edificio. Test: `tests/buildings-move.test.js`, e2e `npm run buildmove`.
 - **Guía de misión en pantallas estrechas (≤900 px):** compacta, a la izquierda bajo el estado de la pareja, 2 líneas, para no tapar recursos ni vitales.
+
+## Mejora gráfica: «El valle, más bonito» (Novedades v27)
+Hierba animada que se aparta al pasar, suelo con matices y sombras de nubes; árboles de tres tipos, matorral en la linde y flores con pétalos; río con corriente y reflejos; gradación de luz por hora y clima (también en iPad «Normal»); cámara que se adelanta al caminar y se acerca en las acciones; sombrero de paja modelado con Sculta. Detalle técnico en `docs/visual.md`.
