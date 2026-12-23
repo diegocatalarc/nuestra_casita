@@ -190,3 +190,12 @@ Al dormir (a los 2 s en la cama) o, si no se duerme, al llegar la medianoche del
 - **Postes de viaje 🪧**: uno por zona vuestra (Casita, Pradera del Este, Valle del Sur, Colinas del Sureste). Se activan una vez para los dos (🪨 8, 🪵 6, 💎 1, +3 💗) y desde uno activo se viaja a otro con un fundido; la montura viaja contigo.
 - Datos: campos nuevos en el documento de la pareja `mounts.<tipo> = {x,z,rot,at}` y `waystones.<id> = fecha` (sin colección nueva; las reglas actuales lo permiten). Presencia: `mount` y `mountRole` (1 lleva, 2 detrás).
 - Código: `game/actions/mounts.js`, `game/travel.js` (sitio de cada poste: casilla de tierra más cercana al ancla, solo depende del terreno), `scene/Mount.jsx`, `ui/TravelModal.jsx`; poses `ride`/`rideStop` en `Avatar.jsx`. Tests: `tests/travel.test.js` y `npm run mounts` (e2e). Pendiente de probar: dos jugadores a la vez en la misma montura.
+
+## Economía dinámica (Novedades v30)
+Todo en `game/market.js` (puro y determinista por semilla + día UTC) y `game/actions/economy.js`.
+- **Precios:** base × tendencia (ola semanal suave por producto, 0,78–1,34, más ruido diario) × 1,5 si es el producto del día × saturación (cada unidad vendida hoy de ese producto baja un 3,5 %, hasta el 55 %). Ventas del día en `market.<día>.<id>`. Flechas ▲▼ frente a ayer en el Mercado.
+- **Gastos:** 3 🪙/edificio, 2/animal, 4 burro, 8 caballo al día (`upkeepTick` en el tick de App). Cobra solo `members[0]` para no cobrar dos veces; máximo 3 días acumulados; nunca deja por debajo de 50 🪙. Campos `upkeepDay`, `upkeepLog.<día>`. El primer día solo apunta la fecha.
+- **Pedidos:** nivel 0–4 según semanas desde `startedAt` (estable dentro del día): ×(1+0,25·nivel) cantidad, ×(1+0,3·nivel) paga, +nivel 💗. Racha de días con los 4 pedidos (`orderStreak`): el bonus del día sube un 25 % por día de racha (máx. ×3).
+- **Inversiones** (pestaña 📈 del Mercado): puesto propio (600 🪙, rinde 45 × ánimo del día 0,5–1,8, guarda hasta 5 días; `stall`) y cooperativa semanal (50–500 🪙; al lunes siguiente ×1,05–1,55, o ×0,75–0,95 una de cada cuatro semanas; `invest`, `lastInvest`).
+- Herramientas: 4 niveles (150/400/900/1800; sartén 200/500/1100/2200).
+- Tests: `tests/market.test.js`, `npm run economy` (e2e). Balance sin telemetría: revisar con la partida real.

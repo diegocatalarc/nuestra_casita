@@ -213,6 +213,15 @@ export const NEWS = [
       { emoji: '🪧', text: t("Postes de viaje 🪧 en cada zona: activadlos con piedra, madera y un cristal y viajad entre ellos al instante.") },
     ],
   },
+  {
+    v: 30, title: t("Una economía con más vida"),
+    items: [
+      { emoji: '📊', text: t("Los precios del mercado cambian cada día (▲▼) y bajan si vendéis mucho de lo mismo: repartid las ventas.") },
+      { emoji: '🧾', text: t("Gastos diarios de la casita (edificios, animales, monturas), sin bajar nunca de 50 🪙.") },
+      { emoji: '📋', text: t("Pedidos que crecen con las semanas (más cantidad, más paga) y racha de días con los 4 pedidos: el bonus sube cada día.") },
+      { emoji: '🏪', text: t("📈 Inversiones: puesto propio que rinde según el día y cooperativa semanal con riesgo. Las herramientas tienen 2 niveles más.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 

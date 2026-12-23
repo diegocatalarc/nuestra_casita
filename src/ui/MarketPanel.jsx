@@ -2,8 +2,9 @@ import { useUnlocked } from './useUnlocked';
 import { useState } from 'react';
 import { useGame } from '../store/gameStore';
 import { ITEMS, PRICES, CROPS, AVATAR_LOCKS, AVATAR_OPTS, UPGRADES, SKILLS, lockKey, skillLevel, skillNext } from '../game/constants';
-import { dayUTC, demandItem, priceOf, tierOf } from '../game/logic';
-import { sellItem, buyUnlock, buyUpgrade } from '../game/actions';
+import { dayUTC, demandItem, tierOf, weekIdx } from '../game/logic';
+import { marketPrice, trendDir, saturation, upkeepPerDay, UPKEEP, STALL, stallYield, marketMood, INVEST } from '../game/market';
+import { sellItem, buyUnlock, buyUpgrade, buyStall, collectStall, invest, claimInvest } from '../game/actions';
 import Modal from './Modal';
 import { t } from '../i18n';
 
@@ -22,22 +23,27 @@ export default function MarketPanel() {
   const hot = demandItem(couple.seed, day);
   const sellable = Object.keys(PRICES).filter((k) => (inv[k] || 0) > 0).sort((a, b) => (a === hot ? -1 : b === hot ? 1 : 0));
   const owned = (k) => !!couple.unlocks?.[k];
+  const sold = couple.market?.[day] || {};
+  const buildings = useGame((s) => s.buildings), animals = useGame((s) => s.animals);
+  const [amount, setAmount] = useState(100);
 
   return (
     <Modal title={t("🏪 Mercado")} wide>
       <div className="vitals-line"><span>🪙 <b>{coins}</b></span><span>🔥 {t("Hoy se paga más:")} <b>{ITEMS[hot].emoji} {ITEMS[hot].label}</b></span></div>
       <div className="tabs">
-        {[['sell', t("💰 Vender")], ['shop', t("🛍️ Tienda")], ['up', t("⬆️ Mejoras")]].filter(([id]) => id === 'sell' || unlocked('market_' + id)).map(([id, l]) => <button key={id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>{l}</button>)}
+        {[['sell', t("💰 Vender")], ['shop', t("🛍️ Tienda")], ['up', t("⬆️ Mejoras")], ['inv', t("📈 Inversiones")]].filter(([id]) => id === 'sell' || id === 'inv' || unlocked('market_' + id)).map(([id, l]) => <button key={id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>{l}</button>)}
       </div>
 
       {tab === 'sell' && (<>
-        <p className="sub">{t("Vended lo que os sobre. Los edificios y la decoración siguen necesitando madera, piedra, etc., así que esos no se venden.")}</p>
+        <p className="sub">{t("Vended lo que os sobre. Los precios cambian cada día (▲ sube, ▼ baja) y cuanto más vendéis de lo mismo hoy, menos os pagan: repartid las ventas.")}</p>
         <div className="grid">
           {sellable.map((k) => (
             <div className={`item ${k === hot ? 'hot' : ''}`} key={k}>
               <div className="emoji">{ITEMS[k].emoji}</div>
               <h3>{ITEMS[k].label} <small>×{inv[k]}</small></h3>
-              <p>🪙 {priceOf(k, couple.seed, day)} {t("c/u")} {k === hot ? '🔥' : ''}</p>
+              <p>🪙 {marketPrice(k, couple.seed, day, sold[k] || 0, hot)} {t("c/u")} {k === hot ? '🔥' : ''}
+                {(() => { const d = trendDir(k, couple.seed, day); return d ? <span className={d > 0 ? 'up' : 'down'}> {d > 0 ? '▲' : '▼'}</span> : null; })()}
+                {sold[k] > 0 && <small className="hint"> · {t("saturado {0} %", [Math.round((1 - saturation(sold[k])) * 100)])}</small>}</p>
               <div className="row">
                 <button className="btn primary" onClick={() => sellItem(k, 1)}>{t("Vender 1")}</button>
                 {inv[k] > 1 && <button className="btn ghost" onClick={() => sellItem(k, inv[k])}>{t("Todo")}</button>}
@@ -109,6 +115,34 @@ export default function MarketPanel() {
           })}
         </div>
       </>)}
+      {tab === 'inv' && (() => {
+        const per = upkeepPerDay(buildings, animals, couple.mounts);
+        const y = stallYield(couple.seed, couple.stall, day), mood = marketMood(couple.seed, day);
+        const wk = weekIdx(now), iv = couple.invest, last = couple.lastInvest;
+        return (<>
+          <h3>{t("🧾 Gastos de la casita")}</h3>
+          <p className="sub">{t("Cada día se pagan {0} 🪙: {1} por edificio, {2} por animal y algo por las monturas. Nunca os dejan por debajo de {3} 🪙.", [per, UPKEEP.building, UPKEEP.animal, UPKEEP.keep])}</p>
+          <h3>{t("🏪 Puesto propio")}</h3>
+          {!couple.stall ? (<>
+            <p className="sub">{t("Un puesto en el mercado del pueblo que vende por vosotros: rinde unos {0} 🪙 al día según el ánimo del mercado (de la mitad a casi el doble). Guarda la caja hasta {1} días.", [STALL.base, STALL.maxDays])}</p>
+            <button className="btn primary" disabled={coins < STALL.cost} onClick={buyStall}>{t("Abrir puesto · {0} 🪙", [STALL.cost])}</button>
+          </>) : (<>
+            <p className="sub">{t("Ánimo del mercado hoy: {0}", [mood >= 1.3 ? t("🔥 eufórico") : mood >= 0.9 ? t("🙂 animado") : t("🌧️ flojo")])}</p>
+            <button className="btn primary" disabled={!y.days} onClick={collectStall}>{y.days ? t("Recoger caja · +{0} 🪙", [y.coins]) : t("Caja recogida hoy")}</button>
+          </>)}
+          <h3>{t("🤝 Cooperativa del valle")}</h3>
+          <p className="sub">{t("Invertid entre {0} y {1} 🪙 esta semana. El lunes que viene recuperáis más… o algo menos: una de cada cuatro semanas sale mal.", [INVEST.min, INVEST.max])}</p>
+          {last && <p className="hint">{t("Última: {0} 🪙 → {1} 🪙", [last.amount, last.back])}</p>}
+          {!iv ? (
+            <div className="row">
+              <input type="range" min={INVEST.min} max={Math.max(INVEST.min, Math.min(INVEST.max, coins))} step={10} value={Math.min(amount, Math.max(INVEST.min, Math.min(INVEST.max, coins)))} onChange={(e) => setAmount(+e.target.value)} />
+              <button className="btn primary" disabled={coins < INVEST.min} onClick={() => invest(amount)}>{t("Invertir {0} 🪙", [Math.min(amount, Math.min(INVEST.max, coins))])}</button>
+            </div>
+          ) : wk > iv.week
+            ? <button className="btn primary big" onClick={claimInvest}>{t("Ver cómo ha ido · {0} 🪙 invertidas", [iv.amount])}</button>
+            : <p className="hint">{t("⏳ {0} 🪙 trabajando en la cooperativa. Volved el lunes.", [iv.amount])}</p>}
+        </>);
+      })()}
     </Modal>
   );
 }

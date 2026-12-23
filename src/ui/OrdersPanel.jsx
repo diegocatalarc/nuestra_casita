@@ -1,7 +1,7 @@
 import { useGame } from '../store/gameStore';
 import { ITEMS, AVATAR_OPTS } from '../game/constants';
 import { dailyOrders, dayUTC, msToNextDay, canAfford, weeklyStatus, sourceHint, DAILY_BONUS } from '../game/logic';
-import { completeOrder, contributeWeekly } from '../game/actions';
+import { completeOrder, contributeWeekly, ordersTier } from '../game/actions';
 import { fmtDuration } from '../game/time';
 import Modal from './Modal';
 import { t } from '../i18n';
@@ -22,7 +22,7 @@ export default function OrdersPanel() {
   const done = couple.orders?.[day] || {};
   const season = useGame((s) => s.env.season);
   const uid = useGame((s) => s.user.uid);
-  const orders = dailyOrders(couple.seed, day, season);
+  const orders = dailyOrders(couple.seed, day, season, ordersTier(couple, now));
   const nDone = orders.filter((o) => done[o.slot]).length;
   const week = weeklyStatus(couple, now, season);
   const kitchen = useGame((s) => Object.values(s.buildings).some((b) => b.type === 'kitchen'));

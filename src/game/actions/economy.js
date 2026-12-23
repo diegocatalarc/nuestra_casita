@@ -1,6 +1,7 @@
 import { CROPS, UPGRADES, AVATAR_LOCKS, lockKey, PRICES, ITEMS } from '../constants';
 import { serverNow } from '../time';
-import { canAfford, tierOf, dayUTC, priceOf, dailyOrders, ownsCosmetic, weeklyStatus, DAILY_BONUS } from '../logic';
+import { canAfford, tierOf, dayUTC, demandItem, dailyOrders, ownsCosmetic, weeklyStatus, weekIdx, DAILY_BONUS } from '../logic';
+import { saleTotal, orderTier, nextStreak, streakBonus, upkeepPerDay, upkeepDue, STALL, stallYield, INVEST, investFactor } from '../market';
 import { me } from '../runtime';
 import { sfx } from '../audio';
 import { t } from '../../i18n';
@@ -14,8 +15,10 @@ export function sellItem(id, n = 1) {
   const have = s.couple.inventory?.[id] || 0;
   n = Math.min(n, have);
   if (n < 1 || !PRICES[id]) return;
-  const total = priceOf(id, s.couple.seed, dayUTC(serverNow())) * n;
-  commit([gain(id, -n), coinOp(total), statOp('sell', n)]);
+  const day = dayUTC(serverNow());
+  const sold = s.couple.market?.[day]?.[id] || 0;
+  const total = saleTotal(id, n, s.couple.seed, day, sold, demandItem(s.couple.seed, day));
+  commit([gain(id, -n), coinOp(total), statOp('sell', n), { op: 'inc', field: `market.${day}.${id}`, by: n }]);
   sfx('harvest');
   fx(`+${total} 🪙`, me.x, me.z);
 }
@@ -42,12 +45,15 @@ export function buyUpgrade(tool) {
   toast(t("⬆️ {0} mejorada al nivel {1}", [UPGRADES[tool].label, lv + 1]));
 }
 
-export const ordersToday = () => { const s = st(); return dailyOrders(s.couple.seed, dayUTC(serverNow()), s.env?.season); };
+/** Nivel de pedidos de la pareja (sube con las semanas jugadas). */
+export const ordersTier = (couple, now = serverNow()) => orderTier(couple?.startedAt, now);
+export const ordersToday = () => { const s = st(); return dailyOrders(s.couple.seed, dayUTC(serverNow()), s.env?.season, ordersTier(s.couple)); };
 
 export function completeOrder(slot) {
   const s = st();
   const day = dayUTC(serverNow());
-  const o = dailyOrders(s.couple.seed, day, s.env?.season).find((x) => x.slot === slot);
+  const tier = ordersTier(s.couple);
+  const o = dailyOrders(s.couple.seed, day, s.env?.season, tier).find((x) => x.slot === slot);
   if (!o || s.couple.orders?.[day]?.[slot]) return;
   if (!canAfford(s.couple.inventory, o.need)) return toast(t("Aún os faltan cosas para este pedido"));
   const ops = [...spend(o.need), coinOp(o.coins), ...heartOps(o.hearts), statOp('order', 1), { op: 'patch', data: { [`orders.${day}.${slot}`]: s.user.uid } }];
@@ -58,11 +64,13 @@ export function completeOrder(slot) {
   }
   // Bonus por completar los 4 pedidos del día (se paga una sola vez, con el último)
   const doneNow = s.couple.orders?.[day] || {};
-  const all = dailyOrders(s.couple.seed, day, s.env?.season);
+  const all = dailyOrders(s.couple.seed, day, s.env?.season, tier);
   let bonus = '';
   if (!doneNow.bonus && all.every((x) => x.slot === slot || doneNow[x.slot])) {
-    ops.push(coinOp(DAILY_BONUS.coins), ...heartOps(DAILY_BONUS.hearts), { op: 'patch', data: { [`orders.${day}.bonus`]: true } });
-    bonus = t(" ¡Bonus del día: +{0} 🪙 +{1} 💗!", [DAILY_BONUS.coins, DAILY_BONUS.hearts]);
+    const streak = nextStreak(s.couple.orderStreak, day);
+    const bc = streakBonus(DAILY_BONUS.coins, streak.n);
+    ops.push(coinOp(bc), ...heartOps(DAILY_BONUS.hearts), { op: 'patch', data: { [`orders.${day}.bonus`]: true, orderStreak: streak } });
+    bonus = t(" ¡Bonus del día: +{0} 🪙 +{1} 💗!", [bc, DAILY_BONUS.hearts]) + (streak.n > 1 ? t(" 🔥 Racha de {0} días", [streak.n]) : '');
   }
   commit(ops);
   logActivity('order', o.npc.name);
@@ -99,4 +107,65 @@ export function healCoins() {
   const c = st().couple;
   if (!c || !(c.coins < 0)) return;
   commit([{ op: 'patch', data: { coins: 0 } }]);
+}
+
+// =====================================================================
+//  GASTOS DE LA CASITA · PUESTO DEL MERCADO · COOPERATIVA (inversión semanal)
+// =====================================================================
+let upkeepSent = '';
+/** Cobra los gastos diarios (edificios, animales, monturas). Lo hace solo la primera persona de la pareja
+ *  (así no se cobra dos veces) y nunca deja por debajo de 50 🪙. Se llama desde el tick de App. */
+export function upkeepTick() {
+  const s = st();
+  if (!s.couple || !s.user || s.couple.members?.[0] !== s.user.uid) return;
+  const day = dayUTC(serverNow());
+  if (upkeepSent === day || s.couple.upkeepDay === day) return;
+  upkeepSent = day;
+  const per = upkeepPerDay(s.buildings, s.animals, s.couple.mounts);
+  const due = upkeepDue(s.couple, per, day);
+  const ops = [{ op: 'patch', data: { upkeepDay: day } }];
+  if (due.charge > 0) ops.push(coinOp(-due.charge), { op: 'inc', field: `upkeepLog.${day}`, by: due.charge });
+  commit(ops);
+  if (due.charge > 0) toast(t("🧾 Gastos de la casita ({0} {1}): −{2} 🪙", [due.days, due.days === 1 ? t("día") : t("días"), due.charge]));
+}
+
+export function buyStall() {
+  const s = st();
+  if (s.couple.stall) return;
+  if ((s.couple.coins || 0) < STALL.cost) return toast(t("Faltan monedas 🪙"));
+  commit([coinOp(-STALL.cost), { op: 'patch', data: { stall: { at: serverNow(), last: dayUTC(serverNow()) } } }]);
+  logActivity('build', t("🏪 Puesto propio en el mercado"));
+  sfx('build');
+  toast(t("🏪 ¡Tenéis puesto en el mercado! Cada día rinde según el ánimo del mercado."));
+}
+
+export function collectStall() {
+  const s = st(), day = dayUTC(serverNow());
+  const y = stallYield(s.couple.seed, s.couple.stall, day);
+  if (!y.days) return toast(t("El puesto aún no ha hecho caja hoy. Volved mañana."));
+  commit([coinOp(y.coins), { op: 'patch', data: { 'stall.last': day } }]);
+  sfx('harvest');
+  fx(`+${y.coins} 🪙`, me.x, me.z);
+  toast(t("🏪 Caja del puesto ({0} {1}): +{2} 🪙", [y.days, y.days === 1 ? t("día") : t("días"), y.coins]));
+}
+
+/** Mete monedas en la cooperativa esta semana (se recogen a partir de la semana que viene). */
+export function invest(amount) {
+  const s = st(), wk = weekIdx(serverNow());
+  if (s.couple.invest) return toast(t("Ya tenéis una inversión en marcha"));
+  amount = Math.floor(Math.min(amount, INVEST.max, s.couple.coins || 0));
+  if (amount < INVEST.min) return toast(t("Mínimo {0} 🪙", [INVEST.min]));
+  commit([coinOp(-amount), { op: 'patch', data: { invest: { week: wk, amount } } }]);
+  sfx('bell');
+  toast(t("🤝 Invertís {0} 🪙 en la cooperativa. El lunes que viene sabréis cómo ha ido.", [amount]));
+}
+
+export function claimInvest() {
+  const s = st(), inv = s.couple.invest, wk = weekIdx(serverNow());
+  if (!inv || wk <= inv.week) return;
+  const f = investFactor(s.couple.seed, inv.week), back = Math.round(inv.amount * f);
+  commit([coinOp(back), { op: 'patch', data: { invest: null, lastInvest: { week: inv.week, amount: inv.amount, back } } }]);
+  sfx(back >= inv.amount ? 'love' : 'pop');
+  toast(back >= inv.amount ? t("📈 ¡La cooperativa fue bien! Recuperáis {0} 🪙 (+{1}).", [back, back - inv.amount]) : t("📉 Mala semana en la cooperativa: recuperáis {0} 🪙 ({1}).", [back, back - inv.amount]));
+  logActivity('festival', back >= inv.amount ? t("📈 Inversión: +{0} 🪙", [back - inv.amount]) : t("📉 Inversión: {0} 🪙", [back - inv.amount]));
 }

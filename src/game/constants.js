@@ -238,11 +238,11 @@ export const SKILLS = {
 export const skillLevel = (xp = 0) => Math.min(10, 1 + Math.floor(Math.sqrt(xp / 12)));
 export const skillNext = (lv) => 12 * lv * lv; // xp necesaria para pasar de lv a lv+1
 
-/** Mejoras de herramientas (2 niveles, se compran con monedas) */
+/** Mejoras de herramientas (4 niveles, cada vez más caros; se compran con monedas) */
 export const UPGRADES = {
-  rod: { label: t("Caña"), emoji: '🎣', costs: [150, 400], desc: t("−10 % de espera, +0,4 s para tirar y más peces raros por nivel") },
-  can: { label: t("Regadera"), emoji: '💧', costs: [150, 400], desc: t("Regar acelera más el cultivo y +8 % de cosecha doble por nivel") },
-  pan: { label: t("Sartén"), emoji: '🍳', costs: [200, 500], desc: t("15 % de probabilidad de cocinar doble ración por nivel") },
+  rod: { label: t("Caña"), emoji: '🎣', costs: [150, 400, 900, 1800], desc: t("−10 % de espera, +0,4 s para tirar y más peces raros por nivel") },
+  can: { label: t("Regadera"), emoji: '💧', costs: [150, 400, 900, 1800], desc: t("Regar acelera más el cultivo y +8 % de cosecha doble por nivel") },
+  pan: { label: t("Sartén"), emoji: '🍳', costs: [200, 500, 1100, 2200], desc: t("15 % de probabilidad de cocinar doble ración por nivel") },
 };
 
 // Vecinos y visitantes del Tablón de pedidos

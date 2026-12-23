@@ -23,7 +23,8 @@
     "install-prompt": "node tests/e2e/install.mjs",
     "startover": "node tests/e2e/startover.mjs",
     "daysum": "node tests/e2e/daysum.mjs",
-    "mounts": "node tests/e2e/mounts.mjs"
+    "mounts": "node tests/e2e/mounts.mjs",
+    "economy": "node tests/e2e/economy.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^9.114.0",

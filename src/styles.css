@@ -429,3 +429,4 @@ input, textarea, .chatdock, .modal-body, .menu-list { -webkit-user-select: text;
 /* Viaje rápido: fundido */
 .travel-fade { position: absolute; inset: 0; background: #fff6ea; opacity: 0; pointer-events: none; transition: opacity .45s ease; z-index: 30; }
 .travel-fade.on { opacity: 1; }
+.item .up { color: #3f9a4a; font-weight: 800; } .item .down { color: #c6504a; font-weight: 800; }

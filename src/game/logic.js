@@ -323,15 +323,16 @@ const inSeason = (list, season) => (season == null ? list : list.filter((k) => C
 const SEASON_CROPS = [...ORDER_CROPS, 'mushroom'];
 
 /** 4 pedidos del día. `season` (0..3) es opcional: con ella los cultivos pedidos son de temporada. */
-export function dailyOrders(seed, day, season) {
+export function dailyOrders(seed, day, season, tier = 0) {
   const r = mulberry32(hashStr('orders' + seed + day));
+  const qm = 1 + 0.25 * tier, pm = 1 + 0.3 * tier; // nivel de pedidos (market.js · orderTier): más cantidad y mejor paga
   const cropPool = season == null ? ORDER_CROPS : inSeason(SEASON_CROPS, season);
   const visitorCrops = season == null ? ['rose', 'pumpkin', 'strawberry'] : inSeason(['rose', 'pumpkin', 'strawberry'], season);
   const pick = (a) => a[Math.floor(r() * a.length)];
-  const qty = (lo, hi) => lo + Math.floor(r() * (hi - lo + 1));
+  const qty = (lo, hi) => Math.round((lo + Math.floor(r() * (hi - lo + 1))) * qm);
   const take = (list, n, lo, hi) => { const pool = [...list], out = {}; for (let i = 0; i < n; i++) out[pool.splice(Math.floor(r() * pool.length), 1)[0]] = qty(lo, hi); return out; };
   const value = (need) => Object.entries(need).reduce((a, [k, n]) => a + (PRICES[k] || 5) * n, 0);
-  const reward = (need, mult, hearts) => ({ coins: Math.round((value(need) * mult) / 5) * 5, hearts });
+  const reward = (need, mult, hearts) => ({ coins: Math.round((value(need) * mult * pm) / 5) * 5, hearts: hearts + tier });
   const orders = [];
   let need = take(cropPool, 2, 2, 5);
   orders.push({ slot: 0, npc: NEIGHBORS[0], line: Math.floor(r() * 3), need, ...reward(need, 1.5, 3) });
