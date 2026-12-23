@@ -6,7 +6,8 @@ import { WORK_ITEMS, WORK_RECIPES } from './story/works';
 // Todas las "reglas" del juego en datos. Cambiar el balance = editar este archivo.
 
 export const MAP_BASE = 50; // el terreno inicial
-export const MAP = 80; // con las ampliaciones
+export const MAP = 120; // con las ampliaciones (hasta dic. 2026 era 80: ver MAP_V1)
+export const MAP_V1 = 80; // borde del mapa de las primeras ampliaciones: su generación lo usa y NO puede cambiar
 export const TILE = { GRASS: 0, MEADOW: 1, FOREST: 2, WATER: 3, SAND: 4, SOIL: 5, PATH: 6, BRIDGE: 7, VOID: 8 };
 
 /** Ampliaciones de terreno (se compran con monedas). Los rectángulos son [x0,z0,x1,z1) en casillas. */
@@ -17,6 +18,15 @@ export const ZONES = {
     desc: t("50×30 casillas donde el río se abre en una bahía con islas, y mucho sitio para construir.") },
   southeast: { id: 'southeast', emoji: '⛰️', label: t("Colinas del Sureste"), rect: [50, 50, 80, 80], gate: null, needs: null, coins: 900, items: { crystal: 8 },
     desc: t("30×30 casillas de colinas con cristales, rocas, setas y la entrada de la mina.") },
+  // Ampliaciones v2 (mapa 120×120). Usan `door` (no `gate`: `gate` lo lee la generación base y la alteraría).
+  coast: { id: 'coast', v2: true, emoji: '🏖️', label: t("Costa de las Gaviotas"), rect: [80, 0, 120, 50], door: [76, 22, 82, 26], needs: ['east'], coins: 1200, items: { wood: 20 },
+    desc: t("40×50 casillas de dunas y playa frente al mar, con conchas, arcilla y un muelle viejo.") },
+  deepwood: { id: 'deepwood', v2: true, emoji: '🍄', label: t("Bosque Hondo"), rect: [80, 50, 120, 80], door: [76, 40, 82, 44], needs: ['coast', 'southeast'], coins: 1500, items: { stone: 15 },
+    desc: t("40×30 casillas de bosque cerrado con claros, setas, cristales y mucha madera.") },
+  lake: { id: 'lake', v2: true, emoji: '🦢', label: t("Lago de los Sauces"), rect: [0, 80, 50, 120], door: [23, 76, 29, 82], needs: ['south'], coins: 1200, items: { clay: 10 },
+    desc: t("50×40 casillas alrededor de un gran lago donde muere el río, con orillas para pescar.") },
+  peak: { id: 'peak', v2: true, emoji: '🏔️', label: t("Pico Nevado"), rect: [50, 80, 120, 120], door: [60, 76, 66, 82], needs: ['lake', 'deepwood'], coins: 2000, items: { crystal: 10 },
+    desc: t("70×40 casillas de montaña nevada todo el año, con rocas, cristales y un mirador.") },
 };
 
 export const SEASONS = [
@@ -101,6 +111,10 @@ export const WAYSTONES = [
   { id: 'east', zone: 'east', anchor: [62, 26], label: t("Pradera del Este") },
   { id: 'south', zone: 'south', anchor: [27, 60], label: t("Valle del Sur") },
   { id: 'southeast', zone: 'southeast', anchor: [64, 64], label: t("Colinas del Sureste") },
+  { id: 'coast', zone: 'coast', anchor: [96, 24], label: t("Costa de las Gaviotas") },
+  { id: 'deepwood', zone: 'deepwood', anchor: [98, 64], label: t("Bosque Hondo") },
+  { id: 'lake', zone: 'lake', anchor: [27, 86], label: t("Lago de los Sauces") },
+  { id: 'peak', zone: 'peak', anchor: [86, 98], label: t("Pico Nevado") },
 ];
 export const WAYSTONE_COST = { stone: 8, wood: 6, crystal: 1 };
 

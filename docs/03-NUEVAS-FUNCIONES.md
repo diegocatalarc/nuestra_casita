@@ -206,3 +206,10 @@ Todo en `game/market.js` (puro y determinista por semilla + día UTC) y `game/ac
 - Se abre al llegar al capítulo (`workOpen`); las piezas de capítulos futuros no se pueden fabricar.
 - Datos: `couple.works.<id> = {done, at, by, makers}`; ítems nuevos `wp_*` en el inventario (no se venden). `ALL_RECIPES` incluye `WORK_RECIPES` (test de `craft-simple` actualizado).
 - Decisión: el crafteo avanzado se simplificó porque no se usaba (ver `docs/decisiones.md`); las obras añaden profundidad (cadenas cortas y objetivo de historia) sin estaciones ni niveles. Tests: `tests/works.test.js`, `npm run works` (e2e).
+
+## Un valle mucho más grande (Novedades v32)
+- `MAP` pasa de 80 a **120** (14 400 casillas). 4 ampliaciones nuevas en 🗺️ Terreno, que se compran en cadena: **Costa de las Gaviotas** (este del pueblo, 1200 🪙 + 20 madera; dunas, playa y mar), **Bosque Hondo** (1500 🪙 + 15 piedra; bosque cerrado con claros, estanque y más cristales), **Lago de los Sauces** (sur, 1200 🪙 + 10 arcilla; el río baja hasta un gran lago) y **Pico Nevado** (2000 🪙 + 10 cristales; nieve todo el año, rocas y cristales).
+- Cada una tiene puerta abierta en el antiguo borde de árboles, camino, poste de viaje (`WAYSTONES`) y un descubrimiento (muelle, corro de setas, sauce de los enamorados, cima).
+- Generación en `expandZoneV2` (semilla `zone2`+zona). **El terreno antiguo no cambia:** la generación anterior usa `MAP_V1 = 80` para sus bordes y los POI antiguos se buscan con ese límite; `tests/world-golden.test.js` compara una huella del 80×80 (casillas, nodos, matas, POI) con la de antes. Las zonas nuevas usan `door` y no `gate`, porque `gate` lo lee la generación base.
+- La nieve del pico es solo aspecto (`snowAt` en el suelo; sin hierba encima). Rendimiento: las zonas sin comprar son VOID (sin árboles ni hierba); el coste fijo es la malla del suelo (480² segmentos en vez de 320²). **[POR CONFIRMAR en iPad]**.
+- Tests: `tests/world-v2.test.js` (se llega a pie a los 4 postes), `npm run bigmap` (e2e).

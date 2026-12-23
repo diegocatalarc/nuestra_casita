@@ -187,3 +187,8 @@ Decidido: frecuencia semanal, informe en Notion, solo `nuestra_casita`. El flujo
 ## Obras del Valle (dic. 2026)
 - **Problema:** se pidió un crafteo «más sofisticado que permita avanzar en la historia», pero el avanzado ya fracasó por complejo.
 - **Elegimos:** profundidad con objetivo claro (una obra por capítulo, cadenas de 2 niveles visibles en una tarjeta) sobre el Taller sencillo, sin estaciones ni nivel. Montarla salta un paso del capítulo, nunca los de estar juntos ni charlas, para no romper el ritmo de la historia.
+
+## Mapa 120×120 (dic. 2026)
+- **Problema:** agrandar el mapa sin tocar el terreno guardado. `idx` depende de `MAP` y la generación vieja usaba `MAP - 2` como borde y `MAP - 4` para los POI.
+- **Elegimos:** `MAP_V1 = 80` congelado para lo antiguo y huella de prueba del 80×80. Zonas nuevas solo hacia +x/+z (no hay coordenadas negativas sin mover todo lo guardado). 120 y no 140 porque la malla del suelo es única y crece con MAP² (iPad).
+- **Ojo:** el campo `gate` de `ZONES` lo usa la generación base (quita nodos en la puerta); una zona nueva con `gate` alteraría partidas guardadas → usar `door`.

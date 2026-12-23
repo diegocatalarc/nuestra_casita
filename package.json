@@ -25,7 +25,8 @@
     "daysum": "node tests/e2e/daysum.mjs",
     "mounts": "node tests/e2e/mounts.mjs",
     "economy": "node tests/e2e/economy.mjs",
-    "works": "node tests/e2e/works.mjs"
+    "works": "node tests/e2e/works.mjs",
+    "bigmap": "node tests/e2e/bigmap.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^9.114.0",

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { MAP, TILE, HOUSE } from '../game/constants';
-import { idx } from '../game/worldGen';
+import { idx, snowAt } from '../game/worldGen';
 import { SEASON_COLORS } from '../game/lighting';
 
 /**
@@ -97,6 +97,9 @@ export function sampleGround(world, season, px, pz, out) {
   for (let k = 0; k < 4; k++) { if (ts[k] === TILE.PATH) wp += w[k]; else if (ts[k] === TILE.SOIL) ws += w[k]; }
   const rim = Math.max(4 * wp * (1 - wp) * 0.45, 4 * ws * (1 - ws) * 0.55);
   if (rim > 0 && season !== 3) out.lerp(tmpC.copy(DIRT).multiplyScalar(ws > wp ? 0.72 : 0.9), rim);
+  // Pico Nevado: nieve todo el año (solo aspecto)
+  const sk = snowAt(px, pz);
+  if (sk > 0 && h > -0.2) out.lerp(grassColor(3, px, pz, tmpC), sk * (0.8 + 0.2 * vnoise(px * 0.2, pz * 0.2)));
   // grano fino de luminosidad
   out.offsetHSL(0, 0, (vnoise(px * 0.9, pz * 0.9) - 0.5) * 0.05);
   return h;

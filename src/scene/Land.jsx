@@ -89,8 +89,8 @@ export function LockedZones() {
             <Html position={[x0 + w / 2, 2.2, z0 + d / 2]} center zIndexRange={[6, 0]}>
               <button className={`zone-tag ${ok ? '' : 'dim'}`} onClick={open}>🔒 {z.emoji} {z.label}<small>🪙 {z.coins}</small></button>
             </Html>
-            {z.gate && (
-              <Html position={[(z.gate[0] + z.gate[2]) / 2, 1.8, (z.gate[1] + z.gate[3]) / 2]} center zIndexRange={[5, 0]}>
+            {(z.gate || z.door) && (
+              <Html position={[((z.gate || z.door)[0] + (z.gate || z.door)[2]) / 2, 1.8, ((z.gate || z.door)[1] + (z.gate || z.door)[3]) / 2]} center zIndexRange={[5, 0]}>
                 <button className="zone-tag small" onClick={open}>🗺️ {t0()}</button>
               </Html>
             )}

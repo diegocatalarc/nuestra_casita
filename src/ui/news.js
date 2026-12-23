@@ -229,6 +229,13 @@ export const NEWS = [
       { emoji: '👫', text: t("Si los dos fabricáis piezas de la misma obra, recompensa extra de corazones 👫.") },
     ],
   },
+  {
+    v: 32, title: t("Un valle mucho más grande"),
+    items: [
+      { emoji: '🗺️', text: t("El mapa crece hasta 120×120 con 4 tierras nuevas en 🗺️ Terreno: Costa de las Gaviotas, Bosque Hondo, Lago de los Sauces y el Pico Nevado (nieve todo el año).") },
+      { emoji: '🪧', text: t("Cada tierra nueva trae su poste de viaje, un descubrimiento escondido y recursos propios. Vuestra casita y lo construido siguen igual.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 

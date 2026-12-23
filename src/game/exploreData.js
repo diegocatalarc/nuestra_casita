@@ -48,6 +48,11 @@ export const POIS = [
   { id: 'lighthouse', kind: 'lighthouse', emoji: '🏮', name: t("Faro de la bahía"), x: 33, z: 75, reward: { coins: 80, hearts: 5 }, hint: t("Un faro blanco y rojo que vigila la bahía.") },
   { id: 'wreck', kind: 'wreck', emoji: '⚓', name: t("Barco encallado"), x: 20, z: 70, reward: { coins: 60, item: 'shell6' }, hint: t("Los restos de un barco medio hundido en la orilla.") },
   { id: 'meadow', kind: 'meadow', emoji: '🌼', name: t("Prado de flores del sur"), x: 12, z: 66, reward: { hearts: 5 }, hint: t("Un prado de flores de mil colores.") },
+  // ampliaciones v2 (solo aparecen cuando la zona es vuestra)
+  { id: 'pier', kind: 'wreck', emoji: '🪝', name: t("Muelle de las gaviotas"), x: 104, z: 30, reward: { coins: 90, item: 'shell6' }, hint: t("Un muelle de tablas grises donde las gaviotas esperan a los pescadores.") },
+  { id: 'mushring', kind: 'glade', emoji: '🍄', name: t("Corro de setas"), x: 108, z: 58, reward: { hearts: 8 }, hint: t("Un círculo perfecto de setas. Dicen que es donde bailan los duendes.") },
+  { id: 'willows', kind: 'grove', emoji: '🌿', name: t("Sauce de los enamorados"), x: 8, z: 104, reward: { coins: 60, hearts: 6 }, hint: t("Un sauce viejo con dos iniciales talladas en el tronco.") },
+  { id: 'summit', kind: 'lookout', emoji: '🏔️', name: t("Cima del Pico Nevado"), x: 104, z: 108, reward: { coins: 120, item: 'crystal' }, hint: t("Desde la cima se ve todo el valle, el mar y el lago.") },
   { id: 'crystals', kind: 'crystals', emoji: '💎', name: t("Gruta de cristales"), x: 70, z: 56, reward: { coins: 70, item: 'crystal' }, hint: t("Cristales gigantes asoman entre las rocas.") },
 ];
 /** Todo lo descubrible, con posición fija (los POIS se ajustan al generar el mundo) */

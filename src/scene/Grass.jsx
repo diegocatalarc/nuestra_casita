@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useGame } from '../store/gameStore';
 import { MAP, TILE, HOUSE } from '../game/constants';
-import { idx } from '../game/worldGen';
+import { idx, snowAt } from '../game/worldGen';
 import { me } from '../game/runtime';
 import { makeChunks, useChunkSet, ChunkLayer } from './chunks';
 import { WIND } from './wind';
@@ -118,7 +118,7 @@ export default function Grass() {
     const o = [];
     for (let z = 0; z < MAP; z++) for (let x = 0; x < MAP; x++) {
       const t = world.tiles[idx(x, z)], d = DENSITY[t];
-      if (!d) continue;
+      if (!d || snowAt(x + 0.5, z + 0.5) > 0.6) continue; // en el Pico Nevado no asoma hierba
       const n = Math.floor(d * DENS_K + hash2(x * 7 + 1, z * 13 + 5));
       for (let k = 0; k < n; k++) {
         // reparto estratificado (rejilla de n celdas con jitter): cubre la casilla sin amontonarse
