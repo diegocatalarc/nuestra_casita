@@ -426,3 +426,6 @@ input, textarea, .chatdock, .modal-body, .menu-list { -webkit-user-select: text;
 .daysum-grid span { font-size: 18px; margin-right: 4px; } .daysum-grid b { margin-right: 3px; }
 .daysum h3 { text-align: left; margin: 6px 0; }
 .daysum .news-list { text-align: left; margin-bottom: 12px; }
+/* Viaje rápido: fundido */
+.travel-fade { position: absolute; inset: 0; background: #fff6ea; opacity: 0; pointer-events: none; transition: opacity .45s ease; z-index: 30; }
+.travel-fade.on { opacity: 1; }

@@ -1,7 +1,8 @@
 import { useGame } from '../store/gameStore';
-import { ANIMALS, ITEMS, PET_TRAITS, PET_HELP, PET, BOND_LEVELS, PET_CONTEST } from '../game/constants';
+import { ANIMALS, ITEMS, PET_TRAITS, PET_HELP, PET, BOND_LEVELS, PET_CONTEST, MOUNTS } from '../game/constants';
+import { mountBlock } from '../game/travel';
 import { animalStats, animalCapacity, petTrait, bondLevel, dayUTC } from '../game/logic';
-import { adoptAnimal, trainPet, petHelp, enterContest, contestInfo } from '../game/actions';
+import { adoptAnimal, trainPet, petHelp, enterContest, contestInfo, buyMount, callMount, boardMount } from '../game/actions';
 import { fmtDuration } from '../game/time';
 import Modal from './Modal';
 import { t } from '../i18n';
@@ -31,6 +32,28 @@ export default function AnimalsPanel() {
                 : unlocked
                 ? <button className="btn primary" disabled={couple.hearts < d.cost} onClick={() => adoptAnimal(id)}>{t("Adoptar ·")} {d.cost} 💗</button>
                 : <div className="hint">{t("🔒 Con")} {d.unlockAt} {t("💗 acumulados (")}{couple.heartsTotal})</div>}
+            </div>
+          );
+        })}
+      </div>
+      <h3 className="sec">{t("🐴 Monturas")}</h3>
+      <p className="sub">{t("Os llevan más rápido por el valle, y caben los dos: si tu pareja ya va montada, toca la montura para subirte detrás.")}</p>
+      <div className="grid">
+        {Object.values(MOUNTS).map((d) => {
+          const why = mountBlock(d, couple);
+          return (
+            <div key={d.id} className={`item ${why === 'locked' ? 'locked' : ''}`}>
+              <div className="emoji">{d.emoji}</div>
+              <h3>{d.label}</h3>
+              <p>{d.desc} {t("Velocidad ×{0}.", [d.speed])}</p>
+              {why === 'owned' ? (
+                <div className="row">
+                  <button className="btn primary" onClick={() => { useGame.getState().set({ panel: null }); boardMount(d.id); }}>{t("Montar")}</button>
+                  <button className="btn ghost" onClick={() => callMount(d.id)}>{t("🎵 Silbar")}</button>
+                </div>
+              ) : why === 'locked'
+                ? <div className="hint">{t("🔒 Con")} {d.unlockAt} {t("💗 acumulados (")}{couple.heartsTotal})</div>
+                : <button className="btn primary" disabled={why === 'coins'} onClick={() => buyMount(d.id)}>{t("Comprar · {0} 🪙", [d.coins])}</button>}
             </div>
           );
         })}

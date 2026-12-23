@@ -220,7 +220,7 @@ function BackWear({ kind, glow }) {
 
 // Poses por animación
 function pose(anim, t) {
-  const p = { armL: 0, armR: 0, armLz: 0, armRz: 0, legL: 0, legR: 0, bob: 0, lean: 0, jump: 0, squash: 0, hair: 0, lie: 0, sit: 0 };
+  const p = { armL: 0, armR: 0, armLz: 0, armRz: 0, legL: 0, legR: 0, legLz: 0, legRz: 0, bob: 0, lean: 0, jump: 0, squash: 0, hair: 0, lie: 0, sit: 0 };
   switch (anim) {
     case 'walk': {
       const s = Math.sin(t * 11);
@@ -236,6 +236,8 @@ function pose(anim, t) {
     case 'fish': p.armR = -1.35; p.armL = -1.15; p.lean = -0.05 + Math.sin(t * 2) * 0.02; p.bob = Math.sin(t * 1.6) * 0.01; break;
     case 'reel': p.armR = -1.5 + Math.sin(t * 16) * 0.4; p.armL = -1.2; p.lean = -0.18; p.squash = Math.sin(t * 16) * 0.025; break;
     case 'row': p.armL = -0.9 + Math.sin(t * 6) * 0.7; p.armR = -0.9 - Math.sin(t * 6) * 0.7; p.legL = -1.45; p.legR = -1.45; p.lean = 0.12 + Math.sin(t * 6) * 0.08; p.sit = 1; break;
+    case 'ride': { const g = Math.abs(Math.sin(t * 9)); p.legL = -0.35; p.legR = -0.35; p.legLz = -0.55; p.legRz = 0.55; p.armL = -0.75; p.armR = -0.75; p.bob = g * 0.06; p.lean = 0.12 + g * 0.05; p.hair = 0.06; break; } // a lomos, al trote
+    case 'rideStop': p.legL = -0.35; p.legR = -0.35; p.legLz = -0.55; p.legRz = 0.55; p.armL = -0.6; p.armR = -0.6; p.bob = Math.sin(t * 1.5) * 0.008; p.hair = 0.015; break;
     case 'sit': p.legL = -1.45; p.legR = -1.45; p.armL = -0.5; p.armR = -0.5; p.bob = Math.sin(t * 1.5) * 0.01; p.sit = 1; break;
     case 'wave': case 'emo_wave': p.armRz = -2.6 + Math.sin(t * 12) * 0.35; p.bob = Math.abs(Math.sin(t * 6)) * 0.02; break;
     // Emotes (src/game/emotes.js): mismos huesos que las demás poses
@@ -327,8 +329,8 @@ export default function Avatar({ avatar, getAnim, name, showName, status, spin }
     if (body.current) body.current.rotation.x = p.lean;
     if (aL.current) { aL.current.rotation.x = p.armL; aL.current.rotation.z = p.armLz; }
     if (aR.current) { aR.current.rotation.x = p.armR; aR.current.rotation.z = p.armRz; }
-    if (lL.current) lL.current.rotation.x = p.legL;
-    if (lR.current) lR.current.rotation.x = p.legR;
+    if (lL.current) { lL.current.rotation.x = p.legL; lL.current.rotation.z = p.legLz; }
+    if (lR.current) { lR.current.rotation.x = p.legR; lR.current.rotation.z = p.legRz; }
     if (hair.current) hair.current.rotation.x = Math.sin(t * 3 + phase.current) * p.hair;
     if (rod.current) rod.current.visible = anim === 'fish' || anim === 'reel';
     // parpadeo cada ~3.5 s

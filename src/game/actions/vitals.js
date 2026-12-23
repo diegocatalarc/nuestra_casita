@@ -6,6 +6,7 @@ import { me, others } from '../runtime';
 import { sfx } from '../audio';
 import { t } from '../../i18n';
 import { goAndDo } from './base';
+import { leaveMount } from './mounts';
 import { commit, doAnim, fx, gain, heartOps, logActivity, myVitals, spend, st, statOp, toast, vitalsPatch, xpOp } from './core';
 
 // =====================================================================
@@ -15,6 +16,7 @@ export const bedFoot = (spot, k) => { const th = (spot.rot * Math.PI) / 2; retur
 
 export function startSleep(spot) {
   if (me.sleeping) return;
+  if (me.mount) leaveMount(true);
   const f = bedFoot(spot, 0.55);
   me.path = []; me.pending = null; me.sleeping = true; me.sleepSpot = spot;
   me.x = f.x; me.z = f.z; me.rot = f.th;

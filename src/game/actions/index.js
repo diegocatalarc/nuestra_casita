@@ -18,3 +18,4 @@ export * from './story';
 export * from './projects';
 export { HOUSE } from '../constants';
 export { dailyQuests } from '../logic';
+export * from './mounts';

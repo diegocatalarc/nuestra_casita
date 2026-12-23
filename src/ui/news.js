@@ -206,6 +206,13 @@ export const NEWS = [
       { emoji: '🌙', text: t("Al dormir o al llegar la medianoche del juego, una pantalla resume vuestro día: cosechas, peces, monedas, corazones y los mejores momentos, con hasta 3 estrellas.") },
     ],
   },
+  {
+    v: 29, title: t("Monturas y viaje rápido"),
+    items: [
+      { emoji: '🐴', text: t("Burro y caballo (🐾 Animales → Monturas): van más rápido, caben los dos y vienen si los silbáis.") },
+      { emoji: '🪧', text: t("Postes de viaje 🪧 en cada zona: activadlos con piedra, madera y un cristal y viajad entre ellos al instante.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 

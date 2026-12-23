@@ -8,6 +8,7 @@ export const me = {
   path: [], pending: null, insideId: null,
   sleeping: false, sleepSpot: null, tired: false,
   boat: false, passenger: null, // en el bote (passenger = uid de quien lo lleva)
+  mount: null, mountPassenger: null, // a lomos de una montura ('donkey' | 'horse'); mountPassenger = uid de quien la lleva
   fish: null, // {x, z, state: 'wait'|'bite', biteAt, missAt} mientras pescas
 };
 
@@ -34,6 +35,7 @@ export function currentAnim() {
   if (me.act && performance.now() < me.actUntil) return me.act;
   if (me.fish) return 'fish';
   if (me.boat) return me.moving && !me.passenger ? 'row' : 'sit';
+  if (me.mount) return me.moving || (me.mountPassenger && me.mountMoving) ? 'ride' : 'rideStop';
   return me.moving ? 'walk' : 'idle';
 }
 

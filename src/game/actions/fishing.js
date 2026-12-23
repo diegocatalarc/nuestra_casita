@@ -111,6 +111,7 @@ export function boardBoat() {
   const s = st();
   const boat = s.couple.boat;
   if (!boat || me.boat) return;
+  if (me.mount) return toast(t("Baja de la montura primero"));
   if (me.sleeping) wake();
   if (me.fish) cancelFish();
   const pu = partnerUid(s), po = pu && others[pu];

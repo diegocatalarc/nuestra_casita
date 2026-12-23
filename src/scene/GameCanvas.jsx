@@ -35,6 +35,7 @@ import Discover from './Discover';
 import Plaza from './Plaza';
 import { TilledSoil, LockedZones } from './Land';
 import { MooredBoat, FishingGear, BiteMark } from './Boat';
+import { ParkedMounts, Waystones } from './Mount';
 import CameraRig from './CameraRig';
 import Interaction from './Interaction';
 import FloatingFx from './FloatingFx';
@@ -113,6 +114,8 @@ export default memo(function GameCanvas() {
         <Discover />
         <Plaza />
         <MooredBoat />
+        <ParkedMounts />
+        <Waystones />
         <Players />
         <FishingGear />
         <BiteMark />

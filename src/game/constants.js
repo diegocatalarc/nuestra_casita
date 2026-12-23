@@ -88,6 +88,21 @@ export const FISH = {
 export const FISHING = { waitMin: 3.5, waitMax: 9, biteWindow: 2.4, junkChance: 0.06, treasureChance: 0.03 };
 export const BOAT = { cost: { wood: 25, cloth: 6 }, speed: 3.7 };
 
+// ---------- Monturas y viaje rápido ----------
+/** Monturas de la pareja (una de cada tipo). speed = multiplicador sobre caminar. Pueden llevar pasajera/o. */
+export const MOUNTS = {
+  donkey: { id: 'donkey', emoji: '🫏', label: t("Burro"), coins: 150, unlockAt: 0, speed: 1.45, desc: t("Tranquilo y cabezota, pero os lleva a los dos.") },
+  horse: { id: 'horse', emoji: '🐴', label: t("Caballo"), coins: 450, unlockAt: 200, speed: 1.95, desc: t("El más rápido del valle. Ideal para viajes largos.") },
+};
+/** Postes de viaje rápido: uno por zona; se activan una vez (para los dos) y luego se viaja entre ellos. anchor = casilla aproximada. */
+export const WAYSTONES = [
+  { id: 'home', zone: null, anchor: [27, 18], label: t("Casita") },
+  { id: 'east', zone: 'east', anchor: [62, 26], label: t("Pradera del Este") },
+  { id: 'south', zone: 'south', anchor: [27, 60], label: t("Valle del Sur") },
+  { id: 'southeast', zone: 'southeast', anchor: [64, 64], label: t("Colinas del Sureste") },
+];
+export const WAYSTONE_COST = { stone: 8, wood: 6, crystal: 1 };
+
 // ---------- Coleccionables (conchas, fósiles, minerales) ----------
 export const COLLECT = {
   shell: [

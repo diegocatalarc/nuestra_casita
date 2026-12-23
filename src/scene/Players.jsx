@@ -4,14 +4,15 @@ import { useGame, partnerUid } from '../store/gameStore';
 import { me, others, occupied, cam, currentAnim } from '../game/runtime';
 import { keys } from '../game/input';
 import { blockedPoint, boatBlockedPoint } from '../game/movement';
-import { wake, updateFishing, leaveBoat, boatSpeedMult } from '../game/actions';
+import { wake, updateFishing, leaveBoat, boatSpeedMult, leaveMount } from '../game/actions';
 import { buildingAt } from '../game/logic';
 import { getBackend } from '../services/backend';
-import { defaultAvatar, BOAT } from '../game/constants';
+import { defaultAvatar, BOAT, MOUNTS } from '../game/constants';
 import { serverNow } from '../game/time';
 import Avatar from './Avatar';
 import EmoteBubble from './EmoteBubble';
 import { BoatBody } from './Boat';
+import { MountBody, SEAT_Y } from './Mount';
 import { Html } from '@react-three/drei';
 import { step, sfx } from '../game/audio';
 import { t } from '../i18n';
@@ -28,6 +29,13 @@ function tryMove(nx, nz) {
   return moved;
 }
 
+/** Muestra la montura bajo quien la lleva y sube el asiento. kind/role: montura y papel (1 lleva, 2 detrás). */
+function mountVisuals(refs, seat, kind, role) {
+  for (const k of Object.keys(MOUNTS)) if (refs[k].current) refs[k].current.visible = role === 1 && kind === k;
+  if (seat && kind) { seat.position.y = SEAT_Y[kind] || 0.5; seat.position.z = role === 1 ? -0.05 : 0; }
+  else if (seat) seat.position.y = 0;
+}
+
 /** Globo de texto sobre la cabeza durante unos segundos tras escribir en el chat. */
 function ChatBubble({ uid, y = 2.1 }) {
   const msg = useGame((s) => { let b = null; for (const m of Object.values(s.chat)) if (m.from === uid && (!b || m.at > b.at)) b = m; return b; });
@@ -41,6 +49,7 @@ function ChatBubble({ uid, y = 2.1 }) {
 function LocalPlayer() {
   const g = useRef();
   const boatRef = useRef(), seat = useRef();
+  const mountRefs = { donkey: useRef(), horse: useRef() };
   const stepT = useRef(0);
   const user = useGame((s) => s.user);
   const avatar = useGame((s) => s.couple?.players?.[s.user.uid]?.avatar) || defaultAvatar(0);
@@ -54,7 +63,21 @@ function LocalPlayer() {
     const driver = me.boat && !me.passenger;
     if (boatRef.current) boatRef.current.visible = driver;
     if (seat.current) seat.current.position.z = driver ? 0.4 : 0;
+    mountVisuals(mountRefs, seat.current, me.mount, me.mount ? (me.mountPassenger ? 2 : 1) : 0);
     updateFishing();
+    if (me.mount && me.mountPassenger) {
+      // detrás de tu pareja: se va con su montura
+      const o = others[me.mountPassenger];
+      if (!o || !o.online || o.mount !== me.mount || o.mountRole !== 1) leaveMount(true);
+      else {
+        const k = Math.min(1, dt * 10);
+        me.x += (o.x - Math.sin(o.rot) * 0.42 - me.x) * k; me.z += (o.z - Math.cos(o.rot) * 0.42 - me.z) * k;
+        me.rot = o.rot; me.moving = false; me.mountMoving = o.anim === 'ride';
+      }
+      if (fwd || rgt) leaveMount();
+      if (g.current) { g.current.position.set(me.x, 0, me.z); g.current.rotation.y = me.rot; }
+      return;
+    }
     if (me.boat && me.passenger) {
       // pasajera/o: se mueve con el bote de su pareja
       const o = others[me.passenger];
@@ -94,7 +117,7 @@ function LocalPlayer() {
       if (len <= 0.01) break;
       me.moving = true;
       dx /= len; dz /= len;
-      const sp = me.boat ? BOAT.speed * boatSpeedMult(useGame.getState().couple) : me.tired ? SPEED * 0.6 : SPEED;
+      const sp = me.boat ? BOAT.speed * boatSpeedMult(useGame.getState().couple) : me.mount ? SPEED * (MOUNTS[me.mount]?.speed || 1) : me.tired ? SPEED * 0.6 : SPEED;
       const moved = tryMove(me.x + dx * sp * h, me.z + dz * sp * h);
       if (!moved) { me.path = []; me.pending = null; me.moving = false; break; }
       me.rot += angDiff(me.rot, Math.atan2(dx, dz)) * Math.min(1, h * 14);
@@ -105,7 +128,7 @@ function LocalPlayer() {
       if (Math.hypot(p.tx - me.x, p.tz - me.z) <= p.reach + 0.4) { me.rot = Math.atan2(p.tx - me.x, p.tz - me.z); p.fn(); }
     }
     if (me.moving) { stepT.current += dt; if (stepT.current > 0.3) { stepT.current = 0; step(); } } else stepT.current = 0.2;
-    const b = me.boat ? null : buildingAt(useGame.getState().buildings, me.x, me.z);
+    const b = me.boat || me.mount ? null : buildingAt(useGame.getState().buildings, me.x, me.z);
     me.insideId = b && b.type !== 'terrace' && b.type !== 'garden' ? b.id : null;
 
     // quién está dentro de qué edificio (para techos)
@@ -119,6 +142,7 @@ function LocalPlayer() {
   return (
     <group ref={g}>
       <group ref={boatRef} visible={false}><BoatBody getRow={() => me.moving} /></group>
+      {Object.keys(MOUNTS).map((k) => <group key={k} ref={mountRefs[k]} visible={false}><MountBody kind={k} getRun={() => me.moving} /></group>)}
       <group ref={seat}><Avatar avatar={avatar} getAnim={currentAnim} name={user?.name} /></group>
       <ChatBubble uid={user.uid} />
       <EmoteBubble getAnim={currentAnim} />
@@ -128,6 +152,7 @@ function LocalPlayer() {
 
 function RemotePlayer({ uid }) {
   const g = useRef(), boatRef = useRef(), seat = useRef();
+  const mountRefs = { donkey: useRef(), horse: useRef() };
   const avatar = useGame((s) => s.couple?.players?.[uid]?.avatar) || defaultAvatar(3);
   const name = useGame((s) => s.couple?.players?.[uid]?.name) || t("Tu pareja");
   useFrame((_, dt) => {
@@ -141,10 +166,12 @@ function RemotePlayer({ uid }) {
     g.current.rotation.y = p.rot;
     if (boatRef.current) boatRef.current.visible = p.boat === 1;
     if (seat.current) seat.current.position.z = p.boat === 1 ? 0.4 : 0;
+    mountVisuals(mountRefs, seat.current, p.mount, p.mountRole || 0);
   });
   return (
     <group ref={g}>
       <group ref={boatRef} visible={false}><BoatBody getRow={() => others[uid]?.anim === 'row'} /></group>
+      {Object.keys(MOUNTS).map((k) => <group key={k} ref={mountRefs[k]} visible={false}><MountBody kind={k} getRun={() => others[uid]?.anim === 'ride'} /></group>)}
       <group ref={seat}><Avatar avatar={avatar} getAnim={() => others[uid]?.anim || 'idle'} name={name} showName /></group>
       <ChatBubble uid={uid} y={2.4} />
       <EmoteBubble getAnim={() => others[uid]?.anim} />
@@ -168,14 +195,14 @@ function PresenceSync() {
       if (p.anim !== d.anim && ['water', 'harvest', 'dig', 'build', 'love', 'wave'].includes(d.anim)) sfx(d.anim, 0.35);
       p.tx = d.x ?? p.x; p.tz = d.z ?? p.z; p.trot = d.rot || 0;
       p.anim = d.anim || 'idle'; p.inside = d.inside || null; p.flag = d.online !== false; p.t = d.t || 0; p.lastSeen = d.lastSeen || d.t || 0;
-      p.boat = d.boat || 0; p.fx = d.fx ?? null; p.fz = d.fz ?? null;
+      p.boat = d.boat || 0; p.mount = d.mount || null; p.mountRole = d.mountRole || 0; p.fx = d.fx ?? null; p.fz = d.fz ?? null;
       p.online = p.flag && serverNow() - p.t < 20000;
     });
     let last = null, lastAt = 0;
     const id = setInterval(() => {
       const now = performance.now();
-      const data = { x: +me.x.toFixed(2), z: +me.z.toFixed(2), rot: +me.rot.toFixed(2), anim: currentAnim(), inside: me.insideId || null, name: user.name, boat: me.boat ? (me.passenger ? 2 : 1) : null, fx: me.fish ? +me.fish.x.toFixed(2) : null, fz: me.fish ? +me.fish.z.toFixed(2) : null };
-      const changed = !last || Math.abs(last.x - data.x) > 0.02 || Math.abs(last.z - data.z) > 0.02 || Math.abs(last.rot - data.rot) > 0.05 || last.anim !== data.anim || last.inside !== data.inside || last.boat !== data.boat || last.fx !== data.fx;
+      const data = { x: +me.x.toFixed(2), z: +me.z.toFixed(2), rot: +me.rot.toFixed(2), anim: currentAnim(), inside: me.insideId || null, name: user.name, boat: me.boat ? (me.passenger ? 2 : 1) : null, mount: me.mount || null, mountRole: me.mount ? (me.mountPassenger ? 2 : 1) : 0, fx: me.fish ? +me.fish.x.toFixed(2) : null, fz: me.fish ? +me.fish.z.toFixed(2) : null };
+      const changed = !last || Math.abs(last.x - data.x) > 0.02 || Math.abs(last.z - data.z) > 0.02 || Math.abs(last.rot - data.rot) > 0.05 || last.anim !== data.anim || last.inside !== data.inside || last.boat !== data.boat || last.mount !== data.mount || last.mountRole !== data.mountRole || last.fx !== data.fx;
       if (changed || now - lastAt > 4000) { be.presence.publish(data); last = data; lastAt = now; }
     }, 100);
     return () => { clearInterval(id); unsub && unsub(); be.presence.disconnect(); for (const k in others) delete others[k]; };

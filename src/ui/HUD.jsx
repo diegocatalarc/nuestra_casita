@@ -16,12 +16,13 @@ import DialogueModal from './DialogueModal';
 import { jobList } from '../game/logic';
 import { respondDate, dateCondition } from '../game/actions';
 import { warmth } from '../game/logic';
-import { DATES, ITEMS } from '../game/constants';
+import { DATES, ITEMS, MOUNTS } from '../game/constants';
 import Modal from './Modal';
 import { me as meRt } from '../game/runtime';
 import { eventsFor, meteorActive, dayUTC } from '../game/logic';
 import NewsModal from './NewsModal';
 import DaySummaryModal from './DaySummaryModal';
+import TravelModal from './TravelModal';
 import { isNewTab, markTab, tabSeen } from './news';
 import { useUnlocked } from './useUnlocked';
 import { FEATURE_CHAPTER, progressiveMode } from '../game/unlocks';
@@ -29,7 +30,7 @@ import Tutorial from './Tutorial';
 import AwayModal from './AwayModal';
 import { weeklyGoals, weekKey } from '../game/logic';
 import { goalProgress } from '../game/actions';
-import { hug, wave, goSleep, wake, reelIn, cancelFish, leaveBoat, rotateDecor, recolorDecor, startMoveDecor, deleteSelectedDecor } from '../game/actions';
+import { hug, wave, goSleep, wake, reelIn, cancelFish, leaveBoat, leaveMount, rotateDecor, recolorDecor, startMoveDecor, deleteSelectedDecor } from '../game/actions';
 import { vitals } from '../game/logic';
 import { t } from '../i18n';
 import { retryImport } from './lazyRetry';
@@ -186,12 +187,14 @@ function SleepOverlay() {
 function ActionBar() {
   const fs = useGame((s) => s.fishState);
   const boating = useGame((s) => s.boating);
-  if (fs === 'idle' && !boating) return null;
+  const riding = useGame((s) => s.riding);
+  if (fs === 'idle' && !boating && !riding) return null;
   return (
     <div className="actionbar">
       {fs === 'bite' && <button className="btn primary big pulse" onClick={reelIn}>{t("❗ ¡Tira!")}</button>}
       {fs === 'wait' && <><span className="chip-top">{t("🎣 Esperando a que pique…")}</span><button className="btn ghost" onClick={() => cancelFish()}>{t("Recoger")}</button></>}
       {boating > 0 && fs === 'idle' && <button className="btn big" onClick={() => leaveBoat()}>{t("⚓ Bajar del bote")}</button>}
+      {riding && fs === 'idle' && <button className="btn big" onClick={() => leaveMount()}>{t("{0} Bajar", [MOUNTS[riding]?.emoji || ''])}</button>}
     </div>
   );
 }
@@ -419,6 +422,7 @@ export default function HUD({ onSignOut, onSwitchHouse, onStartOver }) {
       <GiftFoundModal />
       <NewsModal />
       <DaySummaryModal />
+      <TravelModal />
       {chatOpen && <ChatPanel />}
       <ChatFab />
       {unlocked('emotes') && <Emotes />}
