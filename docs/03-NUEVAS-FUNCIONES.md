@@ -179,3 +179,8 @@ En 🛋️ *Decorar* (sin elegir objeto nuevo): **toca un objeto para selecciona
 
 ## Mejora gráfica: «El valle, más bonito» (Novedades v27)
 Hierba animada que se aparta al pasar, suelo con matices y sombras de nubes; árboles de tres tipos, matorral en la linde y flores con pétalos; río con corriente y reflejos; gradación de luz por hora y clima (también en iPad «Normal»); cámara que se adelanta al caminar y se acerca en las acciones; sombrero de paja modelado con Sculta. Detalle técnico en `docs/visual.md`.
+
+## Fin del día con resumen (Novedades v28)
+Al dormir (a los 2 s en la cama) o, si no se duerme, al llegar la medianoche del juego (el día dura 24 min reales), sale «🌙 Fin del día N»: estrellas (0–3), corazones y monedas ganados, contadores del día (cosechas, peces, recursos, crafteo, pedidos…), reparto «Tú / Pareja» y hasta 6 momentos destacados del registro `activity`.
+- Sin datos nuevos en la partida: `game/daySummary.js` compara `stats.<semana>`, `coins` y `heartsTotal` con una foto del inicio del día guardada en localStorage (`nc_daysum_<pareja>_<uid>`). Al volver otro día no sale (para eso está «mientras no estabais»).
+- UI: `ui/DaySummaryModal.jsx` (montado en `HUD.jsx`); espera a que no haya panel abierto. Test: `tests/daySummary.test.js` y `npm run daysum` (e2e).

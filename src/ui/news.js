@@ -200,6 +200,12 @@ export const NEWS = [
       { emoji: '👒', text: t("Cámara que acompaña al caminar y se acerca en los momentos especiales, y un sombrero de paja nuevo en el Vestidor.") },
     ],
   },
+  {
+    v: 28, title: t("Fin del día"),
+    items: [
+      { emoji: '🌙', text: t("Al dormir o al llegar la medianoche del juego, una pantalla resume vuestro día: cosechas, peces, monedas, corazones y los mejores momentos, con hasta 3 estrellas.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 

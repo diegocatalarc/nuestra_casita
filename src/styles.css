@@ -416,3 +416,13 @@ input, textarea, .chatdock, .modal-body, .menu-list { -webkit-user-select: text;
 .ip-head { display: flex; gap: 10px; align-items: center; font-size: 20px; } .ip-ico { font-size: 28px; }
 .install-prompt p { margin: 6px 0; font-size: 15px; } .install-prompt ol { margin: 4px 0 8px; padding-left: 22px; font-size: 15px; line-height: 1.5; }
 .ip-btns { display: flex; gap: 8px; flex-wrap: wrap; } .ip-btns .btn { min-height: 44px; flex: 1 1 140px; }
+/* Resumen del día */
+.daysum { text-align: center; }
+.daysum-stars { font-size: 30px; letter-spacing: 4px; }
+.daysum-mood { margin: 4px 0 10px; font-weight: 700; }
+.daysum-totals { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-bottom: 10px; }
+.daysum-grid { list-style: none; padding: 0; margin: 0 0 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; text-align: left; }
+.daysum-grid li { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 6px 10px; font-size: 14px; }
+.daysum-grid span { font-size: 18px; margin-right: 4px; } .daysum-grid b { margin-right: 3px; }
+.daysum h3 { text-align: left; margin: 6px 0; }
+.daysum .news-list { text-align: left; margin-bottom: 12px; }

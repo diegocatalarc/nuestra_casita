@@ -21,6 +21,7 @@ import Modal from './Modal';
 import { me as meRt } from '../game/runtime';
 import { eventsFor, meteorActive, dayUTC } from '../game/logic';
 import NewsModal from './NewsModal';
+import DaySummaryModal from './DaySummaryModal';
 import { isNewTab, markTab, tabSeen } from './news';
 import { useUnlocked } from './useUnlocked';
 import { FEATURE_CHAPTER, progressiveMode } from '../game/unlocks';
@@ -417,6 +418,7 @@ export default function HUD({ onSignOut, onSwitchHouse, onStartOver }) {
       </Suspense>
       <GiftFoundModal />
       <NewsModal />
+      <DaySummaryModal />
       {chatOpen && <ChatPanel />}
       <ChatFab />
       {unlocked('emotes') && <Emotes />}
