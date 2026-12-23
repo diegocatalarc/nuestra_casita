@@ -222,6 +222,13 @@ export const NEWS = [
       { emoji: '🏪', text: t("📈 Inversiones: puesto propio que rinde según el día y cooperativa semanal con riesgo. Las herramientas tienen 2 niveles más.") },
     ],
   },
+  {
+    v: 31, title: t("Obras del Valle"),
+    items: [
+      { emoji: '📜', text: t("Nuevo en el Taller: cada capítulo tiene una obra (caño de la fuente, horno, buzón, columpio…) hecha con piezas que llevan otras piezas. Montarla cuenta como un paso del capítulo.") },
+      { emoji: '👫', text: t("Si los dos fabricáis piezas de la misma obra, recompensa extra de corazones 👫.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 

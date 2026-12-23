@@ -199,3 +199,10 @@ Todo en `game/market.js` (puro y determinista por semilla + día UTC) y `game/ac
 - **Inversiones** (pestaña 📈 del Mercado): puesto propio (600 🪙, rinde 45 × ánimo del día 0,5–1,8, guarda hasta 5 días; `stall`) y cooperativa semanal (50–500 🪙; al lunes siguiente ×1,05–1,55, o ×0,75–0,95 una de cada cuatro semanas; `invest`, `lastInvest`).
 - Herramientas: 4 niveles (150/400/900/1800; sartén 200/500/1100/2200).
 - Tests: `tests/market.test.js`, `npm run economy` (e2e). Balance sin telemetría: revisar con la partida real.
+
+## Obras del Valle: crafteo ligado a la historia (Novedades v31)
+- Taller → «📜 Obras del Valle»: una obra por capítulo (`game/story/works.js`: caño de la fuente, horno de las dos mitades, buzón, columpio doble, caballete, muelle del corazón, farolillos). Cada obra = 3 piezas fabricables en la mesa de trabajo (recetas `r_wp_*`, `simple: true`, se recogen solas); algunas piezas llevan otras piezas (p. ej. Caja del buzón = madera + Sobres + Sello).
+- Montar la obra (`assembleWork`): consume las piezas, da monedas y 💗 y, si su capítulo es el actual, **marca como hecho el primer paso pendiente** que no sea de estar juntos, atardecer o charla (`UNSKIPPABLE`). Si los dos fabricasteis piezas (`works.<id>.makers`), +6 💗 «a cuatro manos».
+- Se abre al llegar al capítulo (`workOpen`); las piezas de capítulos futuros no se pueden fabricar.
+- Datos: `couple.works.<id> = {done, at, by, makers}`; ítems nuevos `wp_*` en el inventario (no se venden). `ALL_RECIPES` incluye `WORK_RECIPES` (test de `craft-simple` actualizado).
+- Decisión: el crafteo avanzado se simplificó porque no se usaba (ver `docs/decisiones.md`); las obras añaden profundidad (cadenas cortas y objetivo de historia) sin estaciones ni niveles. Tests: `tests/works.test.js`, `npm run works` (e2e).

@@ -6,6 +6,7 @@ import { startCraft, assistCraft, collectCraft, requestCraft, cancelRequest, rec
 import { fmtDuration } from '../game/time';
 import Modal from './Modal';
 import { t } from '../i18n';
+import WorksSection from './WorksSection';
 
 const needChips = (need, inv) => Object.entries(need).map(([k, n]) => <span key={k} className={`chip ${(inv[k] || 0) >= n ? '' : 'lack'}`}>{ITEMS[k]?.emoji} {inv[k] || 0}/{n}</span>);
 const outText = (r) => Object.entries(r.out).map(([k, v]) => (k === 'unlock' ? t("👗 prenda") : k === 'upgrade' ? t("⬆️ mejora") : `${ITEMS[k]?.emoji} ×${v}`)).join(' ');
@@ -114,6 +115,8 @@ export default function CraftPanel() {
         </div>
       )}
 
+      <WorksSection />
+      <h3>{t("🛠️ Objetos y prendas")}</h3>
       <div className="grid">{simple.map(renderSimple)}</div>
 
       <label className="row" style={{ marginTop: 14, gap: 8, cursor: 'pointer' }}>

@@ -1,6 +1,7 @@
 import { t } from '../i18n';
 import { CRAFT_DEF } from './craftParts';
 import { LOVE_PARTS } from './loveParts';
+import { WORK_ITEMS, WORK_RECIPES } from './story/works';
 
 // Todas las "reglas" del juego en datos. Cambiar el balance = editar este archivo.
 
@@ -317,6 +318,7 @@ export const VISITORS = [
 
 export const ITEMS = {
   ...RESOURCES,
+  ...WORK_ITEMS,
   ...Object.fromEntries(Object.entries(CROPS).map(([k, v]) => [k, { label: v.label, emoji: v.emoji }])),
   egg: { label: t("Huevos"), emoji: '🥚' },
   milk: { label: t("Leche"), emoji: '🥛' },
@@ -437,7 +439,7 @@ export const SIMPLE_RECIPES = {
   s_heartglasses: SR({ unlock: 'glasses:3' }, { crystal: 2, cloth: 2 }, 50, { label: t("Gafas de corazón"), emoji: '🕶️', desc: t("Prenda para el Vestidor (gafas).") }),
 };
 /** Todas las recetas (originales + sencillas): para buscar por id, p. ej. en trabajos guardados. */
-export const ALL_RECIPES = { ...RECIPES, ...SIMPLE_RECIPES };
+export const ALL_RECIPES = { ...RECIPES, ...SIMPLE_RECIPES, ...WORK_RECIPES };
 // Decoración "del corazón": se compra con 💗 (sumidero principal de corazones). Los modelos viven en loveParts.js.
 export const LOVE_ITEMS = [
   { id: 'lovebench', label: t("Banco de dos"), emoji: '💺', w: 1.6, d: 0.6, heartCost: 40 },

@@ -102,6 +102,6 @@ Cambios en `worldGen.js`, reglas de Firebase, esquema de datos, balance de econo
 
 - Mejora gráfica (rama `claude/magical-hypatia-0ge0v2`): fases 1–6 del `plan-graficos/PLAN.md` hechas (detalle en `docs/visual.md`). Pendiente: medir en iPad real (hierba, gradación HTML), decidir si «Media» por defecto en iPad, SSAO/rayos de sol en «Alta».
 
-- Peticiones nuevas (dic. 2026), en este orden: 1) resumen del día ✅; 2) transporte: caballo/burro ✅ y postes de viaje rápido ✅; quedan tándem y carro; 3) crafteo por niveles ligado a la historia; 4) mapa mucho mayor con zonas nuevas (sin tocar la generación base).
+- Peticiones nuevas (dic. 2026), en este orden: 1) resumen del día ✅; 2) transporte: caballo/burro ✅ y postes de viaje rápido ✅; quedan tándem y carro; 3) crafteo ligado a la historia ✅ (Obras del Valle); 4) mapa mucho mayor con zonas nuevas (sin tocar la generación base).
 
 - Economía dinámica hecha (v30, ver `docs/03-NUEVAS-FUNCIONES.md`). **Balance por confirmar con la partida real** (gastos, saturación, cooperativa).

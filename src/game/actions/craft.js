@@ -8,6 +8,8 @@ import { t } from '../../i18n';
 import { sendChat } from './chat';
 import { commit, doAnim, fx, heartOps, spend, st, statOp, toast, xpOp } from './core';
 import { loot } from './explore';
+import { WORK_BY_ID, workOpen } from '../story/works';
+import { CHAPTERS } from '../story/chapters';
 
 // =====================================================================
 //  CRAFTEO
@@ -20,6 +22,7 @@ export function startCraft(id, fromRequest = null) {
   if (!r) return;
   if (!stationPlaced(s.decor, r.station)) return toast(t("Necesitas colocar «{0}» con 🛋️ Decorar", [STATIONS[r.station].label]));
   if (!recipeStatus(s.couple, r).ok) return toast(t("Receta aún bloqueada"));
+  if (r.work && !workOpen(s.couple.story, WORK_BY_ID[r.work], CHAPTERS)) return toast(t("🔒 Esta obra se abre más adelante en la historia"));
   if (recipeOwned(s.couple, r)) return toast(t("Ya tienes esta prenda"));
   if (jobList(s.crafts).length >= CRAFT.slots) return toast(t("Ya hay {0} trabajos en marcha. Recoge alguno.", [CRAFT.slots]));
   if (!canAfford(s.couple.inventory, r.in)) return toast(t("Faltan materiales"));
@@ -47,6 +50,7 @@ export function collectCraft(jobId) {
   if (!j || j.state !== 'work' || now < j.end) return;
   const r = RECIPES[j.recipe], info = recipeInfo(j.recipe);
   const ops = [{ op: 'del', col: 'crafts', id: jobId }, xpOp('craft', 4 + Math.round(r.dur / 40)), statOp('craft', 1), ...heartOps(1)];
+  if (r.work) ops.push({ op: 'patch', data: { [`works.${r.work}.makers.${j.by}`]: true } }); // quién hizo piezas (para «a cuatro manos»)
   let msg = '';
   for (const [k, v] of Object.entries(r.out)) {
     if (k === 'unlock') { ops.push({ op: 'patch', data: { [`unlocks.${lockKey(v)}`]: true } }); msg = t("¡Nueva prenda en el Vestidor! 👗"); }

@@ -1,3 +1,4 @@
+import { WORK_RECIPES } from '../src/game/story/works';
 import { describe, it, expect } from 'vitest';
 import { RECIPES, SIMPLE_RECIPES, ALL_RECIPES, RESOURCES, DECOR, AVATAR_LOCKS, lockKey } from '../src/game/constants';
 import { recipeStatus, craftDur, stationPlaced, canAfford, recipeOwned } from '../src/game/logic';
@@ -50,7 +51,7 @@ describe('Taller sencillo', () => {
     expect(Object.keys(RECIPES).length).toBe(35);
     expect(RECIPES.d_stool).toEqual({ station: 'carpentry', in: { plank: 2 }, out: { d_stool: 1 }, dur: 40 });
     expect(RECIPES.crown.unlock).toEqual({ album: 'mineral' });
-    expect(Object.keys(ALL_RECIPES).length).toBe(35 + list.length);
+    expect(Object.keys(ALL_RECIPES).length).toBe(35 + list.length + Object.keys(WORK_RECIPES).length); // + piezas de las Obras del Valle
     expect(craftDur({}, RECIPES.d_stool)).toBe(40);
   });
 });

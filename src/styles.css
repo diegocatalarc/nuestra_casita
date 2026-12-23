@@ -430,3 +430,10 @@ input, textarea, .chatdock, .modal-body, .menu-list { -webkit-user-select: text;
 .travel-fade { position: absolute; inset: 0; background: #fff6ea; opacity: 0; pointer-events: none; transition: opacity .45s ease; z-index: 30; }
 .travel-fade.on { opacity: 1; }
 .item .up { color: #3f9a4a; font-weight: 800; } .item .down { color: #c6504a; font-weight: 800; }
+/* Obras del Valle (Taller) */
+.works { margin-bottom: 12px; }
+.work-card { background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; }
+.work-head { display: flex; align-items: center; gap: 10px; } .work-head .emoji { font-size: 28px; } .work-head .grow { flex: 1; display: flex; flex-direction: column; }
+.work-parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin: 8px 0; }
+.work-part { border: 2px dashed var(--line); border-radius: 12px; padding: 6px 8px; display: flex; flex-direction: column; gap: 4px; }
+.work-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-content: space-between; }

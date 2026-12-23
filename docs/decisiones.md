@@ -183,3 +183,7 @@ Formato: qué elegimos / qué descartamos / por qué. Lo que no se pudo confirma
 
 ## Métricas semanales y agente (v26+)
 Decidido: frecuencia semanal, informe en Notion, solo `nuestra_casita`. El flujo de GitHub publica en la rama `metrics-data` (no en `casita-sync`) para no ensuciar el historial del código. El agente de Claude solo lee y propone. Rojo a propósito mientras las reglas de Firestore no estén desplegadas.
+
+## Obras del Valle (dic. 2026)
+- **Problema:** se pidió un crafteo «más sofisticado que permita avanzar en la historia», pero el avanzado ya fracasó por complejo.
+- **Elegimos:** profundidad con objetivo claro (una obra por capítulo, cadenas de 2 niveles visibles en una tarjeta) sobre el Taller sencillo, sin estaciones ni nivel. Montarla salta un paso del capítulo, nunca los de estar juntos ni charlas, para no romper el ritmo de la historia.
