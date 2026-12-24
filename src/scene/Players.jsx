@@ -9,6 +9,8 @@ import { buildingAt } from '../game/logic';
 import { getBackend } from '../services/backend';
 import { defaultAvatar, BOAT, MOUNTS } from '../game/constants';
 import { encodeDuo, parseDuo } from '../game/duo';
+import { encodePlay } from '../game/play';
+import { updatePlay } from '../game/actions';
 import { serverNow } from '../game/time';
 import Avatar from './Avatar';
 import EmoteBubble from './EmoteBubble';
@@ -215,15 +217,17 @@ function PresenceSync() {
       if (p.anim !== d.anim && ['water', 'harvest', 'dig', 'build', 'love', 'wave'].includes(d.anim)) sfx(d.anim, 0.35);
       p.tx = d.x ?? p.x; p.tz = d.z ?? p.z; p.trot = d.rot || 0;
       p.anim = d.anim || 'idle'; p.inside = d.inside || null; p.flag = d.online !== false; p.t = d.t || 0; p.lastSeen = d.lastSeen || d.t || 0;
-      p.boat = d.boat || 0; p.mount = d.mount || null; p.mountRole = d.mountRole || 0; p.duo = d.duo || null; p.fx = d.fx ?? null; p.fz = d.fz ?? null;
+      p.boat = d.boat || 0; p.mount = d.mount || null; p.mountRole = d.mountRole || 0; p.duo = d.duo || null; p.play = d.play || null; p.fx = d.fx ?? null; p.fz = d.fz ?? null;
       if ((p.cam || 0) !== (d.cam || 0)) { p.cam = d.cam || 0; useGame.setState({ partnerCam: p.cam }); }
       p.online = p.flag && serverNow() - p.t < 20000;
+      updatePlay();
     });
     let last = null, lastAt = 0;
     const id = setInterval(() => {
       const now = performance.now();
-      const data = { x: +me.x.toFixed(2), z: +me.z.toFixed(2), rot: +me.rot.toFixed(2), anim: currentAnim(), inside: me.insideId || null, name: user.name, boat: me.boat ? (me.passenger ? 2 : 1) : null, mount: me.mount || null, mountRole: me.mount ? (me.mountPassenger ? 2 : 1) : 0, duo: encodeDuo(me.duo), cam: me.cam || null, fx: me.fish ? +me.fish.x.toFixed(2) : null, fz: me.fish ? +me.fish.z.toFixed(2) : null };
-      const changed = !last || Math.abs(last.x - data.x) > 0.02 || Math.abs(last.z - data.z) > 0.02 || Math.abs(last.rot - data.rot) > 0.05 || last.anim !== data.anim || last.inside !== data.inside || last.boat !== data.boat || last.mount !== data.mount || last.mountRole !== data.mountRole || last.fx !== data.fx || last.duo !== data.duo || last.cam !== data.cam;
+      updatePlay();
+      const data = { x: +me.x.toFixed(2), z: +me.z.toFixed(2), rot: +me.rot.toFixed(2), anim: currentAnim(), inside: me.insideId || null, name: user.name, boat: me.boat ? (me.passenger ? 2 : 1) : null, mount: me.mount || null, mountRole: me.mount ? (me.mountPassenger ? 2 : 1) : 0, duo: encodeDuo(me.duo), play: encodePlay(me.play), cam: me.cam || null, fx: me.fish ? +me.fish.x.toFixed(2) : null, fz: me.fish ? +me.fish.z.toFixed(2) : null };
+      const changed = !last || Math.abs(last.x - data.x) > 0.02 || Math.abs(last.z - data.z) > 0.02 || Math.abs(last.rot - data.rot) > 0.05 || last.anim !== data.anim || last.inside !== data.inside || last.boat !== data.boat || last.mount !== data.mount || last.mountRole !== data.mountRole || last.fx !== data.fx || last.duo !== data.duo || last.play !== data.play || last.cam !== data.cam;
       if (changed || now - lastAt > 4000) { be.presence.publish(data); last = data; lastAt = now; }
     }, 100);
     return () => { clearInterval(id); unsub && unsub(); be.presence.disconnect(); for (const k in others) delete others[k]; };

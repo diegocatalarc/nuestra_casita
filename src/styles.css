@@ -445,7 +445,7 @@ input, textarea, .chatdock, .modal-body, .menu-list { -webkit-user-select: text;
 .mini-loading { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 6px; align-items: center; justify-content: center; font-weight: 800; font-size: 22px; color: #b0506e; }
 .mini-loading small { font-weight: 600; font-size: 14px; color: #8a7462; }
 .mini-close { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border-radius: 50%; border: 3px solid #e88aa6; background: #fff7ef; color: #b0506e; font-size: 20px; font-weight: 800; cursor: pointer; z-index: 2; }
-.mini-result { position: absolute; left: 12px; top: 12px; background: #fff7efe6; border-radius: 14px; padding: 6px 12px; font-weight: 700; color: #5b4636; z-index: 2; }
+.mini-result { position: absolute; left: 12px; top: 78px; background: #fff7efe6; border-radius: 14px; padding: 6px 12px; font-weight: 700; color: #5b4636; z-index: 2; }
 
 /* Animaciones de pareja */
 .duo-pick { grid-column: 1 / -1; border-top: 2px dashed #f2c6d2; padding-top: 8px; }
@@ -487,3 +487,17 @@ body.photo-mode .signout { display: none; }
 .album .polaroid { cursor: pointer; } .album .polaroid:nth-child(3n + 1) { transform: rotate(-1.2deg); } .album .polaroid:nth-child(3n) { transform: rotate(1.1deg); }
 .album .polaroid span { font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .album .polaroid em { position: absolute; top: 4px; right: 6px; font-style: normal; }
 .album-one { display: flex; flex-direction: column; align-items: center; } .album-one .album-nav { width: 100%; } .album-one .row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; } .album-one a.btn { text-decoration: none; }
+
+/* Actividades para dos: invitación y cocinar a dúo */
+.duobar.play { bottom: 250px; z-index: 40; }
+.cookduo { position: fixed; inset: 0; z-index: 2147482000; background: linear-gradient(#fdeedd, #f9d9c4); display: flex; flex-direction: column; align-items: center; gap: 10px; padding: calc(16px + env(safe-area-inset-top, 0px)) 14px calc(16px + env(safe-area-inset-bottom, 0px)); color: #5b4636; text-align: center; user-select: none; -webkit-user-select: none; touch-action: none; overflow: hidden; }
+.cookduo h2 { margin: 0; padding: 0 50px; color: #b0506e; } .cookduo p { margin: 0; font-weight: 700; max-width: 560px; }
+.cook-bowl { position: relative; flex: 1 1 0; min-height: 70px; display: flex; align-items: center; justify-content: center; font-size: min(110px, 17vh); line-height: 1; }
+.cook-bowl span { font-size: .6em; margin-right: -.2em; transform-origin: 80% 90%; } .cook-bowl.hit span { animation: cookHit .22s ease-out; }
+@keyframes cookHit { 0% { transform: rotate(-28deg) translateY(-10px); } 60% { transform: rotate(14deg) translateY(10px); } 100% { transform: none; } }
+.cook-bowl b { position: absolute; top: 0; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 34px; color: #b0506e; text-shadow: 0 0 8px #fff, 0 0 8px #fff; } .cook-bowl b[data-say="perfect"] { color: #3f8a3a; } .cook-bowl b[data-say="miss"] { color: #b06a2a; }
+.cook-mate { font-weight: 700; color: #8a7462; }
+.cookduo canvas { width: min(760px, 100%); height: min(210px, 30vh); flex: none; }
+.cook-btn { flex: none; width: min(520px, 100%); min-height: min(110px, 18vh); border: 0; border-radius: 28px; background: var(--rose-d); color: #fff; font: inherit; font-size: 26px; font-weight: 800; box-shadow: var(--shadow); cursor: pointer; touch-action: none; -webkit-touch-callout: none; } .cook-btn:active { transform: translateY(3px); filter: brightness(.94); }
+.cook-end { margin: auto; background: var(--paper); border-radius: 28px; padding: 26px 30px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px; align-items: center; } .cook-end h3 { margin: 0; font-size: 24px; }
+.cook-stars { font-size: 54px; } .cook-stars span { filter: grayscale(1); opacity: .3; } .cook-stars span.on { filter: none; opacity: 1; }

@@ -12,6 +12,10 @@ Los minijuegos se hacen en **Godot 4.4.1** (carpeta `godot/`, GDScript, todo pro
   (`finishMinigame` en `game/actions/minigames.js`, reglas puras en `game/minigames.js`): monedas y zanahorias en las 3 primeras
   partidas del día de cada persona, +3 💗 y récord de la pareja en `couple.minigames.best.<id>`.
 
+- **Partidas de dos (`remo`):** además `role=a|b`, `mate=<nombre>`, `ca`/`cb=<piel,pelo,ropa>`. Godot manda `{event:'net', d}` cada 0,1 s
+  y la página le pasa lo de la pareja con `postMessage('{"type":"nc-net","d":…}')` (`Bridge.listen`). Solo pruebas: `solo=1` mueve los dos remos.
+- Piezas, cielo y botones comunes en `godot/mini.gd` (los minijuegos la extienden).
+
 ## Exportar (tras cambiar algo en `godot/`)
 1. Descargar Godot 4.4.1 (Linux: `Godot_v4.4.1-stable_linux.x86_64.zip`) y las plantillas (`..._export_templates.tpz`); de las
    plantillas basta con `templates/web_*` y `version.txt` en `~/.local/share/godot/export_templates/4.4.1.stable/`.

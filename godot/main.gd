@@ -3,6 +3,7 @@ extends Node
 
 const GAMES := {
 	"carrera": "res://carrera/carrera.gd",
+	"remo": "res://remo/remo.gd",
 }
 
 func _ready() -> void:

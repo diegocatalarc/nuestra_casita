@@ -203,3 +203,5 @@ Decidido: frecuencia semanal, informe en Notion, solo `nuestra_casita`. El flujo
 
 - **Álbum dentro de `memories` (dic. 2026):** no se creó colección ni Firebase Storage. Coste: las imágenes viajan enteras al abrir la casita, de ahí el tope de 60. Si se queda corto, el paso siguiente es Storage (o cargar las fotos bajo demanda), no subir el tope.
 - **Fin de una animación de pareja:** si cada uno usa su propio reloj, quien aceptó acaba antes y el otro se queda sin premio. Manda el reloj de quien propone y el otro espera a que suelte.
+- **Platos con estrellas (dic. 2026):** no se crearon objetos nuevos por calidad (habría que tratarlos en pedidos, historia, regalos y mercado). Se cuenta aparte cuántos tienen estrellas y ese número nunca supera los que hay en la mochila.
+- **Remar: simula solo quien invita.** Simular en las dos pantallas se desincroniza con el retraso de la red. El invitado ve su remada al momento y el bote se corrige con suavidad.

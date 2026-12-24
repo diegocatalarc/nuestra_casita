@@ -1,13 +1,16 @@
 import { useState } from 'react';
 import { useGame } from '../store/gameStore';
 import { DISHES, FOOD_VALUE, ITEMS } from '../game/constants';
-import { eatItem, cook } from '../game/actions';
+import { STAR_ENERGY, nextStars } from '../game/cookDuo';
+import { eatItem, cook, proposePlay } from '../game/actions';
 import { vitals, canAfford } from '../game/logic';
 import Modal, { Cost } from './Modal';
 import { t } from '../i18n';
 
 export default function FoodPanel() {
   const [tab, setTab] = useState('eat');
+  const couple = useGame((s) => s.couple);
+  const online = useGame((s) => s.partner.online);
   const inv = useGame((s) => s.couple?.inventory) || {};
   const buildings = useGame((s) => s.buildings);
   const me = useGame((s) => s.couple?.players?.[s.user.uid]);
@@ -31,12 +34,13 @@ export default function FoodPanel() {
           <p className="sub">{t("Si tu pareja come a menos de 4 casillas y casi a la vez, ¡ganáis corazones juntos! Los platos saben mejor sentado a una mesa o dentro de casa (+20 %).")}</p>
           <div className="grid">
             {[...dishes, ...raw].map((k) => {
-              const dish = DISHES[k];
+              const dish = DISHES[k], stars = dish ? nextStars(couple, k) : 1;
               return (
                 <div className="item" key={k}>
                   <div className="emoji">{ITEMS[k].emoji}</div>
                   <h3>{ITEMS[k].label} <small>×{inv[k]}</small></h3>
                   <p>{dish ? t("+{0} saciedad · +{1} energía{2}", [dish.food, dish.energy, dish.hearts ? ` · +${dish.hearts} 💗` : '']) : `+${FOOD_VALUE[k]} saciedad`}</p>
+                  {stars > 1 && <p>{t("{0} hecho a dúo: +{1} ⚡ extra", ['⭐'.repeat(stars), STAR_ENERGY[stars]])}</p>}
                   <button className="btn primary" onClick={() => eatItem(k)}>{t("Comer")}</button>
                 </div>
               );
@@ -48,6 +52,7 @@ export default function FoodPanel() {
       {tab === 'cook' && (
         <>
           <p className="sub">{kitchen ? t("Cocinad platos con vuestra cosecha. Se guardan en la mochila compartida.") : t("⚠️ Necesitáis construir la Cocina para cocinar.")}</p>
+          {kitchen && <p className="hint">{online ? t("💞 A dúo: uno corta y el otro remueve, al compás. Si os sale bien, el plato da hasta +{0} ⚡ extra.", [STAR_ENERGY[3]]) : t("💞 Cuando tu pareja esté conectada podréis cocinar a dúo: el plato da hasta +{0} ⚡ extra.", [STAR_ENERGY[3]])}</p>}
           <div className="grid">
             {Object.entries(DISHES).map(([k, d]) => (
               <div className="item" key={k}>
@@ -56,6 +61,7 @@ export default function FoodPanel() {
                 <Cost cost={d.need} inv={inv} />
                 <p>+{d.food} {t("saciedad · +")}{d.energy} {t("energía")}{d.hearts ? ` · +${d.hearts} 💗` : ''}</p>
                 <button className="btn primary" disabled={!kitchen || !canAfford(inv, d.need)} onClick={() => cook(k)}>{t("Cocinar")}</button>
+                {online && <button className="btn" disabled={!kitchen || !canAfford(inv, d.need)} onClick={() => proposePlay('cook', k)}>{t("💞 A dúo")}</button>}
               </div>
             ))}
           </div>

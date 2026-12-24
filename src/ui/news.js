@@ -266,6 +266,14 @@ export const NEWS = [
       { emoji: '📸', text: t("Las fotos van al álbum común, con fecha y una frase, y podéis enmarcarlas en casa.") },
     ],
   },
+  {
+    v: 37, title: t("Remar y cocinar a dúo"),
+    items: [
+      { emoji: '🚣', text: t("Remar juntos, en 🎮 Minijuegos: un bote y un remo para cada uno. Si remáis a la vez, va recto y rápido; si rema uno solo, gira. Recoged flores y esquivad las rocas.") },
+      { emoji: '👩‍🍳', text: t("Cocinar a dúo, en 🍽️ Comer y cocinar: uno corta y el otro remueve al compás. Con ⭐⭐ o ⭐⭐⭐ el plato da más energía al comerlo.") },
+      { emoji: '💌', text: t("Podéis invitaros estéis donde estéis del valle: a tu pareja le sale un aviso para aceptar.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 

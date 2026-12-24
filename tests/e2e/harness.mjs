@@ -86,3 +86,25 @@ export async function startGame(page, url, { name = 'Tester', timeout = 120_000,
   await page.waitForSelector('.toolbar', { timeout });
   await page.waitForFunction(() => !!window.__nc && !!window.__nc.runtime?.me, null, { timeout });
 }
+
+/** Dos jugadores en la misma casita (dos pestañas demo): Ana la crea y Beto se une. `extra` se añade a la URL. */
+export async function startPair(browser, url, { viewport = { width: 700, height: 560 }, extra = '' } = {}) {
+  const ctx = await newContext(browser, { viewport });
+  const A = await ctx.newPage(); const errA = watchErrors(A);
+  if (extra) await A.addInitScript((q) => { if (window === window.top && !location.search.includes(q)) history.replaceState(null, '', location.href + q); }, extra);
+  await startGame(A, url, { name: 'Ana' });
+  const code = await A.evaluate(() => window.__nc.useGame.getState().couple.inviteCode);
+  const B = await ctx.newPage(); const errB = watchErrors(B);
+  await B.goto(`${url}/?hour=12&weather=clear&debug=1${extra}`, { waitUntil: 'domcontentloaded' });
+  await B.fill('input[placeholder="Tu nombre"]', 'Beto');
+  await B.click('button.btn.big:not(.primary)');
+  await B.fill('input[placeholder="CÓDIGO"]', code);
+  await B.click('button:has-text("Unirme")');
+  await B.click('.btn.primary.big:has-text("Empezar")', { force: true, timeout: 90_000 });
+  for (const p of [A, B]) {
+    await p.waitForFunction(() => !!window.__nc?.runtime?.me, null, { timeout: 60_000 });
+    await p.evaluate(() => window.__nc.useGame.getState().set({ tutorialSkip: true, panel: null }));
+    await p.waitForFunction(() => window.__nc.useGame.getState().partner.online && Object.values(window.__nc.runtime.others).some((o) => o.online), null, { timeout: 30_000 });
+  }
+  return { ctx, A, B, errA, errB };
+}

@@ -61,6 +61,7 @@ export const useGame = create((set, get) => ({
   panel: null, // build | decor | animals | quests | memories | avatar | inventory
   viewMemory: null,
   photoMode: false, partnerCam: 0, // cámara de fotos (propia / de la pareja)
+  play: null, playAsk: null, // actividad para dos en directo (remar, cocinar a dúo) / invitación recibida (actions/play.js)
   duo: null, duoAsk: null, // animación de pareja en curso / propuesta recibida (actions/duo.js)
   toastMsg: null,
   fx: [],

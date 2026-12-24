@@ -1,6 +1,6 @@
 // e2e con dos jugadores: animaciones de pareja (proponer, aceptar, colocarse, ir de la mano, rechazar) y cámara + álbum.
 // Uso: npm run duo   (SHOTS=carpeta guarda capturas)
-import { startVite, launch, newContext, watchErrors, startGame } from './harness.mjs';
+import { startVite, launch, startPair } from './harness.mjs';
 
 const SHOTS = process.env.SHOTS;
 const PART = process.env.PART || 'todo'; // 'corta' | 'larga' | 'fotos': se pueden lanzar a la vez
@@ -12,23 +12,8 @@ const state = (p) => p.evaluate(() => { const { me, others } = window.__nc.runti
 const vite = await startVite();
 const browser = await launch();
 try {
-  const ctx = await newContext(browser, { viewport: { width: 700, height: 560 } });
-  const A = await ctx.newPage(); const errA = watchErrors(A);
-  await startGame(A, vite.url, { name: 'Ana' });
-  const code = await A.evaluate(() => window.__nc.useGame.getState().couple.inviteCode);
-  const B = await ctx.newPage(); const errB = watchErrors(B);
-  await B.goto(`${vite.url}/?hour=12&weather=clear&debug=1`, { waitUntil: 'domcontentloaded' });
-  await B.fill('input[placeholder="Tu nombre"]', 'Beto');
-  await B.click('button.btn.big:not(.primary)');
-  await B.fill('input[placeholder="CÓDIGO"]', code);
-  await B.click('button:has-text("Unirme")');
-  await B.click('.btn.primary.big:has-text("Empezar")', { force: true, timeout: 90_000 });
-  for (const p of [A, B]) {
-    await p.waitForFunction(() => !!window.__nc?.runtime?.me, null, { timeout: 60_000 });
-    await p.evaluate(() => window.__nc.useGame.getState().set({ tutorialSkip: true, panel: null }));
-  }
-  const online = () => window.__nc.useGame.getState().partner.online && Object.values(window.__nc.runtime.others).some((o) => o.online);
-  check(await until(A, online) && await until(B, online), 'se ven los dos');
+  const { A, B, errA, errB } = await startPair(browser, vite.url);
+  check(true, 'se ven los dos');
   const place = async () => {
     const at = await A.evaluate(() => { const m = window.__nc.runtime.me; m.path = []; return [m.x, m.z]; });
     await B.evaluate(([x, z]) => { const m = window.__nc.runtime.me; m.x = x + 2.5; m.z = z; m.path = []; }, at);
@@ -66,8 +51,9 @@ try {
       await A.bringToFront(); await A.keyboard.down('KeyA'); await A.waitForTimeout(1500);
       if (SHOTS) await A.screenshot({ path: `${SHOTS}/duo-andando.png`, clip: { x: 200, y: 120, width: 300, height: 300 } });
       await A.keyboard.up('KeyA'); await A.waitForTimeout(900);
+      await until(B, () => { const { me, others } = window.__nc.runtime, o = Object.values(others)[0]; return Math.hypot(me.x - o.tx, me.z - o.tz) < 1.3; }, null, 8000); // a 2 fotogramas por segundo tarda un poco en alcanzarla
       const s = await state(A), s2 = await state(B), moved = await A.evaluate(() => { const m = window.__nc.runtime.me; return Math.hypot(m.x - window.__x0[0], m.z - window.__x0[1]); });
-      check(moved > 1 && Math.hypot(s.me.x - s2.me.x, s.me.z - s2.me.z) < 1.3, `de la mano: Ana anda ${moved.toFixed(1)} casillas y Beto va con ella`);
+      check(moved > 1 && Math.hypot(s.me.x - s2.me.x, s.me.z - s2.me.z) < 1.3, `de la mano: Ana anda ${moved.toFixed(1)} casillas y Beto va con ella (a ${Math.hypot(s.me.x - s2.me.x, s.me.z - s2.me.z).toFixed(2)}; Ana ${s.me.x.toFixed(1)},${s.me.z.toFixed(1)} ${s.me.duo}; Beto ${s2.me.x.toFixed(1)},${s2.me.z.toFixed(1)} ${s2.me.duo}; Beto ve a Ana en ${s2.o.x.toFixed(1)},${s2.o.z.toFixed(1)})`);
       await B.click('.duobar .btn'); check(await until(A, () => !window.__nc.runtime.me.duo), 'Beto se suelta y Ana queda libre');
     } else { await A.evaluate(() => window.__nc.actions.endDuo()); check(await until(B, () => !window.__nc.runtime.me.duo), `${kind}: si uno para, el otro también`); }
     await place();

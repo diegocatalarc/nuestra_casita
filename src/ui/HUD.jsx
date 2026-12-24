@@ -13,6 +13,7 @@ import InstallPrompt from './InstallPrompt';
 import Objective from './Objective';
 import Emotes from './Emotes';
 import { DuoBar } from './Duo';
+import Play from './Play';
 import PhotoMode from './PhotoMode';
 import DialogueModal from './DialogueModal';
 import { jobList } from '../game/logic';
@@ -323,7 +324,7 @@ export default function HUD({ onSignOut, onSwitchHouse, onStartOver }) {
       ['fish', '🎣', t("Pescar"), open('fishing'), tool === 'fish' || panel === 'fishing', t("Caña, bote y diario de peces")],
       ['land', '📐', t("Terreno"), open('land'), panel === 'land', t("Ampliar la parcela y arar")],
       ['events', '🎪', t("Eventos"), open('events'), panel === 'events', t("Festivales y visitantes")],
-      ['minigames', '🎮', t("Minijuegos"), open('minigames'), panel === 'minigames', t("Carrera del burro y más (hechos con Godot)")],
+      ['minigames', '🎮', t("Minijuegos"), open('minigames'), panel === 'minigames', t("Carrera del burro y remar juntos (hechos con Godot)")],
     ] },
     { id: 'trade', icon: '🏪', short: t("Comercio"), label: t("🏪 Comercio"), items: [
       ['orders', '📋', t("Pedidos"), open('orders'), panel === 'orders', t("Encargos de los vecinos")],
@@ -442,6 +443,7 @@ export default function HUD({ onSignOut, onSwitchHouse, onStartOver }) {
       <button className="signout gear" onClick={open('help')} title={t("Ajustes y ayuda")}>⚙️</button>
       <ActionBar />
       <DuoBar />
+      <Play />
       {photoMode && <PhotoMode />}
       <Suspense fallback={null}>
       {panel === 'help' && <HelpPanel onSignOut={onSignOut} onSwitchHouse={onSwitchHouse} onStartOver={onStartOver} />}

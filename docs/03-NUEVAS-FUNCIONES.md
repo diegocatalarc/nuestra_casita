@@ -246,3 +246,12 @@ Todo en `game/market.js` (puro y determinista por semilla + día UTC) y `game/ac
 - Tope de 60 fotos (20 en la demo, por el límite de localStorage): se descargan todas al entrar.
 - La pareja ve el aviso y la cuenta atrás (campo `cam` de la presencia).
 - e2e: `npm run duo` (dos jugadores; `PART=corta|larga|fotos` para lanzarlo por partes a la vez, `SHOTS=carpeta`).
+
+## Actividades para dos en directo: remar y cocinar a dúo (v37)
+**Sesión común** (`src/game/play.js`, `src/game/actions/play.js`, `src/ui/Play.jsx`): viaja por la presencia, campo `play` = JSON `{id, k: tipo, s: ask|on|no, a: argumento, d: datos en vivo}`, sin escrituras en la base ni reglas nuevas. `proposePlay` → la pareja ve el aviso → `acceptPlay`; `sendPlay(d)` publica mis datos (cada 100 ms) y `onPlayData(cb)` recibe los suyos. Si uno sale, al otro se le cierra (salvo tras `donePlay`). No hace falta estar cerca en el mapa. Para añadir otra actividad: tipo en `PLAY_KINDS` y ventana en `Play.jsx`.
+
+**🚣 Remar juntos** (🎮 Minijuegos; Godot, `godot/remo/remo.gd`): 70 s río abajo. Quien invita lleva el remo izquierdo, simula y manda el estado; quien acepta lleva el derecho y manda su contador de remadas. Un remo solo gira el bote; los dos en menos de 0,45 s = recto y rápido. El río sale de la misma semilla en las dos pantallas. Premio (lo escribe solo quien invita, 3 partidas al día entre los dos): monedas, flores y +3 💗; récord de la pareja aparte.
+
+**👩‍🍳 Cocinar a dúo** (🍽️ → Cocinar → 💞 A dúo; `src/game/cookDuo.js`, `src/ui/CookDuo.jsx`): partitura de ~19 s derivada de la id de la sesión y reloj común (`serverNow`). Quien invita corta (toques), quien acepta remueve (mantener). Media de los dos: ≥ 80 % ⭐⭐⭐ (+15 ⚡ al comerlo), ≥ 50 % ⭐⭐ (+8 ⚡), si no, plato normal. Los ingredientes se gastan al terminar; salir a medias no gasta nada. +3 💗 en el primer plato con estrellas del día.
+- Las estrellas se guardan en `couple.dishStars.<plato> = {s2, s3}` (cuántos de los que hay en la mochila); se comen primero los mejores.
+- e2e: `npm run play2` (`PART=remo|cocina`, `SHOTS=carpeta`).

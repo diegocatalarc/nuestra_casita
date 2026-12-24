@@ -143,6 +143,8 @@ export function sfx(kind, vol = 1) {
     case 'love': [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * 0.09, 0.28, 0.06 * v, 'triangle')); break;
     case 'eat': burst(t, 0.06, 0.1 * v, 'bandpass', 1400, 1.5); burst(t + 0.14, 0.06, 0.09 * v, 'bandpass', 1200, 1.5); burst(t + 0.28, 0.06, 0.08 * v, 'bandpass', 1000, 1.5); tone(520, t + 0.35, 0.12, 0.03 * v, 'sine'); break;
     case 'sleep': [392, 330, 262].forEach((f, i) => tone(f, t + i * 0.45, 0.9, 0.04 * v, 'sine')); break;
+    case 'tick': tone(1200, t, 0.03, 0.025 * v, 'sine'); break;
+    case 'chop': burst(t, 0.05, 0.12 * v, 'bandpass', 1700, 1.4); tone(240, t, 0.05, 0.06 * v, 'sine', 120); break;
     case 'pop': tone(500, t, 0.08, 0.06 * v, 'sine', 900); break;
     case 'cast': burst(t, 0.12, 0.07 * v, 'highpass', 2500, 0.8); burst(t + 0.35, 0.25, 0.1 * v, 'bandpass', 900, 0.8); tone(300, t + 0.35, 0.18, 0.04 * v, 'sine', 120); break;
     case 'bite': tone(880, t, 0.09, 0.08 * v, 'square', 700); tone(1175, t + 0.1, 0.12, 0.08 * v, 'square', 900); break;

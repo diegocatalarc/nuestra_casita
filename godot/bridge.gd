@@ -31,3 +31,18 @@ static func seed_of(text: String) -> int:
 	for c in text.to_utf8_buffer():
 		h = ((h ^ c) * 16777619) & 0x7fffffff
 	return h
+
+static var _listener = null
+## Recibe los datos en vivo de la pareja: la página manda texto JSON {type:'nc-net', d:{…}}. cb recibe el diccionario d.
+static func listen(cb: Callable) -> void:
+	if not OS.has_feature("web"):
+		return
+	_listener = JavaScriptBridge.create_callback(func(args: Array) -> void:
+		if args.is_empty() or str(args[0].origin) != str(JavaScriptBridge.eval("window.location.origin", true)):
+			return
+		if typeof(args[0].data) != TYPE_STRING:
+			return
+		var msg = JSON.parse_string(args[0].data)
+		if msg is Dictionary and msg.get("type", "") == "nc-net" and msg.get("d") is Dictionary:
+			cb.call(msg["d"]))
+	JavaScriptBridge.get_interface("window").addEventListener("message", _listener)

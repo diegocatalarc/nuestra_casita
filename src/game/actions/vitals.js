@@ -1,5 +1,7 @@
 import { partnerUid } from '../../store/gameStore';
 import { FOOD, ITEMS, DISHES, FOOD_VALUE, VITALS } from '../constants';
+import { STAR_ENERGY, nextStars, starsAfter } from '../cookDuo';
+import { duoRewardReady } from '../duo';
 import { serverNow, dateKey } from '../time';
 import { animalStats, canAfford, dishBoost, doubleCookChance, skillLv, buildingAt, bedSpots } from '../logic';
 import { me, others } from '../runtime';
@@ -105,8 +107,10 @@ export function eatItem(item) {
   const nearTable = Object.values(s.decor).some((d) => d.type === 'table' && Math.hypot(d.x - me.x, d.z - me.z) < 2.6) || !!buildingAt(s.buildings, me.x, me.z);
   if (dish) food = Math.round(food * dishBoost(s.couple));
   if (dish && nearTable) food = Math.round(food * 1.2);
-  const nv = { energy: Math.min(100, v.energy + (dish?.energy ?? 2)), full: Math.min(100, v.full + food) };
+  const stars = dish ? nextStars(s.couple, item) : 1, sa = dish && starsAfter(s.couple, item, stars, -1);
+  const nv = { energy: Math.min(100, v.energy + (dish?.energy ?? 2) + (STAR_ENERGY[stars] || 0)), full: Math.min(100, v.full + food) };
   const ops = [gain(item, -1), vitalsPatch(nv, { lastEatAt: now })];
+  if (sa) ops.push({ op: 'patch', data: { [`dishStars.${item}`]: sa } });
   if (dish?.hearts) ops.push(...heartOps(dish.hearts));
   const pu = partnerUid(s), p2 = pu && s.couple.players?.[pu];
   if (p2?.lastEatAt && now - p2.lastEatAt < 90000 && others[pu]?.online && Math.hypot(others[pu].x - me.x, others[pu].z - me.z) < 4 && now - (s.couple.lastMeal || 0) > 20 * 60000) {
@@ -115,10 +119,12 @@ export function eatItem(item) {
   }
   doAnim('eat', 1500);
   commit(ops);
-  fx(t("{0} ñam +{1}", [ITEMS[item].emoji, Math.round(food)]), me.x, me.z);
+  fx(t("{0} ñam +{1}", [ITEMS[item].emoji, Math.round(food)]) + (STAR_ENERGY[stars] ? ` ⚡+${STAR_ENERGY[stars]}` : ''), me.x, me.z);
 }
 
-export function cook(id) {
+const COOK_DUO_HEARTS = 3;
+/** Cocinar. `stars` 2-3 solo al cocinar a dúo (ui/CookDuo.jsx): el plato da más energía. Devuelve true si se cocinó. */
+export function cook(id, stars = 1) {
   const s = st();
   const d = DISHES[id];
   if (!Object.values(s.buildings).some((b) => b.type === 'kitchen')) return toast(t("Necesitáis construir la Cocina"));
@@ -126,10 +132,18 @@ export function cook(id) {
   doAnim('harvest', 1200);
   const dbl = Math.random() < doubleCookChance(s.couple);
   const hearts = (d.hearts || 0) + (skillLv(s.couple, 'cook') >= 5 ? 1 : 0);
-  commit([...spend(d.need), gain(id, dbl ? 2 : 1), xpOp('cook', 4), ...(hearts ? heartOps(hearts) : [])]);
+  const n = dbl ? 2 : 1, sa = starsAfter(s.couple, id, stars, n), now = serverNow();
+  const ops = [...spend(d.need), gain(id, n), xpOp('cook', 4), ...(hearts ? heartOps(hearts) : [])];
+  if (sa) ops.push({ op: 'patch', data: { [`dishStars.${id}`]: sa } });
+  if (stars > 1 && duoRewardReady(s.couple, 'cook', now)) {
+    ops.push({ op: 'patch', data: { 'duoDay.cook': Math.floor(now / 86400000) } }, ...heartOps(COOK_DUO_HEARTS));
+    toast(t("👩‍🍳 Primer plato a dúo de hoy: +{0} 💗", [COOK_DUO_HEARTS]));
+  }
+  commit(ops);
   fx(t("{0} ¡listo!{1}", [d.emoji, hearts ? ` +${hearts}💗` : '']) + (dbl ? ' ×2✨' : ''), me.x, me.z);
   toast(`${d.emoji} ${d.label} cocinada`);
   logActivity('cook', d.label);
+  return true;
 }
 
 // =====================================================================
