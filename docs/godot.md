@@ -24,3 +24,10 @@ Los minijuegos se hacen en **Godot 4.4.1** (carpeta `godot/`, GDScript, todo pro
 - Renderizador **Compatibility** (WebGL2). Las sombras dinámicas en web sobreexponían la escena: sombras de disco (blob).
 - Un solo proyecto Godot para todos los minijuegos (`main.gd` elige por `?game=`): un solo `.wasm` que descargar.
 - Añadir un minijuego: script en `godot/<id>/`, entrada en `GAMES` de `main.gd`, entrada en `MINIGAMES` de `src/game/minigames.js`.
+
+## En el Artifact de claude.ai
+El visor limita cada archivo a 32 MB y solo sirve ciertas extensiones (`.bin`, `.dat`, `.pck` dan 415; `.wasm`, `.png`, `.json`… sí).
+Tras el build de demo (`NC_INLINE_GLB=1 npx vite build --base=./` con las `VITE_FIREBASE_*` vacías), en `minijuegos/`:
+`split -b 22000000 -d -a 1 index.wasm` → `index.part0.wasm` e `index.part1.wasm`, `index.pck` → `index.pck.wasm`, y antes de
+`<script src="index.js">` un `<script>` que sustituye `window.fetch`: `index.pck` → `index.pck.wasm`, e `index.wasm` → los dos
+trozos unidos en un `Response` con `Content-Type: application/wasm`. Comprobado en el visor (dic. 2026).
