@@ -62,7 +62,7 @@ function tileColor(t, season, px, pz, out) {
       out.copy(PATH_C).lerp(PATH_LIGHT, sm(0.45, 0.75, vnoise(px * 0.7, pz * 0.7)) * 0.7);
       return out.lerp(tmpC.copy(DIRT), sm(0.7, 0.85, vnoise(px * 2.3 + 11, pz * 2.3)) * 0.35);
     }
-    case TILE.VOID: return out.set('#b9c7ad'); // terreno aún sin comprar
+    case TILE.VOID: return grassColor(season, px, pz, out).offsetHSL(0, -0.12, 0.03); // terreno aún sin comprar: prado apagado bajo la neblina
     default: return out.set('#c9bb92'); // lecho del río (agua, puente)
   }
 }

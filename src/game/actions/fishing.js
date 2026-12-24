@@ -1,5 +1,5 @@
 import { useGame, partnerUid } from '../../store/gameStore';
-import { FISH, FISHING, BOAT, TILE } from '../constants';
+import { FISH, FISHING, BOAT, TILE, MAP } from '../constants';
 import { serverNow } from '../time';
 import { canAfford, fishMods, rollCatch, biteWait } from '../logic';
 import { ctx as moveCtx } from '../movement';
@@ -137,9 +137,9 @@ export function leaveBoat(auto = false) {
   let best = null;
   for (let dz = -4; dz <= 4; dz++) for (let dx = -4; dx <= 4; dx++) {
     const tx = cx + dx, tz = cz + dz;
-    if (tx < 1 || tz < 1 || tx > 48 || tz > 48) continue;
+    if (tx < 1 || tz < 1 || tx > MAP - 2 || tz > MAP - 2) continue; // todo el mapa (antes 48: las islas lejanas no dejaban bajar)
     const tl = moveCtx.tiles?.[idx(tx, tz)];
-    if (tl === undefined || tl === TILE.WATER || tl === TILE.BRIDGE || moveCtx.blocked[idx(tx, tz)]) continue;
+    if (tl === undefined || tl === TILE.WATER || tl === TILE.BRIDGE || tl === TILE.VOID || moveCtx.blocked[idx(tx, tz)]) continue;
     const d = Math.hypot(tx + 0.5 - me.x, tz + 0.5 - me.z);
     if (!best || d < best.d) best = { tx, tz, d };
   }

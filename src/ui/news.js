@@ -243,6 +243,13 @@ export const NEWS = [
       { emoji: '🥕', text: t("Recoged zanahorias en 60 segundos. Cada día la pista es la misma para los dos: batid el récord de la pareja (+💗). Las 3 primeras partidas del día dan monedas y zanahorias.") },
     ],
   },
+  {
+    v: 34, title: t("Bordes del valle"),
+    items: [
+      { emoji: '🪵', text: t("Una cerca de madera marca el límite de vuestro terreno, y lo que aún no es vuestro se pierde en una neblina suave en vez de verse blanco.") },
+      { emoji: '⛵', text: t("Arreglado: ya podéis bajar del bote en las islas y orillas lejanas.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 

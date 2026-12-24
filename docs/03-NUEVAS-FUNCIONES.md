@@ -219,3 +219,9 @@ Todo en `game/market.js` (puro y determinista por semilla + día UTC) y `game/ac
 - La pista es la misma para los dos cada día (semilla de la pareja + día). Récord de la pareja guardado (+3 💗 al batirlo). Las 3 primeras partidas del día de cada persona dan monedas (2 por zanahoria, máx. 60) y hasta 4 zanahorias reales.
 - Hecho en Godot 4.4.1 (`godot/`), exportado a web en `public/minijuegos/` y abierto en un iframe; ver `docs/godot.md`. Teclado, deslizar o tocar los lados en el móvil; se adapta a vertical.
 - Tests: `tests/minigames.test.js`, `npm run minigame` (e2e con piloto automático).
+
+## Bordes del valle (v34)
+- **Cerca de madera** (`EdgeFence` en `src/scene/Land.jsx`) en cada lado de casilla entre vuestra tierra y lo no comprado o el final del mapa; deja hueco en las puertas de las zonas. Dos `InstancedMesh` (postes y travesaños).
+- **Neblina** (`EdgeMist`): una sola malla con textura calculada desde `voidDistance(tiles)` (distancia a vuestra tierra). Casi transparente junto a la cerca y densa a ~8 casillas, con algo de ruido. Sustituye al plano blanco que había sobre cada zona sin comprar; el suelo no comprado ya no es gris, es prado apagado.
+- **Arreglo del bote:** `leaveBoat` buscaba orilla solo hasta la casilla 48 (resto del mapa de 50×50); ahora usa todo `MAP` y no deja bajar en terreno no comprado.
+- e2e: `npm run edges` (capturas de bordes, `SHOTS`, `SPOTS`) y `npm run boatisland`.

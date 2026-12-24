@@ -105,3 +105,5 @@ Cambios en `worldGen.js`, reglas de Firebase, esquema de datos, balance de econo
 - Peticiones nuevas (dic. 2026), en este orden: 1) resumen del día ✅; 2) transporte: caballo/burro ✅ y postes de viaje rápido ✅; quedan tándem y carro; 3) crafteo ligado a la historia ✅ (Obras del Valle); 4) mapa mucho mayor ✅ (120×120, 4 zonas nuevas, v32; rendimiento en iPad por confirmar); 5) Godot: minijuegos ✅ (Carrera del burro, v33; ver docs/godot.md). Ideas de más minijuegos: pesca de farolillos, juego a dos en tiempo real.
 
 - Economía dinámica hecha (v30, ver `docs/03-NUEVAS-FUNCIONES.md`). **Balance por confirmar con la partida real** (gastos, saturación, cooperativa).
+
+- **Dic. 2026 · v34 Bordes del valle:** cerca de madera + neblina en lugar del blanco en zonas sin comprar y en el final del mapa; arreglado bajar del bote en islas lejanas (límite 48 heredado). La persona prefirió NO cargar el mapa por zonas con pantallas de carga (ya se descarta por bloques lo que no se ve).

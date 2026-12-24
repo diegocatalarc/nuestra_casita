@@ -197,3 +197,6 @@ Decidido: frecuencia semanal, informe en Notion, solo `nuestra_casita`. El flujo
 - **Petición:** «incluir Godot». **Elegimos (con la persona usuaria):** minijuegos Godot exportados a web dentro del juego actual, no portar todo (semanas de trabajo y riesgo para la partida guardada).
 - **Intentos:** con sombras dinámicas y luz del cielo la escena salía casi blanca en Compatibility/web → sin sombras reales, luz ambiente de color baja y sombras de disco. El iframe se recargaba al guardar el récord porque la URL dependía de él → la URL se fija al pulsar «Jugar». La ventana quedaba bajo el chat (el modal crea su contexto de apilado) → `createPortal` a `body`.
 - **Coste:** `index.wasm` pesa 44 MB (≈9 MB comprimido) y va en el repo; solo se descarga al abrir un minijuego.
+
+- **Carga del mapa por zonas (dic. 2026):** se descartó cargar zonas con pantalla de carga: separaría a la pareja, rompería montura/postes/niebla y las instancias ya se descartan por bloques de 10×10 (`scene/chunks.jsx`). Si el iPad va justo, la alternativa es trocear suelo/hierba y cargarlos al acercarse, sin pantalla.
+- **Límites antiguos escritos a mano:** `leaveBoat` tenía `48` fijo (mapa 50×50) y nadie lo vio al crecer el mapa. Al ampliar el mapa, buscar números fijos (`grep -n '> 48'`).

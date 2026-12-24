@@ -72,20 +72,134 @@ export function TilledSoil() {
   );
 }
 
-/** Niebla, cartel y puerta sobre las ampliaciones aún sin comprar. */
+// ---------------------------------------------------------------------------------------------------------------
+//  Límites del terreno: cerca de madera + neblina que se espesa hacia dentro de lo que aún no es vuestro
+// ---------------------------------------------------------------------------------------------------------------
+const MIST_PX = 3; // píxeles de la textura de neblina por casilla
+const OPEN_T = (t) => t !== TILE.VOID && t !== TILE.WATER;
+const hashN = (x, z) => { let h = (Math.imul(x | 0, 374761393) + Math.imul(z | 0, 668265263)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+/** Distancia (en casillas) de cada casilla VOID a la tierra que ya tenéis (transformada de distancia en dos pasadas). */
+export function voidDistance(tiles) {
+  const N = MAP, INF = 1e9, d = new Float32Array(N * N);
+  for (let i = 0; i < N * N; i++) d[i] = tiles[i] === TILE.VOID ? INF : 0;
+  const A = 1, B = Math.SQRT2;
+  for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) {
+    const i = z * N + x; if (!d[i]) continue;
+    let v = d[i];
+    if (x > 0) v = Math.min(v, d[i - 1] + A);
+    if (z > 0) { v = Math.min(v, d[i - N] + A); if (x > 0) v = Math.min(v, d[i - N - 1] + B); if (x < N - 1) v = Math.min(v, d[i - N + 1] + B); }
+    d[i] = v;
+  }
+  for (let z = N - 1; z >= 0; z--) for (let x = N - 1; x >= 0; x--) {
+    const i = z * N + x; if (!d[i]) continue;
+    let v = d[i];
+    if (x < N - 1) v = Math.min(v, d[i + 1] + A);
+    if (z < N - 1) { v = Math.min(v, d[i + N] + A); if (x < N - 1) v = Math.min(v, d[i + N + 1] + B); if (x > 0) v = Math.min(v, d[i + N - 1] + B); }
+    d[i] = v;
+  }
+  return d;
+}
+
+/** Neblina suave sobre lo no comprado: casi transparente junto a la cerca y densa a unas 8 casillas. Una sola malla. */
+function EdgeMist({ world }) {
+  const tex = useMemo(() => {
+    if (!world) return null;
+    const dist = voidDistance(world.tiles), W = MAP * MIST_PX;
+    if (!dist.some((v) => v > 0)) return null;
+    const cv = document.createElement('canvas'); cv.width = cv.height = W;
+    const g = cv.getContext('2d'), img = g.createImageData(W, W);
+    const at = (x, z) => dist[Math.min(MAP - 1, Math.max(0, z)) * MAP + Math.min(MAP - 1, Math.max(0, x))];
+    for (let pz = 0; pz < W; pz++) for (let px = 0; px < W; px++) {
+      const fx = px / MIST_PX - 0.5, fz = pz / MIST_PX - 0.5, ix = Math.floor(fx), iz = Math.floor(fz), ax = fx - ix, az = fz - iz;
+      const dd = (at(ix, iz) * (1 - ax) + at(ix + 1, iz) * ax) * (1 - az) + (at(ix, iz + 1) * (1 - ax) + at(ix + 1, iz + 1) * ax) * az;
+      const n = hashN(px >> 2, pz >> 2) * 0.5 + hashN(px >> 3, (pz >> 3) + 99) * 0.5;
+      const a = dd <= 0 ? 0 : smooth(0.4, 8.5, dd + (n - 0.5) * 2.2) * 0.93;
+      const o = (pz * W + px) * 4;
+      img.data[o] = 246; img.data[o + 1] = 241; img.data[o + 2] = 232; img.data[o + 3] = Math.round(a * 255);
+    }
+    g.putImageData(img, 0, 0);
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    return t;
+  }, [world]);
+  useEffect(() => () => tex?.dispose(), [tex]);
+  if (!tex) return null;
+  return (
+    <mesh position={[MAP / 2, 0.45, MAP / 2]} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null} renderOrder={2}>
+      <planeGeometry args={[MAP, MAP]} />
+      <meshBasicMaterial map={tex} transparent depthWrite={false} toneMapped={false} />
+    </mesh>
+  );
+}
+
+const postGeo = new THREE.BoxGeometry(0.12, 0.62, 0.12);
+const railGeo = new THREE.BoxGeometry(1.0, 0.07, 0.05);
+const fenceMat = new THREE.MeshStandardMaterial({ color: '#b98a5a', roughness: 1 });
+const postMat = new THREE.MeshStandardMaterial({ color: '#9a6d43', roughness: 1 });
+
+/** Cerca de madera en cada lado de casilla entre vuestra tierra y lo no comprado (con hueco en las puertas). */
+function EdgeFence({ world }) {
+  const segs = useMemo(() => {
+    const o = [];
+    if (!world) return o;
+    const T = world.tiles, at = (x, z) => (x < 0 || z < 0 || x >= MAP || z >= MAP ? -1 : T[idx(x, z)]);
+    const doors = Object.values(ZONES).map((zn) => zn.door || zn.gate).filter(Boolean);
+    const inDoor = (x, z) => doors.some(([a, b, c, d]) => x >= a - 0.5 && x <= c + 0.5 && z >= b - 0.5 && z <= d + 0.5);
+    for (let z = 0; z < MAP; z++) for (let x = 0; x < MAP; x++) {
+      if (!OPEN_T(at(x, z))) continue;
+      // lado este, oeste, sur y norte de la casilla: [x del centro del lado, z, horizontal?]
+      for (const [dx, dz, cx, cz, horiz] of [[1, 0, x + 1, z + 0.5, false], [-1, 0, x, z + 0.5, false], [0, 1, x + 0.5, z + 1, true], [0, -1, x + 0.5, z, true]]) {
+        const nb = at(x + dx, z + dz); // -1 = fuera del mapa: también lleva cerca
+        if ((nb !== TILE.VOID && nb !== -1) || inDoor(cx, cz)) continue;
+        o.push([cx, cz, horiz]);
+      }
+    }
+    return o;
+  }, [world]);
+  const posts = useRef(), rails = useRef();
+  useEffect(() => {
+    const P = posts.current, R = rails.current; if (!P || !R) return;
+    const d = new THREE.Object3D(), seen = new Set();
+    let np = 0, nr = 0;
+    for (const [cx, cz, horiz] of segs) {
+      const wob = (hashN(cx * 7, cz * 7) - 0.5) * 0.06;
+      for (const y of [0.24, 0.46]) {
+        d.position.set(cx, y + wob * 0.3, cz); d.rotation.set(0, horiz ? wob : Math.PI / 2 + wob, (hashN(cx, cz) - 0.5) * 0.05); d.updateMatrix(); R.setMatrixAt(nr++, d.matrix);
+      }
+      for (const s of [-0.5, 0.5]) {
+        const px = horiz ? cx + s : cx, pz = horiz ? cz : cz + s, k = `${px},${pz}`;
+        if (seen.has(k)) continue; seen.add(k);
+        d.position.set(px, 0.29, pz); d.rotation.set(0, hashN(px * 3, pz * 3) * 0.6, 0); d.updateMatrix(); P.setMatrixAt(np++, d.matrix);
+      }
+    }
+    P.count = np; R.count = nr;
+    P.instanceMatrix.needsUpdate = R.instanceMatrix.needsUpdate = true;
+    P.boundingSphere = R.boundingSphere = null;
+  }, [segs]);
+  if (!segs.length) return null;
+  return (
+    <group>
+      <instancedMesh ref={posts} args={[postGeo, postMat, segs.length * 2 + 4]} castShadow receiveShadow />
+      <instancedMesh ref={rails} args={[railGeo, fenceMat, segs.length * 2]} castShadow receiveShadow />
+    </group>
+  );
+}
+
+/** Cerca, neblina, cartel y puerta sobre las ampliaciones aún sin comprar. */
 export function LockedZones() {
   const couple = useGame((s) => s.couple);
+  const world = useGame((s) => s.world);
   const open = () => useGame.getState().set({ panel: 'land' });
   return (
     <group>
+      <EdgeMist world={world} />
+      <EdgeFence world={world} />
       {Object.values(ZONES).filter((z) => !zoneOwned(couple, z.id)).map((z) => {
         const [x0, z0, x1, z1] = z.rect, w = x1 - x0, d = z1 - z0;
         const ok = zoneAvailable(couple, z.id);
         return (
           <group key={z.id}>
-            <mesh position={[x0 + w / 2, 1.6, z0 + d / 2]} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}>
-              <planeGeometry args={[w, d]} /><meshBasicMaterial color="#e9f1e2" transparent opacity={0.72} depthWrite={false} />
-            </mesh>
             <Html position={[x0 + w / 2, 2.2, z0 + d / 2]} center zIndexRange={[6, 0]}>
               <button className={`zone-tag ${ok ? '' : 'dim'}`} onClick={open}>🔒 {z.emoji} {z.label}<small>🪙 {z.coins}</small></button>
             </Html>
