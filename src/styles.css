@@ -439,3 +439,10 @@ input, textarea, .chatdock, .modal-body, .menu-list { -webkit-user-select: text;
 .work-parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin: 8px 0; }
 .work-part { border: 2px dashed var(--line); border-radius: 12px; padding: 6px 8px; display: flex; flex-direction: column; gap: 4px; }
 .work-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-content: space-between; }
+/* Minijuegos (Godot) */
+.mini-overlay { position: fixed; inset: 0; z-index: 2147482000; /* por encima de chat, emotes y etiquetas del mundo */ background: #fef4ec; }
+.mini-overlay iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.mini-loading { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 6px; align-items: center; justify-content: center; font-weight: 800; font-size: 22px; color: #b0506e; }
+.mini-loading small { font-weight: 600; font-size: 14px; color: #8a7462; }
+.mini-close { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border-radius: 50%; border: 3px solid #e88aa6; background: #fff7ef; color: #b0506e; font-size: 20px; font-weight: 800; cursor: pointer; z-index: 2; }
+.mini-result { position: absolute; left: 12px; top: 12px; background: #fff7efe6; border-radius: 14px; padding: 6px 12px; font-weight: 700; color: #5b4636; z-index: 2; }

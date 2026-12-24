@@ -26,7 +26,10 @@
     "mounts": "node tests/e2e/mounts.mjs",
     "economy": "node tests/e2e/economy.mjs",
     "works": "node tests/e2e/works.mjs",
-    "bigmap": "node tests/e2e/bigmap.mjs"
+    "bigmap": "node tests/e2e/bigmap.mjs",
+    "minigame": "node tests/e2e/minigame.mjs",
+    "godot:export": "cd godot && ${GODOT:-godot} --headless --export-release Web ../public/minijuegos/index.html",
+    "godot:check": "cd godot && ${GODOT:-godot} --headless --fixed-fps 60 --quit-after 900 -- auto=1 time=8 seed=prueba"
   },
   "dependencies": {
     "@react-three/drei": "^9.114.0",

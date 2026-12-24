@@ -75,9 +75,11 @@ function Prewarm() {
 export default memo(function GameCanvas() {
   const fx = useGame((s) => s.quality);
   const tier = useGame((s) => s.qualityTier);
+  const paused = useGame((s) => !!s.miniPlaying); // con un minijuego abierto el mundo deja de dibujarse (todo el rendimiento para Godot)
   return (
     <>
     <Canvas
+      frameloop={paused ? 'never' : 'always'}
       shadows={{ type: THREE.PCFSoftShadowMap }}
       orthographic
       dpr={[1, DPR_CAP[tier] || 1.5]} /* tope por escalón: se reaplica en cada reconfiguración del lienzo (redimensionar, cambiar de monitor) */

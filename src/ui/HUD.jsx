@@ -51,6 +51,7 @@ const panelLoaders = {
   MarketPanel: () => import('./MarketPanel'),
   EventsPanel: () => import('./EventsPanel'),
   LandPanel: () => import('./LandPanel'),
+  MinigamesPanel: () => import('./MinigamesPanel'),
   DatesPanel: () => import('./DatesPanel'),
   ExplorePanel: () => import('./ExplorePanel'),
   MinePanel: () => import('./MinePanel'),
@@ -61,7 +62,7 @@ const panelLoaders = {
   AvatarPanel: () => import('./AvatarPanel'),
 };
 const L = Object.fromEntries(Object.entries(panelLoaders).map(([k, f]) => [k, lazy(() => retryImport(f))]));
-const { BuildPanel, DecorPanel, AnimalsPanel, QuestsPanel, InventoryPanel, FoodPanel, FamilyPanel, MailboxPanel, HelpPanel, FishingPanel, OrdersPanel, MarketPanel, EventsPanel, LandPanel, DatesPanel, ExplorePanel, MinePanel, CraftPanel, MapPanel, TodayPanel, ProjectPanel, AvatarPanel } = L;
+const { BuildPanel, DecorPanel, AnimalsPanel, QuestsPanel, InventoryPanel, FoodPanel, FamilyPanel, MailboxPanel, HelpPanel, FishingPanel, OrdersPanel, MarketPanel, EventsPanel, LandPanel, MinigamesPanel, DatesPanel, ExplorePanel, MinePanel, CraftPanel, MapPanel, TodayPanel, ProjectPanel, AvatarPanel } = L;
 let prefetched = false;
 function prefetchPanels() {
   if (prefetched) return; prefetched = true;
@@ -316,6 +317,7 @@ export default function HUD({ onSignOut, onSwitchHouse, onStartOver }) {
       ['fish', '🎣', t("Pescar"), open('fishing'), tool === 'fish' || panel === 'fishing', t("Caña, bote y diario de peces")],
       ['land', '📐', t("Terreno"), open('land'), panel === 'land', t("Ampliar la parcela y arar")],
       ['events', '🎪', t("Eventos"), open('events'), panel === 'events', t("Festivales y visitantes")],
+      ['minigames', '🎮', t("Minijuegos"), open('minigames'), panel === 'minigames', t("Carrera del burro y más (hechos con Godot)")],
     ] },
     { id: 'trade', icon: '🏪', short: t("Comercio"), label: t("🏪 Comercio"), items: [
       ['orders', '📋', t("Pedidos"), open('orders'), panel === 'orders', t("Encargos de los vecinos")],
@@ -410,6 +412,7 @@ export default function HUD({ onSignOut, onSwitchHouse, onStartOver }) {
       {panel === 'market' && <MarketPanel />}
       {panel === 'events' && <EventsPanel />}
       {panel === 'land' && <LandPanel />}
+      {panel === 'minigames' && <MinigamesPanel />}
       {panel === 'dates' && <DatesPanel />}
       {panel === 'explore' && <ExplorePanel />}
       {panel === 'mine' && <MinePanel />}

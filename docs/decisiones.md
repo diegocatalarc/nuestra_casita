@@ -192,3 +192,8 @@ Decidido: frecuencia semanal, informe en Notion, solo `nuestra_casita`. El flujo
 - **Problema:** agrandar el mapa sin tocar el terreno guardado. `idx` depende de `MAP` y la generación vieja usaba `MAP - 2` como borde y `MAP - 4` para los POI.
 - **Elegimos:** `MAP_V1 = 80` congelado para lo antiguo y huella de prueba del 80×80. Zonas nuevas solo hacia +x/+z (no hay coordenadas negativas sin mover todo lo guardado). 120 y no 140 porque la malla del suelo es única y crece con MAP² (iPad).
 - **Ojo:** el campo `gate` de `ZONES` lo usa la generación base (quita nodos en la puerta); una zona nueva con `gate` alteraría partidas guardadas → usar `door`.
+
+## Godot en el juego (dic. 2026)
+- **Petición:** «incluir Godot». **Elegimos (con la persona usuaria):** minijuegos Godot exportados a web dentro del juego actual, no portar todo (semanas de trabajo y riesgo para la partida guardada).
+- **Intentos:** con sombras dinámicas y luz del cielo la escena salía casi blanca en Compatibility/web → sin sombras reales, luz ambiente de color baja y sombras de disco. El iframe se recargaba al guardar el récord porque la URL dependía de él → la URL se fija al pulsar «Jugar». La ventana quedaba bajo el chat (el modal crea su contexto de apilado) → `createPortal` a `body`.
+- **Coste:** `index.wasm` pesa 44 MB (≈9 MB comprimido) y va en el repo; solo se descarga al abrir un minijuego.

@@ -1,0 +1,25 @@
+; Minijuegos de Nuestra Casita (Godot 4.4). Se exportan a web en public/minijuegos/ (ver docs/godot.md).
+config_version=5
+
+[application]
+config/name="Nuestra Casita - Minijuegos"
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.4", "GL Compatibility")
+boot_splash/bg_color=Color(0.996, 0.957, 0.925, 1)
+boot_splash/show_image=false
+config/icon=""
+
+[display]
+window/size/viewport_width=760
+window/size/viewport_height=760
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[input_devices]
+pointing/emulate_touch_from_mouse=true
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+anti_aliasing/quality/msaa_3d=1
+textures/vram_compression/import_etc2_astc=true

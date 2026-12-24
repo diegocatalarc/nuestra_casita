@@ -213,3 +213,9 @@ Todo en `game/market.js` (puro y determinista por semilla + día UTC) y `game/ac
 - Generación en `expandZoneV2` (semilla `zone2`+zona). **El terreno antiguo no cambia:** la generación anterior usa `MAP_V1 = 80` para sus bordes y los POI antiguos se buscan con ese límite; `tests/world-golden.test.js` compara una huella del 80×80 (casillas, nodos, matas, POI) con la de antes. Las zonas nuevas usan `door` y no `gate`, porque `gate` lo lee la generación base.
 - La nieve del pico es solo aspecto (`snowAt` en el suelo; sin hierba encima). Rendimiento: las zonas sin comprar son VOID (sin árboles ni hierba); el coste fijo es la malla del suelo (480² segmentos en vez de 320²). **[POR CONFIRMAR en iPad]**.
 - Tests: `tests/world-v2.test.js` (se llega a pie a los 4 postes), `npm run bigmap` (e2e).
+
+## Minijuegos con Godot (Novedades v33)
+- 🌍 Mundo → 🎮 **Minijuegos**. Primero: **Carrera del burro** (o a caballo si tenéis caballo): 60 s por un camino 3D recogiendo zanahorias, saltando vallas y rocas y esquivando fardos. Tropezar solo resta 3 zanahorias (sin «game over»).
+- La pista es la misma para los dos cada día (semilla de la pareja + día). Récord de la pareja guardado (+3 💗 al batirlo). Las 3 primeras partidas del día de cada persona dan monedas (2 por zanahoria, máx. 60) y hasta 4 zanahorias reales.
+- Hecho en Godot 4.4.1 (`godot/`), exportado a web en `public/minijuegos/` y abierto en un iframe; ver `docs/godot.md`. Teclado, deslizar o tocar los lados en el móvil; se adapta a vertical.
+- Tests: `tests/minigames.test.js`, `npm run minigame` (e2e con piloto automático).

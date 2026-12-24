@@ -236,6 +236,13 @@ export const NEWS = [
       { emoji: '🪧', text: t("Cada tierra nueva trae su poste de viaje, un descubrimiento escondido y recursos propios. Vuestra casita y lo construido siguen igual.") },
     ],
   },
+  {
+    v: 33, title: t("Minijuegos con Godot"),
+    items: [
+      { emoji: '🎮', text: t("Nuevo en 🌍 Mundo → 🎮 Minijuegos: la Carrera del burro, un minijuego 3D hecho con el motor Godot.") },
+      { emoji: '🥕', text: t("Recoged zanahorias en 60 segundos. Cada día la pista es la misma para los dos: batid el récord de la pareja (+💗). Las 3 primeras partidas del día dan monedas y zanahorias.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 
@@ -244,7 +251,7 @@ export const newsSeen = () => { try { return +localStorage.getItem(KEY) || 0; } 
 export const markNewsSeen = () => { try { localStorage.setItem(KEY, String(NEWS_VERSION)); } catch { /* noop */ } };
 
 /** Botones de la barra marcados con 🆕 hasta que se abren por primera vez. */
-const NEW_TABS = ['orders', 'market', 'events', 'land', 'dates', 'explore', 'craft', 'map'];
+const NEW_TABS = ['minigames', 'orders', 'market', 'events', 'land', 'dates', 'explore', 'craft', 'map'];
 const seenTabs = () => { try { return JSON.parse(localStorage.getItem(TABS) || '[]'); } catch { return []; } };
 /** ¿Se abrió ya esta función (botón/entrada de menú)? Para el 🆕 de las funciones que se van desbloqueando. */
 export const tabSeen = (id) => seenTabs().includes(id);
