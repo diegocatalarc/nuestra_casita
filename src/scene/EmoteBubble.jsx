@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Html } from '@react-three/drei';
-import { emojiForAnim, EMOTE_MS } from '../game/emotes';
+import { emojiForAnim, emoteMs } from '../game/emotes';
 
 /**
  * Globo con el emoji del gesto sobre la cabeza durante EMOTE_MS.
@@ -23,7 +23,7 @@ export default function EmoteBubble({ getAnim, y = 2.7 }) {
       if (!emoji) return;
       clearTimeout(hide);
       setShown({ emoji, k: performance.now() });
-      hide = setTimeout(() => setShown(null), EMOTE_MS);
+      hide = setTimeout(() => setShown(null), emoteMs(a));
     }, 100);
     return () => { clearInterval(id); clearTimeout(hide); };
   }, []);

@@ -250,6 +250,14 @@ export const NEWS = [
       { emoji: '⛵', text: t("Arreglado: ya podéis bajar del bote en las islas y orillas lejanas.") },
     ],
   },
+  {
+    v: 35, title: t("Más gestos y animaciones"),
+    items: [
+      { emoji: '😘', text: t("8 gestos nuevos en el botón 😊: beso, celebrar, triste, pensar, estirarse, reverencia, ¡mira! y enfado.") },
+      { emoji: '💞', text: t("Si tu pareja está cerca, el beso, el abrazo, el saludo, el corazón, el aplauso y la reverencia se hacen mirándola.") },
+      { emoji: '🥱', text: t("Cuando os quedáis quietos, los personajes hacen cosas solos: miran alrededor, bostezan, golpean el suelo con el pie o se rascan la cabeza.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 

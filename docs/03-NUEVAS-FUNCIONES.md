@@ -225,3 +225,9 @@ Todo en `game/market.js` (puro y determinista por semilla + día UTC) y `game/ac
 - **Neblina** (`EdgeMist`): una sola malla con textura calculada desde `voidDistance(tiles)` (distancia a vuestra tierra). Casi transparente junto a la cerca y densa a ~8 casillas, con algo de ruido. Sustituye al plano blanco que había sobre cada zona sin comprar; el suelo no comprado ya no es gris, es prado apagado.
 - **Arreglo del bote:** `leaveBoat` buscaba orilla solo hasta la casilla 48 (resto del mapa de 50×50); ahora usa todo `MAP` y no deja bajar en terreno no comprado.
 - e2e: `npm run edges` (capturas de bordes, `SHOTS`, `SPOTS`) y `npm run boatisland`.
+
+## Más gestos y animaciones (v35)
+- **8 emotes nuevos** en `src/game/emotes.js` (beso, celebrar, triste, pensar, estirarse, reverencia, ¡mira!, enfado). Cada uno puede llevar `ms` (duración propia: `emoteMs(anim)`, que usa también el globo) y `face` (con la pareja a menos de 4 casillas, `faceNearestPartner()` gira el avatar hacia ella; también saludo, abrazo, corazón y aplauso).
+- **Avatar** (`src/scene/Avatar.jsx`): nueva articulación de cabeza (`headX` asentir, `headY` mirar a los lados, `headZ` ladear) y `turn` (giro del cuerpo, p. ej. el giro al celebrar). Ojo con el signo de `armLz`/`armRz`: positivo en el brazo izquierdo (y negativo en el derecho) lo lleva HACIA DENTRO/por encima de la cabeza; para abrir los brazos hacia fuera, al revés.
+- **Gestos en reposo** (`idleFidget`): quieto, cada ~11 s el personaje mira alrededor, bosteza, golpea el suelo con el pie, se rasca la cabeza o mira al suelo. Solo visual y local (no viaja por la red).
+- e2e de revisión visual: `npm run poses` (capturas cerca, `SHOTS`, `ANIMS`).

@@ -15,6 +15,14 @@ function labels() {
     heart: t("Corazón"),
     surprise: t("¡Sorpresa!"),
     sleep: t("Dormir"),
+    kiss: t("Beso"),
+    cheer: t("¡Celebrar!"),
+    sad: t("Triste"),
+    think: t("Pensar"),
+    stretch: t("Estirarse"),
+    bow: t("Reverencia"),
+    point: t("¡Mira!"),
+    angry: t("Enfado"),
   };
 }
 
@@ -33,7 +41,7 @@ export default function Emotes({ style }) {
           role="menu"
           aria-label={t("Emotes")}
           style={{
-            position: 'absolute', right: 0, bottom: 74, width: 'min(300px, 80vw)',
+            position: 'absolute', right: 0, bottom: 74, width: 'min(300px, 80vw)', maxHeight: '60vh', overflowY: 'auto',
             display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8, padding: 10,
             background: '#fffdf8', borderRadius: 16, boxShadow: '0 6px 18px rgba(0,0,0,.25)',
           }}

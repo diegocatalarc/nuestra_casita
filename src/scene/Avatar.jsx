@@ -218,9 +218,25 @@ function BackWear({ kind, glow }) {
   }
 }
 
-// Poses por animación
-function pose(anim, t) {
-  const p = { armL: 0, armR: 0, armLz: 0, armRz: 0, legL: 0, legR: 0, legLz: 0, legRz: 0, bob: 0, lean: 0, jump: 0, squash: 0, hair: 0, lie: 0, sit: 0 };
+// Gestos sueltos cuando el personaje lleva un rato quieto (solo visuales: cada pantalla los ve a su ritmo)
+const IDLE_CYCLE = 11, IDLE_START = 8.4; // cada 11 s, un gesto de ~2.6 s
+const idleKind = (k) => (((Math.imul(k | 0, 2654435761) >>> 0) % 997) % 5);
+function idleFidget(p, t, phase) {
+  const tt = t + phase * 7, u = tt % IDLE_CYCLE;
+  if (u < IDLE_START) return;
+  const e = u - IDLE_START, w = Math.sin(Math.PI * Math.min(1, e / (IDLE_CYCLE - IDLE_START)));
+  switch (idleKind(Math.floor(tt / IDLE_CYCLE))) {
+    case 0: p.headY = Math.sin(e * 2.4) * 0.65 * w; break; // mira a un lado y a otro
+    case 1: p.armLz = -1.4 * w; p.armRz = 1.4 * w; p.headX = -0.3 * w; p.squash += 0.03 * w; break; // bosteza y se estira
+    case 2: p.legR = -Math.max(0, Math.sin(e * 14)) * 0.3 * w; p.headZ = 0.08 * w; break; // golpea el suelo con el pie
+    case 3: p.armR = -2.5 * w; p.armRz = -0.35 * w; p.headZ = 0.16 * w; break; // se rasca la cabeza
+    default: p.headX = 0.25 * w; p.lean = 0.08 * w; p.headY = Math.sin(e * 1.3) * 0.2 * w; // mira al suelo, curiosa/o
+  }
+}
+
+// Poses por animación. head*: cabeza (asentir, mirar a los lados, ladear); turn: giro del cuerpo entero.
+function pose(anim, t, phase = 0) {
+  const p = { armL: 0, armR: 0, armLz: 0, armRz: 0, legL: 0, legR: 0, legLz: 0, legRz: 0, bob: 0, lean: 0, jump: 0, squash: 0, hair: 0, lie: 0, sit: 0, headX: 0, headY: 0, headZ: 0, turn: 0 };
   switch (anim) {
     case 'walk': {
       const s = Math.sin(t * 11);
@@ -247,8 +263,23 @@ function pose(anim, t) {
     case 'emo_laugh': { const s = Math.sin(t * 10); p.bob = Math.abs(s) * 0.05; p.squash = Math.sin(t * 20) * 0.03; p.lean = 0.1; p.armL = -0.9 + s * 0.2; p.armR = -0.9 - s * 0.2; break; }
     case 'emo_surprise': p.jump = Math.abs(Math.sin(t * 5)) * 0.12; p.armL = -2.8; p.armR = -2.8; p.lean = -0.04; break;
     case 'emo_heart': case 'love': p.jump = Math.abs(Math.sin(t * 6)) * 0.25; p.armLz = 2.4; p.armRz = -2.4; p.squash = Math.cos(t * 12) * 0.05; break;
+    case 'emo_kiss': { // mano a la boca y lanza el beso
+      const c = (t * 1.1) % 1;
+      if (c < 0.45) { p.armR = -2.35; p.armRz = -0.45; p.headX = 0.08; }
+      else { const k = Math.min(1, (c - 0.45) / 0.2); p.armR = -2.35 + k * 0.95; p.armRz = -0.45 + k * 0.9; p.lean = -0.05 * k; p.jump = Math.sin(k * Math.PI) * 0.05; }
+      p.headZ = 0.14; p.armL = -0.3; break;
+    }
+    case 'emo_cheer': { const j = Math.abs(Math.sin(t * 7)); p.jump = j * 0.3; p.armLz = -2.15 - Math.sin(t * 14) * 0.25; p.armRz = 2.15 + Math.sin(t * 14) * 0.25; p.armL = -0.3; p.armR = -0.3; p.turn = (t * 4.5) % (Math.PI * 2); p.legL = -j * 0.4; p.legR = -j * 0.4; p.squash = Math.cos(t * 14) * 0.04; p.hair = 0.08; break; }
+    case 'emo_sad': p.headX = 0.3; p.lean = 0.16; p.armL = 0.12; p.armR = 0.12; p.armLz = -0.08; p.armRz = 0.08; p.squash = -0.035; p.bob = Math.sin(t * 1.2) * 0.01; p.headY = Math.sin(t * 0.9) * 0.08; break;
+    case 'emo_think': p.armR = -2.15; p.armRz = -0.55; p.armL = -0.6; p.armLz = 0.45; p.headZ = 0.2 + Math.sin(t * 1.5) * 0.05; p.headX = -0.1; p.headY = Math.sin(t * 0.8) * 0.15; p.legL = -Math.max(0, Math.sin(t * 7)) * 0.22; break;
+    case 'emo_stretch': { const s = Math.sin(t * 2.2); p.armLz = -2.2 - s * 0.15; p.armRz = 2.2 - s * 0.15; p.armL = -0.35; p.armR = -0.35; p.lean = s * 0.12; p.squash = 0.05 + s * 0.01; p.headX = -0.25; p.turn = s * 0.1; p.jump = 0.02; break; }
+    case 'emo_bow': { const b = 0.5 - 0.5 * Math.cos(t * 2.6); p.lean = 0.7 * b; p.headX = 0.25 * b; p.armR = -0.9; p.armRz = -0.65; p.armL = 0.35; p.armLz = -0.15; break; }
+    case 'emo_point': p.armR = -1.65; p.armRz = -0.1; p.armL = -0.2; p.headY = 0.12 + Math.sin(t * 3) * 0.05; p.headX = -0.08; p.lean = -0.04; p.jump = Math.max(0, Math.sin(t * 6)) * 0.05; break;
+    case 'emo_angry': { const s = Math.sin(t * 10); p.legL = -Math.max(0, s) * 0.55; p.legR = -Math.max(0, -s) * 0.55; p.armL = 0.35; p.armR = 0.35; p.armLz = -0.55; p.armRz = 0.55; p.bob = Math.abs(s) * 0.03; p.turn = Math.sin(t * 22) * 0.06; p.headX = 0.12; p.squash = Math.abs(s) * 0.025; break; }
     default: p.bob = Math.sin(t * 2) * 0.012; p.armL = Math.sin(t * 2) * 0.05; p.armR = -Math.sin(t * 2) * 0.05; p.squash = Math.sin(t * 2) * 0.012; p.hair = 0.015;
+      if (anim === 'idle' || anim == null) idleFidget(p, t, phase);
   }
+  if (anim === 'walk') p.headX = Math.abs(Math.sin(t * 11)) * 0.05;
   return p;
 }
 
@@ -303,7 +334,7 @@ function Mouth({ kind }) {
 }
 
 export default function Avatar({ avatar, getAnim, name, showName, status, spin }) {
-  const root = useRef(), body = useRef(), aL = useRef(), aR = useRef(), lL = useRef(), lR = useRef(), eyes = useRef(), hair = useRef(), rod = useRef(), phase = useRef(Math.random() * 5);
+  const root = useRef(), head = useRef(), body = useRef(), aL = useRef(), aR = useRef(), lL = useRef(), lR = useRef(), eyes = useRef(), hair = useRef(), rod = useRef(), phase = useRef(Math.random() * 5);
   const a = normAvatar(avatar);
   const O = AVATAR_OPTS;
   const skin = O.skin[a.skin ?? 0] || O.skin[0];
@@ -318,15 +349,16 @@ export default function Avatar({ avatar, getAnim, name, showName, status, spin }
   useFrame((s) => {
     const t = s.clock.elapsedTime;
     const anim = getAnim ? getAnim() : 'idle';
-    const p = pose(anim, t);
+    const p = pose(anim, t, phase.current);
     const r = root.current;
     if (r) {
       r.rotation.x = (-Math.PI / 2) * p.lie;
       r.position.y = p.bob + p.jump + 0.74 * p.lie - 0.14 * p.sit;
       r.scale.set(1 - p.squash * 0.6, 1 + p.squash, 1 - p.squash * 0.6);
-      if (spin) r.rotation.y = t * 0.8;
+      r.rotation.y = spin ? t * 0.8 : p.turn;
     }
     if (body.current) body.current.rotation.x = p.lean;
+    if (head.current) head.current.rotation.set(p.headX, p.headY, p.headZ);
     if (aL.current) { aL.current.rotation.x = p.armL; aL.current.rotation.z = p.armLz; }
     if (aR.current) { aR.current.rotation.x = p.armR; aR.current.rotation.z = p.armRz; }
     if (lL.current) { lL.current.rotation.x = p.legL; lL.current.rotation.z = p.legLz; }
@@ -390,7 +422,7 @@ export default function Avatar({ avatar, getAnim, name, showName, status, spin }
         {a.back > 0 && <BackWear kind={a.back} />}
         {arm(-1, aL)}{arm(1, aR)}
         {/* cabeza grande (chibi) */}
-        <group position={[0, 0.6, 0]}>
+        <group ref={head} position={[0, 0.6, 0]}>
           <P g={SPH(0.34, 28, 20)} color={skin} s={[1, 0.93, 0.97]} />
           {[-1, 1].map((s) => <P key={s} g={SPH(0.06, 10, 8)} color={skin} p={[s * 0.33, -0.03, 0]} out={0.1} />)}
           <group ref={eyes}><Eyes kind={a.eyes ?? 0} /></group>

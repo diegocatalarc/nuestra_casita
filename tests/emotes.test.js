@@ -9,9 +9,9 @@ beforeEach(() => {
 });
 
 describe('lista de emotes', () => {
-  it('tiene entre 6 y 8 gestos con id, emoji y animación válidos y sin repetir', () => {
+  it('tiene entre 6 y 16 gestos con id, emoji y animación válidos y sin repetir', () => {
     expect(EMOTES.length).toBeGreaterThanOrEqual(6);
-    expect(EMOTES.length).toBeLessThanOrEqual(8);
+    expect(EMOTES.length).toBeLessThanOrEqual(16);
     const ids = new Set(EMOTES.map((e) => e.id));
     const anims = new Set(EMOTES.map((e) => e.anim));
     expect(ids.size).toBe(EMOTES.length);
@@ -59,5 +59,26 @@ describe('playEmote', () => {
     me.boat = false; me.sleeping = true;
     expect(playEmote('clap')).toBe(false);
     expect(me.act).toBeNull();
+  });
+});
+
+describe('gestos nuevos (v35)', () => {
+  it('cada gesto tiene su duración y los largos duran más', async () => {
+    const { emoteMs } = await import('../src/game/emotes');
+    expect(emoteMs('emo_wave')).toBe(EMOTE_MS);
+    expect(emoteMs('emo_sad')).toBeGreaterThan(EMOTE_MS);
+  });
+  it('los gestos cariñosos se hacen mirando a la pareja si está cerca', async () => {
+    const { faceNearestPartner } = await import('../src/game/emotes');
+    const { others } = await import('../src/game/runtime');
+    me.x = 10; me.z = 10; me.rot = 0; me.mount = null; me.moving = false;
+    others.p1 = { online: true, x: 12, z: 10 };
+    expect(playEmote('kiss')).toBe(true);
+    expect(me.rot).toBeCloseTo(Math.PI / 2, 5);
+    others.p1 = { online: true, x: 30, z: 10 }; // lejos: no gira
+    me.rot = 0;
+    expect(faceNearestPartner()).toBe(false);
+    expect(me.rot).toBe(0);
+    delete others.p1;
   });
 });
