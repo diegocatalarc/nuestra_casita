@@ -1,6 +1,7 @@
 // Estado mutable de alta frecuencia (60 fps). Vive fuera de React/zustand a propósito.
 import { SPAWN } from './constants';
 import { sfx } from './audio';
+import { DUO, duoAnim } from './duo';
 
 export const me = {
   x: SPAWN.x, z: SPAWN.z, rot: 0, moving: false,
@@ -9,6 +10,8 @@ export const me = {
   sleeping: false, sleepSpot: null, tired: false,
   boat: false, passenger: null, // en el bote (passenger = uid de quien lo lleva)
   mount: null, mountPassenger: null, // a lomos de una montura ('donkey' | 'horse'); mountPassenger = uid de quien la lleva
+  duo: null, // animación de pareja en curso {kind, state: 'ask'|'go'|'on'|'no', role: 'a'|'b', id…} (actions/duo.js)
+  cam: 0, // 1 = con la cámara de fotos abierta; >1 = cuenta atrás (la pareja ve el aviso)
   fish: null, // {x, z, state: 'wait'|'bite', biteAt, missAt} mientras pescas
 };
 
@@ -32,7 +35,10 @@ export function doAnim(name, ms = 900) {
 }
 
 export function currentAnim() {
+  const duo = me.duo?.state === 'on' ? me.duo : null;
+  if (duo && DUO[duo.kind].ms) return duoAnim(duo, false);
   if (me.act && performance.now() < me.actUntil) return me.act;
+  if (duo) return duoAnim(duo, me.moving);
   if (me.fish) return 'fish';
   if (me.boat) return me.moving && !me.passenger ? 'row' : 'sit';
   if (me.mount) return me.moving || (me.mountPassenger && me.mountMoving) ? 'ride' : 'rideStop';

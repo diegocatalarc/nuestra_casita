@@ -16,7 +16,7 @@ export const FEATURE_CHAPTER = {
   today: 2, food: 2, sleep: 2, build: 2, avatar: 2, vitals: 2, inv: 2,
   animals: 2, // las gallinas son la única fuente de huevos: la tortilla del capítulo 2 los necesita (si se gastan los iniciales)
   // Capítulo 3 — «Otoño, pendiente de firma»: vender, cartas y pareja
-  market: 3, mail: 3, quests: 3, hug: 3, wave: 3, decor: 3, emotes: 3,
+  market: 3, mail: 3, quests: 3, hug: 3, wave: 3, decor: 3, emotes: 3, photo: 3, album: 3,
   // Capítulo 4 — «El invierno inquilino»
   land: 4, craft: 4, market_shop: 4,
   // Capítulo 5 — «El color de todos los tiempos»: pesca, recuerdos y el pueblo
@@ -68,7 +68,7 @@ export function evidenceFeatures(ev = {}) {
   if (has('memories')) out.add('mem');
   if (has('quests')) out.add('quests');
   if (has('mails')) out.add('mail');
-  if (has('hugs')) { out.add('hug'); out.add('wave'); out.add('emotes'); }
+  if (has('hugs')) { out.add('hug'); out.add('wave'); out.add('emotes'); out.add('photo'); out.add('album'); }
   if (has('dates')) { out.add('dates'); out.add('events'); }
   if (has('discovered')) { out.add('explore'); out.add('explore_diary'); }
   if (has('zones')) out.add('land'); // `couple.zones` solo guarda las zonas de pago (las gratuitas no se escriben)

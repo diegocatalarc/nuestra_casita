@@ -231,3 +231,18 @@ Todo en `game/market.js` (puro y determinista por semilla + día UTC) y `game/ac
 - **Avatar** (`src/scene/Avatar.jsx`): nueva articulación de cabeza (`headX` asentir, `headY` mirar a los lados, `headZ` ladear) y `turn` (giro del cuerpo, p. ej. el giro al celebrar). Ojo con el signo de `armLz`/`armRz`: positivo en el brazo izquierdo (y negativo en el derecho) lo lleva HACIA DENTRO/por encima de la cabeza; para abrir los brazos hacia fuera, al revés.
 - **Gestos en reposo** (`idleFidget`): quieto, cada ~11 s el personaje mira alrededor, bosteza, golpea el suelo con el pie, se rasca la cabeza o mira al suelo. Solo visual y local (no viaja por la red).
 - e2e de revisión visual: `npm run poses` (capturas cerca, `SHOTS`, `ANIMS`).
+
+## Animaciones de pareja, cámara y álbum de fotos (v36)
+**Animaciones para dos** (🤝 de la mano, 🤗 abrazo, 💋 beso, 🙌 chocar manos, 💃 baile): botones en el menú 😊 y en la cámara; `H` y «Abrazar» proponen el abrazo.
+- Datos y geometría puros en `src/game/duo.js`; acciones en `src/game/actions/duo.js`; interfaz en `src/ui/Duo.jsx`; poses `duo_*` en `scene/Avatar.jsx`.
+- **Protocolo por presencia** (campo `duo` = `estado:tipo:id`, sin escrituras en la base): A publica `ask` (caduca a los 25 s) → B responde `no`, o `go` mientras camina hasta A y `on` al llegar → A pasa a `on`. Si uno deja de publicar ese id, el otro termina. Quien propone (`a`) lleva la posición y el reloj; quien acepta (`b`) se coloca con `duoSlot`. Si los dos proponen lo mismo a la vez, manda el id menor.
+- **Sin retraso de red al ir de la mano:** en la pantalla de quien lleva, la pareja se dibuja respecto a su posición local (`followSlot`), no con la recibida. Si a su lado hay un obstáculo, pasa detrás.
+- Cara a cara se ponen **de perfil a la cámara** (`duoFacing`); de frente, una cabeza tapa a la otra.
+- Premio al terminar, solo lo escribe `a`: abrazo +3 💗 cada 30 min (regla de siempre, pero ahora hay que aceptar y completarlo); el resto y la primera foto juntos, +2 💗 una vez al día por tipo (`couple.duoDay.<tipo>` = día UTC).
+
+**Cámara y álbum** (💞 Pareja → 📷 / 📸):
+- `scene/PhotoCapture.jsx` copia el recorte del lienzo en `addAfterEffect` (justo tras dibujar), así no hace falta `preserveDrawingBuffer`. `frameRect` (`game/photo.js`) sirve para el marco en pantalla y para el recorte. Foto de 720×540 en JPEG (~50-140 KB).
+- Las fotos son `memories` normales (`kind: 'photo'`) con `cam: true`, más `both`, `day`, `season` y `hung`: **sin colección nueva ni cambios de reglas**. En la sala solo salen si están enmarcadas (`hung`).
+- Tope de 60 fotos (20 en la demo, por el límite de localStorage): se descargan todas al entrar.
+- La pareja ve el aviso y la cuenta atrás (campo `cam` de la presencia).
+- e2e: `npm run duo` (dos jugadores; `PART=corta|larga|fotos` para lanzarlo por partes a la vez, `SHOTS=carpeta`).

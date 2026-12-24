@@ -56,11 +56,11 @@ export function emojiForAnim(anim) {
  * Hace el gesto `id` con nuestro avatar. Devuelve false si no existe o si ahora no toca
  * (pescando, en el bote o durmiendo). No necesita pareja: la otra persona lo verá al conectarse.
  */
-export function playEmote(id) {
+export function playEmote(id, ms) {
   const e = EMOTES.find((x) => x.id === id);
   if (!e) return false;
   if (me.fish || me.boat || me.sleeping) return false;
   if (e.face && !me.mount && !me.moving) faceNearestPartner();
-  doAnim(e.anim, e.ms || EMOTE_MS);
+  doAnim(e.anim, ms || e.ms || EMOTE_MS); // ms: la cámara de fotos mantiene la pose más tiempo
   return true;
 }

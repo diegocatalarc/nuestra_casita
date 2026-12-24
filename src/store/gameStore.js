@@ -60,6 +60,8 @@ export const useGame = create((set, get) => ({
   hover: null, // {x,z,tx,tz}
   panel: null, // build | decor | animals | quests | memories | avatar | inventory
   viewMemory: null,
+  photoMode: false, partnerCam: 0, // cámara de fotos (propia / de la pareja)
+  duo: null, duoAsk: null, // animación de pareja en curso / propuesta recibida (actions/duo.js)
   toastMsg: null,
   fx: [],
   sleeping: false,

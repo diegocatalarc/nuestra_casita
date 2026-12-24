@@ -108,3 +108,4 @@ Cambios en `worldGen.js`, reglas de Firebase, esquema de datos, balance de econo
 
 - **Dic. 2026 · v34 Bordes del valle:** cerca de madera + neblina en lugar del blanco en zonas sin comprar y en el final del mapa; arreglado bajar del bote en islas lejanas (límite 48 heredado). La persona prefirió NO cargar el mapa por zonas con pantallas de carga (ya se descarta por bloques lo que no se ve).
 - **Dic. 2026 · v35 Más animaciones:** 8 emotes nuevos (16 en total), cabeza articulada, gestos en reposo, mirar a la pareja al hacer gestos cariñosos. Pendiente posible: animaciones de pareja sincronizadas (darse la mano, chocar los cinco).
+- **Dic. 2026 · v36 Animaciones de pareja + cámara y álbum:** ver docs/03. Sin probar en iPad ni con dos dispositivos reales por Firebase (solo dos pestañas demo). Siguiente idea acordada como posible: mapa del tesoro partido en dos.

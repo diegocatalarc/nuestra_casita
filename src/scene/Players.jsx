@@ -4,10 +4,11 @@ import { useGame, partnerUid } from '../store/gameStore';
 import { me, others, occupied, cam, currentAnim } from '../game/runtime';
 import { keys } from '../game/input';
 import { blockedPoint, boatBlockedPoint } from '../game/movement';
-import { wake, updateFishing, leaveBoat, boatSpeedMult, leaveMount } from '../game/actions';
+import { wake, updateFishing, leaveBoat, boatSpeedMult, leaveMount, updateDuo, followSlot } from '../game/actions';
 import { buildingAt } from '../game/logic';
 import { getBackend } from '../services/backend';
 import { defaultAvatar, BOAT, MOUNTS } from '../game/constants';
+import { encodeDuo, parseDuo } from '../game/duo';
 import { serverNow } from '../game/time';
 import Avatar from './Avatar';
 import EmoteBubble from './EmoteBubble';
@@ -97,6 +98,17 @@ function LocalPlayer() {
       if (g.current) { g.current.position.set(me.x, 0, me.z); g.current.rotation.y = me.rot; }
       return;
     }
+    // animación de pareja: puede llevar ella la posición (acompañar de la mano, abrazo, baile…)
+    if (updateDuo(dt, !!(fwd || rgt))) {
+      const bd = buildingAt(useGame.getState().buildings, me.x, me.z);
+      me.insideId = bd && bd.type !== 'terrace' && bd.type !== 'garden' ? bd.id : null;
+      occupied.clear();
+      if (me.insideId) occupied.add(me.insideId);
+      for (const o of Object.values(others)) if (o.online && o.inside) occupied.add(o.inside);
+      if (me.moving) { stepT.current += dt; if (stepT.current > 0.3) { stepT.current = 0; step(); } }
+      if (g.current) { g.current.position.set(me.x, 0, me.z); g.current.rotation.y = me.rot; }
+      return;
+    }
     // El movimiento se calcula con el tiempo real (hasta 250 ms) en pasos de ≤ 50 ms: con pocos fotogramas
     // por segundo (iPad, móviles) el personaje no se ralentiza, y las colisiones siguen funcionando.
     const total = Math.min(rawDt, 0.5), nSteps = Math.max(1, Math.ceil(total / 0.05)), h = total / nSteps;
@@ -158,6 +170,14 @@ function RemotePlayer({ uid }) {
   useFrame((_, dt) => {
     const p = others[uid];
     if (!p || !g.current) return;
+    const d = me.duo;
+    if (d?.state === 'on' && d.role === 'a' && p.online && parseDuo(p.duo)?.id === d.id) {
+      // va contigo: se coloca respecto a tu posición real, sin esperar a la red (si no, iría siempre un paso atrás)
+      const s = followSlot(d, me, dt), q = d.snap >= 1 ? 1 : Math.min(1, dt * 12);
+      p.x += (s.x - p.x) * q; p.z += (s.z - p.z) * q; p.rot += angDiff(p.rot, s.rot) * q;
+      g.current.visible = true; g.current.position.set(p.x, 0, p.z); g.current.rotation.y = p.rot;
+      return;
+    }
     const k = Math.min(1, dt * 12);
     p.x += (p.tx - p.x) * k; p.z += (p.tz - p.z) * k;
     p.rot += angDiff(p.rot, p.trot) * k;
@@ -195,14 +215,15 @@ function PresenceSync() {
       if (p.anim !== d.anim && ['water', 'harvest', 'dig', 'build', 'love', 'wave'].includes(d.anim)) sfx(d.anim, 0.35);
       p.tx = d.x ?? p.x; p.tz = d.z ?? p.z; p.trot = d.rot || 0;
       p.anim = d.anim || 'idle'; p.inside = d.inside || null; p.flag = d.online !== false; p.t = d.t || 0; p.lastSeen = d.lastSeen || d.t || 0;
-      p.boat = d.boat || 0; p.mount = d.mount || null; p.mountRole = d.mountRole || 0; p.fx = d.fx ?? null; p.fz = d.fz ?? null;
+      p.boat = d.boat || 0; p.mount = d.mount || null; p.mountRole = d.mountRole || 0; p.duo = d.duo || null; p.fx = d.fx ?? null; p.fz = d.fz ?? null;
+      if ((p.cam || 0) !== (d.cam || 0)) { p.cam = d.cam || 0; useGame.setState({ partnerCam: p.cam }); }
       p.online = p.flag && serverNow() - p.t < 20000;
     });
     let last = null, lastAt = 0;
     const id = setInterval(() => {
       const now = performance.now();
-      const data = { x: +me.x.toFixed(2), z: +me.z.toFixed(2), rot: +me.rot.toFixed(2), anim: currentAnim(), inside: me.insideId || null, name: user.name, boat: me.boat ? (me.passenger ? 2 : 1) : null, mount: me.mount || null, mountRole: me.mount ? (me.mountPassenger ? 2 : 1) : 0, fx: me.fish ? +me.fish.x.toFixed(2) : null, fz: me.fish ? +me.fish.z.toFixed(2) : null };
-      const changed = !last || Math.abs(last.x - data.x) > 0.02 || Math.abs(last.z - data.z) > 0.02 || Math.abs(last.rot - data.rot) > 0.05 || last.anim !== data.anim || last.inside !== data.inside || last.boat !== data.boat || last.mount !== data.mount || last.mountRole !== data.mountRole || last.fx !== data.fx;
+      const data = { x: +me.x.toFixed(2), z: +me.z.toFixed(2), rot: +me.rot.toFixed(2), anim: currentAnim(), inside: me.insideId || null, name: user.name, boat: me.boat ? (me.passenger ? 2 : 1) : null, mount: me.mount || null, mountRole: me.mount ? (me.mountPassenger ? 2 : 1) : 0, duo: encodeDuo(me.duo), cam: me.cam || null, fx: me.fish ? +me.fish.x.toFixed(2) : null, fz: me.fish ? +me.fish.z.toFixed(2) : null };
+      const changed = !last || Math.abs(last.x - data.x) > 0.02 || Math.abs(last.z - data.z) > 0.02 || Math.abs(last.rot - data.rot) > 0.05 || last.anim !== data.anim || last.inside !== data.inside || last.boat !== data.boat || last.mount !== data.mount || last.mountRole !== data.mountRole || last.fx !== data.fx || last.duo !== data.duo || last.cam !== data.cam;
       if (changed || now - lastAt > 4000) { be.presence.publish(data); last = data; lastAt = now; }
     }, 100);
     return () => { clearInterval(id); unsub && unsub(); be.presence.disconnect(); for (const k in others) delete others[k]; };

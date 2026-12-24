@@ -34,7 +34,7 @@ export default function Interaction() {
   // Teclado de edición
   useEffect(() => {
     const onKey = (e) => {
-      if (isTyping()) return;
+      if (isTyping() || useGame.getState().photoMode) return;
       const g = useGame.getState();
       if (e.code === 'Escape') { cancelFish(); g.setTool('interact'); g.set({ panel: null }); }
       else if (e.code === 'Space' && me.fish) { e.preventDefault(); reelIn(); }
@@ -69,7 +69,7 @@ export default function Interaction() {
     const p = e.point;
     const hv = { x: Math.round(p.x * 2) / 2, z: Math.round(p.z * 2) / 2, tx: Math.floor(p.x), tz: Math.floor(p.z) };
     const h = useGame.getState().hover;
-    if (!h || h.x !== hv.x || h.z !== hv.z || h.tx !== hv.tx || h.tz !== hv.tz) useGame.setState({ hover: hv });
+    if (!h || h.x !== hv.x || h.z !== hv.z || h.tx !== hv.tx || h.tz !== hv.tz) if (!useGame.getState().photoMode) useGame.setState({ hover: hv }); // sin casilla marcada en las fotos
   };
 
   const onClick = (e) => {

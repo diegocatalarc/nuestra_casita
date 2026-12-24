@@ -37,6 +37,7 @@ import { TilledSoil, LockedZones } from './Land';
 import { MooredBoat, FishingGear, BiteMark } from './Boat';
 import { ParkedMounts, Waystones } from './Mount';
 import CameraRig from './CameraRig';
+import PhotoCapture from './PhotoCapture';
 import Interaction from './Interaction';
 import FloatingFx from './FloatingFx';
 import Ambient from './Ambient';
@@ -130,6 +131,7 @@ export default memo(function GameCanvas() {
       <Weather />
       <Ambient />
       <CameraRig />
+      <PhotoCapture />
       {fx && <Suspense fallback={null}><Effects /></Suspense>}
     </Canvas>
     <Grade vignette={tier !== 'alta'} />

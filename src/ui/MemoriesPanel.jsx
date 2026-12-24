@@ -4,6 +4,7 @@ import { MEMORY_KINDS } from '../game/constants';
 import { addMemory, deleteMemory } from '../game/actions';
 import { daysBetween, dateKey } from '../game/time';
 import { PhotoPicker, AudioRecorder } from './media';
+import { onShelf } from '../game/photo';
 import Modal from './Modal';
 import { t } from '../i18n';
 
@@ -17,7 +18,7 @@ export default function MemoriesPanel() {
   const [date, setDate] = useState(dateKey());
   const [image, setImage] = useState(null);
   const [audio, setAudio] = useState(null);
-  const list = Object.values(memories).sort((a, b) => (b.at || 0) - (a.at || 0));
+  const list = Object.values(memories).filter(onShelf).sort((a, b) => (b.at || 0) - (a.at || 0));
 
   const ok = title.trim() && (kind === 'photo' ? image : kind === 'audio' ? audio : kind === 'date' ? date : text.trim());
   const save = () => {

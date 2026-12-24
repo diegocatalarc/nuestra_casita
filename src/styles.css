@@ -446,3 +446,44 @@ input, textarea, .chatdock, .modal-body, .menu-list { -webkit-user-select: text;
 .mini-loading small { font-weight: 600; font-size: 14px; color: #8a7462; }
 .mini-close { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border-radius: 50%; border: 3px solid #e88aa6; background: #fff7ef; color: #b0506e; font-size: 20px; font-weight: 800; cursor: pointer; z-index: 2; }
 .mini-result { position: absolute; left: 12px; top: 12px; background: #fff7efe6; border-radius: 14px; padding: 6px 12px; font-weight: 700; color: #5b4636; z-index: 2; }
+
+/* Animaciones de pareja */
+.duo-pick { grid-column: 1 / -1; border-top: 2px dashed #f2c6d2; padding-top: 8px; }
+.duo-pick > small { display: block; font-weight: 800; color: #b0506a; margin-bottom: 6px; font-size: 12px; }
+.duo-pick > div { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.duo-pick button { min-height: 62px; border-radius: 14px; border: 2px solid #f29bb0; background: #ffeef3; color: #4a3a44; cursor: pointer; padding: 4px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; touch-action: manipulation; }
+.duo-pick button span { font-size: 24px; line-height: 1; } .duo-pick button small { font-size: 10px; font-weight: 800; line-height: 1.1; }
+.duo-pick button:disabled { opacity: .45; cursor: default; }
+.duobar { position: absolute; left: 50%; bottom: 188px; transform: translateX(-50%); z-index: 22; pointer-events: auto; display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; background: var(--paper); border-radius: 20px; padding: 8px 14px; box-shadow: var(--shadow); font-weight: 800; font-size: 14px; max-width: min(92vw, 440px); }
+.duobar.ask { border: 3px solid var(--rose); } .duobar > div { display: flex; gap: 8px; }
+
+/* Cámara de fotos y álbum */
+.hud.photo > *:not(.photo-ui):not(.duobar) { display: none !important; }
+body.photo-mode div:has(> div > canvas) > div:not(:has(canvas)) { display: none !important; } /* nombres y globos: no salen en la foto */
+body.photo-mode .signout { display: none; }
+.photo-ui { position: absolute; inset: 0; z-index: 21; pointer-events: none; }
+.photo-ui button, .photo-poses { pointer-events: auto; touch-action: manipulation; }
+.photo-frame { position: absolute; border: 4px solid #fff; border-radius: 14px; box-shadow: 0 0 0 200vmax rgba(40, 28, 24, .42); display: grid; place-items: center; }
+.photo-frame b { font-size: 110px; color: #fff; text-shadow: 0 4px 18px rgba(0,0,0,.45); }
+.photo-flash { position: absolute; inset: 0; background: #fff; animation: photoFlash .26s ease-out forwards; } @keyframes photoFlash { to { opacity: 0; } }
+.photo-top { position: absolute; top: calc(8px + env(safe-area-inset-top, 0px)); left: 12px; right: 12px; display: flex; justify-content: space-between; }
+.photo-top span { display: flex; gap: 6px; } .photo-top span button, .poses button { width: 40px; height: 40px; border: 0; border-radius: 12px; background: var(--paper); font-size: 20px; cursor: pointer; color: #4a3a44; font-weight: 800; }
+.photo-top .btn { background: var(--paper); }
+.photo-bottom { position: absolute; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 14px; align-items: center; justify-content: center; }
+.photo-poses { background: var(--paper); border-radius: 18px; padding: 8px; max-width: 560px; min-width: 0; flex: 1 1 auto; }
+.poses { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 6px; } .poses button { flex: 0 0 40px; background: #fff3f6; }
+.photo-poses .duo-pick button { min-height: 50px; }
+.photo-shoot { display: flex; flex-direction: column; gap: 8px; align-items: center; } .photo-shoot .btn { background: var(--paper); white-space: nowrap; }
+.shutter { width: 76px; height: 76px; border-radius: 50%; border: 6px solid #fff; background: var(--rose-d); font-size: 32px; cursor: pointer; box-shadow: var(--shadow); } .shutter:disabled { opacity: .5; }
+.hud.photo .duobar { bottom: auto; top: 64px; }
+.photo-review { pointer-events: auto; background: rgba(40, 28, 24, .72); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 14px; overflow: auto; }
+.polaroid { margin: 0; background: #fff; border: 0; border-radius: 6px; padding: 10px 10px 12px; box-shadow: 0 8px 22px rgba(80, 50, 30, .28); display: flex; flex-direction: column; gap: 8px; color: #4a3a44; font: inherit; position: relative; }
+.polaroid img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 3px; display: block; }
+.photo-review .btn.ghost { background: var(--paper); }
+.photo-review .polaroid, .polaroid.big { width: min(520px, 100%, calc((100dvh - 250px) * 1.3)); min-width: min(260px, 100%); }
+.polaroid input { border: 0; border-bottom: 2px dotted #e3c4b0; background: transparent; text-align: center; font: inherit; font-weight: 700; padding: 6px; width: 100%; }
+.album-head, .album-nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+.album { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; }
+.album .polaroid { cursor: pointer; } .album .polaroid:nth-child(3n + 1) { transform: rotate(-1.2deg); } .album .polaroid:nth-child(3n) { transform: rotate(1.1deg); }
+.album .polaroid span { font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .album .polaroid em { position: absolute; top: 4px; right: 6px; font-style: normal; }
+.album-one { display: flex; flex-direction: column; align-items: center; } .album-one .album-nav { width: 100%; } .album-one .row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; } .album-one a.btn { text-decoration: none; }

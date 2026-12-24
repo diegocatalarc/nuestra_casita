@@ -258,6 +258,14 @@ export const NEWS = [
       { emoji: '🥱', text: t("Cuando os quedáis quietos, los personajes hacen cosas solos: miran alrededor, bostezan, golpean el suelo con el pie o se rascan la cabeza.") },
     ],
   },
+  {
+    v: 36, title: t("Juntos de verdad, y álbum de fotos"),
+    items: [
+      { emoji: '🤝', text: t("Animaciones para dos en el botón 😊: ir de la mano, abrazo, beso, chocar las manos y bailar. Uno lo propone y el otro acepta.") },
+      { emoji: '📷', text: t("Nueva cámara en 💞 Pareja: elegid pose, usad el temporizador y haceos una foto. Tu pareja ve la cuenta atrás.") },
+      { emoji: '📸', text: t("Las fotos van al álbum común, con fecha y una frase, y podéis enmarcarlas en casa.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 
@@ -266,7 +274,7 @@ export const newsSeen = () => { try { return +localStorage.getItem(KEY) || 0; } 
 export const markNewsSeen = () => { try { localStorage.setItem(KEY, String(NEWS_VERSION)); } catch { /* noop */ } };
 
 /** Botones de la barra marcados con 🆕 hasta que se abren por primera vez. */
-const NEW_TABS = ['minigames', 'orders', 'market', 'events', 'land', 'dates', 'explore', 'craft', 'map'];
+const NEW_TABS = ['photo', 'album', 'minigames', 'orders', 'market', 'events', 'land', 'dates', 'explore', 'craft', 'map'];
 const seenTabs = () => { try { return JSON.parse(localStorage.getItem(TABS) || '[]'); } catch { return []; } };
 /** ¿Se abrió ya esta función (botón/entrada de menú)? Para el 🆕 de las funciones que se van desbloqueando. */
 export const tabSeen = (id) => seenTabs().includes(id);

@@ -263,6 +263,23 @@ function pose(anim, t, phase = 0) {
     case 'emo_laugh': { const s = Math.sin(t * 10); p.bob = Math.abs(s) * 0.05; p.squash = Math.sin(t * 20) * 0.03; p.lean = 0.1; p.armL = -0.9 + s * 0.2; p.armR = -0.9 - s * 0.2; break; }
     case 'emo_surprise': p.jump = Math.abs(Math.sin(t * 5)) * 0.12; p.armL = -2.8; p.armR = -2.8; p.lean = -0.04; break;
     case 'emo_heart': case 'love': p.jump = Math.abs(Math.sin(t * 6)) * 0.25; p.armLz = 2.4; p.armRz = -2.4; p.squash = Math.cos(t * 12) * 0.05; break;
+    // Animaciones de pareja (src/game/duo.js): 'a' lleva y 'b' acompaña. De lado, 'b' va a la derecha de la pantalla de 'a' (brazo R);
+    // cara a cara, el brazo R de 'a' queda frente al L de 'b'.
+    case 'duo_hands_a': case 'duo_hands_b': { const s = Math.sin(t * 2.2) * 0.1; if (anim.endsWith('a')) { p.armRz = 0.68; p.armR = s; p.headY = 0.22; } else { p.armLz = -0.68; p.armL = s; p.headY = -0.22; } p.bob = Math.sin(t * 2) * 0.012; p.hair = 0.015; break; }
+    case 'duo_handsw_a': case 'duo_handsw_b': {
+      const s = Math.sin(t * 11), sw = Math.sin(t * 5.5) * 0.35;
+      p.legL = s * 0.8; p.legR = -s * 0.8; p.bob = Math.abs(Math.cos(t * 11)) * 0.06; p.hair = 0.05; p.lean = 0.04;
+      if (anim.endsWith('a')) { p.armRz = 0.68; p.armR = sw; p.armL = -s * 0.6; } else { p.armLz = -0.68; p.armL = sw; p.armR = s * 0.6; }
+      break;
+    }
+    case 'duo_hug_a': case 'duo_hug_b': { const lo = anim.endsWith('b') ? 0.3 : 0; p.armL = -1.45 + lo; p.armR = -1.45 + lo; p.armLz = 0.22; p.armRz = -0.22; p.lean = 0.1; p.headZ = 0.16; p.turn = Math.sin(t * 1.8) * 0.05; p.squash = Math.sin(t * 2.4) * 0.015; break; }
+    case 'duo_kiss_a': case 'duo_kiss_b': { const k = 0.5 + 0.5 * Math.sin(t * 2.6); p.lean = 0.04 + k * 0.08; p.headZ = 0.15; p.armL = -0.95; p.armR = -0.95; if (anim.endsWith('b')) { p.legL = 0.9 * k; p.jump = 0.03 * k; } p.hair = 0.02; break; }
+    case 'duo_five_a': case 'duo_five_b': { /* con las dos manos: así se ve desde cualquier lado */ const k = Math.abs(Math.sin(t * 4.2)); const x = -1.25 - k * 0.75; p.armL = x; p.armR = x; p.jump = k * 0.13; p.squash = Math.cos(t * 8.4) * 0.03; p.headX = -0.1; break; }
+    case 'duo_dance_a': case 'duo_dance_b': {
+      const s = Math.sin(t * 4.5);
+      if (anim.endsWith('a')) { p.armR = -1.35; p.armRz = 0.55; p.armL = -1.0; p.armLz = 0.2; } else { p.armL = -1.35; p.armLz = -0.55; p.armR = -1.0; p.armRz = -0.2; }
+      p.legL = s * 0.4; p.legR = -s * 0.4; p.bob = Math.abs(s) * 0.05; p.headZ = s * 0.09; p.lean = 0.03; p.hair = 0.04; break;
+    }
     case 'emo_kiss': { // mano a la boca y lanza el beso
       const c = (t * 1.1) % 1;
       if (c < 0.45) { p.armR = -2.35; p.armRz = -0.45; p.headX = 0.08; }

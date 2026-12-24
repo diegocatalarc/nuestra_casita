@@ -3,6 +3,7 @@ import { Html, useTexture } from '@react-three/drei';
 import * as THREE from 'three';
 import { useGame } from '../store/gameStore';
 import { memorySlots } from '../game/logic';
+import { isAlbumPhoto, onShelf } from '../game/photo';
 import { t } from '../i18n';
 
 const Bx = ({ p, s, c, r }) => (
@@ -66,7 +67,7 @@ function MemoryObject({ m, slot }) {
       onPointerOut={() => { setHov(false); document.body.style.cursor = ''; }}
     >
       <Shape m={m} />
-      {hov && <Html position={[0, 0.75, 0]} center style={{ pointerEvents: 'none' }} zIndexRange={[4, 0]}><div className="bubble wide">{m.title || t("Recuerdo")}</div></Html>}
+      {hov && <Html position={[0, 0.75, 0]} center style={{ pointerEvents: 'none' }} zIndexRange={[4, 0]}><div className="bubble wide">{m.title || (isAlbumPhoto(m) ? t("Foto") : t("Recuerdo"))}</div></Html>}
     </group>
   );
 }
@@ -74,7 +75,7 @@ function MemoryObject({ m, slot }) {
 export default function Memories() {
   const memories = useGame((s) => s.memories);
   const buildings = useGame((s) => s.buildings);
-  const list = useMemo(() => Object.values(memories).sort((a, b) => (a.at || 0) - (b.at || 0)), [memories]);
+  const list = useMemo(() => Object.values(memories).filter(onShelf).sort((a, b) => (a.at || 0) - (b.at || 0)), [memories]);
   const slots = useMemo(() => memorySlots(buildings, list.length), [buildings, list.length]);
   return <group>{list.map((m, i) => <MemoryObject key={m.id} m={m} slot={slots[i]} />)}</group>;
 }

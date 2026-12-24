@@ -12,6 +12,8 @@ import StoryScene from './StoryScene';
 import InstallPrompt from './InstallPrompt';
 import Objective from './Objective';
 import Emotes from './Emotes';
+import { DuoBar } from './Duo';
+import PhotoMode from './PhotoMode';
 import DialogueModal from './DialogueModal';
 import { jobList } from '../game/logic';
 import { respondDate, dateCondition } from '../game/actions';
@@ -30,7 +32,7 @@ import Tutorial from './Tutorial';
 import AwayModal from './AwayModal';
 import { weeklyGoals, weekKey } from '../game/logic';
 import { goalProgress } from '../game/actions';
-import { hug, wave, goSleep, wake, reelIn, cancelFish, leaveBoat, leaveMount, rotateDecor, recolorDecor, startMoveDecor, deleteSelectedDecor } from '../game/actions';
+import { hug, wave, openCamera, goSleep, wake, reelIn, cancelFish, leaveBoat, leaveMount, rotateDecor, recolorDecor, startMoveDecor, deleteSelectedDecor } from '../game/actions';
 import { vitals } from '../game/logic';
 import { t } from '../i18n';
 import { retryImport } from './lazyRetry';
@@ -59,10 +61,11 @@ const panelLoaders = {
   MapPanel: () => import('./MapPanel'),
   TodayPanel: () => import('./TodayPanel'),
   ProjectPanel: () => import('./ProjectPanel'),
+  AlbumPanel: () => import('./AlbumPanel'),
   AvatarPanel: () => import('./AvatarPanel'),
 };
 const L = Object.fromEntries(Object.entries(panelLoaders).map(([k, f]) => [k, lazy(() => retryImport(f))]));
-const { BuildPanel, DecorPanel, AnimalsPanel, QuestsPanel, InventoryPanel, FoodPanel, FamilyPanel, MailboxPanel, HelpPanel, FishingPanel, OrdersPanel, MarketPanel, EventsPanel, LandPanel, MinigamesPanel, DatesPanel, ExplorePanel, MinePanel, CraftPanel, MapPanel, TodayPanel, ProjectPanel, AvatarPanel } = L;
+const { AlbumPanel, BuildPanel, DecorPanel, AnimalsPanel, QuestsPanel, InventoryPanel, FoodPanel, FamilyPanel, MailboxPanel, HelpPanel, FishingPanel, OrdersPanel, MarketPanel, EventsPanel, LandPanel, MinigamesPanel, DatesPanel, ExplorePanel, MinePanel, CraftPanel, MapPanel, TodayPanel, ProjectPanel, AvatarPanel } = L;
 let prefetched = false;
 function prefetchPanels() {
   if (prefetched) return; prefetched = true;
@@ -283,6 +286,7 @@ export default function HUD({ onSignOut, onSwitchHouse, onStartOver }) {
   const prog = progressiveMode(couple);
   // 🆕: las funciones nuevas del modo progresivo se marcan hasta que se abren por primera vez
   const isNew = (id) => isNewTab(id) || (prog && (FEATURE_CHAPTER[id] || 0) > 1 && !tabSeen(id));
+  const photoMode = useGame((s) => s.photoMode);
   const chatOpen = useGame((s) => s.chatOpen);
   const unread = useGame((s) => Object.values(s.mailbox).filter((m) => m.to === s.user.uid && !m.readAt).length);
   const tb = (id, icon, label, on, active) => (
@@ -304,11 +308,13 @@ export default function HUD({ onSignOut, onSwitchHouse, onStartOver }) {
       ['avatar', '👗', t("Vestidor"), open('avatar'), panel === 'avatar', t("Cambia tu aspecto")],
     ] },
     { id: 'love', icon: '💞', short: t("Pareja"), label: t("💞 Pareja"), items: [
-      ['hug', '🤗', t("Abrazar"), hug, false, t("Si estáis cerca, +3 💗 (cada 30 min)")],
+      ['hug', '🤗', t("Abrazar"), hug, false, t("Se lo propones y os abrazáis: +3 💗 (cada 30 min)")],
       ['wave', '👋', t("Saludar"), wave, false, t("Dile hola a tu pareja")],
       ['quests', '💌', t("Misiones"), open('quests'), panel === 'quests', t("Preguntas y retos del día")],
       ['mail', '📬', t("Buzón"), open('mailbox'), panel === 'mailbox', t("Cartas para vuestra pareja")],
       ['dates', '💞', t("Citas"), open('dates'), panel === 'dates', t("Planes para hacer juntos")],
+      ['photo', '📷', t("Cámara"), openCamera, false, t("Posad y haceos una foto")],
+      ['album', '📸', t("Álbum"), open('album'), panel === 'album', t("Vuestras fotos, con fecha y frase")],
       ['mem', '🖼️', t("Recuerdos"), open('memories'), panel === 'memories', t("Vuestra sala de fotos y notas")],
     ] },
     { id: 'world', icon: '🌍', short: t("Mundo"), label: t("🌍 Mundo"), items: [
@@ -340,7 +346,7 @@ export default function HUD({ onSignOut, onSwitchHouse, onStartOver }) {
     known.current = now;
   }, [unlockKey, dataReady]);
   return (
-    <div className="hud">
+    <div className={`hud ${photoMode ? 'photo' : ''}`}>
       <div className="top-left">
         <div className="pill-box">
           <span>{SEASONS[env.season].emoji} {SEASONS[env.season].label}</span>
@@ -403,6 +409,7 @@ export default function HUD({ onSignOut, onSwitchHouse, onStartOver }) {
       {panel === 'decor' && <DecorPanel />}
       {panel === 'animals' && <AnimalsPanel />}
       {panel === 'quests' && <QuestsPanel />}
+      {panel === 'album' && <AlbumPanel />}
       {panel === 'memories' && <MemoriesPanel />}
       {panel === 'inventory' && <InventoryPanel />}
       {panel === 'food' && <FoodPanel />}
@@ -434,6 +441,8 @@ export default function HUD({ onSignOut, onSwitchHouse, onStartOver }) {
       <TouchControls />
       <button className="signout gear" onClick={open('help')} title={t("Ajustes y ayuda")}>⚙️</button>
       <ActionBar />
+      <DuoBar />
+      {photoMode && <PhotoMode />}
       <Suspense fallback={null}>
       {panel === 'help' && <HelpPanel onSignOut={onSignOut} onSwitchHouse={onSwitchHouse} onStartOver={onStartOver} />}
       </Suspense>

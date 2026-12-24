@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { me, cam, currentAnim } from '../game/runtime';
+import { me, others, cam, currentAnim } from '../game/runtime';
 import { keys } from '../game/input';
 import { clamp } from '../game/rng';
 import { camTarget, gesture, MAX_OFF, PAN_MAX, clampZoom } from '../game/cameraControl';
+import { frameRect } from '../game/photo';
 import { useGame } from '../store/gameStore';
 
 const BASE_YAW = Math.PI / 4;
@@ -15,6 +16,7 @@ const focus = new THREE.Vector3(me.x, 0, me.z);
 export const camFocus = focus;
 // Sensación de cámara: se adelanta un poco hacia donde camina el personaje y se acerca levemente en las acciones
 const ACT_ZOOM = new Set(['harvest', 'water', 'dig', 'build', 'love', 'emo_hug', 'emo_heart', 'reel', 'eat']);
+const photo = { x: 0, y: 0, z: 0, d: 0 }; // cámara de fotos: sube el encuadre a la altura de la cara y, si la pareja está cerca, centra a los dos
 const lead = { x: 0, z: 0, px: me.x, pz: me.z, punch: 1 };
 
 export default function CameraRig() {
@@ -90,16 +92,24 @@ export default function CameraRig() {
     }
     lead.px = me.x; lead.pz = me.z;
     lead.punch += ((ACT_ZOOM.has(currentAnim()) ? 1.07 : 1) - lead.punch) * Math.min(1, dt * 3);
+    let ox = 0, oz = 0;
+    if (t.photo) for (const o of Object.values(others)) if (o.online && Math.hypot(o.x - me.x, o.z - me.z) < 4) { ox = (o.x - me.x) / 2; oz = (o.z - me.z) / 2; }
+    const kp = Math.min(1, dt * 4);
+    photo.x += (ox - photo.x) * kp; photo.z += (oz - photo.z) * kp; photo.y += ((t.photo ? 0.65 : 0) - photo.y) * kp;
     focus.x += (me.x + lead.x + camTarget.px - focus.x) * Math.min(1, dt * 4);
     focus.z += (me.z + lead.z + camTarget.pz - focus.z) * Math.min(1, dt * 4);
     const c = state.camera;
+    // el marco de la foto está más arriba que el centro de la pantalla: se baja la vista para que los personajes queden en medio
+    const fr = t.photo ? frameRect(state.size.width, state.size.height) : null;
+    const drop = ((fr ? state.size.height / 2 - (fr.y + fr.h / 2) : 0) / cam.zoom - photo.d) * kp; photo.d += drop;
+    const px = photo.x + Math.sin(cam.yaw) * Math.sin(PITCH) * photo.d, py = photo.y - Math.cos(PITCH) * photo.d, pz = photo.z + Math.cos(cam.yaw) * Math.sin(PITCH) * photo.d;
     c.position.set(
-      focus.x + Math.sin(cam.yaw) * Math.cos(PITCH) * DIST,
-      Math.sin(PITCH) * DIST,
-      focus.z + Math.cos(cam.yaw) * Math.cos(PITCH) * DIST,
+      focus.x + px + Math.sin(cam.yaw) * Math.cos(PITCH) * DIST,
+      py + Math.sin(PITCH) * DIST,
+      focus.z + pz + Math.cos(cam.yaw) * Math.cos(PITCH) * DIST,
     );
     c.zoom = cam.zoom * lead.punch;
-    c.lookAt(focus.x, 0, focus.z);
+    c.lookAt(focus.x + px, py, focus.z + pz);
     c.updateProjectionMatrix();
   });
   return null;

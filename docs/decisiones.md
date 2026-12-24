@@ -200,3 +200,6 @@ Decidido: frecuencia semanal, informe en Notion, solo `nuestra_casita`. El flujo
 
 - **Carga del mapa por zonas (dic. 2026):** se descartó cargar zonas con pantalla de carga: separaría a la pareja, rompería montura/postes/niebla y las instancias ya se descartan por bloques de 10×10 (`scene/chunks.jsx`). Si el iPad va justo, la alternativa es trocear suelo/hierba y cargarlos al acercarse, sin pantalla.
 - **Límites antiguos escritos a mano:** `leaveBoat` tenía `48` fijo (mapa 50×50) y nadie lo vio al crecer el mapa. Al ampliar el mapa, buscar números fijos (`grep -n '> 48'`).
+
+- **Álbum dentro de `memories` (dic. 2026):** no se creó colección ni Firebase Storage. Coste: las imágenes viajan enteras al abrir la casita, de ahí el tope de 60. Si se queda corto, el paso siguiente es Storage (o cargar las fotos bajo demanda), no subir el tope.
+- **Fin de una animación de pareja:** si cada uno usa su propio reloj, quien aceptó acaba antes y el otro se queda sin premio. Manda el reloj de quien propone y el otro espera a que suelte.

@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { t } from '../i18n';
+import { DuoButtons } from './Duo';
 import { EMOTES, playEmote } from '../game/emotes';
 
 export { playEmote };
 
 /** Textos de cada gesto (se evalúan al pintar, para que cambien con el idioma). */
-function labels() {
+export function emoteLabels() {
   return {
     wave: t("Saludar"),
     dance: t("Bailar"),
@@ -33,7 +34,7 @@ function labels() {
  */
 export default function Emotes({ style }) {
   const [open, setOpen] = useState(false);
-  const txt = labels();
+  const txt = emoteLabels();
   return (
     <div style={{ position: 'absolute', right: 92, bottom: 14, zIndex: 23, pointerEvents: 'auto', ...style }}>
       {open && (
@@ -62,6 +63,7 @@ export default function Emotes({ style }) {
               <small style={{ fontSize: 11, fontWeight: 800 }}>{txt[e.id]}</small>
             </button>
           ))}
+          <DuoButtons onPick={() => setOpen(false)} />
         </div>
       )}
       <button

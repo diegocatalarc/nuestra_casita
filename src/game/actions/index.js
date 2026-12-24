@@ -21,3 +21,5 @@ export { dailyQuests } from '../logic';
 export * from './mounts';
 export * from './works';
 export * from './minigames';
+export * from './duo';
+export * from './photos';

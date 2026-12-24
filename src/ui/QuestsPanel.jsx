@@ -101,7 +101,7 @@ export default function QuestsPanel() {
       {tab === 'goals' && <Goals />}
       {tab === 'acts' && (
         <div className="grid">
-          <div className="item"><div className="emoji">🤗</div><h3>{t("Abrazo")}</h3><p>{t("Acercaos a menos de 2,5 casillas y pulsa")} <b>H</b>{t(". Cada 30 minutos.")}</p><button className="btn primary" onClick={hug}>{t("Abrazar · +3 💗")}</button></div>
+          <div className="item"><div className="emoji">🤗</div><h3>{t("Abrazo")}</h3><p>{t("Acercaos el uno al otro y pulsa")} <b>H</b>{t(". Cada 30 minutos.")}</p><button className="btn primary" onClick={hug}>{t("Abrazar · +3 💗")}</button></div>
           <div className="item"><div className="emoji">🍝</div><h3>{t("Cena romántica")}</h3><p>{t("Cocinad con 3 cultivos de vuestra cosecha. Una vez al día.")}</p>
             <button className="btn primary" disabled={!has('kitchen') || couple.lastDinner === date} onClick={cookDinner}>{has('kitchen') ? (couple.lastDinner === date ? t("Ya cenasteis hoy") : t("Cocinar · +20 💗")) : t("Necesita Cocina")}</button></div>
           <div className="item"><div className="emoji">🔭</div><h3>{t("Ver las estrellas")}</h3><p>{t("Entrad los dos al Observatorio de noche. Se premia solo.")}</p>

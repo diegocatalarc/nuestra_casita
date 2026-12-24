@@ -367,19 +367,6 @@ export function cookDinner() {
   logActivity('cook', t("una cena romántica"));
 }
 
-export function hug() {
-  const s = st();
-  const uid = partnerUid(s);
-  const p = uid && others[uid];
-  if (!p || !p.online) return toast(t("Tu pareja no está conectada"));
-  if (Math.hypot(p.x - me.x, p.z - me.z) > 2.5) return toast(t("Acércate a tu pareja para abrazarla"));
-  const now = serverNow();
-  if (now - (s.couple.lastHug || 0) < 30 * 60000) return toast(t("Ya os abrazasteis hace poco 🤗"));
-  commit([{ op: 'patch', data: { lastHug: now } }, ...heartOps(3), statOp('hug', 1)]);
-  logActivity('hug');
-  toast(t("🤗 Abrazo: +3 💗"));
-}
-
 export function checkStars() {
   const s = st();
   const uid = partnerUid(s);
