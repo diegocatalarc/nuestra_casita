@@ -196,3 +196,9 @@ Capturas rápidas de personajes: `?showroom` y en la consola `__avatars([{ hair:
 - Con gafas de sol o de corazón no se dibujan los ojos (asomaban por detrás del cristal).
 - Vista desde arriba, la curva de la cara levanta lo que queda hacia fuera: una pestaña recta parece ceño. Las exteriores van más bajas a propósito.
 - La cabeza mira un poco hacia arriba (−0,11 rad) para que la cara se lea desde la cámara.
+
+## 3. Cuerpo y ropa (`scene/bodyGeo.js`)
+- Cada parte móvil (torso, falda, brazo, pierna, cabeza) es una sola malla con sus colores horneados: `bodyPart(parte, opciones)`, con caché por combinación.
+- `turn` hace cuerpos ovalados a partir de un perfil; `on` da puntos sobre el torso y `patch`/`strip` pegan bolsillos, pecheras y tirantes. Las rejillas que miran hacia fuera llevan `flip: true`; si una pieza sale marrón liso, es que está del revés (se ve el contorno).
+- La falda nace dentro del torso (`skirt` en `Avatar.jsx`): se balancea, se abre con el paso y al montar, y se recoge al sentarse. Con falda el paso es más corto para que los pies no la atraviesen.
+- La caché tiene tope (220 mallas): probar colores en el Vestidor no acumula memoria.

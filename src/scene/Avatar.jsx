@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { P, geo, toonVC } from './toon';
 import { hairModel, hairTint, hatFlattens } from './hairGeo';
 import Face, { faceOf } from './Face';
+import { bodyPart } from './bodyGeo';
 import { STRAW_HAT, STRAW_BAND } from '../game/sculptModels';
 
 const SPH = (r, w = 22, h = 16) => geo('Sphere', r, w, h);
@@ -161,14 +162,16 @@ function NeckWear({ kind }) {
   }
 }
 
-function BackWear({ kind, glow }) {
+/** z: espalda de la prenda (la sudadera abulta más); long: con vestido la capa cae por fuera de la falda. */
+function BackWear({ kind, z, long }) {
   switch (kind) {
-    case 1: return (<group position={[0, 0.2, -0.27]}>
+    case 1: return (<group position={[0, 0.2, z - 0.02]}>
       <P g={geo('Box', 0.3, 0.38, 0.14)} color="#c97b4a" />
       <P g={geo('Box', 0.3, 0.14, 0.16)} color="#a8603a" p={[0, 0.13, 0]} />
-      <P g={geo('Box', 0.12, 0.1, 0.03)} color="#f2c27a" p={[0, -0.05, 0.09]} out={0} />
+      <P g={geo('Box', 0.12, 0.1, 0.03)} color="#f2c27a" p={[0, -0.05, -0.085]} out={0} />
+      {[-0.09, 0.09].map((x) => <P key={x} g={geo('Torus', 0.12, 0.018, 6, 14, Math.PI)} color="#a8603a" p={[x, 0.07, 0.07]} r={[0, -Math.PI / 2, 0]} out={0} />)}
     </group>);
-    case 2: return (<group position={[0, 0.22, -0.25]}>
+    case 2: return (<group position={[0, 0.22, z]}>
       {[-1, 1].map((s) => (
         <group key={s} position={[s * 0.16, 0, 0]} rotation={[0, s * 0.5, s * 0.35]}>
           <P g={SPH(0.2, 12, 8)} color="#bfe8ff" s={[0.6, 1.1, 0.12]} out={0.05} />
@@ -176,7 +179,7 @@ function BackWear({ kind, glow }) {
         </group>
       ))}
     </group>);
-    case 3: return (<group position={[0, 0.17, -0.25]} rotation={[0.12, 0, 0]}>
+    case 3: return (<group position={[0, 0.17, z - 0.005]} rotation={[long ? 0.42 : 0.14, 0, 0]}>
       <P g={geo('Box', 0.46, 0.5, 0.04)} color="#c9446a" p={[0, -0.05, 0]} />
       <P g={geo('Box', 0.5, 0.06, 0.07)} color="#f2c94c" p={[0, 0.22, 0.01]} out={0.04} />
     </group>);
@@ -272,10 +275,8 @@ function Zzz({ getAnim }) {
   return on ? <Html position={[0, 1.25, -0.8]} center style={{ pointerEvents: 'none' }} zIndexRange={[4, 0]}><div className="zzz"><span>z</span><span>z</span><span>Z</span></div></Html> : null;
 }
 
-const shade = (c, k) => '#' + new THREE.Color(c).multiplyScalar(k).getHexString();
-
 export default function Avatar({ avatar, getAnim, getTalk, calm, mood, name, showName, status, spin }) {
-  const root = useRef(), head = useRef(), body = useRef(), aL = useRef(), aR = useRef(), lL = useRef(), lR = useRef(), face = useRef(), tails = useRef([]), rod = useRef(), phase = useRef(Math.random() * 5);
+  const root = useRef(), head = useRef(), body = useRef(), aL = useRef(), aR = useRef(), lL = useRef(), lR = useRef(), face = useRef(), tails = useRef([]), skirt = useRef(), rod = useRef(), phase = useRef(Math.random() * 5);
   const a = normAvatar(avatar);
   const O = AVATAR_OPTS;
   const skin = O.skin[a.skin ?? 0] || O.skin[0];
@@ -295,6 +296,7 @@ export default function Avatar({ avatar, getAnim, getTalk, calm, mood, name, sho
     const p = pose(anim, t, phase.current, calm || talk);
     if (/dance|laugh|cheer|clap/.test(anim)) p.hair = Math.max(p.hair, 0.045);
     if (talk && (!anim || anim === 'idle')) { p.armR = -0.45 + Math.sin(t * 3.1) * 0.35; p.armRz = 0.25; p.headX = Math.sin(t * 4.3) * 0.06; p.headZ = Math.sin(t * 1.7) * 0.06; } // gesticula al hablar
+    if (bareLegs && anim === 'walk') { p.legL *= 0.68; p.legR *= 0.68; } // paso corto: los pies no asoman por la tela
     const r = root.current;
     if (r) {
       r.rotation.x = (-Math.PI / 2) * p.lie;
@@ -316,16 +318,22 @@ export default function Avatar({ avatar, getAnim, getTalk, calm, mood, name, sho
       const rz = (Math.sin(t * beat + phase.current) * sw * 0.5 - p.headZ * 0.6 + c.s * sw * 0.5) * c.k * tilt;
       c.o.rotation.x += (rx - c.o.rotation.x) * q; c.o.rotation.z += (rz - c.o.rotation.z) * q;
     }
+    if (skirt.current) { // la falda acompaña el paso y se abre un poco con el movimiento
+      const o = skirt.current, w = p.hair * 2.2, beat = p.hair > 0.03 ? 11 : 2, sit = Math.min(1, Math.max(0, -(p.legL + p.legR) / 2.4)); // sit: muslos hacia delante
+      const step = Math.abs(p.legL - p.legR) * 0.14, wide = Math.min(0.34, (Math.abs(p.legLz) + Math.abs(p.legRz)) * 0.32);
+      o.rotation.x += ((-p.lean * 0.6 + Math.sin(t * beat * 2 + phase.current) * w * 0.3) * tilt - sit * 0.5 - o.rotation.x) * q;
+      o.rotation.z += (Math.sin(t * beat + phase.current) * w * 0.55 * tilt - o.rotation.z) * q;
+      o.scale.x += (1 + w * 0.2 + wide - o.scale.x) * q; o.scale.y += (1 - sit * 0.12 - o.scale.y) * q; o.scale.z += (1 + w * 0.2 + step - sit * 0.3 - o.scale.z) * q;
+    }
     if (rod.current) rod.current.visible = anim === 'fish' || anim === 'reel';
     // parpadeo cada ~3.5 s
     if (face.current) face.current(faceOf(mood || anim, t + phase.current, { talk, yawn: p.yawn }), (t + phase.current) % 3.5 < 0.13, t);
   });
 
-  const sleeveR = tStyle === 2 ? 0.07 : 0.058;
+  const VC = toonVC('#ffffff');
   const arm = (side, ref) => (
-    <group ref={ref} position={[side * 0.25, 0.32, 0]}>
-      <P g={geo('Capsule', sleeveR, 0.13, 6, 10)} color={tStyle === 2 ? shade(top, 0.95) : top} p={[0, -0.12, 0]} />
-      <P g={SPH(0.058, 12, 10)} color={skin} p={[0, -0.27, 0]} />
+    <group ref={ref} position={[side * 0.235, 0.29, 0]}>
+      <P g={bodyPart('arm', { ts: tStyle, top, skin, side })} material={VC} />
       {side === 1 && (
         <group ref={rod} visible={false} position={[0, -0.79, 0.54]} rotation={[2.33, 0, 0]}>
           <P g={geo('Cylinder', 0.012, 0.022, 1.5, 6)} color="#8a5e3c" out={0.15} />
@@ -336,15 +344,7 @@ export default function Avatar({ avatar, getAnim, getTalk, calm, mood, name, sho
   );
   const leg = (side, ref) => (
     <group ref={ref} position={[side * 0.1, 0.26, 0]}>
-      {bStyle === 2 && !dress ? (<>
-        <P g={geo('Cylinder', 0.075, 0.08, 0.11, 10)} color={bottom} p={[0, -0.035, 0]} />
-        <P g={geo('Cylinder', 0.058, 0.058, 0.1, 10)} color={skin} p={[0, -0.14, 0]} />
-      </>) : bareLegs ? (
-        <P g={geo('Cylinder', 0.058, 0.058, 0.2, 10)} color={skin} p={[0, -0.08, 0]} />
-      ) : (
-        <P g={geo('Cylinder', 0.07, 0.075, 0.2, 10)} color={bottom} p={[0, -0.08, 0]} />
-      )}
-      <P g={SPH(0.09, 12, 10)} color={shoe} p={[0, -0.2, 0.035]} s={[1.05, 0.7, 1.5]} />
+      <P g={bodyPart('leg', { bare: bareLegs, shorts: !bareLegs && bStyle === 2, bottom: bareLegs ? '' : bottom, skin, shoe, side })} material={VC} />
     </group>
   );
 
@@ -353,30 +353,13 @@ export default function Avatar({ avatar, getAnim, getTalk, calm, mood, name, sho
     <group ref={root}>
       {leg(-1, lL)}{leg(1, lR)}
       <group ref={body} position={[0, 0.26, 0]}>
-        <P g={SPH(0.23, 20, 16)} color={top} p={[0, 0.18, 0]} s={tStyle === 2 ? [1.1, 1.08, 1] : [1, 1.05, 0.9]} />
-        <P g={geo('Cylinder', 0.2, 0.215, 0.11, 16)} color={dress ? top : bottom} p={[0, 0.03, 0]} />
-        {dress && <P g={geo('Cylinder', 0.2, 0.34, 0.3, 18)} color={top} p={[0, -0.09, 0]} />}
-        {!dress && bStyle === 1 && <P g={geo('Cylinder', 0.2, 0.31, 0.2, 18)} color={bottom} p={[0, -0.04, 0]} />}
-        {tStyle === 2 && (<>
-          <P g={SPH(0.16, 12, 10)} color={shade(top, 0.9)} p={[0, 0.4, -0.13]} s={[1.25, 0.85, 0.8]} />
-          <P g={geo('Box', 0.24, 0.09, 0.05)} color={shade(top, 0.85)} p={[0, 0.06, 0.2]} out={0.04} />
-        </>)}
-        {tStyle === 3 && (<>
-          <P g={geo('Box', 0.27, 0.22, 0.05)} color={bottom} p={[0, 0.15, 0.2]} r={[-0.18, 0, 0]} out={0.04} />
-          {[-1, 1].map((s) => <P key={s} g={geo('Box', 0.04, 0.26, 0.04)} color={bottom} p={[s * 0.1, 0.3, 0.15]} r={[-0.5, 0, 0]} out={0} />)}
-          {[-1, 1].map((s) => <P key={'b' + s} g={SPH(0.022, 6, 5)} color="#f2c94c" p={[s * 0.1, 0.27, 0.205]} out={0} />)}
-        </>)}
-        {tStyle === 4 && (<>
-          {[0.08, 0.18, 0.28].map((y, i) => <P key={i} g={SPH(0.02, 6, 5)} color="#f2c94c" p={[0, y, 0.21 - i * 0.012]} out={0} />)}
-          {[-1, 1].map((s) => <P key={s} g={geo('Cone', 0.06, 0.12, 4)} color="#fbf6ee" p={[s * 0.08, 0.38, 0.14]} r={[Math.PI, 0, s * 0.6]} out={0.05} />)}
-          <P g={geo('Box', 0.02, 0.26, 0.02)} color={shade(top, 0.7)} p={[0, 0.17, 0.215]} out={0} />
-        </>)}
-        {a.back > 0 && <BackWear kind={a.back} />}
+        <P g={bodyPart('torso', { ts: tStyle, top, bottom: dress ? '' : bottom, skin })} material={VC} />
+        {bareLegs && <group ref={skirt} position={[0, 0.03, 0]}><P g={bodyPart('skirt', { long: dress, color: dress ? top : bottom })} material={VC} /></group>}
+        {a.back > 0 && <BackWear kind={a.back} z={tStyle === 2 ? -0.235 : -0.2} long={bareLegs} />}
         {arm(-1, aL)}{arm(1, aR)}
         {/* cabeza grande (chibi) */}
         <group ref={head} position={[0, 0.6, 0]}>
-          <P g={SPH(0.34, 28, 20)} color={skin} s={[1, 0.93, 0.97]} />
-          {[-1, 1].map((s) => <P key={s} g={SPH(0.06, 10, 8)} color={skin} p={[s * 0.33, -0.03, 0]} out={0.1} />)}
+          <P g={bodyPart('head', { skin })} material={VC} />
           <Face ref={face} a={a} skin={skin} />
           <Hair style={a.hair ?? 0} color={hairC} flat={FLAT} tails={tails} />
           {/* sobre un afro, los complementos suben a la superficie del pelo */}
