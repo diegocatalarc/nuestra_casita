@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { plant, flowerKind, FLOWER_KINDS, FLOWER_COLORS } from '../src/scene/plants';
 
-const all = [...FLOWER_KINDS.flatMap((k) => [['clump', k, 420], ['single', k, 150]]), ['leafy', 46, 260], ['leafy', 26, 260], ['rock', undefined, 420], ['clay', undefined, 400], ['crystal', undefined, 420], ['cotton', undefined, 600], ['pebble', undefined, 30], ['reed', undefined, 90], ['lily', undefined, 30], ['lotus', undefined, 60]];
+const all = [...FLOWER_KINDS.flatMap((k) => [['clump', k, 420], ['single', k, 150]]), ['clay', undefined, 400], ['crystal', undefined, 420], ['cotton', undefined, 600], ['pebble', undefined, 30], ['reed', undefined, 90], ['lily', undefined, 30], ['lotus', undefined, 60]];
 describe('plantas y rocas modeladas', () => {
   it('geometría válida, con teñido por vértice y dentro del presupuesto', () => {
     for (const [k, a, max] of all) {
@@ -24,12 +24,8 @@ describe('plantas y rocas modeladas', () => {
     for (const k of FLOWER_KINDS) { expect(c[k] / n).toBeGreaterThan(0.08); expect(FLOWER_COLORS[k]).toHaveLength(5); }
     expect(same / n).toBeGreaterThan(0.7);
   });
-  it('las hojas de la copa van pegadas a ella', () => {
-    const p = plant('leafy', 46, 0.34, 1).attributes.position;
-    for (let i = 0; i < p.count; i++) expect(Math.hypot(p.getX(i), p.getY(i), p.getZ(i))).toBeLessThan(1.06);
-  });
   it('todas nacen del suelo', () => {
-    for (const a of [['rock'], ['clay'], ['crystal'], ['cotton'], ['reed'], ...FLOWER_KINDS.map((k) => ['clump', k])]) { const g = plant(...a); g.computeBoundingBox(); expect(g.boundingBox.min.y, a.join()).toBeLessThan(0.03); expect(g.boundingBox.min.y, a.join()).toBeGreaterThan(-0.35); }
+    for (const a of [['clay'], ['crystal'], ['cotton'], ['reed'], ...FLOWER_KINDS.map((k) => ['clump', k])]) { const g = plant(...a); g.computeBoundingBox(); expect(g.boundingBox.min.y, a.join()).toBeLessThan(0.03); expect(g.boundingBox.min.y, a.join()).toBeGreaterThan(-0.35); }
   });
   it('la especie sale de la posición y no cambia entre versiones', () => {
     expect([[3, 4], [20, 30], [44, 18], [60, 22], [8, 40]].map(([x, z]) => flowerKind(x, z))).toMatchInlineSnapshot(`

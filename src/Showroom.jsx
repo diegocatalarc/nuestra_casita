@@ -5,16 +5,26 @@ import { DecorModel } from './scene/Decor';
 import ContactShadow from './scene/shadow';
 import Avatar from './scene/Avatar';
 import Beast from './scene/Beast';
+import { flora, useFlora } from './scene/flora';
+import { tintMaterial } from './scene/plants';
 import { OutlineSync } from './scene/toon';
 import { DECOR } from './game/constants';
 
 function Zoom({ z = 135 }) { const { camera } = useThree(); useEffect(() => { camera.zoom = z; camera.updateProjectionMatrix(); }, [camera, z]); return null; }
 
+const FLORA_MAT = tintMaterial(new THREE.MeshStandardMaterial({ roughness: 1, side: THREE.DoubleSide }));
+/** [forma, estación, color] de scene/flora.js. */
+function Trees({ list, gap, cols }) {
+  useFlora();
+  return list.map(([f, season, color], i) => { const c = i % cols - (cols - 1) / 2, r = Math.floor(i / cols) - 0.5; return (
+    <instancedMesh key={i + f + season} args={[flora(f, season), FLORA_MAT, 1]} castShadow receiveShadow position={[c * gap + r * 2, 0, -c * gap + r * 2]} ref={(m) => { if (m) { m.setMatrixAt(0, new THREE.Matrix4()); m.setColorAt(0, new THREE.Color(color)); m.instanceColor.needsUpdate = true; } }} />); });
+}
+
 /** Sala de pruebas visual (solo con ?showroom): un objeto (__show) o varios personajes (__avatars(lista, animación)) sobre un suelo liso. */
 export default function Showroom() {
   const [st, setSt] = useState({ type: new URLSearchParams(location.search).get('obj') || 'sofa', variant: 0, rot: 0 });
-  useEffect(() => { window.__avatars = (list, anim = 'idle', o = {}) => setSt((s) => ({ ...s, list, anim, ...o })); window.__beasts = (beasts, o = {}) => setSt({ beasts, ...o }); window.__show = (type, variant = 0, rot = 0) => setSt({ type, variant, rot }); }, []);
-  const d = !st.list && !st.beasts && DECOR[st.type];
+  useEffect(() => { window.__avatars = (list, anim = 'idle', o = {}) => setSt((s) => ({ ...s, list, anim, ...o })); window.__flora = (trees, o = {}) => setSt({ trees, ...o }); window.__beasts = (beasts, o = {}) => setSt({ beasts, ...o }); window.__show = (type, variant = 0, rot = 0) => setSt({ type, variant, rot }); }, []);
+  const d = !st.list && !st.beasts && !st.trees && DECOR[st.type];
   return (
     <div style={{ width: '100vw', height: '100vh', background: '#cfe8c4' }}>
       <Canvas shadows={{ type: THREE.PCFSoftShadowMap }} orthographic dpr={[1, 2]} camera={{ zoom: 135, position: [6, 6.4, 6], near: 0.1, far: 100 }} onCreated={({ camera }) => camera.lookAt(0, 0.75, 0)}>
@@ -25,6 +35,7 @@ export default function Showroom() {
         <Zoom z={st.zoom} />
         <Suspense fallback={null}>
           {d && <group key={st.type} rotation={[0, st.rot * Math.PI / 2, 0]}>{!d.flat && <ContactShadow w={d.w} d={d.d} />}<DecorModel type={st.type} variant={st.variant} /></group>}
+          {st.trees && <Trees list={st.trees} gap={st.gap || 1.5} cols={st.cols || 4} />}
           {st.beasts && <><OutlineSync />{st.beasts.map((b, i) => { const n = st.cols || 6, c = i % n - (Math.min(n, st.beasts.length) - 1) / 2, r = Math.floor(i / n), w = st.gap || 0.95; return ( // [especie, animación, fase 0–1, giro]
             <group key={i + b.join()} position={[c * w + (r - (st.back || 0)) * 1.35, 0, -c * w + (r - (st.back || 0)) * 1.35]} rotation={[0, b[3] ?? st.turn ?? 0.3, 0]}><ContactShadow w={0.4} d={0.6} /><Beast kind={b[0]} getState={() => ({ clip: b[1], phase: b[2] })} /></group>); })}</>}
           {st.list && <><OutlineSync />{st.list.map((a, i) => { const n = st.cols || 5, c = i % n - (n - 1) / 2, r = Math.floor(i / n); return ( // fila = diagonal de la pantalla

@@ -3,7 +3,7 @@ import { Mesher } from './mesher';
 import { hash2 } from './ground';
 
 /**
- * Flores, arbustos y rocas modelados para dibujarse instanciados (Nature.jsx, Life.jsx).
+ * Flores, juncos y minerales modelados para dibujarse instanciados (Nature.jsx, Life.jsx).
  * Cada planta es UNA malla con tallo, hojas y flor. El atributo `aTint` dice cuánto se tiñe cada vértice con el color de la
  * instancia (1 pétalos, 0 tallo, hojas, musgo…): lo aplica `tintMaterial`. Así una mata entera es una sola llamada de dibujo.
  */
@@ -90,41 +90,6 @@ const make = {
   clump: (kind) => { const m = new Plant(); for (let k = 0; k < 3; k++) { const a = k * 2.1 + 0.4; FLOWERS[kind](m, Math.cos(a) * 0.2, Math.sin(a) * 0.2, [0.34, 0.27, 0.3][k], a * 1.7); } return m.done(); },
   /** Una flor suelta. */
   single: (kind) => { const m = new Plant(); FLOWERS[kind](m, 0, 0, 0.27, 0.6); return m.done(); },
-  /** Copa de hojas: bola con hojas en escama que asoman por el contorno. Radio 1. */
-  leafy: (n = 46, size = 0.34, detail = 1) => {
-    const m = new Plant();
-    m.add(new THREE.IcosahedronGeometry(0.93, detail), { color: '#ffffff', tone: (x, y) => 0.8 + y * 0.12 });
-    for (let i = 0; i < n; i++) {
-      const y = 1 - (1.7 * (i + 0.5)) / n, a = i * 2.39996, q = Math.sqrt(Math.max(0, 1 - y * y)), k = hash2(i * 7, n);
-      const N = new THREE.Vector3(Math.cos(a) * q, y, Math.sin(a) * q), T = new THREE.Vector3(0, 1, 0).addScaledVector(N, -y).normalize(), B = new THREE.Vector3().crossVectors(N, T);
-      if (T.lengthSq() < 0.1) T.set(1, 0, 0);
-      const s = size * (0.8 + k * 0.45), tw = (k - 0.5) * 1.3, D = T.clone().multiplyScalar(-Math.cos(tw)).addScaledVector(B, Math.sin(tw)), W = new THREE.Vector3().crossVectors(D, N);
-      const at = (d, w, o) => N.clone().multiplyScalar(0.9 + o).addScaledVector(D, d).addScaledVector(W, w).toArray();
-      const t = 0.92 + y * 0.12 + k * 0.16; // la hoja cuelga: nace pegada y la punta se separa
-      m.quad([at(-s * 0.35, 0, -0.1), at(s * 0.22, s * 0.42, 0.035), at(s * 0.78, 0, 0.07), at(s * 0.22, -s * 0.42, 0.035)], '#ffffff', [t * 0.86, t, t * 1.14, t]);
-    }
-    return m.done();
-  },
-  /** Roca de cantos partidos con dos piedras al pie y musgo encima (el musgo no se tiñe). Radio aprox. 1, base en y 0. */
-  rock: () => {
-    const m = new Plant();
-    const stone = (cx, cz, R, H, seed, detail = 0) => {
-      const g = new THREE.IcosahedronGeometry(1, detail), P = g.attributes.position, v = new THREE.Vector3(), moss = [];
-      for (let i = 0; i < P.count; i++) { // desplaza por posición (vértices repetidos se mueven igual) y aplana en facetas
-        v.fromBufferAttribute(P, i); const k = hash2(Math.round(v.x * 9) + seed * 5, Math.round(v.y * 9) * 7 + Math.round(v.z * 9) * 13);
-        const f = 0.84 + k * 0.3; P.setXYZ(i, v.x * f * R, Math.max(-0.05, (v.y * f * 0.86 + 0.42)) * H, v.z * f * R * 0.88);
-      }
-      g.computeVertexNormals(); const N = g.attributes.normal;
-      for (let i = 0; i < P.count; i += 3) { const up = N.getY(i), y = (P.getY(i) + P.getY(i + 1) + P.getY(i + 2)) / 3; if (up > 0.62 && hash2(i + seed, 3) > 0.28 && y > H * 0.6) moss.push(i); }
-      m.add(g, { p: [cx, 0, cz], color: '#ffffff', tone: (x, y) => 0.78 + 0.3 * Math.min(1, y / H) }); m.dye(1);
-      for (const i of moss) { const A = [0, 1, 2].map((j) => [P.getX(i + j) * 1.02 + cx, P.getY(i + j) + 0.018, P.getZ(i + j) * 1.02 + cz]); m.quad(A, '#8a9c5c', [0.92, 1.06, 1]); }
-      m.dye(0);
-    };
-    stone(0, 0, 0.82, 0.86, 1, 1); stone(0.78, 0.34, 0.36, 0.38, 2); stone(-0.62, 0.56, 0.27, 0.28, 3);
-    for (let i = 0; i < 5; i++) blade(m, -0.3 + i * 0.22, 0.78 - Math.abs(i - 2) * 0.08, 1.2 + i * 0.25, 0.16, 0.34 + (i % 2) * 0.1, 0.05);
-    m.dye(0);
-    return m.done();
-  },
   /** Canto rodado. */
   pebble: () => { const m = new Plant(), g = new THREE.IcosahedronGeometry(1, 0); m.add(g, { p: [0, 0.35, 0], s: [1, 0.72, 0.86], color: '#ffffff', tone: (x, y) => 0.8 + y * 0.22 }); return m.done(); },
   /** Junco: manojo de hojas largas y dos espadañas. Alto 1. */

@@ -311,3 +311,9 @@ Doce animales con huesos hechos en Blender: gallina, conejo, gato, perro, oveja,
 - **Se acercan** gallinas, conejos, gatos y perros si hay alguien a menos de 3,6 m (`approach`). Los demás solo giran la cabeza.
 - **Lo celebran** al subir su vínculo (mimo, comida o recogida, de cualquiera de los dos) y al saludar a la fauna.
 - **Dibujo** (`scene/Beast.jsx`): dos mallas por animal. Cada especie es un fichero que se pide solo cuando aparece. Mientras carga se ve una bolita de su color.
+
+## Un bosque nuevo (v45)
+Árboles de copa (`roble`, `olmo`, `alamo`, `frutal`), pinos (`pino1`–`3`), tocón, matas y rocas en `src/assets/nature/flora.glb`. Se cargan con `scene/flora.js` y se dibujan en `scene/Nature.jsx`.
+- **Estaciones:** cada árbol de copa suma flores en primavera, fruta en verano (el frutal) y hojas caídas en otoño; en invierno usa otra malla, sin hojas.
+- **Qué forma le toca a cada árbol** sale de su clave y de su zona: los dos veis el mismo bosque, y las posiciones no han cambiado.
+- La isla austral conserva sus eucaliptos.

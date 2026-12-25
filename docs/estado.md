@@ -11,6 +11,9 @@
 - Calidad: 23 tests Vitest pasan, `npm run lint` sin errores (12 avisos de directivas eslint-disable sin uso), build OK, test de humo manual con Playwright OK en la última sesión.
 - `game/actions/` dividido por dominio; datos de exploración en `game/exploreData.js`.
 
+## Mapa con Blender (v45)
+Plan de cuatro partes, solo de aspecto (ni el terreno ni las casillas cambian): **1 árboles, arbustos y rocas (hecho)** · 2 lugares especiales (faro, barco, árbol abuelo, santuario, molino, roca roja) · 3 relieve en los bordes que no se pisan · 4 fachadas del pueblo y la casita. Coste en calidad normal, sin subir (llamadas / triángulos): casa 674 → 614 / 684k → 595k; bosque 394 → 387 / 541k → 507k. Las cifras son orientativas: cada medida genera un mundo distinto. Falta verlo en el iPad.
+
 ## Animales de Blender (v44)
 Los doce animales tienen modelo y seis animaciones propias, generados con `tools/blender/animales.py` (ver `docs/blender.md`). Granja con 10 animales y 2 monturas en calidad normal: 1230 → 626 llamadas de dibujo, mismos triángulos. Falta verlos en el iPad. Siguiente en el plan: personajes con esqueleto, con el mismo método.
 

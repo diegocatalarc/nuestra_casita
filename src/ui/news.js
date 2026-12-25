@@ -337,6 +337,14 @@ export const NEWS = [
       { emoji: '💗', text: t("Si les dais un mimo o de comer, lo celebran. Lo veis los dos.") },
     ],
   },
+  {
+    v: 45, title: t("Un bosque nuevo"),
+    items: [
+      { emoji: '🌳', text: t("Árboles, arbustos y rocas nuevos en todo el Valle, modelados en Blender: robles, olmos, álamos, frutales y tres clases de pino.") },
+      { emoji: '🍂', text: t("Cambian con la estación: flores en primavera, fruta en verano, hojas caídas en otoño y ramas desnudas con nieve en invierno.") },
+      { emoji: '🪵', text: t("Al talar un árbol queda su tocón, con los anillos a la vista.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 

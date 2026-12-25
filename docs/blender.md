@@ -31,3 +31,11 @@ Con Blender instalado: `blender -b -P tools/blender/animales.py -- --blend ~/ble
 - En canguro, conejo y quokka `walk` es **un** salto. La altura del salto del canguro y del quokka la pone el juego (`air` en `Austral.jsx`).
 - La silla del burro y del caballo está a la altura que espera `SEAT_Y` (`Mount.jsx`).
 - Para verlos: `?showroom` y en la consola `__beasts([['dog', 'eat'], ['cat', 'sleep']])`. El tercer valor fija un instante (0–1).
+
+## Árboles, arbustos y rocas
+`tools/blender/flora.py` genera `src/assets/nature/flora.glb` (unos 5 s) y, con `--blend carpeta`, un `flora.blend` con todas las formas.
+- Las formas se describen en `FORMS`: bultos de la copa, ramas, número y tamaño de las hojas.
+- Sufijos: `.inv` sustituye a la forma en invierno; `.pri`, `.ver` y `.oto` se le suman en primavera, verano y otoño.
+- El color se guarda multiplicado por 0,7 y el canal alfa es el teñido (1 lo tiñe el juego, 0 color propio). `flora.js` lo deshace.
+- Límites en `tests/flora.test.js`: menos de 600 triángulos por árbol de copa y 331 por pino.
+- Para verlos: `?showroom` y `__flora([['roble', 2, '#cf5236']])` (forma, estación, color).
