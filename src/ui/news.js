@@ -274,6 +274,15 @@ export const NEWS = [
       { emoji: '💌', text: t("Podéis invitaros estéis donde estéis del valle: a tu pareja le sale un aviso para aceptar.") },
     ],
   },
+  {
+    v: 38, title: t("Tejas, nieve y mejor luz"),
+    items: [
+      { emoji: '🏠', text: t("Los tejados ahora son de tejas de verdad, cada una con su tono.") },
+      { emoji: '❄️', text: t("En invierno la nieve se posa en tejados, pinos y rocas.") },
+      { emoji: '🌾', text: t("Prado más suave y luminoso, y plazas sin hierba entre las losas.") },
+      { emoji: '🌇', text: t("Atardeceres con más color, noches más claras y un río más turquesa.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 

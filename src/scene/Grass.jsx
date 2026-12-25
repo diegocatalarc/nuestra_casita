@@ -8,6 +8,7 @@ import { me } from '../game/runtime';
 import { makeChunks, useChunkSet, ChunkLayer } from './chunks';
 import { WIND } from './wind';
 import { applyCloudShade } from './clouds';
+import { PAVED } from './paving';
 import { hash2, sampleGround, buildAO, aoAt, footprintKey } from './ground';
 
 /**
@@ -52,7 +53,7 @@ function clumpGeometry() {
     for (let k = 0; k < LV.length * 2 + 1; k++) {
       const t = bh[base + k];
       // raíz oscura → punta clara y algo más cálida
-      col.push((0.62 + t * 0.6) * shade, (0.66 + t * 0.56) * shade, (0.62 + t * 0.38) * shade);
+      col.push((0.76 + t * 0.52) * shade, (0.8 + t * 0.48) * shade, (0.76 + t * 0.2) * shade);
     }
     for (let l = 0; l < LV.length - 1; l++) {
       const i0 = base + l * 2;
@@ -95,9 +96,10 @@ function grassMaterial() {
   vec4 mvPosition = viewMatrix * gw;
   gl_Position = projectionMatrix * mvPosition;`);
     // las dos caras de la brizna usan la normal hacia arriba (si no, la cara trasera saldría oscura)
-    sh.fragmentShader = sh.fragmentShader.replace('float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;', 'float faceDirection = 1.0;');
+    // (el cálculo vive dentro de un #include: hay que sustituir después de él, no el texto de dentro)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n  normal *= faceDirection;');
   };
-  m.customProgramCacheKey = () => 'grass1';
+  m.customProgramCacheKey = () => 'grass2';
   return applyCloudShade(m, '(instanceMatrix * vec4(transformed, 1.0)).xyz');
 }
 
@@ -118,7 +120,7 @@ export default function Grass() {
     const o = [];
     for (let z = 0; z < MAP; z++) for (let x = 0; x < MAP; x++) {
       const t = world.tiles[idx(x, z)], d = DENSITY[t];
-      if (!d || snowAt(x + 0.5, z + 0.5) > 0.6) continue; // en el Pico Nevado no asoma hierba
+      if (!d || PAVED.has(`${x},${z}`) || snowAt(x + 0.5, z + 0.5) > 0.6) continue; // en el Pico Nevado no asoma hierba
       const n = Math.floor(d * DENS_K + hash2(x * 7 + 1, z * 13 + 5));
       for (let k = 0; k < n; k++) {
         // reparto estratificado (rejilla de n celdas con jitter): cubre la casilla sin amontonarse

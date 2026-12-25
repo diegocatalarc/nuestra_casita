@@ -32,8 +32,8 @@ const P = (base, lush, dry, clover) => ({ base: new THREE.Color(base), lush: new
 export const GROUND_PAL = [
   P(SEASON_COLORS.grass[0], '#6cb453', '#c4d98a', '#5aa257'), // primavera
   P(SEASON_COLORS.grass[1], '#5ea443', '#bfc067', '#4f9644'), // verano
-  P(SEASON_COLORS.grass[2], '#8e9a46', '#d69a4c', '#a8693a'), // otoño: restos verdes, ocre y manchas rojizas
-  P(SEASON_COLORS.grass[3], '#dbe6ee', '#fbfcfd', '#e6edf2'), // invierno: nieve con sombras azuladas
+  P(SEASON_COLORS.grass[2], '#7f9c4a', '#d9ab56', '#b9803f'), // otoño: restos verdes, ocre y manchas rojizas
+  P(SEASON_COLORS.grass[3], '#dbe8f8', '#ffffff', '#e6effa'), // invierno: nieve con sombras azuladas
 ];
 const DIRT = new THREE.Color('#a08259'), PATH_C = new THREE.Color('#dcc99f'), PATH_LIGHT = new THREE.Color('#e8d9b2');
 

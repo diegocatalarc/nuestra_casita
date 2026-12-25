@@ -1,4 +1,5 @@
 import { useMemo, useRef } from 'react';
+import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { useGame } from '../store/gameStore';
 import { BUILDINGS } from '../game/constants';
@@ -9,6 +10,8 @@ import { L } from '../game/lighting';
 import { hashStr, mulberry32, clamp } from '../game/rng';
 import { DecorModel } from './Decor';
 import { rbGeo } from './rb';
+import { tiledRoof } from './roof';
+import { applySnow, ROOF_SNOW } from './snow';
 import { sleepAt } from '../game/actions';
 
 const Bx = ({ p, s, c, o, ...r }) => (
@@ -218,6 +221,8 @@ function interiorFor(type, w, d) {
 function Roof({ b, def, hideRef }) {
   const g = useRef();
   const { w, d } = b;
+  // material propio: cada tejado se desvanece por su cuenta al entrar en el edificio
+  const tiles = useMemo(() => applySnow(new THREE.MeshStandardMaterial({ color: def.roof || '#fff', vertexColors: true, roughness: 0.95 }), ROOF_SNOW), [def.roof]);
   useFrame((_, dt) => {
     if (!g.current) return;
     const hide = occupied.has(b.id) || hideRef.current;
@@ -255,17 +260,13 @@ function Roof({ b, def, hideRef }) {
     <group ref={g}>
       {!glass && (<>
         <Bx p={[w / 2, def.H + 0.02, d / 2]} s={[w * R + 0.12, 0.1, d * R + 0.12]} c="#8a5e3c" />
-        {[0.22, 0.45, 0.68].map((t, i) => (
-          <mesh key={i} position={[w / 2, def.H + rh * t + 0.03, d / 2]} rotation={[0, Math.PI / 4, 0]} scale={[((w * R) / Math.SQRT2) * (1 - t) + 0.03, 0.09, ((d * R) / Math.SQRT2) * (1 - t) + 0.03]} castShadow>
-            <coneGeometry args={[1, 1, 4]} /><meshStandardMaterial color={def.roof} roughness={1} flatShading side={2} />
-          </mesh>
-        ))}
-        <mesh position={[w / 2, def.H + rh + 0.05, d / 2]} castShadow><icosahedronGeometry args={[0.12, 1]} /><meshStandardMaterial color="#c9a46a" flatShading /></mesh>
+        <mesh position={[w / 2, def.H + 0.06, d / 2]} geometry={tiledRoof((w * R) / 2 + 0.06, (d * R) / 2 + 0.06, rh)} material={tiles} castShadow />
+        <mesh position={[w / 2, def.H + rh + 0.2, d / 2]} castShadow><icosahedronGeometry args={[0.12, 1]} /><meshStandardMaterial color="#c9a46a" flatShading /></mesh>
       </>)}
-      <mesh position={[w / 2, def.H + rh / 2 - 0.02, d / 2]} rotation={[0, Math.PI / 4, 0]} scale={[(w * 1.14) / Math.SQRT2, rh, (d * 1.14) / Math.SQRT2]} castShadow userData={{ base: glass ? 0.42 : 1 }}>
+      {glass && <mesh position={[w / 2, def.H + rh / 2 - 0.02, d / 2]} rotation={[0, Math.PI / 4, 0]} scale={[(w * 1.14) / Math.SQRT2, rh, (d * 1.14) / Math.SQRT2]} castShadow userData={{ base: 0.42 }}>
         <coneGeometry args={[1, 1, 4]} />
-        <meshStandardMaterial color={def.roof} roughness={glass ? 0.1 : 0.95} flatShading side={2} />
-      </mesh>
+        <meshStandardMaterial color={def.roof} roughness={0.1} flatShading side={2} />
+      </mesh>}
       {!glass && b.type !== 'barn' && (<>
         <Bx p={[w * 0.74, def.H + 0.85, d * 0.3]} s={[0.5, 1.1, 0.5]} c="#b8a898" />
         <Bx p={[w * 0.74, def.H + 1.45, d * 0.3]} s={[0.62, 0.12, 0.62]} c="#8f8174" />

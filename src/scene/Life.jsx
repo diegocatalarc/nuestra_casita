@@ -197,7 +197,7 @@ function Plants() {
     spots.f.forEach(([x, z, k, c], i) => {
       const sc = winter ? 0.0001 : k * (spring ? 1.25 : 1);
       e.set(0, c * 6, 0); q.setFromEuler(e);
-      m4.compose(v3.set(x, 0.13 * sc, z), q, s3.set(0.04, 0.26 * sc, 0.04)); sm.setMatrixAt(i, m4); sm.setColorAt(i, col.set('#5f9a4a'));
+      m4.compose(v3.set(x, 0.13 * sc, z), q, s3.set(winter ? 0.0001 : 0.04, 0.26 * sc, winter ? 0.0001 : 0.04)); sm.setMatrixAt(i, m4); sm.setColorAt(i, col.set('#5f9a4a'));
       m4.compose(v3.set(x, 0.29 * sc, z), q, s3.set(0.1 * sc, 0.1 * sc, 0.1 * sc)); hm.setMatrixAt(i, m4); hm.setColorAt(i, col.set(PAL[Math.floor(c * 5) % 5]));
     });
     sm.count = hm.count = spots.f.length;

@@ -255,3 +255,6 @@ Todo en `game/market.js` (puro y determinista por semilla + día UTC) y `game/ac
 **👩‍🍳 Cocinar a dúo** (🍽️ → Cocinar → 💞 A dúo; `src/game/cookDuo.js`, `src/ui/CookDuo.jsx`): partitura de ~19 s derivada de la id de la sesión y reloj común (`serverNow`). Quien invita corta (toques), quien acepta remueve (mantener). Media de los dos: ≥ 80 % ⭐⭐⭐ (+15 ⚡ al comerlo), ≥ 50 % ⭐⭐ (+8 ⚡), si no, plato normal. Los ingredientes se gastan al terminar; salir a medias no gasta nada. +3 💗 en el primer plato con estrellas del día.
 - Las estrellas se guardan en `couple.dishStars.<plato> = {s2, s3}` (cuántos de los que hay en la mochila); se comen primero los mejores.
 - e2e: `npm run play2` (`PART=remo|cocina`, `SHOTS=carpeta`).
+
+## Mejora gráfica (v38)
+Tejados de tejas, nieve posada en invierno, prado sin briznas negras, plazas sin hierba, y paleta nueva de otoño, noche, atardecer y agua. Vale para todas las calidades. Detalle y ajustes en `docs/visual.md` («Mejora gráfica v38»).

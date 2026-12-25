@@ -5,16 +5,16 @@ import { clamp, smooth } from './rng';
 // Paleta «hora dorada» (estilo Stardew): sol dorado, sombras ligeramente violetas/azuladas al amanecer y atardecer,
 // mediodía cálido (no frío) y noche azul-violeta pero legible.
 const KEYS = [
-  [0, '#141a42', '#2d3a78', '#8fa2ff', 0.4, '#46509a', 0.62],
-  [5, '#222a5c', '#5a5a96', '#9aa8ff', 0.34, '#5a62a6', 0.6],
+  [0, '#18204c', '#34438a', '#a9baff', 0.62, '#6f7cba', 1.08],
+  [5, '#262f64', '#6062a0', '#aab6ff', 0.52, '#6c76b6', 0.84],
   [6.5, '#9aa6d6', '#ffc3a0', '#ffb468', 1.0, '#d9a6c2', 0.62],
   [8.5, '#7fc0ea', '#d8ecef', '#ffe3b0', 1.7, '#e6dff0', 0.92],
   [12, '#6fbbea', '#cfe8ee', '#fff0cc', 2.0, '#f0e6e2', 1.0],
   [16.5, '#79b9e6', '#e4e6e0', '#ffe0a6', 1.9, '#f3e3df', 0.96],
-  [18.5, '#8a8cc8', '#ffb07a', '#ffa45a', 1.4, '#cfa0d2', 1.05],
-  [20, '#4c3f86', '#c98ab4', '#d0a0ee', 0.72, '#a496d2', 0.85],
-  [21.5, '#1c2556', '#3b4488', '#8097ff', 0.4, '#46509a', 0.62],
-  [24, '#141a42', '#2d3a78', '#8fa2ff', 0.4, '#46509a', 0.62],
+  [18.5, '#8a8cc8', '#ffb98a', '#ffbe82', 1.55, '#b9b0e2', 1.35],
+  [20, '#4c3f86', '#c98ab4', '#d6b0ee', 0.85, '#9c96d6', 1.0],
+  [21.5, '#202a60', '#424c96', '#a0b2ff', 0.62, '#6f7cba', 1.08],
+  [24, '#18204c', '#34438a', '#a9baff', 0.62, '#6f7cba', 1.08],
 ].map(([h, zen, hor, sun, sunI, amb, ambI]) => ({
   h, zen: new THREE.Color(zen), hor: new THREE.Color(hor), sun: new THREE.Color(sun), sunI, amb: new THREE.Color(amb), ambI,
 }));
@@ -26,7 +26,9 @@ const SNOWC = new THREE.Color('#d9e0e6');
 const WHITE = new THREE.Color('#ffffff');
 const CLOUDDARK = new THREE.Color('#9aa3b4');
 // Tinte del sol por estación (se multiplica): primavera fresca, verano dorado, otoño ámbar, invierno claro y algo frío
-const SEASON_SUN = [new THREE.Color('#fffaf2'), new THREE.Color('#fff2d8'), new THREE.Color('#ffefd8'), new THREE.Color('#f3f6fc')];
+const SEASON_SUN = [new THREE.Color('#fffaf2'), new THREE.Color('#fff2d8'), new THREE.Color('#fff1de'), new THREE.Color('#f0f4ff')];
+// Luz ambiente en invierno: la nieve la rebota (sube) y la enfría; sin esto el blanco se veía gris parduzco
+const WINTER_AMB = new THREE.Color('#d3e2ff');
 
 // Objeto compartido y reutilizado (sin asignaciones por frame)
 export const L = {
@@ -53,6 +55,7 @@ export function updateLighting(env) {
   const night = h < 5 ? 1 : h < 6.5 ? 1 - (h - 5) / 1.5 : h < 19.5 ? 0 : h < 21.5 ? (h - 19.5) / 2 : 1;
   L.sun.multiply(SEASON_SUN[env.season] || WHITE);
   L.night = clamp(night, 0, 1);
+  if (env.season === 3) { L.amb.lerp(WINTER_AMB, 0.6 * (1 - L.night)); L.ambI *= 1.22; }
   L.hour = h; L.weather = env.weather; L.season = env.season;
 
   // Posición del sol (arco 06–18) mezclada con la luna
@@ -72,7 +75,7 @@ export function updateLighting(env) {
     L.cloudCol.lerp(CLOUDDARK, (st ? 0.85 : 0.55) * dayK + 0.1).multiplyScalar(st ? 0.6 : 0.75);
     cloud = 1;
   } else if (env.weather === 'snow') {
-    L.zenith.lerp(SNOWC, 0.45 * dayK); L.horizon.lerp(SNOWC, 0.5 * dayK); L.amb.lerp(SNOWC, 0.3); L.sunI *= 0.65;
+    L.zenith.lerp(SNOWC, 0.45 * dayK); L.horizon.lerp(SNOWC, 0.5 * dayK); L.amb.lerp(SNOWC, 0.3); L.sunI *= 0.8;
     L.cloudCol.lerp(SNOWC, 0.5 * dayK);
     cloud = 0.8;
   }
@@ -84,7 +87,7 @@ export function updateLighting(env) {
 
 // Colores por estación
 export const SEASON_COLORS = {
-  grass: ['#98cf72', '#86c35a', '#b4aa48', '#f1f6f8'],
-  leaves: [['#f4b0c6', '#8ad46a', '#f9c4d4'], ['#5cb04e', '#4fa447', '#72be55'], ['#e5832f', '#cc4d32', '#eeaa38'], ['#eaf2f5', '#d6e4eb', '#f6fafb']],
+  grass: ['#98cf72', '#86c35a', '#aeb050', '#f4f9ff'],
+  leaves: [['#f4b0c6', '#8ad46a', '#f9c4d4'], ['#5cb04e', '#4fa447', '#72be55'], ['#e5832f', '#cf5236', '#f0b53c'], ['#7d9c8a', '#8aa596', '#739182']],
   pine: ['#4f9a68', '#3f8a5c', '#d7e6e0', '#dbe8ee'],
 };

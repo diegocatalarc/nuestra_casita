@@ -57,9 +57,9 @@ ${sh.fragmentShader
   float spd = (0.55 * (1.0 - smoothstep(2.5, 5.5, abs(acr))) + 0.05) * (1.0 - 0.85 * smoothstep(58.0, 64.0, vWp.z));
   float fz = vWp.z - uTime * spd;
   // color propio (no el del material): turquesa somero → azul profundo; el cielo se refleja poco (antes lo volvía lila)
-  vec3 shallow = vec3(0.09, 0.44, 0.44), deep = vec3(0.02, 0.16, 0.31);
+  vec3 shallow = vec3(0.12, 0.58, 0.52), deep = vec3(0.03, 0.27, 0.40);
   vec3 wcol = mix(shallow, deep, smoothstep(0.02, 0.17, dep));
-  wcol = mix(wcol, mix(uSky, uSunCol, 0.4), uReflect * 0.4);                            // REFLECT
+  wcol = mix(wcol, mix(uSky, uSunCol, 0.4), uReflect * 0.3);                            // REFLECT
   // cintas de corriente: curvas de nivel de un ruido estirado a lo largo del cauce que bajan con el agua
   float n1 = wNoise(vec2(acr * 1.3, fz * 0.32)) * 0.65 + wNoise(vec2(acr * 3.0 + 5.1, fz * 0.75)) * 0.35;
   float flowL = (1.0 - smoothstep(0.0, 0.045, abs(n1 - 0.52))) * 0.6;
@@ -89,10 +89,10 @@ ${sh.fragmentShader
   float glint = smoothstep(0.8, 0.97, sp) * (0.55 + 0.45 * sin(uTime * 4.0 + sp * 40.0)) * 1.2;
   outgoingLight += uSunCol * glint * uGlint * (1.0 - foam) * smoothstep(0.03, 0.1, dep);
   // brillo propio del agua (el cielo reflejado ilumina): evita que al atardecer quede gris violácea; de noche el cielo es oscuro
-  outgoingLight += mix(diffuseColor.rgb, uSky, 0.12) * (1.0 - foam) * 0.16 * clamp(dot(uSky, vec3(0.333)) * 1.4, 0.0, 1.0);
+  outgoingLight += mix(diffuseColor.rgb, uSky, 0.06) * (1.0 - foam) * 0.27 * clamp(dot(uSky, vec3(0.333)) * 1.4, 0.0, 1.0);
   #include <opaque_fragment>`)}`;
     if (coarse) sh.fragmentShader = '#define WATER_SIMPLE\n' + sh.fragmentShader;
   };
-  m.customProgramCacheKey = () => 'water2' + (coarse ? 's' : 'f');
+  m.customProgramCacheKey = () => 'water3' + (coarse ? 's' : 'f');
   return m;
 }

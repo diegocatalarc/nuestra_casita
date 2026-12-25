@@ -7,6 +7,7 @@ import { L } from '../game/lighting';
 import { POI_PARTS, LAMPPOST, tree } from '../game/worldParts';
 import { SiteBuilding, PlazaProject, SchoolGarden } from './ProjectVisuals';
 import { PartsList } from './Decor';
+import { TOWN_TILES } from './paving';
 import { updateNightMats } from './nightmats';
 import { rbGeo } from './rb';
 import ContactShadow from './shadow';
@@ -37,14 +38,7 @@ function Pois() {
 }
 
 function TownCobbles() {
-  const tiles = useMemo(() => {
-    const o = [];
-    for (let z = 17; z <= 22; z++) for (let x = 55; x <= 65; x++) if (Math.hypot(x - 60, (z - 19.5) * 1.15) < 5.6) o.push([x, z]);
-    for (const [x, z0, z1] of [[53, 20, 22], [54, 25, 25], [59, 25, 25], [70, 19, 22], [47, 22, 22]]) for (let z = z0; z <= z1; z++) o.push([x, z]);
-    for (let x = 51; x <= 78; x++) { o.push([x, 22]); o.push([x, 25]); }
-    return o;
-  }, []);
-  return <group>{tiles.map(([x, z], i) => <Cob key={i} x={x} z={z} c={['#d6cdbb', '#cfc5b0', '#dcd3c2'][(x * 3 + z) % 3]} />)}</group>;
+  return <group>{TOWN_TILES.map(([x, z], i) => <Cob key={i} x={x} z={z} c={['#d6cdbb', '#cfc5b0', '#dcd3c2'][(x * 3 + z) % 3]} />)}</group>;
 }
 
 function Orchard() {

@@ -17,7 +17,7 @@ const bell = (h, c, w) => Math.exp(-((h - c) * (h - c)) / (2 * w * w));
 export function gradeColor(hour, night, weather) {
   const dusk = Math.max(bell(hour, 6.8, 0.9), bell(hour, 18.6, 1.1));
   let c = mix(GRAY, NOON, Math.max(0, 1 - dusk - night));
-  c = mix(c, WARM, 0.45 * dusk * (1 - night * 0.6));
+  c = mix(c, WARM, 0.3 * dusk * (1 - night * 0.6));
   c = mix(c, NIGHT, 0.65 * night);
   if (weather === 'rain' || weather === 'storm') c = mix(c, RAIN, weather === 'storm' ? 0.85 : 0.65);
   return c.map(Math.round);

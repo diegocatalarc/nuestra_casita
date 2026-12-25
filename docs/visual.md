@@ -169,3 +169,12 @@ Medidas (`perf-results/base.json` = `casita-sync` original, `f1.json` = fases 2 
 - El sombrero de paja (`hats[1]`) ahora se modela con Sculta (`sculta-3d`, GPL-3.0, solo herramienta: no va en el bundle): perfil de revolución con ala curvada hacia arriba, copa con la parte de arriba hundida y cinta aparte.
 - Fuentes en `tools/sculta/*.sculta`. Para regenerar: `npx sculta eval --out paja.obj paja.sculta` (ídem `cinta`) y `node tools/sculta/obj2js.cjs STRAW_HAT=paja.obj STRAW_BAND=cinta.obj > src/game/sculptModels.js`. El conversor pasa de Z arriba a Y arriba y triangula; las normales se calculan al cargar (`Avatar.jsx`, `sculptGeo`).
 - ~20 KB de código y 560 triángulos más solo si se lleva el sombrero. Captura de prueba: `npm run shots -- --label x --only sombrero-h12`.
+
+# Mejora gráfica v38
+- **Hierba (`Grass.jsx`):** la mitad de las briznas salían casi negras. El parche que fuerza la normal hacia arriba buscaba un texto que está dentro de un `#include`, así que nunca se aplicaba; ahora se corrige después de `normal_fragment_begin`. Raíz más clara.
+- **Losas (`paving.js`):** lista única de casillas pavimentadas de los dos pueblos; la usan quien las dibuja y la hierba (que las evita).
+- **Tejados (`roof.js`):** `tiledRoof(medio ancho, medio fondo, altura)` da una sola geometría con hiladas, canto, tono por teja y cumbreras. La usan los edificios propios (`Buildings.jsx`, material por tejado porque se desvanece al entrar) y las casas de los vecinos.
+- **Nieve posada (`snow.js`):** `applySnow(material, { lo, hi, minY, max })` pinta de blanco las caras que miran hacia arriba cuando es invierno. Sin geometría ni llamadas nuevas. En `Decor.jsx` lleva `minY: 1.6` porque los muebles de dentro comparten material con las casas del pueblo.
+- **Árboles:** los pinos usan la paleta de verano también en otoño e invierno y cambian por tinte (otoño: verdes con algún alerce dorado; invierno: verde azulado + nieve). `colormap_autumn/winter.png` ya no se cargan.
+- **Luz (`lighting.js`):** atardecer menos naranja y con sombras violetas, noche más clara, ambiente azulado y más alto en invierno. **Agua:** más turquesa, y con más brillo propio para no quedar gris al atardecer (`Terrain.jsx` refleja menos el cielo bajo).
+- **Coste (calidad normal, 1000×640, antes → ahora):** casa 1057 → 1023 llamadas de dibujo y 798k → 792k triángulos; pueblo 1846 → 1856 y 1161k → 1158k; casa en invierno 1045 → 1011 y 773k → 768k.

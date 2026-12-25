@@ -11,6 +11,9 @@
 - Calidad: 23 tests Vitest pasan, `npm run lint` sin errores (12 avisos de directivas eslint-disable sin uso), build OK, test de humo manual con Playwright OK en la última sesión.
 - `game/actions/` dividido por dominio; datos de exploración en `game/exploreData.js`.
 
+## Mejora gráfica (v38)
+Hecho: hierba sin briznas negras, tejados de tejas, nieve posada, plazas sin hierba, paleta de otoño, noche, atardecer y agua (`docs/visual.md`). Revisado con capturas en calidad normal y alta. Pendiente: verlo en el iPad.
+
 ## Pedidos 2.0 (rama feature/pedidos-2)
 Hecho: pedidos de temporada, pedido grande semanal cooperativo, bonus diario con barra n/4 y pistas de origen. Verificado en demo (entrega, aporte, bonus). Pendiente: pasar `env.season` en TodayPanel, entrada en `news.js`, probar con Firebase real el `inc` anidado `orders.w<N>.<uid>.<item>`.
 

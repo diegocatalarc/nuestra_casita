@@ -11,6 +11,7 @@ import { hashStr, mulberry32 } from '../game/rng';
 import { useKGeo } from '../game/models';
 import { makeChunks, useChunkSet, ChunkLayer } from './chunks';
 import { WIND, WIND_BY_WEATHER, windMaterial } from './wind';
+import { applySnow, SNOW_U } from './snow';
 import { L as LIGHT } from '../game/lighting';
 
 /** Material con balanceo de viento (ver wind.js). base=true: textura/colores del modelo (sin flatShading). */
@@ -59,7 +60,8 @@ function patchPineTrunk(mat) {
 }
 
 // Variación de tinte de la copa del pino por instancia. r: aleatorios 0..1 deterministas; dens: 0 (linde) .. 1 (bosque denso)
-const AUTUMN_TINTS = [[1.18, 0.66, 0.55], [1.12, 0.92, 0.62], [1.02, 1.0, 0.72], [0.9, 0.72, 0.5], [0.8, 1.05, 0.72]];
+// En otoño el bosque sigue siendo de hoja perenne (verdes apagados) con algún alerce dorado: contrasta con las copas naranjas
+const AUTUMN_TINTS = [[1.2, 0.72, 0.72], [1.7, 0.78, 0.62], [0.95, 0.66, 0.78], [2.6, 0.84, 0.5], [5.2, 0.86, 0.35]];
 function pineTint(out, season, r0, r1, dens) {
   if (season === 2) {
     const a = AUTUMN_TINTS[Math.floor(r0 * AUTUMN_TINTS.length) % AUTUMN_TINTS.length];
@@ -67,7 +69,7 @@ function pineTint(out, season, r0, r1, dens) {
     out.setRGB(a[0] * v, a[1] * v, a[2] * v);
   } else if (season === 3) {
     const v = 0.95 + r1 * 0.08;
-    out.setRGB(v * (0.96 + r0 * 0.02), v * (0.98 + r0 * 0.02), v * 1.02); // nieve: casi neutro, algo más fría
+    out.setRGB(v * (0.8 + r0 * 0.25), v * (0.68 + r0 * 0.1), v * 1.15); // verde azulado; la nieve la pone el sombreador (snow.js)
   } else {
     // r0: 0 = verde azulado oscuro .. 1 = verde amarillento claro
     const val = 0.86 + r1 * 0.2;
@@ -125,22 +127,23 @@ export default function Nature() {
   const season = useGame((s) => s.env.season);
   const tick = useGame((s) => Math.floor(s.now / 5000));
   // amp = balanceo por metro de altura: copas y pinos suaves, hierba y flores más
-  const swayTree = useMemo(() => swayMaterial(0.022), []);
+  const swayTree = useMemo(() => applySnow(swayMaterial(0.022), { lo: 0.1, hi: 0.5 }), []);
   const swayGrass = useMemo(() => swayMaterial(0.2), []);
   const swayFlower = useMemo(() => swayMaterial(0.2, true, { roughness: 0.9, vertexColors: true, side: THREE.DoubleSide }), []);
   useFrame((st, dt) => {
     WIND.uTime.value = st.clock.elapsedTime;
     const w = WIND_BY_WEATHER[LIGHT.weather] ?? 1; // el viento sube y baja poco a poco con el clima
+    SNOW_U.uSnow.value = LIGHT.season === 3 ? 1 : 0;
     WIND.uWind.value += (w - WIND.uWind.value) * Math.min(1, dt * 0.8);
   });
   // Pino de Kenney (CC0) con paleta estacional
   const treeGeo = useKGeo('tree');
-  const treeMaps = useMemo(() => ['spring', 'summer', 'autumn', 'winter'].map((n) => {
+  const treeMaps = useMemo(() => ['spring', 'summer'].map((n) => {
     const t = new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}models/Textures/colormap_${n}.png`);
     t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; return t;
   }), []);
-  const kMat = useMemo(() => patchPineTrunk(swayMaterial(0.02, true, { map: treeMaps[1] })), [treeMaps]);
-  useLayoutEffect(() => { kMat.map = treeMaps[season]; kMat.needsUpdate = true; }, [season, kMat, treeMaps]);
+  const kMat = useMemo(() => applySnow(patchPineTrunk(swayMaterial(0.02, true, { map: treeMaps[1] })), { lo: 0.3, hi: 0.55 }), [treeMaps]);
+  useLayoutEffect(() => { kMat.map = treeMaps[season === 0 ? 0 : 1]; kMat.needsUpdate = true; }, [season, kMat, treeMaps]);
 
   // Geometrías y materiales compartidos por todos los bloques
   const G = useMemo(() => ({
@@ -149,7 +152,7 @@ export default function Nature() {
     cotton: new THREE.IcosahedronGeometry(0.7, 0), ico1: new THREE.IcosahedronGeometry(1, 0), petals: makeFlowerGeo(), stem: new THREE.CylinderGeometry(1, 1, 1, 4),
   }), []);
   const M = useMemo(() => ({
-    vc: new THREE.MeshStandardMaterial({ roughness: 1, flatShading: true }),
+    vc: applySnow(new THREE.MeshStandardMaterial({ roughness: 1, flatShading: true }), { lo: 0.35, hi: 0.7 }),
     crystal: new THREE.MeshStandardMaterial({ roughness: 0.2, metalness: 0.2, emissive: '#6a8cff', emissiveIntensity: 0.55, flatShading: true }),
   }), []);
 
@@ -248,7 +251,7 @@ export default function Nature() {
     ['trunk', 'kpine', 'round', 'round2', 'round3'].forEach((k) => upd(r[k].current));
 
     // Matorral de la linde: verde oscuro (otoño cobrizo, invierno nevado)
-    const BUSH = [['#4f8f3f', '#5c9a45', '#6aa04a'], ['#3f7d3a', '#4a8a3e', '#57923f'], ['#9a6a2e', '#b0702c', '#7f6a34'], ['#e4ecef', '#d2dfe5', '#eef3f5']][season];
+    const BUSH = [['#4f8f3f', '#5c9a45', '#6aa04a'], ['#3f7d3a', '#4a8a3e', '#57923f'], ['#9a6a2e', '#b0702c', '#7f6a34'], ['#5f8a72', '#6d957c', '#567f6b']][season];
     groups.bush.forEach((b, i) => {
       put(r.bush.current, i, b.x, 0.16 * b.s, b.z, 0.42 * b.s, 0.34 * b.s, 0.42 * b.s, b.ry);
       r.bush.current.setColorAt(i, col.set(BUSH[Math.floor(b.v * 3) % 3]));
@@ -264,7 +267,7 @@ export default function Nature() {
     simple(groups.crystal, r.crystal, 0.4, 0.35, 0.7, 0.35);
     simple(groups.clay, r.clay, 0.08, 0.5, 0.25, 0.5);
     simple(groups.cotton, r.cotton, 0.28, 0.4, 0.4, 0.4);
-    groups.rock.forEach((n, i) => r.rock.current.setColorAt(i, col.set(season === 3 ? '#dfe6ea' : '#a8a39c').offsetHSL(0, 0, (n.v - 0.5) * 0.1)));
+    groups.rock.forEach((n, i) => r.rock.current.setColorAt(i, col.set(season === 3 ? '#9aa3ad' : '#a8a39c').offsetHSL(0, 0, (n.v - 0.5) * 0.1)));
     groups.crystal.forEach((n, i) => r.crystal.current.setColorAt(i, col.set(['#8fd3ff', '#c9a6ff', '#ff9ed2'][Math.floor(n.v * 3) % 3])));
     groups.clay.forEach((n, i) => r.clay.current.setColorAt(i, col.set('#c9805a')));
     groups.cotton.forEach((n, i) => r.cotton.current.setColorAt(i, col.set('#fffaf0')));
@@ -294,7 +297,7 @@ export default function Nature() {
       if (i % 7) return;
       const n = i / 7;
       const sc = (0.9 + (i % 3) * 0.15) * (season === 0 ? 1.35 : season === 3 ? 0.001 : 1); // más y mayores en primavera; ninguna bajo la nieve
-      put(r.wildStem.current, n, t.x + 0.07, 0.11 * sc, t.z, 0.02, 0.22 * sc, 0.02);
+      put(r.wildStem.current, n, t.x + 0.07, 0.11 * sc, t.z, season === 3 ? 0.0001 : 0.02, 0.22 * sc, season === 3 ? 0.0001 : 0.02);
       put(r.wild.current, n, t.x + 0.07, 0.23 * sc, t.z, 0.09 * sc, 0.09 * sc, 0.09 * sc, i);
       r.wild.current.setColorAt(n, col.set(WILD[i % 5])); r.wildStem.current.setColorAt(n, col.set('#6aa552'));
     });

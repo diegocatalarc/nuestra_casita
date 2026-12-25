@@ -6,6 +6,7 @@ import { useGame } from '../store/gameStore';
 import { DECOR } from '../game/constants';
 import { useKGeo } from '../game/models';
 import { rbGeo } from './rb';
+import { applySnow } from './snow';
 import { sleepAt } from '../game/actions';
 import ContactShadow from './shadow';
 
@@ -107,7 +108,7 @@ const isStatic = ([k, , , , o = {}]) => !o.anim && !o.win && !o.lamp && !o.glow 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector3(), _s = new THREE.Vector3(), _c = new THREE.Color();
 const bakedMats = new Map();
 function bakedMat(sig, rough, metal, flat) {
-  if (!bakedMats.has(sig)) bakedMats.set(sig, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, metalness: metal, flatShading: flat }));
+  if (!bakedMats.has(sig)) bakedMats.set(sig, applySnow(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, metalness: metal, flatShading: flat }), { lo: 0.6, hi: 0.85, minY: 1.6 })); // minY: nada de nieve en los muebles
   return bakedMats.get(sig);
 }
 function bakePart([k, p, sz, , o = {}], cc) {

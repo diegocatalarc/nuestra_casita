@@ -10,6 +10,9 @@ import { rbGeo } from './rb';
 import Npcs from './Npcs';
 import { t } from '../i18n';
 import ContactShadow from './shadow';
+import { PLAZA_TILES } from './paving';
+import { tiledRoof } from './roof';
+import { applySnow, ROOF_SNOW } from './snow';
 import { propFree } from '../game/villageProps';
 
 const PLAZA = { x: 43.5, z: 19.0 };
@@ -27,17 +30,7 @@ const winMat = new THREE.MeshStandardMaterial({ color: '#cfe8f2', emissive: '#ff
 const lampMat = new THREE.MeshStandardMaterial({ color: '#fff1c8', emissive: '#ffb84a', emissiveIntensity: 0.3 });
 
 function Cobbles() {
-  const tiles = useMemo(() => {
-    const o = [];
-    const add = (x, z) => o.push([x, z]);
-    for (let x = 41; x <= 47; x++) add(x, 17);                // calle de las dos puertas
-    for (const x of [41, 46]) add(x, 16);
-    for (let z = 21; z <= 22; z++) { add(43, z); add(44, z); } // calle principal hacia el camino
-    add(47, 22);
-    const ring = []; for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) if (Math.hypot(dx, dz) <= 2.2) ring.push([Math.floor(PLAZA.x) + dx, Math.floor(PLAZA.z) + dz]);
-    return [...o, ...ring];
-  }, []);
-  return <group>{tiles.map(([x, z], i) => <Bx key={i} p={[x + 0.5, 0.03, z + 0.5]} s={[0.96, 0.06, 0.96]} c={['#d6cdbb', '#cfc5b0', '#dcd3c2'][(x * 3 + z) % 3]} />)}</group>;
+  return <group>{PLAZA_TILES.map(([x, z], i) => <Bx key={i} p={[x + 0.5, 0.03, z + 0.5]} s={[0.96, 0.06, 0.96]} c={['#d6cdbb', '#cfc5b0', '#dcd3c2'][(x * 3 + z) % 3]} />)}</group>;
 }
 
 function Fountain() {
@@ -182,13 +175,14 @@ function Cat() {
 
 function House({ n, visit }) {
   const { x, z, wall, roof } = n.house;
+  const roofMat = useMemo(() => applySnow(new THREE.MeshStandardMaterial({ color: roof, vertexColors: true, roughness: 0.95 }), ROOF_SNOW), [roof]);
   return (
     <group position={[x, 0, z]} onClick={visit} onPointerOver={ptr(true)} onPointerOut={ptr(false)}>
       <Bx p={[1.5, 0.06, 1.5]} s={[3.6, 0.12, 3.6]} c="#d9c9a8" />
       <Bx p={[1.5, 1.0, 1.5]} s={[3, 1.9, 3]} c={wall} />
       <Bx p={[0.05, 1.0, 1.5]} s={[0.12, 1.9, 3.1]} c="#a8764c" /><Bx p={[2.95, 1.0, 1.5]} s={[0.12, 1.9, 3.1]} c="#a8764c" />
       <Bx p={[1.5, 1.95, 1.5]} s={[3.3, 0.14, 3.3]} c="#8a5e3c" />
-      <mesh position={[1.5, 2.8, 1.5]} rotation={[0, Math.PI / 4, 0]} scale={[2.45, 1.7, 2.45]} castShadow><coneGeometry args={[1, 1, 4]} /><meshStandardMaterial color={roof} roughness={1} flatShading /></mesh>
+      <mesh position={[1.5, 2.0, 1.5]} geometry={tiledRoof(1.85, 1.85, 1.6)} material={roofMat} castShadow receiveShadow />
       <Bx p={[2.4, 3.3, 0.9]} s={[0.5, 1.0, 0.5]} c="#b8a898" />
       <Bx p={[1.5, 0.75, 3.02]} s={[0.8, 1.4, 0.08]} c="#8a5e3c" /><mesh position={[1.75, 0.75, 3.08]}><sphereGeometry args={[0.05, 6, 5]} /><meshStandardMaterial color="#f2c94c" /></mesh>
       <Bx p={[1.5, 1.75, 3.05]} s={[0.9, 0.1, 0.1]} c="#6b4630" />
