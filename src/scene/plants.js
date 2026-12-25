@@ -130,12 +130,12 @@ const make = {
   /** Junco: manojo de hojas largas y dos espadañas. Alto 1. */
   reed: () => {
     const m = new Plant();
-    for (let i = 0; i < 6; i++) { const a = i * 1.05, h = 0.62 + hash2(i, 3) * 0.38, l = 0.1 + hash2(i, 7) * 0.16, c = Math.cos(a), s = Math.sin(a), w = 0.022; m.quad([[c * 0.03 - s * w, 0, s * 0.03 + c * w], [c * 0.03 + s * w, 0, s * 0.03 - c * w], [c * l * 0.5 + s * w, h * 0.7, s * l * 0.5 - c * w], [c * l * 0.5 - s * w, h * 0.7, s * l * 0.5 + c * w]], '#ffffff', [0.7, 0.7, 1, 1], [c, 0.6, s]); m.tri([c * l * 0.5 - s * w, h * 0.7, s * l * 0.5 + c * w], [c * l * 0.5 + s * w, h * 0.7, s * l * 0.5 - c * w], [c * l, h * 0.94, s * l], '#ffffff', 1.12); }
+    for (let i = 0; i < 6; i++) { const a = i * 1.05, h = 0.62 + hash2(i, 3) * 0.38, l = 0.1 + hash2(i, 7) * 0.16, c = Math.cos(a), s = Math.sin(a), w = 0.022; m.quad([[c * 0.03 - s * w, 0, s * 0.03 + c * w], [c * 0.03 + s * w, 0, s * 0.03 - c * w], [c * l * 0.5 + s * w, h * 0.7, s * l * 0.5 - c * w], [c * l * 0.5 - s * w, h * 0.7, s * l * 0.5 + c * w]], '#ffffff', [0.7, 0.7, 1, 1], [c, 0.6, s]); m.quad([[c * l * 0.5 - s * w, h * 0.7, s * l * 0.5 + c * w], [c * l * 0.5 + s * w, h * 0.7, s * l * 0.5 - c * w], [c * l, h * 0.94, s * l]], '#ffffff', 1.12, [c, 0.6, s]); }
     for (const [x, z, h] of [[0.04, 0.02, 1], [-0.05, -0.03, 0.82]]) { m.add(STEM, { p: [x, h / 2, z], s: [0.01, h, 0.01], color: '#ffffff' }); m.dye(1); m.add(new THREE.CylinderGeometry(1, 1, 1, 6), { p: [x, h * 0.88, z], s: [0.026, 0.17, 0.026], color: '#7a4e30' }); m.dye(0); }
     return m.done();
   },
   /** Hoja de nenúfar con su muesca y nervios. Radio 1. */
-  lily: () => { const m = new Plant(), n = 14; for (let i = 0; i < n; i++) { const a = 0.22 + (i / n) * (PI * 2 - 0.44), b = 0.22 + ((i + 1) / n) * (PI * 2 - 0.44), P = (t) => [Math.cos(t), 0.6 + 0.5 * Math.abs(Math.sin(t * 3)), Math.sin(t)]; m.tri([0.06, 0, 0], P(a), P(b), '#ffffff', i % 2 ? 1.06 : 0.92); } return m.done(); },
+  lily: () => { const m = new Plant(), n = 14; for (let i = 0; i < n; i++) { const a = 0.22 + (i / n) * (PI * 2 - 0.44), b = 0.22 + ((i + 1) / n) * (PI * 2 - 0.44), P = (t) => [Math.cos(t), 0.6 + 0.5 * Math.abs(Math.sin(t * 3)), Math.sin(t)]; m.quad([[0.06, 0, 0], P(a), P(b)], '#ffffff', i % 2 ? 1.06 : 0.92, [0, 1, 0]); } return m.done(); },
   /** Flor de loto. Radio 1. */
   lotus: () => {
     const m = new Plant();

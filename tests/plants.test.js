@@ -42,4 +42,5 @@ describe('plantas y rocas modeladas', () => {
       ]
     `);
   });
+  it('los nenúfares miran al cielo', () => { const n = plant('lily').attributes.normal; for (let i = 0; i < n.count; i++) expect(n.getY(i)).toBeGreaterThan(0.9); });
 });

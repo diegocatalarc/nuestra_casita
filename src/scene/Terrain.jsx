@@ -232,7 +232,7 @@ export default function Terrain() {
   return (
     <group>
       {chunks.map((g, i) => (
-        <mesh key={i} geometry={g} receiveShadow castShadow><primitive object={landM} attach="material" /></mesh>
+        <mesh key={i} geometry={g} receiveShadow><primitive object={landM} attach="material" /></mesh>
       ))}
       <mesh geometry={skirt}>
         <meshStandardMaterial vertexColors roughness={1} side={THREE.DoubleSide} />

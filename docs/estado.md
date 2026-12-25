@@ -12,7 +12,7 @@
 - `game/actions/` dividido por dominio; datos de exploración en `game/exploreData.js`.
 
 ## Modelado de personajes y entorno (v39)
-En curso, ocho puntos; cada uno lo revisa un agente sin contexto antes de subirlo. Hecho: 1 pelo, 2 cara, 3 cuerpo y ropa, 4 vecinos, 5 casas, 6 flores y rocas, 7 objetos, 8 terreno. Pendiente: verlo en el iPad.
+Terminado, ocho puntos; cada uno lo revisó un agente sin contexto antes de subirlo. Hecho: 1 pelo, 2 cara, 3 cuerpo y ropa, 4 vecinos, 5 casas, 6 flores y rocas, 7 objetos, 8 terreno. Coste frente a v38 en calidad normal (llamadas / triángulos): casa 950 → 682 / 772k → 742k; pueblo 1853 → 1136 / 1149k → 1222k. Pendiente: verlo en el iPad.
 
 ## Mejora gráfica (v38)
 Hecho: hierba sin briznas negras, tejados de tejas, nieve posada, plazas sin hierba, paleta de otoño, noche, atardecer y agua (`docs/visual.md`). Revisado con capturas en calidad normal y alta. Pendiente: verlo en el iPad.

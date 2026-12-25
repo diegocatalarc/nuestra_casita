@@ -226,3 +226,4 @@ Capturas rápidas de personajes: `?showroom` y en la consola `__avatars([{ hair:
 - Las lomas son **solo luz**: `relief()` inclina las normales y aclara las crestas; la altura real no cambia, así que nadie flota ni se hunde. `reliefTone()` lo aplican el suelo **y la hierba**: solo en el suelo no se nota, porque la hierba lo tapa.
 - La orilla se deforma unos 15 cm como mucho, solo en el dibujo: lo pisable y el mapa guardado no se tocan.
 - El reparto está en `scene/scatter.js` (función pura). Piedrecitas en racimos en el borde de caminos y ríos, agrupadas por zonas (`ChunkLayer`); juncos, nenúfares y lotos en `plants.js`.
+- El suelo no proyecta sombra (es casi plano): ahorra unos 100.000 triángulos por fotograma.
