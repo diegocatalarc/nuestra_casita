@@ -25,7 +25,7 @@ export default function Showroom() {
         <Suspense fallback={null}>
           {d && <group key={st.type} rotation={[0, st.rot * Math.PI / 2, 0]}>{!d.flat && <ContactShadow w={d.w} d={d.d} />}<DecorModel type={st.type} variant={st.variant} /></group>}
           {st.list && <><OutlineSync />{st.list.map((a, i) => { const n = st.cols || 5, c = i % n - (n - 1) / 2, r = Math.floor(i / n); return ( // fila = diagonal de la pantalla
-            <group key={i} position={[c * 0.85 + (r - 0.35) * 1.5, 0, -c * 0.85 + (r - 0.35) * 1.5]} rotation={[0, (st.turn ?? 0.78) + (a.turn || 0), 0]}><Avatar avatar={a} build={a.build} mood={a.mood} getAnim={() => a.anim || st.anim} /></group>); })}</>}
+            <group key={i} position={[c * 0.85 + (r - 0.35) * 1.5, 0, -c * 0.85 + (r - 0.35) * 1.5]} rotation={[0, (st.turn ?? 0.78) + (a.turn || 0), 0]}><Avatar avatar={a} kit={a.kit} mood={a.mood} getAnim={() => a.anim || st.anim} /></group>); })}</>}
         </Suspense>
       </Canvas>
     </div>

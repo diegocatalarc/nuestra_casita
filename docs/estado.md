@@ -12,7 +12,7 @@
 - `game/actions/` dividido por dominio; datos de exploración en `game/exploreData.js`.
 
 ## Modelado de personajes y entorno (v39)
-En curso, ocho puntos; cada uno lo revisa un agente sin contexto antes de subirlo. Hecho: 1 pelo, 2 cara, 3 cuerpo y ropa. Pendiente: verlo en el iPad.
+En curso, ocho puntos; cada uno lo revisa un agente sin contexto antes de subirlo. Hecho: 1 pelo, 2 cara, 3 cuerpo y ropa, 4 vecinos. Pendiente: verlo en el iPad.
 
 ## Mejora gráfica (v38)
 Hecho: hierba sin briznas negras, tejados de tejas, nieve posada, plazas sin hierba, paleta de otoño, noche, atardecer y agua (`docs/visual.md`). Revisado con capturas en calidad normal y alta. Pendiente: verlo en el iPad.

@@ -101,11 +101,11 @@ const PI = Math.PI;
 
 /** Vecinos que pasean por la Calle Mayor */
 const LOOKS = [
-  { skin: 1, hair: 3, hairColor: 3, topStyle: 1, top: 13, bottom: 2, shoes: 6, eyes: 1, mouth: 0 },
+  { skin: 1, hair: 5, hairColor: 1, topStyle: 1, top: 13, bottom: 2, shoes: 6, eyes: 1, mouth: 0 },
   { skin: 4, hair: 0, hairColor: 0, topStyle: 4, top: 6, bottom: 0, shoes: 3, eyes: 0, mouth: 0, hat: 6 },
-  { skin: 2, hair: 6, hairColor: 8, topStyle: 0, top: 3, bottom: 8, shoes: 1, eyes: 2, mouth: 1 },
+  { skin: 2, hair: 8, hairColor: 0, topStyle: 0, top: 3, bottom: 8, shoes: 1, eyes: 2, mouth: 1 },
   { skin: 0, hair: 8, hairColor: 12, topStyle: 2, top: 10, bottom: 6, shoes: 2, eyes: 1, mouth: 2 },
-  { skin: 3, hair: 9, hairColor: 5, topStyle: 1, top: 9, bottom: 1, shoes: 0, eyes: 3, mouth: 0, hat: 3 },
+  { skin: 3, hair: 9, hairColor: 2, topStyle: 1, top: 9, bottom: 1, shoes: 0, eyes: 3, mouth: 0, hat: 3 },
   { skin: 5, hair: 1, hairColor: 1, topStyle: 3, top: 15, bottom: 4, shoes: 5, eyes: 0, mouth: 0 },
 ];
 const ROUTES = [[52, 76, 22.5, 0.7], [76, 52, 25.5, 0.55], [56, 70, 22.6, 0.45], [74, 55, 25.4, 0.65], [60, 66, 22.5, 0.4], [70, 58, 25.6, 0.5]];

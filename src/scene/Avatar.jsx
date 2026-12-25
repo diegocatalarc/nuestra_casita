@@ -7,6 +7,7 @@ import { P, geo, toonVC } from './toon';
 import { hairModel, hairTint, hatFlattens } from './hairGeo';
 import Face, { faceOf } from './Face';
 import { bodyPart } from './bodyGeo';
+import { kitOf } from './kitGeo';
 import { STRAW_HAT, STRAW_BAND } from '../game/sculptModels';
 
 const SPH = (r, w = 22, h = 16) => geo('Sphere', r, w, h);
@@ -190,11 +191,13 @@ function BackWear({ kind, z, long }) {
 // Gestos sueltos cuando el personaje lleva un rato quieto (solo visuales: cada pantalla los ve a su ritmo)
 const IDLE_CYCLE = 11, IDLE_START = 8.4; // cada 11 s, un gesto de ~2.6 s
 const idleKind = (k) => (((Math.imul(k | 0, 2654435761) >>> 0) % 997) % 5);
-function idleFidget(p, t, phase) {
+/** busy: lleva algo en la mano derecha → no se rasca la cabeza con ella. */
+function idleFidget(p, t, phase, busy) {
   const tt = t + phase * 7, u = tt % IDLE_CYCLE;
   if (u < IDLE_START) return;
   const e = u - IDLE_START, w = Math.sin(Math.PI * Math.min(1, e / (IDLE_CYCLE - IDLE_START)));
-  switch (idleKind(Math.floor(tt / IDLE_CYCLE))) {
+  const kind = idleKind(Math.floor(tt / IDLE_CYCLE));
+  switch (busy && kind === 3 ? 0 : kind) {
     case 0: p.headY = Math.sin(e * 2.4) * 0.65 * w; break; // mira a un lado y a otro
     case 1: p.armLz = -1.4 * w; p.armRz = 1.4 * w; p.headX = -0.3 * w; p.squash += 0.03 * w; p.yawn = w; break; // bosteza y se estira
     case 2: p.legR = -Math.max(0, Math.sin(e * 14)) * 0.3 * w; p.headZ = 0.08 * w; break; // golpea el suelo con el pie
@@ -204,7 +207,7 @@ function idleFidget(p, t, phase) {
 }
 
 // Poses por animación. head*: cabeza (asentir, mirar a los lados, ladear); turn: giro del cuerpo entero.
-function pose(anim, t, phase = 0, calm = false) {
+function pose(anim, t, phase = 0, calm = false, busy = false) {
   const p = { armL: 0, armR: 0, armLz: 0, armRz: 0, legL: 0, legR: 0, legLz: 0, legRz: 0, bob: 0, lean: 0, jump: 0, squash: 0, hair: 0, lie: 0, sit: 0, headX: 0, headY: 0, headZ: 0, turn: 0, yawn: 0 };
   switch (anim) {
     case 'walk': {
@@ -263,7 +266,7 @@ function pose(anim, t, phase = 0, calm = false) {
     case 'emo_point': p.armR = -1.65; p.armRz = -0.1; p.armL = -0.2; p.headY = 0.12 + Math.sin(t * 3) * 0.05; p.headX = -0.08; p.lean = -0.04; p.jump = Math.max(0, Math.sin(t * 6)) * 0.05; break;
     case 'emo_angry': { const s = Math.sin(t * 10); p.legL = -Math.max(0, s) * 0.55; p.legR = -Math.max(0, -s) * 0.55; p.armL = 0.35; p.armR = 0.35; p.armLz = -0.55; p.armRz = 0.55; p.bob = Math.abs(s) * 0.03; p.turn = Math.sin(t * 22) * 0.06; p.headX = 0.12; p.squash = Math.abs(s) * 0.025; break; }
     default: p.bob = Math.sin(t * 2) * 0.012; p.armL = Math.sin(t * 2) * 0.05; p.armR = -Math.sin(t * 2) * 0.05; p.squash = Math.sin(t * 2) * 0.012; p.hair = 0.015;
-      if (!calm && (anim === 'idle' || anim == null)) idleFidget(p, t, phase);
+      if (!calm && (anim === 'idle' || anim == null)) idleFidget(p, t, phase, busy);
   }
   if (anim === 'walk') p.headX = Math.abs(Math.sin(t * 11)) * 0.05;
   return p;
@@ -275,9 +278,10 @@ function Zzz({ getAnim }) {
   return on ? <Html position={[0, 1.25, -0.8]} center style={{ pointerEvents: 'none' }} zIndexRange={[4, 0]}><div className="zzz"><span>z</span><span>z</span><span>Z</span></div></Html> : null;
 }
 
-export default function Avatar({ avatar, getAnim, getTalk, calm, mood, name, showName, status, spin }) {
-  const root = useRef(), head = useRef(), body = useRef(), aL = useRef(), aR = useRef(), lL = useRef(), lR = useRef(), face = useRef(), tails = useRef([]), skirt = useRef(), rod = useRef(), phase = useRef(Math.random() * 5);
+export default function Avatar({ avatar, getAnim, getTalk, calm, mood, kit, name, showName, status, spin }) {
+  const root = useRef(), head = useRef(), body = useRef(), aL = useRef(), aR = useRef(), lL = useRef(), lR = useRef(), face = useRef(), tails = useRef([]), skirt = useRef(), rod = useRef(), apronRef = useRef(), phase = useRef(Math.random() * 5);
   const a = normAvatar(avatar);
+  const K = kitOf(kit), B = K.build; // vecinos: complexión y objetos propios
   const O = AVATAR_OPTS;
   const skin = O.skin[a.skin ?? 0] || O.skin[0];
   const hairC = O.hairColor[a.hairColor ?? 0] || O.hairColor[0];
@@ -293,15 +297,20 @@ export default function Avatar({ avatar, getAnim, getTalk, calm, mood, name, sho
     const t = s.clock.elapsedTime;
     const anim = getAnim ? getAnim() : 'idle';
     const talk = !!getTalk && !!getTalk();
-    const p = pose(anim, t, phase.current, calm || talk);
+    const p = pose(anim, t, phase.current, calm || talk, !!K.armR);
     if (/dance|laugh|cheer|clap/.test(anim)) p.hair = Math.max(p.hair, 0.045);
     if (talk && (!anim || anim === 'idle')) { p.armR = -0.45 + Math.sin(t * 3.1) * 0.35; p.armRz = 0.25; p.headX = Math.sin(t * 4.3) * 0.06; p.headZ = Math.sin(t * 1.7) * 0.06; } // gesticula al hablar
     if (bareLegs && anim === 'walk') { p.legL *= 0.68; p.legR *= 0.68; } // paso corto: los pies no asoman por la tela
+    if (K.armR || K.armL) { // con algo en la mano no se la lleva a la cabeza
+      if (K.armR && anim === 'build') { p.armR = -0.95 + Math.sin(t * 6) * 0.35; p.armRz = -0.12 + Math.sin(t * 3) * 0.12; p.squash = Math.sin(t * 6) * 0.015; p.lean = 0.1; } // amasa, pinta, repasa
+      if (K.armR) p.armR = Math.max(p.armR, -1.45); if (K.armL) p.armL = Math.max(p.armL, -1.45);
+    }
+    if (apronRef.current) apronRef.current.visible = !p.sit; // sentados, el bajo del delantal quedaría atravesado por las piernas
     const r = root.current;
     if (r) {
       r.rotation.x = (-Math.PI / 2) * p.lie;
       r.position.y = p.bob + p.jump + 0.74 * p.lie - 0.14 * p.sit;
-      r.scale.set(1 - p.squash * 0.6, 1 + p.squash, 1 - p.squash * 0.6);
+      r.scale.set((1 - p.squash * 0.6) * B.w, (1 + p.squash) * B.h, (1 - p.squash * 0.6) * B.w);
       r.rotation.y = spin ? t * 0.8 : p.turn;
     }
     if (body.current) body.current.rotation.x = p.lean;
@@ -334,6 +343,7 @@ export default function Avatar({ avatar, getAnim, getTalk, calm, mood, name, sho
   const arm = (side, ref) => (
     <group ref={ref} position={[side * 0.235, 0.29, 0]}>
       <P g={bodyPart('arm', { ts: tStyle, top, skin, side })} material={VC} />
+      {(side === 1 ? K.armR : K.armL) && <P g={side === 1 ? K.armR : K.armL} material={VC} />}
       {side === 1 && (
         <group ref={rod} visible={false} position={[0, -0.79, 0.54]} rotation={[2.33, 0, 0]}>
           <P g={geo('Cylinder', 0.012, 0.022, 1.5, 6)} color="#8a5e3c" out={0.15} />
@@ -354,12 +364,19 @@ export default function Avatar({ avatar, getAnim, getTalk, calm, mood, name, sho
       {leg(-1, lL)}{leg(1, lR)}
       <group ref={body} position={[0, 0.26, 0]}>
         <P g={bodyPart('torso', { ts: tStyle, top, bottom: dress ? '' : bottom, skin })} material={VC} />
-        {bareLegs && <group ref={skirt} position={[0, 0.03, 0]}><P g={bodyPart('skirt', { long: dress, color: dress ? top : bottom })} material={VC} /></group>}
+        {(bareLegs || K.skirt) && (
+          <group ref={skirt} position={[0, 0.03, 0]}>
+            {bareLegs && <P g={bodyPart('skirt', { long: dress, color: dress ? top : bottom })} material={VC} />}
+            {K.skirt && <group ref={apronRef}><P g={K.skirt} material={VC} /></group>}
+          </group>
+        )}
+        {K.body && <P g={K.body} material={VC} />}
         {a.back > 0 && <BackWear kind={a.back} z={tStyle === 2 ? -0.235 : -0.2} long={bareLegs} />}
         {arm(-1, aL)}{arm(1, aR)}
         {/* cabeza grande (chibi) */}
-        <group ref={head} position={[0, 0.6, 0]}>
+        <group ref={head} position={[0, 0.6, 0]} scale={[B.head / B.w, B.head / B.h, B.head / B.w]}>
           <P g={bodyPart('head', { skin })} material={VC} />
+          {K.head && <P g={K.head} material={VC} />}
           <Face ref={face} a={a} skin={skin} />
           <Hair style={a.hair ?? 0} color={hairC} flat={FLAT} tails={tails} />
           {/* sobre un afro, los complementos suben a la superficie del pelo */}

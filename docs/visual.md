@@ -202,3 +202,7 @@ Capturas rápidas de personajes: `?showroom` y en la consola `__avatars([{ hair:
 - `turn` hace cuerpos ovalados a partir de un perfil; `on` da puntos sobre el torso y `patch`/`strip` pegan bolsillos, pecheras y tirantes. Las rejillas que miran hacia fuera llevan `flip: true`; si una pieza sale marrón liso, es que está del revés (se ve el contorno).
 - La falda nace dentro del torso (`skirt` en `Avatar.jsx`): se balancea, se abre con el paso y al montar, y se recoge al sentarse. Con falda el paso es más corto para que los pies no la atraviesen.
 - La caché tiene tope (220 mallas): probar colores en el Vestidor no acumula memoria.
+
+## 4. Vecinos (`scene/kitGeo.js`)
+- `kitOf(id)` da la complexión (alto, ancho, cabeza) y las piezas propias de cada vecino o visitante, agrupadas por la parte del cuerpo que las mueve (torso, falda, brazos, cabeza): como mucho una malla más por parte.
+- `Avatar` las recibe con `kit={id}`. Un vecino nuevo = una entrada en `KITS`; sin entrada, el avatar sale normal.

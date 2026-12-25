@@ -324,7 +324,7 @@ export const PET_HELP = {
 export const PET_CONTEST = { dow: 0, rewards: [{ coins: 250, hearts: 20 }, { coins: 150, hearts: 12 }, { coins: 80, hearts: 6 }] };
 export const VISITORS = [
   { id: 'merchant', name: t("Mercader viajero"), emoji: '🧳', look: { skin: 3, hair: 1, hairColor: 1, topStyle: 4, top: 7, bottom: 1, shoes: 0, hat: 1, neck: 4, back: 1, eyes: 0, mouth: 0 } },
-  { id: 'captain', name: t("Capitana Mar"), emoji: '🧭', look: { skin: 2, hair: 6, hairColor: 7, topStyle: 4, top: 6, bottom: 2, shoes: 3, hat: 6, eyes: 2, mouth: 1 } },
+  { id: 'captain', name: t("Capitana Mar"), emoji: '🧭', look: { skin: 2, hair: 6, hairColor: 7, topStyle: 4, top: 6, bottom: 2, shoes: 3, eyes: 2, mouth: 1 } },
   { id: 'baker', name: t("Pastelero Remy"), emoji: '🧑‍🍳', look: { skin: 1, hair: 0, hairColor: 3, topStyle: 0, top: 11, bottom: 5, shoes: 1, neck: 3, eyes: 1, mouth: 0, cheeks: 1 } },
   { id: 'bard', name: t("Bardo Lalo"), emoji: '🪕', look: { skin: 5, hair: 8, hairColor: 0, topStyle: 2, top: 9, bottom: 6, shoes: 2, glasses: 2, eyes: 3, mouth: 2 } },
 ];

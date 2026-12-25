@@ -35,7 +35,7 @@ function Visitor({ v }) {
   if (hour < VISITOR_HOURS[0] || hour >= VISITOR_HOURS[1]) return null;
   return (
     <group position={[21.6, 0, 19.6]} rotation={[0, 0.6, 0]} onClick={openEvents} onPointerOver={hover(true)} onPointerOut={hover(false)}>
-      <Avatar avatar={v.look} getAnim={() => 'idle'} name={v.name} showName />
+      <Avatar avatar={v.look} kit={v.id} getAnim={() => 'idle'} name={v.name} showName />
       {!taken && <Html position={[0, 2.0, 0]} center style={{ pointerEvents: 'none' }} zIndexRange={[4, 0]}><div className="fest-tag small">🎁</div></Html>}
     </group>
   );

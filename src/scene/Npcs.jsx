@@ -41,7 +41,7 @@ function Npc({ c, reg }) {
   return (
     <group ref={g} visible={false}>
       <ContactShadow w={0.8} d={0.8} k={1.3} />
-      <Avatar avatar={look(c)} getAnim={() => st.anim} getTalk={() => st.talk} />
+      <Avatar avatar={look(c)} kit={c.id} getAnim={() => st.anim} getTalk={() => st.talk} />
       {/* zona de toque generosa para dedos (invisible) */}
       <mesh position={[0, 0.95, 0]} onClick={talk} onPointerOver={hover(true)} onPointerOut={hover(false)}>
         <cylinderGeometry args={[0.6, 0.6, 2.0, 8]} /><meshBasicMaterial transparent opacity={0} depthWrite={false} />

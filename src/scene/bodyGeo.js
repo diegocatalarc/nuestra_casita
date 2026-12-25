@@ -17,12 +17,12 @@ function turn(m, prof, { color, depth = DEPTH, nu = 20, fold = null, tone = null
     { color, flip: true, tone: (u, v) => (prof[Math.round(v * (prof.length - 1))][2] ?? 1) * (tone ? tone(u * Math.PI * 2, prof[Math.round(v * (prof.length - 1))][0]) : 1) });
 }
 /** Punto sobre el torso: ángulo en grados (0 = delante) y altura. */
-const on = (prof, deg, y, off = 0) => { const a = (deg * Math.PI) / 180, r = radiusAt(prof, y) + off; return [Math.sin(a) * r, y, Math.cos(a) * r * DEPTH]; };
+export const on = (prof, deg, y, off = 0) => { const a = (deg * Math.PI) / 180, r = radiusAt(prof, y) + off; return [Math.sin(a) * r, y, Math.cos(a) * r * DEPTH]; };
 const patch = (m, prof, y0, y1, deg, off, o) => m.grid(8, 3, (u, v) => { const e = Math.sin(Math.min(u, 1 - u, 0.12) / 0.12 * Math.PI / 2) * Math.sin(Math.min(v, 1 - v, 0.2) / 0.2 * Math.PI / 2); return on(prof, lerp(-deg, deg, u), lerp(y0, y1, v), off * e - 0.006 * (1 - e)); }, { wrap: false, flip: true, ...o });
 const strip = (m, prof, pts, w, { off = 0.008, ...o } = {}) => m.lock(pts.map(([d, y]) => on(prof, d, y, off)), w, { th: 0.012, n: 8, k: 5, up: [0, pts[0][1], 0], prof: () => 1, tone: () => 1, ...o });
 const button = (m, p, r = 0.016, color = GOLD) => m.add(SPH(8, 6), { p, s: [r, r, r * 0.6], color });
 
-const TORSO = { // hombros marcados y cintura
+export const TORSO = { // hombros marcados y cintura
   slim: [[-0.03, 0.0], [-0.03, 0.186, 0.8], [0.0, 0.2, 0.9], [0.05, 0.196], [0.11, 0.186], [0.18, 0.2], [0.245, 0.212, 1.03], [0.295, 0.186, 1.05], [0.33, 0.11, 0.95], [0.36, 0.08, 0.85]],
   baggy: [[-0.035, 0.0], [-0.035, 0.19, 0.78], [-0.015, 0.2, 0.8], [0.012, 0.2, 0.8], [0.03, 0.232], [0.09, 0.24], [0.17, 0.236], [0.25, 0.23, 1.03], [0.3, 0.198, 1.05], [0.34, 0.12, 0.95], [0.37, 0.09, 0.85]],
 };
