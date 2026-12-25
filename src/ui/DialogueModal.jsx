@@ -26,6 +26,8 @@ export const openDialogue = (npc) => useDialogue.setState({ npc, n: 0 });
 export const closeDialogue = () => useDialogue.setState({ npc: null, n: 0 });
 export const dialogueNpc = () => useDialogue.getState().npc;
 export { useDialogue };
+/** Hasta cuándo mueve la boca el vecino (según lo largo de la frase). Lo lee scene/Npcs.jsx. */
+export const speech = { until: 0 };
 
 function text(npc, n) {
   const s = useGame.getState();
@@ -46,6 +48,7 @@ export default function DialogueModal() {
     if (useGame.getState().couple?.friends?.[npc]?.talkDay !== day) talkNeighbor(npc);
     else { sfx('pop'); doAnim('wave', 900); }
   }, [npc]);
+  useEffect(() => { speech.until = npc ? performance.now() + Math.min(6000, 1000 + text(npc, n).length * 55) : 0; }, [npc, n]);
   if (!open) return null;
   const c = castById[npc];
   const obj = objectiveFor({ couple });

@@ -39,6 +39,16 @@ function mountVisuals(refs, seat, kind, role) {
   else if (seat) seat.position.y = 0;
 }
 
+/** ¿Acaba de escribir en el chat? Mueve la boca unos segundos, según lo largo del mensaje. */
+const lastSaid = new Map(); let saidRef = null;
+function isTalking(uid) {
+  const { chat } = useGame.getState();
+  if (chat !== saidRef) { saidRef = chat; lastSaid.clear(); for (const m of Object.values(chat)) if (!lastSaid.has(m.from) || m.at > lastSaid.get(m.from).at) lastSaid.set(m.from, m); }
+  const m = lastSaid.get(uid); if (!m) return false;
+  const dt = serverNow() - m.at;
+  return dt > -4000 && dt < Math.min(5000, 1200 + (m.text?.length || 0) * 60);
+}
+
 /** Globo de texto sobre la cabeza durante unos segundos tras escribir en el chat. */
 function ChatBubble({ uid, y = 2.1 }) {
   const msg = useGame((s) => { let b = null; for (const m of Object.values(s.chat)) if (m.from === uid && (!b || m.at > b.at)) b = m; return b; });
@@ -157,7 +167,7 @@ function LocalPlayer() {
     <group ref={g}>
       <group ref={boatRef} visible={false}><BoatBody getRow={() => me.moving} /></group>
       {Object.keys(MOUNTS).map((k) => <group key={k} ref={mountRefs[k]} visible={false}><MountBody kind={k} getRun={() => me.moving} /></group>)}
-      <group ref={seat}><Avatar avatar={avatar} getAnim={currentAnim} name={user?.name} /></group>
+      <group ref={seat}><Avatar avatar={avatar} getAnim={currentAnim} getTalk={() => isTalking(user.uid)} name={user?.name} /></group>
       <ChatBubble uid={user.uid} />
       <EmoteBubble getAnim={currentAnim} />
     </group>
@@ -194,7 +204,7 @@ function RemotePlayer({ uid }) {
     <group ref={g}>
       <group ref={boatRef} visible={false}><BoatBody getRow={() => others[uid]?.anim === 'row'} /></group>
       {Object.keys(MOUNTS).map((k) => <group key={k} ref={mountRefs[k]} visible={false}><MountBody kind={k} getRun={() => others[uid]?.anim === 'ride'} /></group>)}
-      <group ref={seat}><Avatar avatar={avatar} getAnim={() => others[uid]?.anim || 'idle'} name={name} showName /></group>
+      <group ref={seat}><Avatar avatar={avatar} getAnim={() => others[uid]?.anim || 'idle'} getTalk={() => isTalking(uid)} name={name} showName /></group>
       <ChatBubble uid={uid} y={2.4} />
       <EmoteBubble getAnim={() => others[uid]?.anim} />
     </group>

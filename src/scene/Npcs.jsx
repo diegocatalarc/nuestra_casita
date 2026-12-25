@@ -12,7 +12,7 @@ import { ctx, findPath, tileBlocked } from '../game/movement';
 import { DEBUG, serverNow } from '../game/time';
 import { goAndDo } from '../game/actions';
 import { buildRoutines, positionAt, hasNews, isRaining, CHAT_DIST } from '../game/story/routines';
-import { openDialogue, useDialogue } from '../ui/DialogueModal';
+import { openDialogue, useDialogue, speech } from '../ui/DialogueModal';
 import Avatar from './Avatar';
 import ContactShadow from './shadow';
 
@@ -41,7 +41,7 @@ function Npc({ c, reg }) {
   return (
     <group ref={g} visible={false}>
       <ContactShadow w={0.8} d={0.8} k={1.3} />
-      <Avatar avatar={look(c)} getAnim={() => st.anim} />
+      <Avatar avatar={look(c)} getAnim={() => st.anim} getTalk={() => st.talk} />
       {/* zona de toque generosa para dedos (invisible) */}
       <mesh position={[0, 0.95, 0]} onClick={talk} onPointerOver={hover(true)} onPointerOut={hover(false)}>
         <cylinderGeometry args={[0.6, 0.6, 2.0, 8]} /><meshBasicMaterial transparent opacity={0} depthWrite={false} />
@@ -111,6 +111,7 @@ export default function Npcs() {
       let bubble = false;
       if (T.chat) { const o = tgt[T.chat]; bubble = !!o && !o.hidden && !T.walking && !o.walking && Math.hypot(o.x - T.x, o.z - T.z) < CHAT_DIST; }
       if (bubble && !hold) st.rot = Math.atan2(tgt[T.chat].x - st.x, tgt[T.chat].z - st.z);
+      st.talk = hold ? performance.now() < speech.until : (bubble && Math.sin(hour * 90 + (id < T.chat ? 0 : Math.PI)) > 0); // se turnan para hablar
       const near = Math.hypot(me.x - st.x, me.z - st.z) < NEAR || talking === id;
       if (doNews) news.v[id] = hasNews(id, s);
       const flags = (near ? 1 : 0) | (bubble ? 2 : 0) | (news.v[id] ? 4 : 0) | (goal.npc === id ? 8 : 0);

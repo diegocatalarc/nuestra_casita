@@ -188,3 +188,11 @@ Capturas rápidas de personajes: `?showroom` y en la consola `__avatars([{ hair:
 - `hatFlattens(sombrero, pelo)`: con paja o gorro de lana, el pelo de arriba se comprime y el moño y la cola bajan a la nuca.
 - `hairTint`: los tonos muy oscuros se aclaran un poco, si no los mechones no se ven.
 - Coste: menos de 2.800 triángulos por peinado y de 1 a 3 mallas de pelo (con contorno y gomas, de 2 a 8 llamadas; antes, 6-12 o más).
+
+## 2. Cara (`scene/Face.jsx`)
+- `faceOf(anim, t, { talk, yawn })` decide la expresión (ojos abiertos, felices o cerrados; cejas; boca). Los rasgos del Vestidor son la cara en reposo; el gesto manda mientras dura. Para un gesto nuevo, añadir su `case`.
+- `Face` expone una función por ref que mueve las piezas ya montadas: no hay render por fotograma.
+- Hablan (`getTalk`): los vecinos con un diálogo abierto o charlando entre ellos (se turnan), y los jugadores unos segundos tras escribir en el chat.
+- Con gafas de sol o de corazón no se dibujan los ojos (asomaban por detrás del cristal).
+- Vista desde arriba, la curva de la cara levanta lo que queda hacia fuera: una pestaña recta parece ceño. Las exteriores van más bajas a propósito.
+- La cabeza mira un poco hacia arriba (−0,11 rad) para que la cara se lea desde la cámara.

@@ -3,8 +3,9 @@ import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import { AVATAR_OPTS, normAvatar } from '../game/constants';
 import * as THREE from 'three';
-import { P, geo, basicMat, toonVC } from './toon';
+import { P, geo, toonVC } from './toon';
 import { hairModel, hairTint, hatFlattens } from './hairGeo';
+import Face, { faceOf } from './Face';
 import { STRAW_HAT, STRAW_BAND } from '../game/sculptModels';
 
 const SPH = (r, w = 22, h = 16) => geo('Sphere', r, w, h);
@@ -17,7 +18,6 @@ const sculptGeo = (m) => {
 };
 let HAT_GEO = null;
 const hatGeo = () => HAT_GEO || (HAT_GEO = { hat: sculptGeo(STRAW_HAT), band: sculptGeo(STRAW_BAND) });
-const EYE = '#2a1f24';
 
 /** Ajuste del complemento al volumen del peinado: sobre un afro sube a la superficie; los auriculares se abren con bob y ondas. */
 const hatFit = (hat, hair, flat) => {
@@ -84,7 +84,7 @@ function HatWear({ kind, hairC }) {
       ))}
     </group>);
     case 6: return (
-      <group position={[0, 0.07, -0.02]}>
+      <group position={[0, 0.115, -0.03]} rotation={[-0.08, 0, 0]}>
         <P g={geo('Sphere', 0.4, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.55)} color="#d9695f" p={[0, 0.02, 0]} />
         <P g={geo('Torus', 0.38, 0.05, 8, 24)} color="#f6efe6" p={[0, 0.0, 0]} r={[Math.PI / 2, 0, 0]} out={0.05} />
         <P g={SPH(0.09, 10, 8)} color="#f6efe6" p={[0, 0.4, 0]} />
@@ -115,20 +115,20 @@ function HatWear({ kind, hairC }) {
 function GlassesWear({ kind }) {
   if (kind === 1) return (
     <group position={[0, -0.02, 0.335]}>
-      {[-0.125, 0.125].map((x) => <P key={x} g={geo('Torus', 0.075, 0.013, 8, 18)} color="#3a3a46" p={[x, 0, 0]} out={0} />)}
-      <P g={geo('Box', 0.07, 0.012, 0.012)} color="#3a3a46" out={0} />
+      {[-0.125, 0.125].map((x) => <P key={x} g={geo('Torus', 0.098, 0.012, 8, 22)} color="#3a3a46" p={[x, 0, 0]} r={[0, Math.sign(x) * 0.3, 0]} out={0} />)}
+      <P g={geo('Box', 0.06, 0.012, 0.012)} color="#3a3a46" out={0} />
     </group>
   );
   if (kind === 2) return (
     <group position={[0, -0.01, 0.335]}>
-      {[-0.125, 0.125].map((x) => <P key={x} g={geo('Box', 0.19, 0.11, 0.02)} color="#1d1d26" p={[x, 0, 0]} out={0} />)}
+      {[-0.125, 0.125].map((x) => <P key={x} g={geo('Box', 0.215, 0.135, 0.022)} color="#1d1d26" p={[x, 0, 0]} r={[0, Math.sign(x) * 0.3, 0]} out={0} />)}
       <P g={geo('Box', 0.07, 0.016, 0.016)} color="#1d1d26" out={0} />
     </group>
   );
   if (kind === 3) return (
     <group position={[0, -0.01, 0.34]}>
       {[-0.125, 0.125].map((x) => (
-        <group key={x} position={[x, 0, 0]}>
+        <group key={x} position={[x * 1.05, 0, 0]} rotation={[0, Math.sign(x) * 0.3, 0]} scale={[1.36, 1.36, 0.6]}>
           <P g={SPH(0.055, 10, 8)} color="#ff6f9c" p={[-0.035, 0.03, 0]} s={[1, 1, 0.3]} out={0} />
           <P g={SPH(0.055, 10, 8)} color="#ff6f9c" p={[0.035, 0.03, 0]} s={[1, 1, 0.3]} out={0} />
           <P g={geo('Cone', 0.085, 0.13, 4)} color="#ff6f9c" p={[0, -0.04, 0]} r={[0, 0.78, Math.PI]} s={[1, 1, 0.3]} out={0} />
@@ -193,7 +193,7 @@ function idleFidget(p, t, phase) {
   const e = u - IDLE_START, w = Math.sin(Math.PI * Math.min(1, e / (IDLE_CYCLE - IDLE_START)));
   switch (idleKind(Math.floor(tt / IDLE_CYCLE))) {
     case 0: p.headY = Math.sin(e * 2.4) * 0.65 * w; break; // mira a un lado y a otro
-    case 1: p.armLz = -1.4 * w; p.armRz = 1.4 * w; p.headX = -0.3 * w; p.squash += 0.03 * w; break; // bosteza y se estira
+    case 1: p.armLz = -1.4 * w; p.armRz = 1.4 * w; p.headX = -0.3 * w; p.squash += 0.03 * w; p.yawn = w; break; // bosteza y se estira
     case 2: p.legR = -Math.max(0, Math.sin(e * 14)) * 0.3 * w; p.headZ = 0.08 * w; break; // golpea el suelo con el pie
     case 3: p.armR = -2.5 * w; p.armRz = -0.35 * w; p.headZ = 0.16 * w; break; // se rasca la cabeza
     default: p.headX = 0.25 * w; p.lean = 0.08 * w; p.headY = Math.sin(e * 1.3) * 0.2 * w; // mira al suelo, curiosa/o
@@ -201,8 +201,8 @@ function idleFidget(p, t, phase) {
 }
 
 // Poses por animación. head*: cabeza (asentir, mirar a los lados, ladear); turn: giro del cuerpo entero.
-function pose(anim, t, phase = 0) {
-  const p = { armL: 0, armR: 0, armLz: 0, armRz: 0, legL: 0, legR: 0, legLz: 0, legRz: 0, bob: 0, lean: 0, jump: 0, squash: 0, hair: 0, lie: 0, sit: 0, headX: 0, headY: 0, headZ: 0, turn: 0 };
+function pose(anim, t, phase = 0, calm = false) {
+  const p = { armL: 0, armR: 0, armLz: 0, armRz: 0, legL: 0, legR: 0, legLz: 0, legRz: 0, bob: 0, lean: 0, jump: 0, squash: 0, hair: 0, lie: 0, sit: 0, headX: 0, headY: 0, headZ: 0, turn: 0, yawn: 0 };
   switch (anim) {
     case 'walk': {
       const s = Math.sin(t * 11);
@@ -260,7 +260,7 @@ function pose(anim, t, phase = 0) {
     case 'emo_point': p.armR = -1.65; p.armRz = -0.1; p.armL = -0.2; p.headY = 0.12 + Math.sin(t * 3) * 0.05; p.headX = -0.08; p.lean = -0.04; p.jump = Math.max(0, Math.sin(t * 6)) * 0.05; break;
     case 'emo_angry': { const s = Math.sin(t * 10); p.legL = -Math.max(0, s) * 0.55; p.legR = -Math.max(0, -s) * 0.55; p.armL = 0.35; p.armR = 0.35; p.armLz = -0.55; p.armRz = 0.55; p.bob = Math.abs(s) * 0.03; p.turn = Math.sin(t * 22) * 0.06; p.headX = 0.12; p.squash = Math.abs(s) * 0.025; break; }
     default: p.bob = Math.sin(t * 2) * 0.012; p.armL = Math.sin(t * 2) * 0.05; p.armR = -Math.sin(t * 2) * 0.05; p.squash = Math.sin(t * 2) * 0.012; p.hair = 0.015;
-      if (anim === 'idle' || anim == null) idleFidget(p, t, phase);
+      if (!calm && (anim === 'idle' || anim == null)) idleFidget(p, t, phase);
   }
   if (anim === 'walk') p.headX = Math.abs(Math.sin(t * 11)) * 0.05;
   return p;
@@ -274,50 +274,8 @@ function Zzz({ getAnim }) {
 
 const shade = (c, k) => '#' + new THREE.Color(c).multiplyScalar(k).getHexString();
 
-function Eyes({ kind }) {
-  return [-1, 1].map((s) => {
-    const x = s * 0.125;
-    if (kind === 1) return <P key={s} g={geo('Torus', 0.055, 0.014, 6, 12, Math.PI)} color={EYE} p={[x, -0.03, 0.31]} r={[0.1, 0, 0]} out={0} />;
-    if (kind === 2) return (
-      <group key={s}>
-        <P g={SPH(0.065, 14, 12)} color={EYE} p={[x, -0.02, 0.295]} s={[0.95, 1.3, 0.5]} out={0} />
-        <mesh geometry={SPH(0.042, 10, 8)} material={basicMat('#5b8dd9')} position={[x, -0.03, 0.322]} scale={[0.95, 1.2, 0.4]} />
-        <mesh geometry={SPH(0.02, 8, 6)} material={basicMat('#ffffff')} position={[x + 0.02, 0.02, 0.335]} />
-        <mesh geometry={SPH(0.011, 8, 6)} material={basicMat('#ffffff')} position={[x - 0.022, -0.04, 0.335]} />
-      </group>
-    );
-    if (kind === 3) return (
-      <group key={s}>
-        <P g={SPH(0.05, 14, 12)} color={EYE} p={[x, -0.035, 0.3]} s={[1.05, 0.6, 0.5]} out={0} />
-        <P g={geo('Box', 0.12, 0.02, 0.015)} color={EYE} p={[x, -0.008, 0.325]} r={[0, 0, s * -0.12]} out={0} />
-      </group>
-    );
-    return (
-      <group key={s}>
-        <P g={SPH(0.05, 14, 12)} color={EYE} p={[x, -0.02, 0.3]} s={[0.95, 1.4, 0.5]} out={0} />
-        <mesh geometry={SPH(0.017, 8, 6)} material={basicMat('#ffffff')} position={[x + 0.014, 0.018, 0.325]} />
-      </group>
-    );
-  });
-}
-
-function Mouth({ kind }) {
-  if (kind === 1) return (
-    <group position={[0, -0.115, 0.31]}>
-      <P g={SPH(0.04, 10, 8)} color="#7a2f3a" s={[1.1, 0.85, 0.4]} out={0} />
-      <P g={SPH(0.022, 8, 6)} color="#f08a8a" p={[0, -0.014, 0.012]} s={[1.2, 0.6, 0.4]} out={0} />
-    </group>
-  );
-  if (kind === 2) return (
-    <group position={[0, -0.09, 0.322]}>
-      {[-1, 1].map((s) => <P key={s} g={geo('Torus', 0.022, 0.007, 6, 10, Math.PI)} color="#8a4a4a" p={[s * 0.022, 0, 0]} r={[0, 0, Math.PI]} out={0} />)}
-    </group>
-  );
-  return <P g={geo('Torus', 0.03, 0.008, 6, 14, Math.PI)} color="#8a4a4a" p={[0, -0.1, 0.318]} r={[0, 0, Math.PI]} out={0} />;
-}
-
-export default function Avatar({ avatar, getAnim, name, showName, status, spin }) {
-  const root = useRef(), head = useRef(), body = useRef(), aL = useRef(), aR = useRef(), lL = useRef(), lR = useRef(), eyes = useRef(), tails = useRef([]), rod = useRef(), phase = useRef(Math.random() * 5);
+export default function Avatar({ avatar, getAnim, getTalk, calm, mood, name, showName, status, spin }) {
+  const root = useRef(), head = useRef(), body = useRef(), aL = useRef(), aR = useRef(), lL = useRef(), lR = useRef(), face = useRef(), tails = useRef([]), rod = useRef(), phase = useRef(Math.random() * 5);
   const a = normAvatar(avatar);
   const O = AVATAR_OPTS;
   const skin = O.skin[a.skin ?? 0] || O.skin[0];
@@ -333,8 +291,10 @@ export default function Avatar({ avatar, getAnim, name, showName, status, spin }
   useFrame((s, dt) => {
     const t = s.clock.elapsedTime;
     const anim = getAnim ? getAnim() : 'idle';
-    const p = pose(anim, t, phase.current);
+    const talk = !!getTalk && !!getTalk();
+    const p = pose(anim, t, phase.current, calm || talk);
     if (/dance|laugh|cheer|clap/.test(anim)) p.hair = Math.max(p.hair, 0.045);
+    if (talk && (!anim || anim === 'idle')) { p.armR = -0.45 + Math.sin(t * 3.1) * 0.35; p.armRz = 0.25; p.headX = Math.sin(t * 4.3) * 0.06; p.headZ = Math.sin(t * 1.7) * 0.06; } // gesticula al hablar
     const r = root.current;
     if (r) {
       r.rotation.x = (-Math.PI / 2) * p.lie;
@@ -343,7 +303,7 @@ export default function Avatar({ avatar, getAnim, name, showName, status, spin }
       r.rotation.y = spin ? t * 0.8 : p.turn;
     }
     if (body.current) body.current.rotation.x = p.lean;
-    if (head.current) head.current.rotation.set(p.headX, p.headY, p.headZ);
+    if (head.current) head.current.rotation.set(p.headX - 0.11 * (1 - p.lie), p.headY, p.headZ);
     if (aL.current) { aL.current.rotation.x = p.armL; aL.current.rotation.z = p.armLz; }
     if (aR.current) { aR.current.rotation.x = p.armR; aR.current.rotation.z = p.armRz; }
     if (lL.current) { lL.current.rotation.x = p.legL; lL.current.rotation.z = p.legLz; }
@@ -358,7 +318,7 @@ export default function Avatar({ avatar, getAnim, name, showName, status, spin }
     }
     if (rod.current) rod.current.visible = anim === 'fish' || anim === 'reel';
     // parpadeo cada ~3.5 s
-    if (eyes.current) { const b = (t + phase.current) % 3.5; eyes.current.scale.y = b < 0.12 ? 0.12 : 1; }
+    if (face.current) face.current(faceOf(mood || anim, t + phase.current, { talk, yawn: p.yawn }), (t + phase.current) % 3.5 < 0.13, t);
   });
 
   const sleeveR = tStyle === 2 ? 0.07 : 0.058;
@@ -417,13 +377,7 @@ export default function Avatar({ avatar, getAnim, name, showName, status, spin }
         <group ref={head} position={[0, 0.6, 0]}>
           <P g={SPH(0.34, 28, 20)} color={skin} s={[1, 0.93, 0.97]} />
           {[-1, 1].map((s) => <P key={s} g={SPH(0.06, 10, 8)} color={skin} p={[s * 0.33, -0.03, 0]} out={0.1} />)}
-          <group ref={eyes}><Eyes kind={a.eyes ?? 0} /></group>
-          {[-1, 1].map((s) => <P key={s} g={geo('Box', 0.075, 0.017, 0.016)} color={EYE} p={[s * 0.125, 0.095, 0.31]} r={[0, 0, s * -0.18]} out={0} />)}
-          {[-1, 1].map((s) => <mesh key={s} geometry={geo('Circle', a.cheeks === 2 ? 0.062 : 0.048, 14)} material={basicMat('#f08a8a', { transparent: true, opacity: a.cheeks === 2 ? 0.85 : 0.55 })} position={[s * 0.2, -0.09, 0.285]} rotation={[0, s * 0.55, 0]} />)}
-          {a.cheeks === 1 && [[-0.17, -0.03], [-0.12, -0.05], [-0.22, -0.055], [0.17, -0.03], [0.12, -0.05], [0.22, -0.055]].map(([x, y], i) => (
-            <mesh key={i} geometry={SPH(0.012, 6, 5)} material={basicMat(shade(skin, 0.62))} position={[x, y, 0.318 - Math.abs(x) * 0.45]} />
-          ))}
-          <Mouth kind={a.mouth ?? 0} />
+          <Face ref={face} a={a} skin={skin} />
           <Hair style={a.hair ?? 0} color={hairC} flat={FLAT} tails={tails} />
           {/* sobre un afro, los complementos suben a la superficie del pelo */}
           <group {...hatFit(a.hat ?? 0, a.hair ?? 0, FLAT)}><HatWear kind={a.hat ?? 0} hairC={hairC} /></group>

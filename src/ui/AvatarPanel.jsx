@@ -55,7 +55,7 @@ export default function AvatarPanel({ first }) {
           <Canvas camera={{ position: [0, 0.7, 3.2], fov: 30 }} dpr={[1, 2]}>
             <color attach="background" args={['#fbe9d0']} />
             <ambientLight intensity={1.1} /><directionalLight position={[3, 5, 4]} intensity={1.8} />
-            <group position={[0, -0.62, 0]}><Avatar avatar={a} spin /></group>
+            <group position={[0, -0.62, 0]}><Avatar avatar={a} spin calm /></group>
           </Canvas>
           <button className="btn ghost dice" onClick={() => setA(sanitize(randomAvatar()))}>{t("🎲 Sorpréndeme")}</button>
         </div>
@@ -94,7 +94,7 @@ export default function AvatarPanel({ first }) {
                   <div className="o-prev"><Canvas camera={{ position: [0, 0.75, 3.4], fov: 30 }} dpr={1}>
                     <color attach="background" args={['#fbe9d0']} />
                     <ambientLight intensity={1.1} /><directionalLight position={[3, 5, 4]} intensity={1.8} />
-                    <group position={[0, -0.62, 0]}><Avatar avatar={o} /></group>
+                    <group position={[0, -0.62, 0]}><Avatar avatar={o} calm /></group>
                   </Canvas></div>
                   <button className="btn primary" onClick={() => setA(sanitize(normAvatar(o)))}>{t("Ponérmelo")}</button>
                   <button className="link" onClick={() => delOutfit(i)}>{t("Quitar")}</button>

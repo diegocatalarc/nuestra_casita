@@ -296,6 +296,7 @@ const seenTabs = () => { try { return JSON.parse(localStorage.getItem(TABS) || '
     v: 39, title: t("Personajes y pueblo con más detalle"),
     items: [
       { emoji: '💇', text: t("Los diez peinados tienen mechones y brillo, y las melenas, coletas y trenzas se mueven al andar.") },
+      { emoji: '😄', text: t("Caras expresivas: ojos más vivos, cejas y boca que cambian con cada gesto, y todos mueven la boca al hablar.") },
     ],
   },
 ];
