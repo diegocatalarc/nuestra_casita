@@ -109,8 +109,9 @@ function PartMesh({ part, c, meshRef }) {
 const isStatic = ([k, , , , o = {}]) => !o.anim && !o.win && !o.lamp && !o.glow && k !== 'g';
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector3(), _s = new THREE.Vector3(), _c = new THREE.Color();
 const bakedMats = new Map();
-function bakedMat(sig, rough, metal, flat) {
-  if (!bakedMats.has(sig)) bakedMats.set(sig, applySnow(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, metalness: metal, flatShading: flat }), sig[0] === 'r' ? ROOF_SNOW : { lo: 0.6, hi: 0.85, minY: 1.6 })); // minY: nada de nieve en los muebles
+function bakedMat(sig, rough, metal, flat, out) { // out: al aire libre, la nieve cuaja desde el suelo
+  sig += out ? '|out' : '';
+  if (!bakedMats.has(sig)) bakedMats.set(sig, applySnow(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, metalness: metal, flatShading: flat }), sig[0] === 'r' ? ROOF_SNOW : { lo: 0.6, hi: 0.85, minY: out ? -1 : 1.6 })); // minY: nada de nieve en los muebles
   return bakedMats.get(sig);
 }
 function bakePart([k, p, sz, , o = {}], cc) {
@@ -155,24 +156,24 @@ function splitParts(parts, c) {
     const geom = list.length === 1 ? list[0] : mergeGeometries(list, false);
     if (!geom) { rest.push(...parts.filter(isStatic)); continue; }
     geom.computeBoundingSphere();
-    merged.push({ geom, mat: bakedMat(sig.slice(0, 4).join('|'), sig[1], sig[2], sig[3]), cast: sig[4], recv: sig[5] });
+    merged.push({ geom, mat: (out) => bakedMat(sig.slice(0, 4).join('|'), sig[1], sig[2], sig[3], out), cast: sig[4], recv: sig[5] });
   }
   const res = { merged, rest };
   byC.set(c, res);
   return res;
 }
-function PartsGroup({ parts, c }) {
+function PartsGroup({ parts, c, out = false }) {
   const { merged, rest } = useMemo(() => splitParts(parts, c), [parts, c]);
   return (
     <group>
-      {merged.map((m, i) => <mesh key={'m' + i} geometry={m.geom} material={m.mat} castShadow={m.cast} receiveShadow={m.recv} />)}
+      {merged.map((m, i) => <mesh key={'m' + i} geometry={m.geom} material={m.mat(out)} castShadow={m.cast} receiveShadow={m.recv} />)}
       {rest.map((pt, i) => <Part key={i} part={pt} c={c} />)}
     </group>
   );
 }
 /** Lista de piezas suelta (descubrimientos y pueblo) */
 export function PartsList({ parts, c = '#b98254' }) {
-  return <PartsGroup parts={parts} c={c} />;
+  return <PartsGroup parts={parts} c={c} out />;
 }
 function PartsModel({ def, variant }) {
   const c = def.colors[variant % def.colors.length];

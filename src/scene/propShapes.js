@@ -65,9 +65,9 @@ export const PROP_SHAPES = {
   mailbox: (m, color = '#e2604f') => {
     box(m, [0, 0.42, 0], [0.1, 0.86, 0.1], '#8a5e3c'); box(m, [0, 0.8, 0.05], [0.07, 0.3, 0.07], '#8a5e3c', { r: [0.8, 0, 0] }); box(m, [0, 0.86, 0], [0.24, 0.05, 0.42], DARKW, { tone: 1.15 });
     const W = 0.15, L0 = 0.23, arch = (u) => { const t = u * 1.0; if (t < 0.22) return [-W, lerp(0, 0.13, t / 0.22)]; if (t > 0.78) return [W, lerp(0.13, 0, (t - 0.78) / 0.22)]; const a = PI - ((t - 0.22) / 0.56) * PI; return [Math.cos(a) * W, 0.13 + Math.sin(a) * W]; };
-    m.grid(18, 1, (u, v) => { const [x, y] = arch(u); return [x, 0.89 + y, lerp(-L0, L0, v)]; }, { wrap: false, color, flip: true, tone: (u) => 0.82 + 0.32 * Math.sin(u * PI) });
-    for (const s of [-1, 1]) m.grid(18, 1, (u, v) => { const [x, y] = arch(u); return [x * (1 - v), 0.89 + lerp(y, 0.1, v), s * L0]; }, { wrap: false, color, flip: s > 0, tone: () => 0.9 });
-    m.grid(18, 1, (u, v) => { const [x, y] = arch(u), k = 1.07; return [x * k, 0.885 + y * k, lerp(L0 - 0.03, L0 + 0.012, v)]; }, { wrap: false, color, flip: true, tone: () => 1.16 }); // labio de la puerta
+    m.grid(18, 1, (u, v) => { const [x, y] = arch(u); return [x, 0.89 + y, lerp(-L0, L0, v)]; }, { wrap: false, color, tone: (u) => 0.82 + 0.32 * Math.sin(u * PI) });
+    for (const s of [-1, 1]) m.grid(18, 1, (u, v) => { const [x, y] = arch(u); return [x * (1 - v), 0.89 + lerp(y, 0, v), s * L0]; }, { wrap: false, color, flip: s < 0, tone: () => 0.9 });
+    m.grid(18, 1, (u, v) => { const [x, y] = arch(u), k = 1.07; return [x * k, 0.885 + y * k, lerp(L0 - 0.03, L0 + 0.012, v)]; }, { wrap: false, color, tone: () => 1.16 }); // labio de la puerta
     box(m, [0, 1.06, L0 + 0.015], [0.2, 0.035, 0.012], '#fff6e6'); box(m, [0, 1.0, L0 + 0.02], [0.05, 0.05, 0.03], '#f2c94c'); box(m, [0, 0.885, 0], [0.3, 0.02, 0.46], color, { tone: 0.7 });
     for (let i = 0; i < 16; i++) { const a = i * 1.25, y = 0.06 + i * 0.043; leaf(m, [Math.cos(a) * 0.075, y, Math.sin(a) * 0.075], [0.5, -a + PI / 2, 0.4], 0.045, i % 3 ? '#6fae5c' : '#82c06a'); if (i % 5 === 2) flower(m, [Math.cos(a) * 0.11, y + 0.03, Math.sin(a) * 0.11], 0.035, '#f48aa8'); }
     for (let i = 0; i < 5; i++) { const a = i * 1.256; m.add(ROUND, { p: [Math.cos(a) * 0.14, 0.03, Math.sin(a) * 0.14], s: [0.07, 0.05, 0.06], color: '#b3a898', tone: 0.9 + (i % 2) * 0.16 }); }
@@ -111,11 +111,11 @@ export const PROP_SHAPES = {
     const N = 9, W = 2.05, D = 1.5;
     for (let i = 0; i < N; i++) { // toldo: caída suave y festón redondeado
       const c = i % 2 ? c2 : c1, x0 = -W / 2 + (i / N) * W, x1 = x0 + W / N, f = (v) => [2.06 - v * 0.3 - 0.12 * v * v, lerp(-0.62, D - 0.62, v)];
-      for (const top of [0, 1]) m.grid(1, 5, (u, v) => { const [y, z] = f(v); return [lerp(x0, x1, u), y + (top ? 0.018 : 0), z]; }, { wrap: false, color: c, flip: !!top, tone: (u, v) => (top ? 0.95 + v * 0.1 : 0.7) });
+      for (const top of [0, 1]) m.grid(1, 5, (u, v) => { const [y, z] = f(v); return [lerp(x0, x1, u), y + (top ? 0.018 : 0), z]; }, { wrap: false, color: c, flip: !top, tone: (u, v) => (top ? 0.95 + v * 0.1 : 0.7) });
       for (const s of [0, 1]) m.grid(6, 1, (u, v) => { const [y, z] = f(1); return [lerp(x0, x1, u), y + 0.018 - v * (0.05 + 0.11 * Math.sin(u * PI)), z + 0.012 * (s ? 1 : -1)]; }, { wrap: false, color: c, flip: !s, tone: () => 0.94 });
     }
     box(m, [0, 1.95, -0.5], [1.9, 0.08, 0.08], DARKW, { tone: 1.15 }); box(m, [0, 1.57, 0.55], [1.8, 0.07, 0.07], DARKW, { tone: 1.15 });
-    slatBox(m, 1.26, 0, 0.32, 0.52, 0.34, 0.46, '#c9a070', 0.2); heap(m, 'pumpkin', 1.26, 0.24, 0.32, 0.46, 0.34, 0.14, 3); slatBox(m, -1.24, 0, 0.36, 0.44, 0.28, 0.4, '#c9a070', -0.25); heap(m, 'carrot', -1.28, 0.2, 0.36, 0.3, 0.34, 0.08, 4);
+    slatBox(m, -0.42, 0.84, -0.26, 0.6, 0.12, 0.34, '#d9b384'); heap(m, 'pumpkin', -0.42, 0.86, -0.26, 0.54, 0.28, 0.12, 3);
   },
   /** Mostrador de la panadería: mueble de tablas con hogazas, barras y una tarta. */
   breadstand: (m) => {

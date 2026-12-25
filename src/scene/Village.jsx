@@ -20,7 +20,6 @@ const PLAZA = { x: 43.5, z: 19.0 };
 export const VILLAGE_LIGHTS = [[41.4, 17.8], [45.6, 17.8], [43.5, 22.4], [39.6, 21.6]].map(([x, z]) => ({ x, y: 1.5, z, c: '#ffcf8a', base: 0.8, dayMul: 0 }));
 
 const Bx = ({ p, s, c, r, e }) => <mesh position={p} rotation={r} geometry={rbGeo(s[0], s[1], s[2])} castShadow receiveShadow><meshStandardMaterial vertexColors color={c} roughness={0.9} {...(e || {})} /></mesh>;
-const Cyl = ({ p, a, h, c, seg = 10 }) => <mesh position={p} castShadow receiveShadow><cylinderGeometry args={[a[0], a[1] ?? a[0], h, seg]} /><meshStandardMaterial color={c} roughness={0.9} /></mesh>;
 const Ball = ({ p, r, c, s = [1, 1, 1] }) => <mesh position={p} scale={s} castShadow><icosahedronGeometry args={[r, 1]} /><meshStandardMaterial color={c} roughness={1} flatShading /></mesh>;
 const can = () => useGame.getState().tool === 'interact';
 const ptr = (on) => () => { if (can()) document.body.style.cursor = on ? 'pointer' : ''; };
@@ -31,7 +30,7 @@ function Cobbles() {
 
 function Fountain() {
   const drops = useRef([]);
-  useFrame((s) => { const t = s.clock.elapsedTime; drops.current.forEach((d, i) => { if (!d) return; const k = ((t * 0.9 + i / 6) % 1); d.position.set(Math.cos(i * 1.05) * 0.5 * k, 1.15 + Math.sin(k * Math.PI) * 0.4 - k * 0.7, Math.sin(i * 1.05) * 0.5 * k); d.visible = true; }); });
+  useFrame((s) => { const t = s.clock.elapsedTime; drops.current.forEach((d, i) => { if (!d) return; const k = ((t * 0.9 + i / 6) % 1); d.position.set(Math.cos(i * 1.05) * 0.85 * k, 1.15 + Math.sin(k * Math.PI) * 0.4 - k * 0.7, Math.sin(i * 1.05) * 0.85 * k); d.visible = true; }); });
   return (
     <group position={[PLAZA.x, 0, PLAZA.z]}>
       <PartsList parts={FOUNTAIN} />
@@ -142,10 +141,10 @@ export default function Village() {
   const visit = (n) => (e) => { if (!can()) return; e.stopPropagation(); const { x, z } = n.house; goAndDo(x + 1.5, z + 3.6, () => useGame.getState().set({ panel: 'explore', exploreTab: 'neighbors', neighborFocus: n.id }), 2.4); };
   return (
     <group>
-      {[[PLAZA.x, PLAZA.z, 2.4, 2.4], [41.2, 19.6, 0.6, 1.3], [45.8, 18.6, 0.6, 1.3], [40.6, 20.6, 2.0, 1.2], [44.9, 20.2, 1.0, 0.7], [46.5, 22.55, 0.5, 0.5], [42.2, 11.4, 4.4, 2.7], [39.0, 17.6, 2.4, 1.4], [44.6, 11.6, 2.0, 0.5], [49.2, 10.5, 1.3, 1.3], [39.8, 10.2, 1.1, 1.1], [48.8, 17.6, 1.0, 1.0], ...VILLAGE_LIGHTS.map((q) => [q.x, q.z, 0.5, 0.5]), ...NEIGHBORS.map((n) => [n.house.x + 1.5, n.house.z + 1.5, 4.2, 4.2])].map(([x, z, w, d], i) => <group key={'sh' + i} position={[x, 0, z]}><ContactShadow w={w} d={d} k={1.25} y={0.02} /></group>)}
+      {[[PLAZA.x, PLAZA.z, 2.4, 2.4], [41.2, 19.1, 0.6, 1.3], [45.8, 18.6, 0.6, 1.3], [40.6, 20.6, 2.0, 1.2], [44.9, 20.2, 1.0, 0.7], [46.5, 22.55, 0.5, 0.5], [42.2, 11.4, 4.4, 2.7], [39.0, 17.6, 2.4, 1.4], [44.6, 11.6, 2.0, 0.5], [49.2, 10.5, 1.3, 1.3], [39.8, 10.2, 1.1, 1.1], [48.8, 17.6, 1.0, 1.0], ...VILLAGE_LIGHTS.map((q) => [q.x, q.z, 0.5, 0.5]), ...NEIGHBORS.map((n) => [n.house.x + 1.5, n.house.z + 1.5, 4.2, 4.2])].map(([x, z, w, d], i) => <group key={'sh' + i} position={[x, 0, z]}><ContactShadow w={w} d={d} k={1.25} y={0.02} /></group>)}
       {free('cobbles') && <Cobbles />}{free('fountain') && <Fountain />}
       <PartsList parts={STATIC} />
-      {free('benchA') && <Bench x={41.2} z={19.6} r={Math.PI / 2} />}{free('benchB') && <Bench x={45.8} z={18.6} r={-Math.PI / 2} />}
+      {free('benchA') && <Bench x={41.2} z={19.1} r={Math.PI / 2} />}{free('benchB') && <Bench x={45.8} z={18.6} r={-Math.PI / 2} />}
       {free('stall') && <Stall x={40.6} z={20.6} r={0.35} />}
       <Laundry /><Pier /><PabloLine /><DryRack /><Easel /><Cat /><Arch />
       {NEIGHBORS.map((n) => <House key={n.id} n={n} visit={visit(n)} />)}

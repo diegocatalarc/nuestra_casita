@@ -264,3 +264,4 @@ Mismo estilo, piezas mejor modeladas, todo por código. Detalle y ajustes en `do
 - **Vecinos:** cada uno (y cada visitante) tiene complexión y objetos propios (`src/scene/kitGeo.js`, prop `kit` de `Avatar`). La alcaldesa, el relojero y la capitana cambian orejas y gorro por sombrerito, bombín y tricornio.
 - **Casas:** formas modeladas `'m'` (`src/scene/shapes.js`) fundidas con el edificio; cada casa y edificio del pueblo tiene su combinación.
 - **Flores, arbustos y rocas:** cuatro especies de flor, copas y arbustos con hojas, rocas facetadas con musgo (`src/scene/plants.js`).
+- **Objetos cercanos:** puesto, pozo, barriles, buzón, farolas, fuente, bancos y espantapájaros modelados (`src/scene/propShapes.js`).

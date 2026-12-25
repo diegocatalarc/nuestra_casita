@@ -217,3 +217,7 @@ Capturas rápidas de personajes: `?showroom` y en la consola `__avatars([{ hair:
 - `plant(nombre)` da la geometría instanciable. El atributo `aTint` marca qué se tiñe con el color de la instancia (pétalos) y qué conserva el suyo (tallo, hoja, musgo); el material pasa por `tintMaterial()`.
 - La especie sale de la posición (`flowerKind(x, z)`), en manchas: igual en los dos dispositivos.
 - En láminas de dos caras, el orden de los vértices debe coincidir con la normal o el pétalo sale negro (lo comprueba `Plant.quad`).
+
+## 7. Objetos cercanos (`scene/propShapes.js`)
+- Formas para usar como pieza `'m'`: `barrel`, `fruitbox`, `crate`, `stall`, `well`, `mailbox`, `lamppost`, `fountain`, `bench`, `planter`, `breadstand`, `foliage`, `trunk`, `scarecrow`, `plank`…
+- El cristal encendido, el agua y lo que se mueve siguen siendo piezas aparte. Tope de triángulos por pieza en `tests/props.test.js`.
