@@ -20,7 +20,7 @@ const PROGRESS = {
   order: (s) => { s.couple.orders = { 20261119: { 1: ME } }; },
   fish: (s) => { s.couple.fishLog = { carp: 1 }; },
   eat: (s) => { s.couple.players[ME].lastEatAt = 123; },
-  hearts: (s) => { s.couple.heartsTotal = 50; },
+  hearts: (s) => { s.couple.heartsTotal = 60; },
   craft: (s) => { s.couple.stats = { ...s.couple.stats, '2026-W47': { craft: 1 } }; },
 };
 const ORDER = ['move', 'plant', 'water', 'gather', 'build', 'quest', 'sell', 'order', 'fish', 'eat', 'hearts', 'craft'];

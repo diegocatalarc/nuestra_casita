@@ -5,7 +5,8 @@ import { sfx } from '../audio';
 import { mulberry32, hashStr } from '../rng';
 import { t } from '../../i18n';
 import { wave } from './base';
-import { commit, doAnim, gain, heartOps, logActivity, st, toast } from './core';
+import { asCoins } from '../love';
+import { commit, doAnim, gain, logActivity, st, toast } from './core';
 import { loot } from './explore';
 
 // =====================================================================
@@ -25,7 +26,7 @@ export function giftNeighbor(id, item) {
   if ((s.couple.inventory?.[item] || 0) < 1) return toast(t("No tenéis de eso"));
   const likes = n.likes.includes(item);
   const pts = likes ? FRIEND.like : FRIEND.other;
-  commit([gain(item, -1), { op: 'inc', field: `friends.${id}.pts`, by: pts }, { op: 'patch', data: { [`friends.${id}.giftDay`]: day } }, ...(likes ? heartOps(1) : [])]);
+  commit([gain(item, -1), { op: 'inc', field: `friends.${id}.pts`, by: pts }, { op: 'patch', data: { [`friends.${id}.giftDay`]: day } }]);
   sfx(likes ? 'love' : 'pop');
   toast(likes ? t("😍 ¡Le encanta! +{0} de amistad", [pts]) : t("🙂 Lo agradece: +{0} de amistad", [pts]));
 }
@@ -38,7 +39,7 @@ export function claimChapter(id) {
   const ops = [{ op: 'patch', data: { [`friends.${id}.ch`]: done + 1 } }];
   let extra = '';
   if (rw.coins) ops.push({ op: 'inc', field: 'coins', by: rw.coins });
-  if (rw.hearts) ops.push(...heartOps(rw.hearts));
+  if (rw.hearts) ops.push({ op: 'inc', field: 'coins', by: asCoins(rw.hearts) });
   if (rw.prize) {
     if (!ownsCosmetic(s.couple, n.prize)) { ops.push({ op: 'patch', data: { [`unlocks.${lockKey(n.prize)}`]: true } }); extra = t(" ¡y un regalo para el Vestidor! 👗"); }
     else ops.push({ op: 'inc', field: 'coins', by: 150 });
@@ -58,7 +59,7 @@ export function trainPet(id) {
   const now = serverNow();
   if (a.playedAt && now - a.playedAt < PET.playCooldownMin * 60000) return toast(t("{0} está cansada/o de jugar. Vuelve en {1}", [a.name, fmtDuration(PET.playCooldownMin * 60000 - (now - a.playedAt))]));
   const gainB = Math.round(PET.play * (petTrait(a) === 'playful' ? 1.5 : 1));
-  commit([{ op: 'set', col: 'animals', id, data: { bond: (a.bond || 0) + gainB, playedAt: now } }, ...heartOps(1)]);
+  commit([{ op: 'set', col: 'animals', id, data: { bond: (a.bond || 0) + gainB, playedAt: now } }]);
   sfx('love'); doAnim('love', 1500);
   toast(t("🎾 ¡{0} se lo ha pasado genial! Vínculo +{1}", [a.name, gainB]));
 }
@@ -99,11 +100,11 @@ export function enterContest(id) {
   const rank = 1 + ci.rivals.filter((x) => x.score > score).length;
   const rw = PET_CONTEST.rewards[rank - 1];
   const ops = [{ op: 'patch', data: { [`contest.${ci.day}`]: { animal: a.name, type: a.type, score, rank } } }];
-  if (rw) ops.push({ op: 'inc', field: 'coins', by: rw.coins }, ...heartOps(rw.hearts));
+  if (rw) ops.push({ op: 'inc', field: 'coins', by: rw.coins });
   commit(ops);
   logActivity('contest', a.name);
   sfx(rank === 1 ? 'love' : 'pop');
-  toast(rw ? t("🏆 ¡{0} queda en el puesto {1}! +{2} 🪙 +{3} 💗", [a.name, rank, rw.coins, rw.hearts]) : t("🎗️ {0} queda en el puesto {1}. ¡Mejor suerte el próximo domingo!", [a.name, rank]));
+  toast(rw ? t("🏆 ¡{0} queda en el puesto {1}! +{2} 🪙", [a.name, rank, rw.coins]) : t("🎗️ {0} queda en el puesto {1}. ¡Mejor suerte el próximo domingo!", [a.name, rank]));
 }
 
 

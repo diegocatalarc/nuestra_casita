@@ -18,12 +18,12 @@ try {
     }
   }, [type, n]);
   const c0 = await couple();
-  check(c0.seeds.lettuce === 6 && c0.coins === 40, 'se empieza con semillas y 40 monedas');
+  check(c0.seeds.lettuce === 6 && c0.coins >= 40, 'se empieza con semillas y al menos 40 monedas');
   const id = await plant('lettuce', 0), c1 = await couple();
-  check(c1.seeds.lettuce === 5 && c1.coins === 40, 'plantar gasta una semilla de la mochila');
+  check(c1.seeds.lettuce === 5 && c1.coins === c0.coins, 'plantar gasta una semilla de la mochila');
   await plant('pumpkin', 0);
   const c2 = await couple();
-  check(c2.coins === 31 && !(c2.seeds.pumpkin > 0), `sin semillas se compra al plantar (quedan ${c2.coins})`);
+  check(c2.coins === c0.coins - 9 && !(c2.seeds.pumpkin > 0), `sin semillas se compra al plantar (quedan ${c2.coins})`);
   await page.evaluate(async (id) => { const { useGame, backend } = window.__nc, g = useGame.getState();
     await backend.getBackend().write(g.coupleId, [{ op: 'set', col: 'crops', id, data: { risk: 'pest', wateredAt: g.now - 6 * 60000, lastWaterAt: g.now, waters: 3 } }]); }, id);
   if (shots) { await page.evaluate(() => { window.__camTarget.zoom = 90; }); await page.waitForTimeout(5000); await page.screenshot({ path: `${shots}/plaga.png` }); }

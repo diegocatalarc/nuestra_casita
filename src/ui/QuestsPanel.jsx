@@ -6,6 +6,7 @@ import { submitQuest, cookDinner, hug, claimGoal, goalProgress } from '../game/a
 import { QUEST_HEARTS, QUEST_BOTH_BONUS } from '../game/constants';
 import { PhotoPicker, AudioRecorder } from './media';
 import Modal from './Modal';
+import { goalPrize } from '../game/love';
 import { t } from '../i18n';
 
 function Answer({ a, quest }) {
@@ -72,7 +73,7 @@ function Goals() {
         const claimed = !!s.couple.goalsClaimed?.[wk]?.[g.id];
         return (
           <div key={g.id} className={`goal ${claimed ? 'done' : ''}`}>
-            <div className="g-top"><b>{g.text}</b><span className="chip">+{g.reward} 💗</span></div>
+            <div className="g-top"><b>{g.text}</b><span className="chip">+{goalPrize(g).text}</span></div>
             <div className="bar"><div style={{ width: `${(p / g.target) * 100}%`, background: claimed ? '#8fd16a' : '#f48aa8' }} /></div>
             <div className="g-bot"><small>{p}/{g.target}</small>
               {claimed ? <span className="chip">{t("✅ Reclamada")}</span> : <button className="btn primary" disabled={p < g.target} onClick={() => claimGoal(g)}>{t("Reclamar")}</button>}</div>

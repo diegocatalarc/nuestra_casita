@@ -4,6 +4,7 @@ import { me } from '../game/runtime';
 import { SPAWN } from '../game/constants';
 import { isTouchDevice } from './TouchControls';
 import { isUnlocked } from '../game/unlocks';
+import { coupleLevel } from '../game/love';
 import { t } from '../i18n';
 
 /** Pasos del tutorial. `done` se calcula del estado del mundo: no escribe nada. */
@@ -19,7 +20,7 @@ const STEPS = [
   { id: 'order', hl: 'orders', title: t("Completa un pedido"), text: t("Entrega lo que piden los vecinos en 📋 Pedidos (Comercio): pagan más que el Mercado."), done: (s) => Object.values(s.couple?.orders || {}).some((day) => Object.values(day || {}).includes(s.user.uid)) },
   { id: 'fish', hl: 'fish', title: t("Pesca un pez"), text: t("En 🎣 Pescar (Mundo) pesca en el agua. Cada especie queda anotada en el diario."), done: (s) => Object.keys(s.couple?.fishLog || {}).length > 0 },
   { id: 'eat', hl: 'food', title: t("Come algo"), text: t("Come en 🍽️ Comer (Hogar). Con hambre, la ⚡ energía se gasta el doble; con poca, andas más lento."), done: (s) => !!s.couple?.players?.[s.user.uid]?.lastEatAt },
-  { id: 'hearts', hl: null, title: t("Tus 💗 corazones"), text: t("Se ganan con casi todo y se gastan en decoración del corazón, animales e hijos. Al llegar a 50 💗 se desbloquean más animales."), done: (s) => (s.couple?.heartsTotal || 0) >= 50 },
+  { id: 'hearts', hl: null, title: t("Vuestro vínculo 💗"), text: t("Los corazones se ganan con cosas de los dos (abrazos, citas, cocinar juntos…) y no se gastan: suben vuestro nivel de pareja. Tócalo arriba a la derecha."), done: (s) => coupleLevel(s.couple) >= 2 },
   // Paso final opcional: el Taller (crafteo) no se explicaba en ningún sitio. Se completa al fabricar (o empezar a fabricar) algo.
   { id: 'craft', hl: 'craft', title: t("Fabrica algo"), text: t("Abre 🏡 Hogar → 🛠️ Taller y toca «Fabricar» en algo sencillo, como un taburete. Llega solo a tu mochila."), done: (s) => Object.values(s.couple?.stats || {}).some((w) => (w?.craft || 0) > 0) || Object.values(s.crafts || {}).some((j) => j.by === s.user.uid) },
 ];

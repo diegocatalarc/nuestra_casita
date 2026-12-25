@@ -1,6 +1,7 @@
 // Animaciones de pareja: proponer, aceptar, colocarse y soltarse. Sin escrituras en la base salvo el premio al terminar.
 import { useGame, partnerUid } from '../../store/gameStore';
 import { DUO, DUO_RANGE, DUO_ASK_MS, duoFacing, duoSlot, parseDuo, duoRewardReady } from '../duo';
+import { coupleLevel, duoLevel } from '../love';
 import { me, others } from '../runtime';
 import { blockedPoint } from '../movement';
 import { serverNow } from '../time';
@@ -24,6 +25,7 @@ const setState = (state) => { me.duo.state = state; put(me.duo); };
 export function proposeDuo(kind) {
   const o = partner();
   if (!DUO[kind]) return false;
+  if (coupleLevel(st().couple) < duoLevel(kind)) { toast(t("🔒 Este gesto se abre en el nivel de pareja {0}", [duoLevel(kind)])); return false; }
   if (!o) { toast(t("Tu pareja no está conectada")); return false; }
   if (busy(me)) { toast(t("Ahora no puedes: termina lo que estás haciendo")); return false; }
   if (busy(o)) { toast(t("Tu pareja está ocupada ahora mismo")); return false; }
@@ -146,7 +148,7 @@ export function updateDuo(dt, input) {
   d.snap = Math.min(1, d.snap + dt * 2.2);
   if (d.role === 'a') {
     if (d.kind === 'hands') return false; // quien lleva camina con normalidad
-    if (d.kind === 'dance') { me.rot += dt * 1.15; me.x = d.cx - Math.sin(me.rot) * conf.sep / 2; me.z = d.cz - Math.cos(me.rot) * conf.sep / 2; }
+    if (d.kind === 'dance' || d.kind === 'spin') { me.rot += dt * (d.kind === 'spin' ? 2 * Math.min(1, Math.max(0, now - d.t0) / 1200) : 1.15); me.x = d.cx - Math.sin(me.rot) * conf.sep / 2; me.z = d.cz - Math.cos(me.rot) * conf.sep / 2; }
     me.moving = false;
     return true;
   }

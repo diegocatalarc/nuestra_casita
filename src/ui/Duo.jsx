@@ -1,23 +1,26 @@
 import { useGame } from '../store/gameStore';
 import { DUO, DUO_IDS } from '../game/duo';
 import { acceptDuo, declineDuo, endDuo, proposeDuo } from '../game/actions';
+import { coupleLevel, duoLevel } from '../game/love';
 import { t } from '../i18n';
 
-export const duoLabels = () => ({ hands: t("De la mano"), hug: t("Abrazo de dos"), kiss: t("Beso de dos"), five: t("Chocar manos"), dance: t("Bailar juntos") });
+export const duoLabels = () => ({ hands: t("De la mano"), hug: t("Abrazo de dos"), kiss: t("Beso de dos"), five: t("Chocar manos"), dance: t("Bailar juntos"), spin: t("Dar vueltas"), brow: t("Frente con frente") });
 const asks = (name) => ({
   hands: t("{0} quiere darte la mano", [name]), hug: t("{0} quiere darte un abrazo", [name]), kiss: t("{0} quiere darte un beso", [name]),
   five: t("{0} quiere chocar las manos contigo", [name]), dance: t("{0} te saca a bailar", [name]),
+  spin: t("{0} quiere dar vueltas contigo", [name]), brow: t("{0} quiere juntar su frente con la tuya", [name]),
 });
 
 /** Botones para proponer una animación de pareja (dentro del menú 😊 y de la cámara). */
 export function DuoButtons({ onPick }) {
   const online = useGame((s) => s.partner.online);
+  const level = useGame((s) => coupleLevel(s.couple));
   const txt = duoLabels();
   return (
     <div className="duo-pick">
       <small>{online ? t("Con tu pareja") : t("Con tu pareja (cuando esté conectada)")}</small>
       <div>{DUO_IDS.map((k) => (
-        <button key={k} disabled={!online} aria-label={txt[k]} onClick={() => { proposeDuo(k); onPick?.(); }}><span>{DUO[k].emoji}</span><small>{txt[k]}</small></button>
+        <button key={k} disabled={!online || level < duoLevel(k)} aria-label={txt[k]} onClick={() => { proposeDuo(k); onPick?.(); }}><span>{level < duoLevel(k) ? '🔒' : DUO[k].emoji}</span><small>{level < duoLevel(k) ? t("Nivel {0}", [duoLevel(k)]) : txt[k]}</small></button>
       ))}</div>
     </div>
   );

@@ -5,6 +5,7 @@ import { familyStatus, childInfo } from '../game/logic';
 import { proposeBaby, respondBaby, renameChild, childInteract } from '../game/actions';
 import { fmtDuration, serverNow } from '../game/time';
 import Modal from './Modal';
+import { FAMILY_LEVEL } from '../game/love';
 import { t } from '../i18n';
 
 const Bar = ({ v, color }) => <div className="bar"><div style={{ width: `${Math.round(v * 100)}%`, background: color }} /></div>;
@@ -57,7 +58,7 @@ export default function FamilyPanel() {
       {!due && plan && (
         <div className="box due">
           <h3>💌 {mine ? t("Propuesta enviada") : t("{0} quiere un bebé", [names[plan.by]?.name || t("Tu pareja")])}</h3>
-          <p>{mine ? t("Esperando la respuesta de vuestra pareja.") : t("¿Os apetece daros esta alegría? Costará ") + FAMILY.cost + ' 💗.'}</p>
+          <p>{mine ? t("Esperando la respuesta de vuestra pareja.") : t("¿Os apetece daros esta alegría? Costará ") + FAMILY.cost + ' 🪙.'}</p>
           <div className="row">
             {!mine && <button className="btn primary" onClick={() => respondBaby(true)}>{t("¡Sí, queremos!")}</button>}
             <button className="btn ghost" onClick={() => respondBaby(false)}>{mine ? t("Cancelar") : t("Ahora no")}</button>
@@ -71,8 +72,8 @@ export default function FamilyPanel() {
           <ul className="checks">
             <Check ok={st.hasBedroom}>{t("Construir un Dormitorio")}</Check>
             <Check ok={st.hasCrib}>{t("Colocar una Cuna 🍼 (Decorar)")}</Check>
-            <Check ok={st.hearts}>{FAMILY.needHeartsTotal} {t("💗 acumulados (")}{s.couple.heartsTotal})</Check>
-            <Check ok={st.money}>{FAMILY.cost} {t("💗 disponibles (")}{s.couple.hearts})</Check>
+            <Check ok={st.hearts}>{t("Nivel de pareja {0}", [FAMILY_LEVEL])}</Check>
+            <Check ok={st.money}>{FAMILY.cost} 🪙 ({s.couple.coins || 0})</Check>
             <Check ok={st.space}>{t("Hasta")} {FAMILY.maxChildren} {t("peques (")}{st.kids})</Check>
           </ul>
           <button className="btn primary" disabled={!st.ok || !other} onClick={proposeBaby}>{t("Proponer a")} {names[other]?.name || t("mi pareja")}</button>

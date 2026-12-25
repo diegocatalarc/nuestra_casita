@@ -27,7 +27,7 @@ export function respondBaby(accept) {
   if (!fs.ok) return toast(t("Ya no se cumplen los requisitos"));
   const now = serverNow();
   commit([
-    { op: 'inc', field: 'hearts', by: -FAMILY.cost },
+    { op: 'inc', field: 'coins', by: -FAMILY.cost },
     { op: 'patch', data: { 'family.plan': null, 'family.due': { startedAt: now, dueAt: now + FAMILY.gestationMs / TIME_SCALE, by: plan.by } } },
   ]);
   toast(t("🍼 ¡Estáis esperando un bebé!"));

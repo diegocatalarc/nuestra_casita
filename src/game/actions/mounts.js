@@ -8,7 +8,7 @@ import { me, others } from '../runtime';
 import { sfx } from '../audio';
 import { t } from '../../i18n';
 import { goAndDo } from './base';
-import { coinOp, commit, heartOps, logActivity, spend, st, toast } from './core';
+import { coinOp, commit, logActivity, spend, st, toast } from './core';
 import { wake } from './vitals';
 import { cancelFish, leaveBoat } from './fishing';
 
@@ -22,9 +22,9 @@ export function buyMount(kind) {
   if (why === 'owned') return;
   if (why === 'coins') return toast(t("Faltan monedas"));
   const x = +(me.x + 1).toFixed(2), z = +(me.z + 0.5).toFixed(2);
-  commit([coinOp(-d.coins), { op: 'patch', data: { [`mounts.${kind}`]: { x, z, rot: 0, at: serverNow() } } }, ...heartOps(5)]);
+  commit([coinOp(-d.coins), { op: 'patch', data: { [`mounts.${kind}`]: { x, z, rot: 0, at: serverNow() } } }]);
   logActivity('adopt', t("{0} {1} se une a la familia", [d.emoji, d.label]));
-  toast(t("{0} ¡Ya tenéis {1}! Tócalo para montar. +5 💗", [d.emoji, d.label.toLowerCase()]));
+  toast(t("{0} ¡Ya tenéis {1}! Tócalo para montar.", [d.emoji, d.label.toLowerCase()]));
   sfx('build');
 }
 
@@ -91,9 +91,9 @@ export function useWaystone(id) {
   goAndDo(ws.x, ws.z, () => {
     if (!ws.active) {
       if (!canAfford(s.couple.inventory, WAYSTONE_COST)) return toast(t("Para activar el poste hacen falta 🪨 {0}, 🪵 {1} y 💎 {2}", [WAYSTONE_COST.stone, WAYSTONE_COST.wood, WAYSTONE_COST.crystal]));
-      commit([...spend(WAYSTONE_COST), { op: 'patch', data: { [`waystones.${id}`]: serverNow() } }, ...heartOps(3)]);
+      commit([...spend(WAYSTONE_COST), { op: 'patch', data: { [`waystones.${id}`]: serverNow() } }]);
       logActivity('discover', t("🪧 Poste de viaje activado: {0}", [ws.label]));
-      toast(t("🪧 ¡Poste activado! Ya podéis viajar desde aquí. +3 💗"));
+      toast(t("🪧 ¡Poste activado! Ya podéis viajar desde aquí."));
       sfx('build');
       return;
     }

@@ -72,7 +72,8 @@ export const spend = (cost, mult = 1) => Object.entries(cost).map(([k, v]) => ({
 export const gain = (item, n) => ({ op: 'inc', field: `inventory.${item}`, by: n });
 export const xpOp = (skill, n) => ({ op: 'inc', field: `skills.${skill}`, by: n });
 export const coinOp = (n) => ({ op: 'inc', field: 'coins', by: n });
-export const heartOps = (n) => (n ? [{ op: 'inc', field: 'hearts', by: n }, { op: 'inc', field: 'heartsTotal', by: n }] : []);
+/** Cariño de la pareja: solo sube (ver game/love.js). El antiguo saldo `hearts` ya no se usa. */
+export const heartOps = (n) => (n ? [{ op: 'inc', field: 'heartsTotal', by: n }] : []);
 
 /** Corazones con límite diario por persona y tipo de acción. */
 export function earn(kind, amount) {

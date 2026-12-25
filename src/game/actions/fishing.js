@@ -8,12 +8,13 @@ import { me, others, doAnim as rawAnim } from '../runtime';
 import { sfx } from '../audio';
 import { t } from '../../i18n';
 import { goAndDo } from './base';
-import { commit, doAnim, earn, fx, gain, heartOps, logActivity, spend, st, statOp, toast, xpOp } from './core';
+import { coinOp, commit, doAnim, fx, gain, logActivity, spend, st, statOp, toast, xpOp } from './core';
 import { wake } from './vitals';
 
 // =====================================================================
 //  PESCA
 // =====================================================================
+const NEW_FISH_COINS = 15; // por la primera captura de cada especie
 export const setFishState = (v) => useGame.setState({ fishState: v });
 
 export function cancelFish(msg) {
@@ -76,19 +77,18 @@ export function catchFish(f) {
     return toast(t("👢 Una bota vieja… ¡con un trozo de tela dentro!"));
   }
   if (r.kind === 'treasure') {
-    commit([gain('crystal', 1), xpOp('fish', 3), ...heartOps(2)]);
-    fx('💎 +1 +2💗', f.x, f.z);
+    commit([gain('crystal', 1), xpOp('fish', 3)]);
+    fx('💎 +1', f.x, f.z);
     return toast(t("💎 ¡Un cristal brillante enganchado en el anzuelo!"));
   }
   const def = FISH[r.id];
   const first = !(s.couple.fishLog?.[r.id] > 0);
-  const e = earn('fish');
-  const bonus = (def.hearts || 0) + (first ? 3 : 0);
-  const ops = [gain(r.id, 1), statOp('fish', 1), xpOp('fish', def.rare ? 6 : 3), { op: 'inc', field: `fishLog.${r.id}`, by: 1 }, ...e.ops, ...heartOps(bonus)];
+  const bonus = first ? NEW_FISH_COINS : 0;
+  const ops = [gain(r.id, 1), statOp('fish', 1), xpOp('fish', def.rare ? 6 : 3), { op: 'inc', field: `fishLog.${r.id}`, by: 1 }, ...(bonus ? [coinOp(bonus)] : [])];
   if (r.size > (s.couple.fishBest?.[r.id] || 0)) ops.push({ op: 'patch', data: { [`fishBest.${r.id}`]: r.size } });
   commit(ops);
-  fx(`${def.emoji} ${r.size} cm${e.n + bonus ? ` +${e.n + bonus}💗` : ''}`, f.x, f.z);
-  toast(first ? t("🎉 ¡Nueva especie! {0} {1} ({2} cm) +3 💗", [def.emoji, def.label, r.size]) : t("{0} ¡Has pescado: {1} ({2} cm)!", [def.emoji, def.label, r.size]));
+  fx(`${def.emoji} ${r.size} cm${bonus ? ` +${bonus} 🪙` : ''}`, f.x, f.z);
+  toast(first ? t("🎉 ¡Nueva especie! {0} {1} ({2} cm) +{3} 🪙", [def.emoji, def.label, r.size, bonus]) : t("{0} ¡Has pescado: {1} ({2} cm)!", [def.emoji, def.label, r.size]));
   if (def.rare || first) logActivity('fish', def.label);
 }
 
@@ -100,9 +100,9 @@ export function buyBoat() {
   if (s.couple.boat) return;
   if (!canAfford(s.couple.inventory, BOAT.cost)) return toast(t("Faltan recursos"));
   const z = 20.5;
-  commit([...spend(BOAT.cost), { op: 'patch', data: { boat: { x: riverX(z), z, rot: 0, at: serverNow() } } }, ...heartOps(5)]);
+  commit([...spend(BOAT.cost), { op: 'patch', data: { boat: { x: riverX(z), z, rot: 0, at: serverNow() } } }]);
   logActivity('boat');
-  toast(t("⛵ ¡Tenéis un bote! Está amarrado en el río, junto al puente. +5 💗"));
+  toast(t("⛵ ¡Tenéis un bote! Está amarrado en el río, junto al puente."));
   sfx('build');
 }
 

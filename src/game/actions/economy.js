@@ -4,7 +4,7 @@ import { serverNow } from '../time';
 import { canAfford, tierOf, rareCrop, dayUTC, demandItem, dailyOrders, ownsCosmetic, weeklyStatus, weekIdx, DAILY_BONUS } from '../logic';
 import { saleTotal, orderTier, nextStreak, streakBonus, upkeepPerDay, upkeepDue, STALL, stallYield, INVEST, investFactor } from '../market';
 import { PREMIUM, packPrice, premiumCount, SEED_PACK } from '../garden';
-import { lovePerk } from '../love';
+import { coupleLevel, LOVE_LEVELS, lovePerk } from '../love';
 import { me } from '../runtime';
 import { sfx } from '../audio';
 import { t } from '../../i18n';
@@ -199,4 +199,16 @@ export function claimInvest() {
   sfx(back >= inv.amount ? 'love' : 'pop');
   toast(back >= inv.amount ? t("📈 ¡La cooperativa fue bien! Recuperáis {0} 🪙 (+{1}).", [back, back - inv.amount]) : t("📉 Mala semana en la cooperativa: recuperáis {0} 🪙 ({1}).", [back, back - inv.amount]));
   logActivity('festival', back >= inv.amount ? t("📈 Inversión: +{0} 🪙", [back - inv.amount]) : t("📉 Inversión: {0} 🪙", [back - inv.amount]));
+}
+
+let lastLevel = null;
+/** Celebra cada nivel de pareja nuevo (no al cargar la partida). */
+export function loveNotices() {
+  if (!st().couple) return;
+  const s = st(), key = s.coupleId, level = coupleLevel(s.couple), old = lastLevel;
+  lastLevel = { key, level };
+  if (!old || old.key !== key || level <= old.level) return;
+  const l = LOVE_LEVELS[level - 1];
+  sfx('love'); fx('💞', me.x, me.z);
+  toast(t("💞 ¡Nivel de pareja {0}, {1}! {2}", [level, l.name, l.gift]));
 }

@@ -5,7 +5,7 @@ import { idx } from '../worldGen';
 import { sfx } from '../audio';
 import { t } from '../../i18n';
 import { goAndDo } from './base';
-import { commit, doAnim, fx, heartOps, logActivity, spend, st, toast } from './core';
+import { commit, doAnim, fx, logActivity, spend, st, toast } from './core';
 
 // =====================================================================
 //  TERRENO: arar tierra y comprar ampliaciones
@@ -44,10 +44,10 @@ export function buyZone(id) {
   if (!zoneAvailable(s.couple, id)) return toast(t("Primero necesitáis una ampliación vecina"));
   if ((s.couple.coins || 0) < z.coins) return toast(t("Faltan monedas 🪙"));
   if (!canAfford(s.couple.inventory, z.items)) return toast(t("Faltan materiales"));
-  commit([{ op: 'inc', field: 'coins', by: -z.coins }, ...spend(z.items), { op: 'patch', data: { [`zones.${id}`]: true } }, ...heartOps(20)]);
+  commit([{ op: 'inc', field: 'coins', by: -z.coins }, ...spend(z.items), { op: 'patch', data: { [`zones.${id}`]: true } }]);
   logActivity('zone', z.label);
   sfx('build');
-  toast(t("🗺️ ¡Nuevo terreno: {0}! +20 💗", [z.label]));
+  toast(t("🗺️ ¡Nuevo terreno: {0}!", [z.label]));
 }
 
 

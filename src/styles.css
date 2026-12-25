@@ -502,3 +502,14 @@ body.photo-mode .signout { display: none; }
 .cook-btn { flex: none; width: min(520px, 100%); min-height: min(110px, 18vh); border: 0; border-radius: 28px; background: var(--rose-d); color: #fff; font: inherit; font-size: 26px; font-weight: 800; box-shadow: var(--shadow); cursor: pointer; touch-action: none; -webkit-touch-callout: none; } .cook-btn:active { transform: translateY(3px); filter: brightness(.94); }
 .cook-end { margin: auto; background: var(--paper); border-radius: 28px; padding: 26px 30px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px; align-items: center; } .cook-end h3 { margin: 0; font-size: 24px; }
 .cook-stars { font-size: 54px; } .cook-stars span { filter: grayscale(1); opacity: .3; } .cook-stars span.on { filter: none; opacity: 1; }
+
+/* Nivel de pareja */
+.hearts .love { background: none; border: 0; color: inherit; font: inherit; cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 2px 0; }
+.hearts .love i { width: 44px; height: 8px; border-radius: 9px; background: rgba(255, 255, 255, .35); overflow: hidden; display: block; }
+.hearts .love u { display: block; height: 100%; background: #fff; border-radius: 9px; }
+.love-levels { display: grid; gap: 6px; }
+.love-level { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; background: #fff; border: 2px solid var(--line); opacity: .7; }
+.love-level.open { opacity: 1; border-color: var(--rose); }
+.love-level > b { min-width: 44px; }
+.love-level > span { flex: 1; display: grid; }
+.love-level small { color: var(--ink-l); }

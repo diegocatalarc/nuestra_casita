@@ -208,7 +208,7 @@ tasa = 1.0  (estación óptima)  |  0.5 (fuera de estación)  |  × 1.5 en inver
 
 ## 10. Animales
 
-Se desbloquean por **corazones acumulados** (nivel de la casita) y se adoptan con corazones.
+> Desde la v40 se adoptan con monedas y sin requisito de corazones (ver `ANIMALS` en `constants.js`); la tabla es la original.
 
 | Animal | Desbloqueo (💗 acum.) | Adopción | Hambre llena→vacía | Producción | Ciclo |
 |--------|----------------------|----------|--------------------|------------|-------|

@@ -266,3 +266,21 @@ Mismo estilo, piezas mejor modeladas, todo por código. Detalle y ajustes en `do
 - **Flores, arbustos y rocas:** cuatro especies de flor, copas y arbustos con hojas, rocas facetadas con musgo (`src/scene/plants.js`).
 - **Objetos cercanos:** puesto, pozo, barriles, buzón, farolas, fuente, bancos y espantapájaros modelados (`src/scene/propShapes.js`).
 - **Terreno:** lomas dibujadas con la luz, piedrecitas en los caminos y orillas irregulares. Solo aspecto: no cambia `worldGen` ni la colisión.
+
+## Huerto con decisiones (v40)
+Lógica pura en `src/game/garden.js`; dibujo en `src/scene/Crops.jsx` (`Trouble`).
+- **Semillas de pago:** `couple.seeds.<cultivo>`. Precio = 36 % de la cosecha (`SEED_RATIO`). Si no quedan, se compran al plantar; en 🏪 Mercado → 🌱 Semillas hay saquitos de 10 con un 10 % de descuento. Se empieza con 12 semillas y 40 🪙. Sin semillas ni dinero, Tomás regala 3 lechugas (una vez al día).
+- **Calidad ⭐:** `couple.premium.<cultivo>`. Regar durante el crecimiento (hasta 3 veces), la habilidad y cosechar juntos suben la probabilidad. Se venden un 50 % más caras y salen primero al vender.
+- **Plagas (12 %) y heladas (35 %, invierno y fuera de temporada):** se sortean al plantar y se guardan en el cultivo (`risk`, `cured`). Salen al 35 % del crecimiento; tocar la planta las cura. Si madura sin curar, no hay cosecha, pero se recupera la semilla. En invernadero y cobertizo no ocurren.
+- **Mejoras nuevas:** 🧤 Protección del huerto (300 → 2600 🪙, 4 niveles, al máximo ninguna plaga) y ⛲ Riego automático (2500 🪙).
+- **Pedidos** (`ORDER_PAY`): 1,2× el valor (antes 1,5), visitantes 1,5× (antes 2,2) y +5 % por semana jugada (antes 30 %).
+- **Con monedas:** animales (60–600 🪙), adornos grandes (400–2500 🪙) y familia (800 🪙). Los gastos diarios se doblan: 6 por edificio y 4 por animal.
+- **Partidas de antes** (`economyUpdate`, una sola vez, `couple.econV = 2`): 30 semillas de regalo y los 💗 sin gastar pasan a monedas (tope 600). Se conserva todo lo comprado.
+- e2e: `npm run garden` (`SHOTS=carpeta`).
+
+## Nivel de pareja (v41)
+`src/game/love.js` (niveles y ventajas), `src/ui/LovePanel.jsx` (tocar el 💗 de arriba), `src/game/story/loveScenes.js`.
+- Los corazones **no se gastan** y solo se ganan con cosas de los dos: abrazos y gestos, citas, cena, cocinar, comer y dormir juntos, estrellas, fotos de pareja, cartas, regalos, misiones, ayudaros en el Taller, cuidar de los peques, y festival, pedido grande y obras si participáis los dos. Los capítulos de la historia también dan.
+- Lo que se hace a solas (cosechar, pescar, explorar, concursos, metas del huerto, entrar cada día) da monedas o nada.
+- Diez niveles sobre `heartsTotal`, que nunca baja: gestos `spin` (nivel 4) y `brow` (nivel 7), cuatro escenas, familia (nivel 3) y ventajas: más ⭐ al cosechar juntos, semillas −15 %, mitad de cansancio al trabajar cerca, −30 % de plagas y +5 % al vender.
+- El campo `hearts` queda en desuso (no se borra). e2e: `PART=nivel npm run duo`.

@@ -53,35 +53,35 @@ export const RESOURCES = {
 export const STAGE_LABEL = ['', t("Sembrado"), t("Regado"), t("Creciendo"), t("Madurado"), t("Cosechado")];
 
 export const CROPS = {
-  lettuce: { label: t("Lechugas"), emoji: '🥬', growMin: 12, seasons: [0, 2, 3], hearts: 2 },
-  carrot: { label: t("Zanahorias"), emoji: '🥕', growMin: 18, seasons: [0, 2], hearts: 2 },
-  tomato: { label: t("Tomates"), emoji: '🍅', growMin: 25, seasons: [0, 1], hearts: 2 },
-  strawberry: { label: t("Fresas"), emoji: '🍓', growMin: 35, seasons: [0, 1], hearts: 3 },
-  rose: { label: t("Rosas"), emoji: '🌹', growMin: 40, seasons: [0, 1, 2], hearts: 3, bonus: { flower: 1 } },
-  pumpkin: { label: t("Calabazas"), emoji: '🎃', growMin: 50, seasons: [1, 2], hearts: 4 },
+  lettuce: { label: t("Lechugas"), emoji: '🥬', growMin: 12, seasons: [0, 2, 3] },
+  carrot: { label: t("Zanahorias"), emoji: '🥕', growMin: 18, seasons: [0, 2] },
+  tomato: { label: t("Tomates"), emoji: '🍅', growMin: 25, seasons: [0, 1] },
+  strawberry: { label: t("Fresas"), emoji: '🍓', growMin: 35, seasons: [0, 1] },
+  rose: { label: t("Rosas"), emoji: '🌹', growMin: 40, seasons: [0, 1, 2], bonus: { flower: 1 } },
+  pumpkin: { label: t("Calabazas"), emoji: '🎃', growMin: 50, seasons: [1, 2] },
   // Hongos: crecen a la sombra (suelo del bosque) o dentro del Cobertizo de hongos (×1.6)
   // Semillas raras: se desbloquean en el Mercado con monedas
-  sunflower: { label: t("Girasoles"), emoji: '🌻', growMin: 45, seasons: [1, 2], hearts: 3, rare: true, price: 120, bonus: { flower: 1 } },
-  lavender: { label: t("Lavanda"), emoji: '🪻', growMin: 70, seasons: [0, 1], hearts: 4, rare: true, price: 200, bonus: { flower: 2 } },
-  melon: { label: t("Melones"), emoji: '🍈', growMin: 60, seasons: [1], hearts: 5, rare: true, price: 300 },
-  mushroom: { label: t("Champiñones"), emoji: '🍄', growMin: 20, seasons: [0, 1, 2, 3], hearts: 2, shade: true },
-  shiitake: { label: 'Shiitake', emoji: '🟤', growMin: 35, seasons: [0, 1, 2, 3], hearts: 3, shade: true },
-  pinkshroom: { label: t("Seta rosa"), emoji: '🩷', growMin: 55, seasons: [0, 1, 2, 3], hearts: 5, shade: true },
+  sunflower: { label: t("Girasoles"), emoji: '🌻', growMin: 45, seasons: [1, 2], rare: true, price: 120, bonus: { flower: 1 } },
+  lavender: { label: t("Lavanda"), emoji: '🪻', growMin: 70, seasons: [0, 1], rare: true, price: 200, bonus: { flower: 2 } },
+  melon: { label: t("Melones"), emoji: '🍈', growMin: 60, seasons: [1], rare: true, price: 300 },
+  mushroom: { label: t("Champiñones"), emoji: '🍄', growMin: 20, seasons: [0, 1, 2, 3], shade: true },
+  shiitake: { label: 'Shiitake', emoji: '🟤', growMin: 35, seasons: [0, 1, 2, 3], shade: true },
+  pinkshroom: { label: t("Seta rosa"), emoji: '🩷', growMin: 55, seasons: [0, 1, 2, 3], shade: true },
 };
 
-// Recetas (requieren Cocina). food = saciedad que dan; energy = energía; hearts = corazones al cocinar
+// Recetas (requieren Cocina). food = saciedad que dan; energy = energía
 export const DISHES = {
   salad: { label: t("Ensalada fresca"), emoji: '🥗', need: { lettuce: 1, tomato: 1 }, food: 35, energy: 5 },
   carrotsoup: { label: t("Sopa de zanahoria"), emoji: '🍲', need: { carrot: 2 }, food: 40, energy: 8 },
   omelette: { label: t("Tortilla"), emoji: '🍳', need: { egg: 2 }, food: 40, energy: 10 },
-  jam: { label: t("Mermelada"), emoji: '🍯', need: { strawberry: 2 }, food: 25, energy: 15, hearts: 1 },
+  jam: { label: t("Mermelada"), emoji: '🍯', need: { strawberry: 2 }, food: 25, energy: 15 },
   stew: { label: t("Guiso de setas"), emoji: '🥘', need: { mushroom: 2, carrot: 1 }, food: 55, energy: 12 },
-  pie: { label: t("Tarta de calabaza"), emoji: '🥧', need: { pumpkin: 1, egg: 1 }, food: 60, energy: 10, hearts: 3 },
+  pie: { label: t("Tarta de calabaza"), emoji: '🥧', need: { pumpkin: 1, egg: 1 }, food: 60, energy: 10 },
   cheese: { label: t("Queso"), emoji: '🧀', need: { milk: 2 }, food: 45, energy: 8 },
   fishsoup: { label: t("Sopa de pescado"), emoji: '🍜', need: { minnow: 2, carrot: 1 }, food: 45, energy: 10 },
-  grilled: { label: t("Trucha asada"), emoji: '🍤', need: { trout: 1 }, food: 50, energy: 12, hearts: 1 },
-  sushi: { label: 'Sushi', emoji: '🍣', need: { carp: 1, lettuce: 1 }, food: 55, energy: 14, hearts: 2 },
-  crabrice: { label: t("Arroz con cangrejo"), emoji: '🍛', need: { crab: 1, tomato: 1 }, food: 60, energy: 14, hearts: 3 },
+  grilled: { label: t("Trucha asada"), emoji: '🍤', need: { trout: 1 }, food: 50, energy: 12 },
+  sushi: { label: 'Sushi', emoji: '🍣', need: { carp: 1, lettuce: 1 }, food: 55, energy: 14 },
+  crabrice: { label: t("Arroz con cangrejo"), emoji: '🍛', need: { crab: 1, tomato: 1 }, food: 60, energy: 14 },
 };
 
 // ---------- Pesca ----------
@@ -94,7 +94,7 @@ export const FISH = {
   catfish: { label: t("Siluro"), emoji: '🐡', w: 10, size: [40, 90], food: 18, night: 2.5 },
   crab: { label: t("Cangrejo de río"), emoji: '🦀', w: 8, size: [6, 14], food: 14 },
   goldfish: { label: t("Pez dorado"), emoji: '🐠', w: 6, size: [8, 18], food: 12, day: 1.8, rare: true },
-  koi: { label: 'Koi', emoji: '🎏', w: 3, size: [40, 80], food: 20, rare: true, hearts: 4 },
+  koi: { label: 'Koi', emoji: '🎏', w: 3, size: [40, 80], food: 20, rare: true },
 };
 export const FISHING = { waitMin: 3.5, waitMax: 9, biteWindow: 2.4, junkChance: 0.06, treasureChance: 0.03 };
 export const BOAT = { cost: { wood: 25, cloth: 6 }, speed: 3.7 };
@@ -138,10 +138,10 @@ export const COLLECT = {
   ],
 };
 export const COLLECT_PAGES = [
-  { id: 'shell', label: t("Conchas y mar"), emoji: '🐚', reward: { coins: 300, hearts: 20 } },
-  { id: 'fossil', label: t("Fósiles"), emoji: '🦴', reward: { coins: 400, hearts: 25 } },
-  { id: 'mineral', label: t("Minerales"), emoji: '💎', reward: { coins: 350, hearts: 22 } },
-  { id: 'fish', label: t("Peces del río"), emoji: '🎣', reward: { coins: 450, hearts: 25 } },
+  { id: 'shell', label: t("Conchas y mar"), emoji: '🐚', reward: { coins: 300 } },
+  { id: 'fossil', label: t("Fósiles"), emoji: '🦴', reward: { coins: 400 } },
+  { id: 'mineral', label: t("Minerales"), emoji: '💎', reward: { coins: 350 } },
+  { id: 'fish', label: t("Peces del río"), emoji: '🎣', reward: { coins: 450 } },
 ];
 export const COLLECT_ITEMS = Object.fromEntries(Object.values(COLLECT).flat().map((c) => [c.id, c]));
 
@@ -325,7 +325,7 @@ export const PET_HELP = {
   sheep: { label: t("regala lana"), pool: ['cloth'] },
   cow: { label: t("da leche fresca"), pool: ['milk'] },
 };
-export const PET_CONTEST = { dow: 0, rewards: [{ coins: 250, hearts: 20 }, { coins: 150, hearts: 12 }, { coins: 80, hearts: 6 }] };
+export const PET_CONTEST = { dow: 0, rewards: [{ coins: 250 }, { coins: 150 }, { coins: 80 }] };
 export const VISITORS = [
   { id: 'merchant', name: t("Mercader viajero"), emoji: '🧳', look: { skin: 3, hair: 1, hairColor: 1, topStyle: 4, top: 7, bottom: 1, shoes: 0, hat: 1, neck: 4, back: 1, eyes: 0, mouth: 0 } },
   { id: 'captain', name: t("Capitana Mar"), emoji: '🧭', look: { skin: 2, hair: 6, hairColor: 7, topStyle: 4, top: 6, bottom: 2, shoes: 3, eyes: 2, mouth: 1 } },
@@ -487,16 +487,9 @@ export const ANIMALS = {
 export const PASTURE = { x0: 22, z0: 26, x1: 30, z1: 32 };
 
 // ---------- Corazones ----------
-export const HEART_RULES = {
-  water: { each: 1, cap: 10 },
-  harvest: { each: 0, cap: 20 }, // each depende del cultivo
-  feed: { each: 1, cap: 8 },
-  collect: { each: 1, cap: 10 },
-  build: { each: 10, cap: 999 },
+export const HEART_RULES = { // cariño con límite diario por persona
   care: { each: 2, cap: 12 },
   letter: { each: 2, cap: 10 },
-  fish: { each: 1, cap: 8 },
-  order: { each: 0, cap: 60 },
 };
 export const QUEST_HEARTS = 8;
 export const QUEST_BOTH_BONUS = 10;
@@ -582,7 +575,7 @@ export const VITALS = {
 
 // ---------- Familia ----------
 export const FAMILY = {
-  needHeartsTotal: 150, cost: 40, maxChildren: 3,
+  cost: 800, maxChildren: 3, // monedas; además hace falta el nivel de pareja FAMILY_LEVEL (love.js)
   gestationMs: 8 * 3600 * 1000, // 8 h reales
   stages: [ // edad en días reales
     { id: 'baby', label: t("Bebé"), emoji: '👶', maxDays: 1, scale: 0.46 },

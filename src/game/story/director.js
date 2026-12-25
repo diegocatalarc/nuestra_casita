@@ -4,11 +4,17 @@
 // y no se escribe nada en la nube.
 import { create } from 'zustand';
 import { CHAPTERS } from './chapters';
-import { SCENES } from './scenes';
+import { SCENES as STORY } from './scenes';
+import { LOVE_SCENES } from './loveScenes';
+import { LOVE_LEVELS } from '../love';
 import { PLACES } from './conditions';
 import { currentChapter, chapterStatus, hasStory, storyOf } from './engine';
 import { castById } from './characters';
 import { t } from '../../i18n';
+
+export const SCENES = { ...STORY, ...LOVE_SCENES };
+/** Primera escena del nivel de pareja que falta por ver (de una en una), o null. */
+export const dueLoveScene = (level, seen) => LOVE_LEVELS.slice(0, level).find((l) => l.scene && !seen.has(l.scene))?.scene || null;
 
 export const sceneExists = (id) => !!SCENES[id];
 

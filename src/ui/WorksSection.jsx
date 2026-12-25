@@ -24,12 +24,12 @@ export default function WorksSection() {
   return (
     <div className="works">
       <h3>{t("📜 Obras del Valle")}</h3>
-      <p className="sub">{t("Cada capítulo tiene una obra que se monta con piezas del Taller. Algunas piezas llevan otras piezas. Al montarla cuenta como un paso del capítulo, y si las piezas las hicisteis entre los dos, +{0} 💗.", [WORK_TOGETHER_HEARTS])}</p>
+      <p className="sub">{t("Cada capítulo tiene una obra que se monta con piezas del Taller. Algunas piezas llevan otras piezas. Al montarla cuenta como un paso del capítulo, y si las piezas las hicisteis entre los dos, también da corazones.")}</p>
       {open.map(({ w, st }) => (
         <div key={w.id} className="work-card">
           <div className="work-head"><span className="emoji">{w.emoji}</span>
             <div className="grow"><b>{w.label}</b><small>{t("Capítulo {0}", [chapterNo(w.chapter)])}{npcName(w.npc) ? ` · ${npcName(w.npc)}` : ''}</small></div>
-            <span className="chip">🪙 {w.reward.coins} · 💗 {w.reward.hearts}{st.together ? ` +${WORK_TOGETHER_HEARTS}` : ''}</span>
+            <span className="chip">🪙 {w.reward.coins} · 👫 💗 {w.reward.hearts + WORK_TOGETHER_HEARTS}</span>
           </div>
           <p className="hint">{w.blurb}</p>
           <div className="work-parts">

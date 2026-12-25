@@ -48,7 +48,7 @@ export default function EventsPanel() {
             {FESTIVAL_TIERS.map((tr, i) => (
               <div key={i} className={`tier ${total >= tr.score ? 'on' : ''}`}>
                 <b>{tr.score} {t("pts")}</b>
-                <span>🪙 {tr.coins} · 💗 {tr.hearts}</span>
+                <span>🪙 {tr.coins} · 👫 💗 {tr.hearts}</span>
                 {tr.prize && <span className="chip rare">👗 {cosName(ev.festival.prize)}</span>}
               </div>
             ))}

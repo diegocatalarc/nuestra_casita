@@ -252,6 +252,8 @@ function pose(anim, t, phase = 0, calm = false, busy = false) {
       if (anim.endsWith('a')) { p.armR = -1.35; p.armRz = 0.55; p.armL = -1.0; p.armLz = 0.2; } else { p.armL = -1.35; p.armLz = -0.55; p.armR = -1.0; p.armRz = -0.2; }
       p.legL = s * 0.4; p.legR = -s * 0.4; p.bob = Math.abs(s) * 0.05; p.headZ = s * 0.09; p.lean = 0.03; p.hair = 0.04; break;
     }
+    case 'duo_spin_a': case 'duo_spin_b': { const s = Math.sin(t * 9); p.armL = -1.5; p.armR = -1.5; p.armLz = 0.1; p.armRz = -0.1; p.lean = -0.14; p.legL = s * 0.5; p.legR = -s * 0.5; p.bob = Math.abs(s) * 0.05; p.headX = -0.12; p.hair = 0.1; break; }
+    case 'duo_brow_a': case 'duo_brow_b': { p.lean = 0.13 + Math.sin(t * 1.4) * 0.012; p.headX = 0.14; p.armL = -0.95; p.armR = -0.95; p.armLz = -0.25; p.armRz = 0.25; p.bob = Math.sin(t * 1.4) * 0.008; p.hair = 0.012; break; }
     case 'emo_kiss': { // mano a la boca y lanza el beso
       const c = (t * 1.1) % 1;
       if (c < 0.45) { p.armR = -2.35; p.armRz = -0.45; p.headX = 0.08; }

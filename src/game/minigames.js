@@ -17,7 +17,7 @@ export function miniReward(score, playsToday, best, g = MINIGAMES[0]) {
     score: s, paid, record,
     coins: paid ? Math.min(MINI.maxCoins, s * MINI.coinsPerPoint) : 0,
     item: g.loot.item, items: paid ? Math.min(g.loot.max, Math.floor(s / g.loot.every)) : 0,
-    hearts: (record && s > 0 ? MINI.recordHearts : 0) + (paid && s > 0 ? g.hearts || 0 : 0),
+    hearts: (record && s > 0 && g.duo ? MINI.recordHearts : 0) + (paid && s > 0 ? g.hearts || 0 : 0),
   };
 }
 

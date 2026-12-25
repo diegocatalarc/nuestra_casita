@@ -49,7 +49,7 @@ export function collectCraft(jobId) {
   const s = st(), j = s.crafts[jobId], now = serverNow();
   if (!j || j.state !== 'work' || now < j.end) return;
   const r = RECIPES[j.recipe], info = recipeInfo(j.recipe);
-  const ops = [{ op: 'del', col: 'crafts', id: jobId }, xpOp('craft', 4 + Math.round(r.dur / 40)), statOp('craft', 1), ...heartOps(1)];
+  const ops = [{ op: 'del', col: 'crafts', id: jobId }, xpOp('craft', 4 + Math.round(r.dur / 40)), statOp('craft', 1)];
   if (r.work) ops.push({ op: 'patch', data: { [`works.${r.work}.makers.${j.by}`]: true } }); // quién hizo piezas (para «a cuatro manos»)
   let msg = '';
   for (const [k, v] of Object.entries(r.out)) {

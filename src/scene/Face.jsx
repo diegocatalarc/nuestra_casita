@@ -82,8 +82,9 @@ export function faceOf(anim, t, { talk = false, yawn = 0 } = {}) {
     case 'emo_surprise': F.wide = true; F.scale = 1.14; F.lift = 0.035; F.mouth = 'o'; F.open = 1.15; break;
     case 'emo_point': F.wide = true; F.scale = 1.08; F.lift = 0.02; F.mouth = 'open'; F.open = 0.6; break;
     case 'emo_think': F.skew = 0.03; F.brow = -0.12; F.lift = -0.012; F.mouth = 'o'; F.open = 0.5; F.wide = true; break;
-    case 'emo_heart': case 'love': case 'emo_cheer': case 'duo_five_a': case 'duo_five_b': F.eyes = 'happy'; F.mouth = 'open'; F.open = 0.9; F.lift = 0.015; break;
+    case 'duo_spin_a': case 'duo_spin_b': case 'emo_heart': case 'love': case 'emo_cheer': case 'duo_five_a': case 'duo_five_b': F.eyes = 'happy'; F.mouth = 'open'; F.open = 0.9; F.lift = 0.015; break;
     case 'emo_hug': case 'duo_hug_a': case 'duo_hug_b': case 'emo_bow': F.eyes = 'happy'; F.mouth = 'smile'; break;
+    case 'duo_brow_a': case 'duo_brow_b': F.eyes = 'closed'; F.mouth = 'smile'; break;
     case 'emo_kiss': case 'duo_kiss_a': case 'duo_kiss_b': F.eyes = 'closed'; F.mouth = 'o'; F.open = 0.42; break;
     case 'emo_dance': case 'duo_dance_a': case 'duo_dance_b': case 'emo_clap': case 'emo_wave': case 'wave': F.mouth = 'open'; F.open = 0.75; F.lift = 0.012; break;
     case 'emo_stretch': F.eyes = 'closed'; F.mouth = 'smile'; break;

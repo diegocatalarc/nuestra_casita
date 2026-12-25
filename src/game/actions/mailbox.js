@@ -3,8 +3,9 @@ import { serverNow } from '../time';
 import { cropInfo, animalStats, newId, childInfo, weekKey } from '../logic';
 import { me } from '../runtime';
 import { sfx } from '../audio';
+import { goalPrize } from '../love';
 import { t } from '../../i18n';
-import { commit, earn, fx, heartOps, logActivity, st, statOp, toast } from './core';
+import { commit, earn, fx, coinOp, heartOps, logActivity, st, statOp, toast } from './core';
 
 // =====================================================================
 //  BUZÓN · METAS · MIENTRAS NO ESTABAS
@@ -37,8 +38,9 @@ export function claimGoal(g) {
   const wk = weekKey(serverNow());
   if (s.couple?.goalsClaimed?.[wk]?.[g.id]) return;
   if (goalProgress(s, g) < g.target) return toast(t("Aún no habéis llegado"));
-  commit([{ op: 'patch', data: { [`goalsClaimed.${wk}.${g.id}`]: true } }, ...heartOps(g.reward)]);
-  toast(t("🎯 Meta cumplida: +{0} 💗", [g.reward]));
+  const prize = goalPrize(g);
+  commit([{ op: 'patch', data: { [`goalsClaimed.${wk}.${g.id}`]: true } }, ...(prize.coins ? [coinOp(prize.coins)] : heartOps(prize.hearts))]);
+  toast(t("🎯 Meta cumplida: +{0}", [prize.text]));
   sfx('love');
 }
 

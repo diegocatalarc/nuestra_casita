@@ -9,7 +9,8 @@ import { sfx } from '../audio';
 import { mulberry32, hashStr } from '../rng';
 import { t } from '../../i18n';
 import { goAndDo, wave } from './base';
-import { commit, doAnim, fx, gain, heartOps, logActivity, myVitals, st, toast, vitalsPatch, xpOp } from './core';
+import { asCoins } from '../love';
+import { coinOp, commit, doAnim, fx, gain, logActivity, myVitals, st, toast, vitalsPatch, xpOp } from './core';
 
 // =====================================================================
 //  EXPLORACIÓN: excavar, cofre de la isla, álbum y mina
@@ -26,7 +27,7 @@ export function digAt(spot) {
     const ops = [{ op: 'patch', data: { [`digs.${day}.${spot.i}`]: s.user.uid } }, xpOp('fish', 1)];
     let msg;
     if (l.kind === 'coins') { ops.push({ op: 'inc', field: 'coins', by: l.coins }); msg = `+${l.coins} 🪙`; }
-    else { ops.push(...loot(l.item)); const q = ITEMS[l.item]; msg = `${q.emoji} ${q.label}`; if (firstFound(s.couple, l.item)) { ops.push(...heartOps(2)); msg += t(" ¡nueva para el álbum! +2 💗"); } }
+    else { ops.push(...loot(l.item)); const q = ITEMS[l.item]; msg = `${q.emoji} ${q.label}`; if (firstFound(s.couple, l.item)) { ops.push(coinOp(ALBUM_COINS)); msg += t(" ¡nueva para el álbum! +{0} 🪙", [ALBUM_COINS]); } }
     doAnim('dig', 1200);
     commit(ops);
     fx(msg, spot.x, spot.z);
@@ -42,11 +43,11 @@ export function openChest() {
     const w = weekIdx(now), r = mulberry32(hashStr('chest' + s.couple.seed + w));
     const coins = DIG.chestCoins[0] + Math.floor(r() * (DIG.chestCoins[1] - DIG.chestCoins[0]));
     const rares = Object.values(COLLECT).flat().filter((c) => c.rare), rare = rares[Math.floor(r() * rares.length)];
-    commit([{ op: 'patch', data: { chestWeek: w } }, { op: 'inc', field: 'coins', by: coins }, ...loot(rare.id), ...heartOps(8)]);
+    commit([{ op: 'patch', data: { chestWeek: w } }, { op: 'inc', field: 'coins', by: coins }, ...loot(rare.id)]);
     logActivity('chest', DIG.islandName);
     sfx('love'); doAnim('harvest', 1500);
     fx(`🏴‍☠️ +${coins}🪙 ${rare.emoji}`, ISLAND.x, ISLAND.z);
-    toast(t("🏴‍☠️ ¡Cofre del tesoro! +{0} 🪙, {1} {2} y +8 💗", [coins, rare.emoji, rare.label]));
+    toast(t("🏴‍☠️ ¡Cofre del tesoro! +{0} 🪙, {1} {2}", [coins, rare.emoji, rare.label]));
   }, 2.4);
 }
 
@@ -54,9 +55,9 @@ export function claimAlbum(page) {
   const s = st(), pg = COLLECT_PAGES.find((x) => x.id === page);
   const pr = albumProgress(s.couple, page);
   if (!pg || pr.have < pr.total || s.couple.albumClaimed?.[page]) return;
-  commit([{ op: 'patch', data: { [`albumClaimed.${page}`]: true } }, { op: 'inc', field: 'coins', by: pg.reward.coins }, ...heartOps(pg.reward.hearts)]);
+  commit([{ op: 'patch', data: { [`albumClaimed.${page}`]: true } }, { op: 'inc', field: 'coins', by: pg.reward.coins }]);
   sfx('love');
-  toast(t("📚 ¡Página completada! +{0} 🪙 +{1} 💗", [pg.reward.coins, pg.reward.hearts]));
+  toast(t("📚 ¡Página completada! +{0} 🪙", [pg.reward.coins]));
 }
 
 /** Empieza una visita a la mina: cuesta energía. */
@@ -70,18 +71,18 @@ export function mineStart() {
 /** Fin de la visita: items = {id: n} */
 export function mineFinish(items, floor) {
   const s = st(), ops = [];
-  let hearts = 0;
+  let coins = 0;
   for (const [id, n] of Object.entries(items)) {
     if (!n) continue;
     ops.push(...loot(id, n));
-    if (firstFound(s.couple, id)) hearts += 2;
+    if (firstFound(s.couple, id)) coins += ALBUM_COINS;
   }
   if (!ops.length) return;
   if ((s.couple.mineBest || 0) < floor) ops.push({ op: 'patch', data: { mineBest: floor } });
-  ops.push(...heartOps(hearts));
+  if (coins) ops.push(coinOp(coins));
   commit(ops);
   sfx('harvest');
-  toast(t("⛏️ Mina: has subido al piso {0} y lo recogido está en la mochila{1}", [floor, hearts ? t(" · ¡piezas nuevas para el álbum! +{0} 💗", [hearts]) : '']));
+  toast(t("⛏️ Mina: has subido al piso {0} y lo recogido está en la mochila{1}", [floor, coins ? t(" · ¡piezas nuevas para el álbum! +{0} 🪙", [coins]) : '']));
 }
 
 // =====================================================================
@@ -102,8 +103,8 @@ export function exploreTick() {
     const rw = d.reward || {};
     const ops = [{ op: 'patch', data: { [`discovered.${d.id}`]: s.user.uid } }];
     let msg = '';
-    if (rw.coins) { ops.push({ op: 'inc', field: 'coins', by: rw.coins }); msg += ` +${rw.coins} 🪙`; }
-    if (rw.hearts) { ops.push(...heartOps(rw.hearts)); msg += ` +${rw.hearts} 💗`; }
+    const coins = (rw.coins || 0) + asCoins(rw.hearts);
+    if (coins) { ops.push(coinOp(coins)); msg += ` +${coins} 🪙`; }
     if (rw.item) { ops.push(...loot(rw.item)); msg += ` ${ITEMS[rw.item].emoji}`; }
     commit(ops);
     logActivity('discover', d.name);
@@ -114,17 +115,18 @@ export function exploreTick() {
 }
 export const discovering = new Set();
 
+const ALBUM_COINS = 10; // por cada pieza nueva del álbum
 export const EXPLORER_REWARDS = [
-  { at: 6, coins: 100, hearts: 10 },
-  { at: 12, coins: 250, hearts: 20 },
-  { at: 20, coins: 500, hearts: 40 },
+  { at: 6, coins: 100 },
+  { at: 12, coins: 250 },
+  { at: 20, coins: 500 },
 ];
 export function claimExplorer(at) {
   const s = st(), r = EXPLORER_REWARDS.find((x) => x.at === at);
   const n = Object.keys(s.couple.discovered || {}).length;
   if (!r || n < at || s.couple.explorerClaimed?.[at]) return;
-  commit([{ op: 'patch', data: { [`explorerClaimed.${at}`]: true } }, { op: 'inc', field: 'coins', by: r.coins }, ...heartOps(r.hearts)]);
+  commit([{ op: 'patch', data: { [`explorerClaimed.${at}`]: true } }, { op: 'inc', field: 'coins', by: r.coins }]);
   sfx('love');
-  toast(t("🧭 ¡Explorador/a! +{0} 🪙 +{1} 💗", [r.coins, r.hearts]));
+  toast(t("🧭 ¡Explorador/a! +{0} 🪙", [r.coins]));
 }
 

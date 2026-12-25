@@ -6,6 +6,7 @@ import { ITEMS } from '../game/constants';
 import { orderTier } from '../game/market';
 import { currentChapter, nextStep, chapterStatus, canClaim } from '../game/story/engine';
 import Modal from './Modal';
+import { goalPrize } from '../game/love';
 import { t } from '../i18n';
 import './today.css';
 
@@ -63,7 +64,7 @@ export default function TodayPanel() {
       cls={g.ready ? 'hot' : g.left === 0 ? 'ok' : ''}
       label={g.ready ? t("Reclamar premio") : t("Ver metas")}
       doText={g.left === 0 ? t("¡Todas las metas de la semana reclamadas!") : g.goal.text}
-      state={g.left === 0 ? null : `${g.progress}/${g.goal.target} · +${g.goal.reward} 💗${g.ready ? ' · ' + t("¡Lista para reclamar!") : ''}`} />
+      state={g.left === 0 ? null : `${g.progress}/${g.goal.target} · +${goalPrize(g.goal).text}${g.ready ? ' · ' + t("¡Lista para reclamar!") : ''}`} />
   );
 
   // 3) Pedidos

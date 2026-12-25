@@ -208,3 +208,7 @@ Decidido: frecuencia semanal, informe en Notion, solo `nuestra_casita`. El flujo
 - **Novedades v39 en el sitio equivocado:** un script insertó la entrada en el `return []` de `seenTabs` y nadie la habría visto. `tests/news.test.js` comprueba ahora que todo bloque `v:` del fichero está en `NEWS`.
 - **Lomas solo con luz:** subir y bajar el terreno de verdad obligaría a corregir la altura de personajes, objetos y edificios, y se notaría en partidas guardadas. Se finge con normales y tono.
 - **Formas hechas a mano y caras del revés:** el buzón y el toldo salieron huecos y las capturas de lejos no lo enseñaban. `tests/props.test.js` lanza rayos desde fuera y falla si se ve el interior.
+- **Semillas y ⭐ como contadores, no como objetos (dic. 2026):** `couple.seeds` y `couple.premium` van aparte del inventario para no tocar pedidos, regalos, recetas ni historia. Al leer, las ⭐ se limitan a lo que hay en la mochila.
+- **El riesgo de una planta se sortea al plantar y se guarda:** así los dos ven lo mismo y no hace falta servidor. Perderla devuelve la semilla: quien planta y se desconecta no debe sentirse castigado.
+- **Corazones sin gasto:** sustituye a la decisión anterior de crear sumideros (decoración del corazón). Se usa `heartsTotal` porque las reglas ya impiden bajarlo y las partidas guardadas conservan su cariño. Las monedas pasan a ser la única moneda.
+- **La paga de los pedidos crecía a la vez en cantidad y en precio** (hasta 1.800 🪙 al día): ahora crece casi solo en cantidad (408 → 942 🪙 al día).

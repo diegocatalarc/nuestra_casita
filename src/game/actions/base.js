@@ -61,8 +61,8 @@ export function dailyLogin() {
   if (!p || p.lastLogin === date) return;
   const streak = p.lastLogin && daysBetween(p.lastLogin, date) === 1 ? (p.streak || 0) + 1 : 1;
   const n = 5 + Math.min(streak - 1, 7);
-  commit([...heartOps(n), { op: 'patch', data: { [`players.${uid}.lastLogin`]: date, [`players.${uid}.streak`]: streak } }]);
-  toast(t("¡Bienvenida/o de nuevo! +{0} 💗{1}", [n, streak > 1 ? t(" · racha de {0} días", [streak]) : '']));
+  commit([coinOp(n), { op: 'patch', data: { [`players.${uid}.lastLogin`]: date, [`players.${uid}.streak`]: streak } }]);
+  toast(t("¡Bienvenida/o de nuevo! +{0} 🪙{1}", [n, streak > 1 ? t(" · racha de {0} días", [streak]) : '']));
 }
 
 /** La lluvia riega los cultivos al aire libre (idéntico en ambos clientes). */
@@ -397,6 +397,7 @@ export function cookDinner() {
   const date = dateKey();
   if (!Object.values(s.buildings).some((b) => b.type === 'kitchen')) return toast(t("Necesitáis construir la Cocina"));
   if (s.couple.lastDinner === date) return toast(t("Ya cenasteis hoy 🍝"));
+  if (!partnerNear(8)) return toast(t("La cena romántica es para dos: esperad a estar cerca el uno del otro"));
   const inv = s.couple.inventory || {};
   const crops = ['lettuce', 'carrot', 'tomato', 'strawberry', 'pumpkin'].filter((k) => (inv[k] || 0) > 0).sort((a, b) => inv[b] - inv[a]);
   const picks = [];

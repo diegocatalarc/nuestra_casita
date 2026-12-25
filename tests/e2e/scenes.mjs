@@ -33,12 +33,12 @@ async function main() {
     const beforeAvatar = async () => {
     await page.waitForSelector('.story-scene', { timeout: 30_000 }).catch(() => {});
     check(await page.locator('.story-scene').count() === 1, 'el prólogo aparece solo, antes del editor de avatar');
-    check((await page.locator('.ss-card').innerText().catch(() => '')).includes('El Valle Atrasado'), 'la primera pantalla es la tarjeta del libro');
+    check((await page.locator('.ss-card').innerText({ timeout: 1000 }).catch(() => '')).includes('El Valle Atrasado'), 'la primera pantalla es la tarjeta del libro');
     await page.screenshot({ path: '/tmp/claude-0/-home-user/ef51b309-d084-511b-8ea1-b09971a2f27c/scratchpad/scene-card.png' }).catch(() => {});
     // avanzar tocando hasta que cambie la escena (prólogo: tarjeta + 4 páginas; luego tarjeta del capítulo 1)
     let sawChapterCard = false;
     for (let i = 0; i < 20; i++) {
-      const card = await page.locator('.ss-card h1').first().innerText().catch(() => '');
+      const card = await page.locator('.ss-card h1').first().innerText({ timeout: 1000 }).catch(() => '');
       if (card.includes('La primavera que no llegó')) { sawChapterCard = true; break; }
       await tap();
     }
@@ -64,7 +64,7 @@ async function main() {
     await nc(async () => { const m = await import('/src/ui/DialogueModal.jsx'); m.closeDialogue(); });
     await page.waitForSelector('.story-scene', { timeout: 15_000 }).catch(() => {});
     await page.waitForTimeout(2500); // el texto se escribe solo
-    check((await page.locator('.ss-say').innerText().catch(() => '')).includes('forasteros en prácticas'), 'cumplir el paso dispara su escena de reacción');
+    check((await page.locator('.ss-say').innerText({ timeout: 1000 }).catch(() => '')).includes('forasteros en prácticas'), 'cumplir el paso dispara su escena de reacción');
     await nc(() => window.__nc.useGame.getState().set({}));
     for (let i = 0; i < 6 && await page.locator('.story-scene').count(); i++) { await tap(); }
 
@@ -73,7 +73,7 @@ async function main() {
       const { useGame, backend, logic } = window.__nc; const s = useGame.getState(); const wk = logic.weekKey(Date.now());
       await backend.getBackend().write(s.coupleId, [{ op: 'inc', field: `stats.${wk}.harvest`, by: 3 }, { op: 'inc', field: `stats.${wk}.order`, by: 1 }]);
     });
-    await page.waitForSelector('.ss-card.reward', { timeout: 40_000 }).catch(async () => {
+    await page.waitForSelector('.ss-card.reward', { timeout: 6000 }).catch(async () => {
       for (let i = 0; i < 8 && !(await page.locator('.ss-card.reward').count()); i++) { await tap(); }
     });
     check(await page.locator('.ss-card.reward').count() === 1, 'al completar el capítulo sale la tarjeta de recompensa');
@@ -85,7 +85,14 @@ async function main() {
 
     // 5) Empieza el capítulo 2 con su intro
     await page.waitForSelector('.story-scene', { timeout: 15_000 }).catch(() => {});
-    check((await page.locator('.ss-card h1').first().innerText().catch(() => '')).includes('Expediente de verano'), 'después llega la intro del capítulo 2');
+    check((await page.locator('.ss-card h1').first().innerText({ timeout: 1000 }).catch(() => '')).includes('Expediente de verano'), 'después llega la intro del capítulo 2');
+
+    // 5b) Al subir de nivel de pareja sale su escena, una sola por visita
+    await page.waitForTimeout(1500);
+    for (let i = 0; i < 10 && await page.locator('.story-scene').count(); i++) await tap();
+    await nc(async () => { const { useGame, backend } = window.__nc; await backend.getBackend().write(useGame.getState().coupleId, [{ op: 'inc', field: 'heartsTotal', by: 600 }]); });
+    await page.waitForSelector('.story-scene', { timeout: 15_000 }).catch(() => {});
+    check((await page.locator('.ss-card h1').first().innerText({ timeout: 1000 }).catch(() => '')).includes('Cómplices'), 'al subir el nivel de pareja sale la escena del vínculo');
 
     // 6) Dos ciudades: la escena del reloj (cap. 6) muestra las dos horas y la zona se guarda en la entrada propia
     await page.waitForTimeout(1500);
@@ -95,7 +102,7 @@ async function main() {
     await page.waitForSelector('.story-scene', { timeout: 10_000 }).catch(() => {});
     for (let i = 0; i < 4 && !(await page.locator('.ss-clocks').count()); i++) await tap();
     check(await page.locator('.ss-clocks').count() === 1, 'la escena del reloj muestra las dos horas');
-    check(/\d\d:\d\d/.test(await page.locator('.ss-clocks').innerText().catch(() => '')), 'los relojes muestran una hora HH:MM');
+    check(/\d\d:\d\d/.test(await page.locator('.ss-clocks').innerText({ timeout: 1000 }).catch(() => '')), 'los relojes muestran una hora HH:MM');
     for (let i = 0; i < 6 && await page.locator('.story-scene').count(); i++) await tap();
 
     check(errors.length === 0, `sin errores de página ${errors.slice(0, 2).join(' | ')}`);

@@ -9,6 +9,8 @@ export const DUO = {
   kiss: { emoji: '💋', ms: 3400, sep: 0.74, front: true, fx: '💋' },
   five: { emoji: '🙌', ms: 2200, sep: 0.92, front: true, fx: '✨' },
   dance: { emoji: '💃', ms: 14000, sep: 0.8, front: true, fx: '🎵' },
+  spin: { emoji: '🌀', ms: 9000, sep: 0.86, front: true, fx: '✨' },
+  brow: { emoji: '🥰', ms: 6500, sep: 0.7, front: true, fx: '💗' },
 };
 export const DUO_IDS = Object.keys(DUO);
 export const DUO_RANGE = 9; // casillas a las que se puede proponer

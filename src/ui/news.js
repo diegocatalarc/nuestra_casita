@@ -305,6 +305,13 @@ export const NEWS = [
       { emoji: '🪙', text: t("Animales y adornos grandes se compran con monedas. Los pedidos pagan algo menos y hay mejoras nuevas, como el ⛲ Riego automático. Conserváis todo lo que ya teníais.") },
     ],
   },
+  {
+    v: 41, title: t("Corazones que son cariño"),
+    items: [
+      { emoji: '💗', text: t("Los corazones ya no se gastan. Solo se ganan con cosas de los dos y suben vuestro nivel de pareja: tocad el 💗 de arriba para verlo.") },
+      { emoji: '💞', text: t("Diez niveles que abren gestos nuevos, escenas y ventajas al trabajar cerca el uno del otro. Vuestro cariño de siempre ya cuenta.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 

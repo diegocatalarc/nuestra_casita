@@ -33,10 +33,11 @@ export function claimFestival() {
   const reached = FESTIVAL_TIERS.filter((tr) => total >= tr.score).length;
   if (reached <= got) return toast(t("Aún no hay premios nuevos"));
   const ops = [{ op: 'patch', data: { [`events.${ev.day}.claimed.${uid}`]: reached } }];
+  const both = Object.values(s.couple.events?.[ev.day]?.score || {}).filter((x) => x > 0).length > 1; // el cariño, solo si jugáis los dos
   let coins = 0, hearts = 0, extra = '';
   for (let i = got; i < reached; i++) {
     const tr = FESTIVAL_TIERS[i];
-    coins += tr.coins; hearts += tr.hearts;
+    coins += tr.coins; hearts += both ? tr.hearts : 0;
     if (tr.prize) {
       const key = ev.festival.prize;
       if (!ownsCosmetic(s.couple, key)) { ops.push({ op: 'patch', data: { [`unlocks.${lockKey(key)}`]: true } }); extra = t(" ¡y una prenda de festival para el Vestidor! 👗"); }
@@ -46,15 +47,15 @@ export function claimFestival() {
   ops.push({ op: 'inc', field: 'coins', by: coins }, ...heartOps(hearts));
   commit(ops);
   sfx('love');
-  fx(`+${coins} 🪙 +${hearts}💗`, me.x, me.z);
-  toast(t("🎉 Premios del festival: +{0} 🪙 +{1} 💗", [coins, hearts]) + extra);
+  fx(`+${coins} 🪙${hearts ? ` +${hearts}💗` : ''}`, me.x, me.z);
+  toast(t("🎉 Premios del festival: +{0} 🪙{1}", [coins, hearts ? ` +${hearts} 💗` : '']) + extra);
 }
 
 export function claimVisitorGift() {
   const s = st(), uid = s.user.uid, ev = todayEvents();
   if (!ev.visitor || s.couple.events?.[ev.day]?.gift) return;
   const g = visitorGift(s.couple.seed, ev.day);
-  const ops = [{ op: 'patch', data: { [`events.${ev.day}.gift`]: uid } }, ...heartOps(2)];
+  const ops = [{ op: 'patch', data: { [`events.${ev.day}.gift`]: uid } }];
   let msg;
   if (g.kind === 'coins') { ops.push({ op: 'inc', field: 'coins', by: g.coins }); msg = `+${g.coins} 🪙`; }
   else if (g.kind === 'item') { ops.push(gain(g.item, g.n)); msg = `+${g.n} ${ITEMS[g.item].emoji}`; }
@@ -63,10 +64,10 @@ export function claimVisitorGift() {
   commit(ops);
   logActivity('visitor', ev.visitor.name);
   sfx('love');
-  toast(t("🎁 {0} os regala: {1} +2 💗", [ev.visitor.name, msg]));
+  toast(t("🎁 {0} os regala: {1}", [ev.visitor.name, msg]));
 }
 
-/** Pide un deseo a una estrella fugaz: +3 💗; si los dos lo piden con pocos minutos de diferencia, +10 💗 extra. */
+/** Pide un deseo a una estrella fugaz: si los dos lo piden con pocos minutos de diferencia, 💗 para la pareja. */
 export function makeWish() {
   const s = st(), uid = s.user.uid, ev = todayEvents();
   if (!meteorActive(ev, s.env.hour)) return toast(t("Solo se ven estrellas fugaces de noche"));
@@ -75,11 +76,11 @@ export function makeWish() {
   const now = serverNow();
   const pu = partnerUid(s);
   const together = pu && cur.wish?.[pu] && now - cur.wish[pu] < WISH.windowMs && !cur.wishBonus;
-  const ops = [{ op: 'patch', data: { [`events.${ev.day}.wish.${uid}`]: now, ...(together ? { [`events.${ev.day}.wishBonus`]: true } : {}) } }, ...heartOps(WISH.hearts + (together ? WISH.bonus : 0))];
+  const ops = [{ op: 'patch', data: { [`events.${ev.day}.wish.${uid}`]: now, ...(together ? { [`events.${ev.day}.wishBonus`]: true } : {}) } }, ...heartOps(together ? WISH.hearts + WISH.bonus : 0)];
   commit(ops);
   sfx('love'); doAnim('love', 1800);
-  fx(`🌠 +${WISH.hearts + (together ? WISH.bonus : 0)}💗`, me.x, me.z);
-  toast(together ? t("🌠 ¡Pedisteis el deseo juntos! +{0} 💗", [WISH.hearts + WISH.bonus]) : t("🌠 Deseo pedido: +{0} 💗. Si {1} también pide uno pronto, ¡bonus!", [WISH.hearts, pu ? st().partner.name : t('tu pareja')]));
+  fx(together ? `🌠 +${WISH.hearts + WISH.bonus}💗` : '🌠', me.x, me.z);
+  toast(together ? t("🌠 ¡Pedisteis el deseo juntos! +{0} 💗", [WISH.hearts + WISH.bonus]) : t("🌠 Deseo pedido. Si {0} también pide uno pronto, ganáis +{1} 💗", [pu ? st().partner.name : t('tu pareja'), WISH.hearts + WISH.bonus]));
 }
 
 

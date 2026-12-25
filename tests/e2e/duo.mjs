@@ -3,7 +3,7 @@
 import { startVite, launch, startPair } from './harness.mjs';
 
 const SHOTS = process.env.SHOTS;
-const PART = process.env.PART || 'todo'; // 'corta' | 'larga' | 'fotos': se pueden lanzar a la vez
+const PART = process.env.PART || 'todo'; // 'corta' | 'larga' | 'nivel' | 'vinculo' | 'fotos': se pueden lanzar a la vez
 const failures = [];
 const check = (ok, msg) => { if (!ok) failures.push(msg); console.log(`${ok ? 'OK  ' : 'FAIL'} ${msg}`); };
 const until = (p, f, arg, timeout = 25_000) => p.waitForFunction(f, arg, { timeout, polling: 100 }).then(() => true).catch(() => false);
@@ -24,14 +24,26 @@ try {
   await place();
 
   if (PART !== 'fotos') {
-  const KINDS = { corta: ['hug', 'five', 'kiss'], larga: ['dance', 'hands'], todo: ['hug', 'kiss', 'five', 'dance', 'hands'] }[PART];
+  if (['nivel', 'vinculo', 'todo'].includes(PART)) { // los gestos nuevos se abren con el nivel de pareja
+    check(await A.evaluate(() => window.__nc.actions.proposeDuo('spin')) === false, 'sin nivel, el gesto está cerrado');
+    await A.evaluate(async () => { const { useGame, backend } = window.__nc; await backend.getBackend().write(useGame.getState().coupleId, [{ op: 'inc', field: 'heartsTotal', by: 1300 }]); });
+    check(await until(A, () => document.body.innerText.includes('Nivel de pareja 7')), 'se celebra el nivel de pareja nuevo');
+    if (PART !== 'nivel') {
+    await A.evaluate(() => window.__nc.useGame.getState().set({ panel: 'love' })); await A.waitForSelector('.love-level.open'); check(await A.locator('.love-level.open').count() === 7, 'panel del vínculo: 7 niveles abiertos');
+    if (SHOTS) await A.screenshot({ path: `${SHOTS}/vinculo.png` });
+    await A.click('.love-level button'); check(await until(A, () => document.querySelector('.story-scene')?.innerText.includes('Cómplices')), '«Ver escena» abre la escena del nivel');
+    if (SHOTS) { await A.click('.story-scene'); await A.waitForTimeout(3000); await A.screenshot({ path: `${SHOTS}/escena.png` }); }
+    await A.click('.ss-skip');
+    }
+  }
+  const KINDS = { corta: ['hug', 'five', 'kiss'], larga: ['dance', 'hands'], nivel: ['spin', 'brow'], vinculo: [], todo: ['hug', 'kiss', 'five', 'dance', 'hands', 'spin', 'brow'] }[PART];
   const hold = (v) => Promise.all([A, B].map((p) => p.evaluate((x) => { const d = window.__nc.runtime.me.duo; if (d?.t0) d.t0 = x ? performance.now() + 1e7 : -1e7; }, v))); // congela / agota el reloj: aquí se dibuja a pocos fotogramas por segundo
   for (const kind of KINDS) {
     if (kind === 'hug') {
       await A.click('button[aria-label="Emotes"]'); await A.click('.duo-pick button[aria-label="Abrazo de dos"]');
       check(await until(B, () => document.querySelector('.duobar.ask')?.innerText.includes('Ana')), 'a Beto le sale la propuesta de Ana');
     } else { await A.evaluate((k) => window.__nc.actions.proposeDuo(k), kind); await until(B, () => !!window.__nc.useGame.getState().duoAsk); }
-    const h0 = await A.evaluate(() => window.__nc.useGame.getState().couple.hearts);
+    const h0 = await A.evaluate(() => window.__nc.useGame.getState().couple.heartsTotal);
     await B.click('.duobar.ask .btn.primary');
     const both = await Promise.all([until(A, on), until(B, on)]);
     if (kind !== 'hands') await hold(true);
@@ -44,7 +56,7 @@ try {
     if (kind === 'hug' || kind === 'five') {
       await hold(false);
       check(await until(A, () => !window.__nc.runtime.me.duo) && await until(B, () => !window.__nc.runtime.me.duo), `${kind}: termina solo en los dos`);
-      const h1 = await A.evaluate(() => window.__nc.useGame.getState().couple.hearts);
+      const h1 = await A.evaluate(() => window.__nc.useGame.getState().couple.heartsTotal);
       check(h1 - h0 === (kind === 'hug' ? 3 : 2), `${kind}: premio de corazones (+${h1 - h0})`);
     } else if (kind === 'hands') {
       await A.evaluate(() => { const m = window.__nc.runtime.me; window.__x0 = [m.x, m.z]; });
@@ -58,8 +70,9 @@ try {
     } else { await A.evaluate(() => window.__nc.actions.endDuo()); check(await until(B, () => !window.__nc.runtime.me.duo), `${kind}: si uno para, el otro también`); }
     await place();
   }
-  if (PART !== 'corta') await A.evaluate(() => window.__nc.actions.proposeDuo('kiss'));
-  if (PART !== 'corta') { await until(B, () => !!window.__nc.useGame.getState().duoAsk); await B.click('.duobar.ask .btn.ghost');
+  const reject = PART === 'larga' || PART === 'todo';
+  if (reject) await A.evaluate(() => window.__nc.actions.proposeDuo('kiss'));
+  if (reject) { await until(B, () => !!window.__nc.useGame.getState().duoAsk); await B.click('.duobar.ask .btn.ghost');
   check(await until(A, () => !window.__nc.runtime.me.duo) && !(await state(B)).me.duo?.includes('on'), 'rechazar cancela la propuesta'); }
 
   }

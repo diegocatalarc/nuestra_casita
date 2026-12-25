@@ -3,10 +3,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useGame, partnerUid } from '../store/gameStore';
 import { fillTokens, localZone, cityOf, clockText, minutesApart, diffText } from '../game/tz';
-import { SCENES, NARRATOR } from '../game/story/scenes';
+import { NARRATOR } from '../game/story/scenes';
+import { coupleLevel, LOVE_LEVELS } from '../game/love';
 import { CHAPTERS } from '../game/story/chapters';
 import { speakerById } from '../game/story/speakers';
-import { dueScenes, loadSeen, addSeen, enqueueScenes, nextScene, useScene, objectiveFor } from '../game/story/director';
+import { SCENES, dueLoveScene, dueScenes, loadSeen, addSeen, enqueueScenes, nextScene, useScene, objectiveFor } from '../game/story/director';
 import { claimStoryChapter } from '../game/actions';
 import { dialogueNpc } from './DialogueModal';
 import { rewardChips } from './StoryPanel';
@@ -33,6 +34,7 @@ export function buildPages(id, replay = false) {
   const pages = [];
   if (id === 'prologue') pages.push({ kind: 'card', kicker: t("Libro I"), title: t("El Valle Atrasado") });
   else if (part === 'intro' && ch) pages.push({ kind: 'card', kicker: t("Capítulo {0}", [CHAPTERS.indexOf(ch) + 1]), title: ch.title });
+  if (chId === 'love') pages.push({ kind: 'card', kicker: t("Nivel de pareja {0}", [+part]), title: LOVE_LEVELS[part - 1].name });
   sc.pages.forEach((p, k) => {
     pages.push({ kind: 'say', ...p });
     if (id === 'c6.outro' && k === 0) pages.push({ kind: 'clocks' }); // las dos horas, lado a lado
@@ -110,7 +112,7 @@ function Scene({ id, replay }) {
   const c = page.kind === 'say' && page.who !== NARRATOR ? speakerById[page.who] : null;
   const mood = sc.mood || 'day';
   const ink = DARK.has(mood) ? '#fff7ec' : '#4a3828';
-  const showGuide = page.kind === 'say' && last && !id.endsWith('.outro') && id !== 'prologue' && obj;
+  const showGuide = page.kind === 'say' && last && !id.endsWith('.outro') && id !== 'prologue' && !id.startsWith('love.') && obj;
   return (
     <div className="story-scene" ref={box} tabIndex={-1} role="dialog" aria-label={t("Escena de la historia")} onClick={advance} style={{ background: MOODS[mood] || MOODS.day, color: ink }}>
       <div className="ss-bar top" /><div className="ss-bar bottom" />
@@ -135,7 +137,7 @@ function Scene({ id, replay }) {
             {showGuide && shown >= len && (
               <div className="ss-guide">🎯 <b>{t("Ahora")}:</b> {obj.text}</div>
             )}
-            <div className="ss-next">{shown >= len ? (last ? t("Toca para empezar ▶") : '▶') : ''}</div>
+            <div className="ss-next">{shown >= len ? (last ? (id.startsWith('love.') ? t("Toca para continuar") : t("Toca para empezar ▶")) : '▶') : ''}</div>
           </div>
         )}
         {page.kind === 'clocks' && <TwoClocks zones={zones} />}
@@ -153,6 +155,8 @@ function Scene({ id, replay }) {
   );
 }
 
+const loveShown = new Set();
+
 export default function StoryScene() {
   const cur = useScene((s) => s.cur);
   const replay = useScene((s) => s.replay);
@@ -165,7 +169,10 @@ export default function StoryScene() {
     const id = setInterval(() => {
       const s = useGame.getState(), sc = useScene.getState();
       if (noScenes() || !useBoot.getState().entered || s.chatOpen || s.panel || dialogueNpc() || sc.cur || sc.queue.length) return;
-      const { play, mark } = dueScenes(s, loadSeen(coupleId, uid));
+      const seen = loadSeen(coupleId, uid), { play, mark } = dueScenes(s, seen);
+      // una escena del vínculo por visita, y nunca antes de que haya empezado la historia
+      const love = !play.length && !loveShown.has(coupleId) && seen.size > 0 && dueLoveScene(coupleLevel(s.couple), seen);
+      if (love) { loveShown.add(coupleId); play.push(love); }
       if (!play.length && !mark.length) return;
       if (mark.length) addSeen(coupleId, uid, mark);
       if (play.length) enqueueScenes(play);

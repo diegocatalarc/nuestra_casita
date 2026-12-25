@@ -13,13 +13,13 @@ const prizeName = (k) => { const [c, i] = k.split(':'); return AVATAR_OPTS[{ hat
 function Album() {
   const couple = useGame((s) => s.couple);
   return (<>
-    <p className="sub">{t("Cada pieza nueva da +2 💗. Al completar una página hay premio. Se encuentran excavando en la arena (✨), en el cofre de la isla, en la mina y gracias a las mascotas.")}</p>
+    <p className="sub">{t("Cada pieza nueva da monedas. Al completar una página hay premio. Se encuentran excavando en la arena (✨), en el cofre de la isla, en la mina y gracias a las mascotas.")}</p>
     {COLLECT_PAGES.map((pg) => {
       const pr = albumProgress(couple, pg.id), claimed = couple.albumClaimed?.[pg.id];
       const list = pg.id === 'fish' ? Object.entries(FISH).map(([id, f]) => ({ id, emoji: f.emoji, label: f.label, n: couple.fishLog?.[id] || 0 })) : COLLECT[pg.id].map((c) => ({ ...c, n: couple.found?.[c.id] || 0 }));
       return (
         <div className="evcard" key={pg.id}>
-          <div className="ev-head"><span className="npc">{pg.emoji}</span><div><b>{pg.label}</b><small>{pr.have}/{pr.total} · 🪙 {pg.reward.coins} · 💗 {pg.reward.hearts}</small></div></div>
+          <div className="ev-head"><span className="npc">{pg.emoji}</span><div><b>{pg.label}</b><small>{pr.have}/{pr.total} · 🪙 {pg.reward.coins}</small></div></div>
           <div className="inv">
             {list.map((c) => (
               <div key={c.id} className={`inv-cell ${c.n ? '' : 'zero'}`}><span className="emoji">{c.n ? c.emoji : '❔'}</span><b>{c.n ? `×${c.n}` : '—'}</b><small>{c.n ? c.label : '???'}</small>{c.rare && <i className="tag rare">{t("raro")}</i>}</div>

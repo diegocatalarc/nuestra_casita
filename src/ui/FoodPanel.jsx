@@ -39,7 +39,7 @@ export default function FoodPanel() {
                 <div className="item" key={k}>
                   <div className="emoji">{ITEMS[k].emoji}</div>
                   <h3>{ITEMS[k].label} <small>×{inv[k]}</small></h3>
-                  <p>{dish ? t("+{0} saciedad · +{1} energía{2}", [dish.food, dish.energy, dish.hearts ? ` · +${dish.hearts} 💗` : '']) : `+${FOOD_VALUE[k]} saciedad`}</p>
+                  <p>{dish ? t("+{0} saciedad · +{1} energía{2}", [dish.food, dish.energy, '']) : `+${FOOD_VALUE[k]} saciedad`}</p>
                   {stars > 1 && <p>{t("{0} hecho a dúo: +{1} ⚡ extra", ['⭐'.repeat(stars), STAR_ENERGY[stars]])}</p>}
                   <button className="btn primary" onClick={() => eatItem(k)}>{t("Comer")}</button>
                 </div>
@@ -59,7 +59,7 @@ export default function FoodPanel() {
                 <div className="emoji">{d.emoji}</div>
                 <h3>{d.label}</h3>
                 <Cost cost={d.need} inv={inv} />
-                <p>+{d.food} {t("saciedad · +")}{d.energy} {t("energía")}{d.hearts ? ` · +${d.hearts} 💗` : ''}</p>
+                <p>+{d.food} {t("saciedad · +")}{d.energy} {t("energía")}</p>
                 <button className="btn primary" disabled={!kitchen || !canAfford(inv, d.need)} onClick={() => cook(k)}>{t("Cocinar")}</button>
                 {online && <button className="btn" disabled={!kitchen || !canAfford(inv, d.need)} onClick={() => proposePlay('cook', k)}>{t("💞 A dúo")}</button>}
               </div>

@@ -36,7 +36,7 @@ try {
   await page.evaluate(async () => { const a = await import('/src/game/actions/index.js'); const beds = a.bedSpotsNow(); a.startSleep(beds[0]); });
   await page.waitForSelector('.daysum', { timeout: 8000 });
   const text = await page.textContent('.modal');
-  await page.screenshot({ path: process.env.SHOT || '/dev/null' });
+  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
   ok = /Fin del día/.test(text) && /6/.test(text) && /Cosechas/.test(text) && /Capítulo de prueba/.test(text);
   console.log(ok ? 'OK: resumen del día al dormir' : 'FALLO: ' + text.slice(0, 300));
   await page.click('.modal .btn.primary.big');

@@ -28,6 +28,8 @@ import DaySummaryModal from './DaySummaryModal';
 import TravelModal from './TravelModal';
 import { isNewTab, markTab, tabSeen } from './news';
 import { useUnlocked } from './useUnlocked';
+import { loveProgress } from '../game/love';
+import LovePanel from './LovePanel';
 import { seedCount, seedPrice } from '../game/garden';
 import { FEATURE_CHAPTER, progressiveMode } from '../game/unlocks';
 import Tutorial from './Tutorial';
@@ -278,6 +280,7 @@ export default function HUD({ onSignOut, onSwitchHouse, onStartOver }) {
   const couple = useGame((s) => s.couple);
   const tool = useGame((s) => s.tool);
   const panel = useGame((s) => s.panel);
+  const love = loveProgress(couple?.heartsTotal || 0);
   const first = useGame((s) => !s.couple?.players?.[s.user.uid]?.avatar);
   const set = useGame.getState().set;
   const [hint, setHint] = useState(true);
@@ -365,7 +368,7 @@ export default function HUD({ onSignOut, onSwitchHouse, onStartOver }) {
       </div>
 
       <div className="top-right">
-        <div className="hearts" title={t("Corazones: se ganan con casi todo y se gastan en decoración del corazón, animales y familia")}>💗 <b>{couple?.hearts ?? 0}</b><span className="coins" title={t("Monedas")}>🪙 <b>{Math.max(0, couple?.coins ?? 0)}</b></span></div>
+        <div className="hearts"><button className="love" onClick={() => useGame.getState().set({ panel: panel === 'love' ? null : 'love' })} title={t("Vuestro vínculo: se gana con cosas de los dos y no se gasta")} aria-label={t("Nivel de pareja {0}", [love.level])}>💗 <b>{love.level}</b><i><u style={{ width: `${Math.round(love.p * 100)}%` }} /></i></button><span className="coins" title={t("Monedas")}>🪙 <b>{Math.max(0, couple?.coins ?? 0)}</b></span></div>
         {unlocked('vitals') && <Vitals />}
         <div className="res">
           {Object.entries(RESOURCES).filter(([k]) => !prog || (unlocked('build') && (inv[k] || 0) > 0)).map(([k, r]) => <span key={k} title={r.label}>{r.emoji} {inv[k] || 0}</span>)}
@@ -408,6 +411,7 @@ export default function HUD({ onSignOut, onSwitchHouse, onStartOver }) {
       </div>
 
       <Suspense fallback={null}>
+      {panel === 'love' && <LovePanel />}
       {panel === 'build' && <BuildPanel />}
       {panel === 'decor' && <DecorPanel />}
       {panel === 'animals' && <AnimalsPanel />}

@@ -3,6 +3,7 @@ import { CROPS, ANIMALS, NODE_DEFS, BUILDINGS, DECOR, TILE, MAP, QUEST_POOL, HOU
 import { TIME_SCALE } from './time';
 import { tileAt, idx, ISLAND } from './worldGen';
 import { clamp, hashStr, mulberry32 } from './rng';
+import { coupleLevel, FAMILY_LEVEL } from './love';
 import { t } from '../i18n';
 import { touchesVillageProp } from './villageProps';
 
@@ -215,10 +216,10 @@ export function childInfo(c, now) {
 export function familyStatus(st) {
   const hasBedroom = Object.values(st.buildings).some((b) => b.type === 'bedroom');
   const hasCrib = Object.values(st.decor).some((d) => d.type === 'crib');
-  const hearts = (st.couple?.heartsTotal || 0) >= FAMILY.needHeartsTotal;
+  const hearts = coupleLevel(st.couple) >= FAMILY_LEVEL;
   const kids = Object.keys(st.children || {}).length + (st.couple?.family?.due ? 1 : 0);
   const space = kids < FAMILY.maxChildren;
-  const money = (st.couple?.hearts || 0) >= FAMILY.cost;
+  const money = (st.couple?.coins || 0) >= FAMILY.cost;
   return { hasBedroom, hasCrib, hearts, space, money, ok: hasBedroom && hasCrib && hearts && space && money, kids };
 }
 

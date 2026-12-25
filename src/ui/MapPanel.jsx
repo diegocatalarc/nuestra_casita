@@ -43,7 +43,7 @@ export default function MapPanel() {
       <h3 className="fish-h">{t("🧭 Descubrimientos")} <small>{n}/{list.length}</small></h3>
       <div className="evcard">
         {EXPLORER_REWARDS.map((r) => (
-          <div key={r.at} className="job"><span className="npc">🏅</span><div className="grow"><b>{t("Descubre {0} lugares", [r.at])}</b><small>🪙 {r.coins} · 💗 {r.hearts}</small></div>
+          <div key={r.at} className="job"><span className="npc">🏅</span><div className="grow"><b>{t("Descubre {0} lugares", [r.at])}</b><small>🪙 {r.coins}</small></div>
             {couple.explorerClaimed?.[r.at] ? <span className="done-tag">✅</span> : <button className="btn primary" disabled={n < r.at} onClick={() => claimExplorer(r.at)}>{n >= r.at ? t("Reclamar") : `${n}/${r.at}`}</button>}</div>
         ))}
       </div>

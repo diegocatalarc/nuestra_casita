@@ -22,7 +22,7 @@ export function assembleWork(id) {
   if (!ws.ready) return toast(t("Faltan piezas: fabricadlas en el Taller"));
   const uid = s.user.uid, now = serverNow();
   const together = ws.together;
-  const hearts = w.reward.hearts + (together ? WORK_TOGETHER_HEARTS : 0);
+  const hearts = together ? w.reward.hearts + WORK_TOGETHER_HEARTS : 0;
   const ops = [...spend(w.need), coinOp(w.reward.coins), ...heartOps(hearts), statOp('craft', 1), xpOp('craft', 15),
     { op: 'patch', data: { [`works.${id}.done`]: true, [`works.${id}.at`]: now, [`works.${id}.by`]: uid } }];
   // paso del capítulo: el primero pendiente que no sea de estar juntos, atardecer o charla
@@ -36,6 +36,6 @@ export function assembleWork(id) {
   commit(ops);
   logActivity('story', t("{0} Obra terminada: {1}", [w.emoji, w.label]));
   sfx('love'); doAnim('build', 1400);
-  fx(`${w.emoji} +${w.reward.coins} 🪙 +${hearts} 💗`, me.x, me.z);
-  toast(t("{0} ¡«{1}» terminada! +{2} 🪙 +{3} 💗", [w.emoji, w.label, w.reward.coins, hearts]) + (together ? t(" 👫 Hecha a cuatro manos.") : '') + stepMsg);
+  fx(`${w.emoji} +${w.reward.coins} 🪙${hearts ? ` +${hearts} 💗` : ''}`, me.x, me.z);
+  toast(t("{0} ¡«{1}» terminada! +{2} 🪙{3}", [w.emoji, w.label, w.reward.coins, hearts ? ` +${hearts} 💗` : '']) + (together ? t(" 👫 Hecha a cuatro manos.") : '') + stepMsg);
 }

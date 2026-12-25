@@ -28,3 +28,8 @@ export const lovePerk = (couple, id) => LOVE_LEVELS.slice(0, coupleLevel(couple)
 export const duoLevel = (kind) => 1 + Math.max(0, LOVE_LEVELS.findIndex((l) => l.duo === kind));
 export const TEAM_RANGE = 6; // casillas a las que se considera que trabajáis juntos
 export const FAMILY_LEVEL = 3;
+/** Los premios de lo que se hace a solas (explorar, concursos, metas del huerto) son monedas, no cariño. */
+export const asCoins = (hearts = 0) => hearts * 5;
+/** Metas semanales que son cosa de los dos: dan corazones. Las demás dan monedas. */
+export const LOVE_METRICS = ['quest', 'memory', 'hug', 'sleepTogether', 'date', 'gift', 'letter'];
+export const goalPrize = (g) => (LOVE_METRICS.includes(g.metric) ? { hearts: g.reward, coins: 0, text: `${g.reward} 💗` } : { hearts: 0, coins: asCoins(g.reward), text: `${asCoins(g.reward)} 🪙` });
