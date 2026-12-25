@@ -150,7 +150,7 @@ Medidas (`perf-results/base.json` = `casita-sync` original, `f1.json` = fases 2 
 - Si cambia `riverX` en `worldGen.js`, actualizar `riverX` del GLSL (`RIVER.x0` y coeficientes).
 
 ## Fase 3: árboles, flores y bosque
-- Árboles de hoja ancha (`Nature.jsx`): tres tipos deterministas por nodo (`BROAD_TYPES`: roble ancho, álamo alto, frutal bajo), copa de 3 grupos (capas `round`, `round2`, `round3`), las copas altas algo más claras y brillo propio por árbol.
+- Árboles de hoja ancha (`Nature.jsx`): desde la v45 son cuatro formas de Blender, una malla por árbol y otra para el invierno (`scene/flora.js`, `docs/blender.md`).
 - Matorral en la linde: casillas de bosque que tocan hierba o pradera llevan 1–2 arbustos desplazados hacia fuera (`groups.bush`, semilla `bush{x},{z}`). Van sobre casillas de bosque, así que no chocan con edificios.
 - Flores (de nodo y silvestres): cabeza de 5 pétalos inclinados y centro amarillo (`makeFlowerGeo`, colores de vértice × tinte de instancia) en vez de icosaedros.
 - Pendiente opcional: objetos nuevos con Sculta.
@@ -175,7 +175,7 @@ Medidas (`perf-results/base.json` = `casita-sync` original, `f1.json` = fases 2 
 - **Losas (`paving.js`):** lista única de casillas pavimentadas de los dos pueblos; la usan quien las dibuja y la hierba (que las evita).
 - **Tejados (`roof.js`):** `tiledRoof(medio ancho, medio fondo, altura)` da una sola geometría con hiladas, canto, tono por teja y cumbreras. La usan los edificios propios (`Buildings.jsx`, material por tejado porque se desvanece al entrar) y las casas de los vecinos.
 - **Nieve posada (`snow.js`):** `applySnow(material, { lo, hi, minY, max })` pinta de blanco las caras que miran hacia arriba cuando es invierno. Sin geometría ni llamadas nuevas. En `Decor.jsx` lleva `minY: 1.6` porque los muebles de dentro comparten material con las casas del pueblo.
-- **Árboles:** los pinos usan la paleta de verano también en otoño e invierno y cambian por tinte (otoño: verdes con algún alerce dorado; invierno: verde azulado + nieve). `colormap_autumn/winter.png` ya no se cargan.
+- **Árboles:** los pinos parten de un verde por estación (`PINE` en `Nature.jsx`) y `pineTint` lo varía de uno a otro (otoño: verdes con algún alerce dorado; invierno: verde azulado + nieve).
 - **Luz (`lighting.js`):** atardecer menos naranja y con sombras violetas, noche más clara, ambiente azulado y más alto en invierno. **Agua:** más turquesa, y con más brillo propio para no quedar gris al atardecer (`Terrain.jsx` refleja menos el cielo bajo).
 - **Coste (calidad normal, 1000×640, antes → ahora):** casa 1057 → 1023 llamadas de dibujo y 798k → 792k triángulos; pueblo 1846 → 1856 y 1161k → 1158k; casa en invierno 1045 → 1011 y 773k → 768k.
 
