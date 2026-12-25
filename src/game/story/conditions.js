@@ -4,9 +4,11 @@
 //     ctx.base   = couple.story.base (contadores al empezar el capítulo)
 //     ctx.marked = el paso ya está marcado como hecho en couple.story.steps (lo escriben las acciones)
 import { friendLevel, friendPts } from '../logic';
+import { HOUSE } from '../constants';
+import { islePoi } from '../austral';
 
 /** Tipos de condición que se calculan solos a partir del estado (el tick los marca como hechos). */
-export const AUTO_TYPES = ['stat', 'letter', 'friend', 'project', 'flag'];
+export const AUTO_TYPES = ['stat', 'letter', 'friend', 'project', 'flag', 'discover'];
 /** Tipos que exigen una acción o presencia (completeStep / detección de presencia). */
 export const ACTION_TYPES = ['deliver', 'talk', 'together', 'dusk'];
 
@@ -57,6 +59,10 @@ export function evalCondition(cond, state, ctx = {}) {
       const ok = !!couple?.projects?.[cond.id]?.done;
       return res(marked || ok, marked || ok ? 1 : 0, 1);
     }
+    case 'discover': { // rincones de la isla: cuentan también los ya vistos
+      const got = Object.keys(couple?.discovered || {}).filter((k) => k.startsWith('aus_')).length;
+      return res(marked || got >= cond.n, marked ? cond.n : got, cond.n);
+    }
     case 'together':
     case 'dusk':
       return res(marked, marked ? 1 : 0, 1);
@@ -75,13 +81,18 @@ export const PLACES = {
   clock: { x: 65, z: 16, r: 6 },     // Torre del reloj
   benchA: { x: 41.2, z: 19.6, r: 3 },
   benchB: { x: 45.8, z: 18.6, r: 3 },
+  // Libro II (el muelle, 'dock', depende de la semilla: lo pone quien observa)
+  beach: { x: 236, z: 75, r: 8 },
+  stars: { x: islePoi('aus_stars').x, z: islePoi('aus_stars').z, r: 5 },
+  home: { x: HOUSE.x + HOUSE.w / 2, z: HOUSE.z + HOUSE.d / 2, r: 7 },
 };
 const near = (p, place) => !!p && Math.hypot(p.x - place.x, p.z - place.z) <= place.r;
+export const isNight = (hour) => hour >= 19 || hour < 5;
 export const isDusk = (hour) => hour >= 18 && hour < 21;
 
 /**
  * ¿Se cumple ahora una condición de presencia? Puro: recibe lo observado.
- * obs = { meOnline, partner: { online, x, z }, me: { x, z }, hour, chatOpen }
+ * obs = { meOnline, partner: { online, x, z }, me: { x, z }, hour, chatOpen, dock: { x, z } }
  */
 export function presenceMet(cond, obs) {
   if (!obs || !obs.partner?.online) return false;
@@ -91,6 +102,9 @@ export function presenceMet(cond, obs) {
     case 'plaza': return near(obs.me, PLACES.plaza) && near(obs.partner, PLACES.plaza);
     case 'clock': return near(obs.me, PLACES.clock) && near(obs.partner, PLACES.clock);
     case 'bench': return [PLACES.benchA, PLACES.benchB].some((b) => near(obs.me, b) && near(obs.partner, b));
+    case 'dock': return !!obs.dock && [obs.me, obs.partner].every((p) => near(p, { ...obs.dock, r: 7 }));
+    case 'beach': case 'home': return near(obs.me, PLACES[cond.what]) && near(obs.partner, PLACES[cond.what]);
+    case 'stars': return isNight(obs.hour) && near(obs.me, PLACES.stars) && near(obs.partner, PLACES.stars);
     case 'chat': return !!obs.chatOpen; // las dos personas conectadas con el chat abierto
     default: return false;
   }

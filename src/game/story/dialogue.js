@@ -1,6 +1,6 @@
 // Charla de los vecinos del Valle: líneas según hora, clima, estación, capítulo y amistad (docs/historia.md).
 // lineFor(npcId, ctx) es DETERMINISTA: misma ctx → misma línea (semilla = vecino + día UTC + tramo horario + ctx.n).
-//   ctx = { hour (0-23), weather ('clear'|'rain'|'snow'|'fog'), season (0-3), chapter (1-8; 8 = Libro I completo),
+//   ctx = { hour (0-23), weather ('clear'|'rain'|'snow'|'fog'), season (0-3), chapter (1-14; 8 o más = Libro I completo),
 //           friendLevel (0-5), day ('YYYY-MM-DD' UTC; si falta se usa hoy), partner (nombre de la pareja), n (nº de charla, opcional) }
 // Etiquetas de cada línea: h tramo ('m' mañana 5-12 · 'a' tarde 12-18 · 'e' atardecer 18-22 · 'n' noche) · w clima · s estación
 // · c [min,max] de capítulo · f amistad mínima · p necesita el nombre de la pareja ({0} = nombre de la pareja).
@@ -11,6 +11,8 @@ const L = (text, tags = {}) => ({ text, ...tags });
 
 const LINES = {
   matilda: [
+    L(t("«La primera semana todo el mundo cuenta las horas de diferencia. La décima, nadie. No os dais cuenta del día en que se deja de hacer.»"), { c: [9, 11] }),
+    L(t("«Mañana ya salta. Torcido, pero salta. Ha salido a vosotros.»"), { c: [13, 99] }),
     L(t("«Pasad por la sombra, que el sol aquí no avisa. Y mirad dónde pisáis: la mitad de esos bultos son amigos míos.»")),
     L(t("«Mucho antes de este refugio ya había gente cuidando esta tierra, sus fuegos y sus aguas. Yo solo soy la última en llegar y procuro que se note poco.»")),
     L(t("«Una huella no es una foto de quien pasó: es una pregunta sobre adónde iba.»")),
@@ -23,6 +25,7 @@ const LINES = {
     L(t("«Se os nota, ¿eh? Que ya no os miráis como quien se despide.»"), { f: 3 }),
   ],
   wes: [
+    L(t("«¿Ya habéis firmado vuestro Tratado de la Sartén? El nuestro está colgado al lado del extintor.»"), { c: [11, 99] }),
     L(t("«¡Eh, llegáis en buena marea! ¿Brocheta, limonada o consejo que nadie ha pedido?»")),
     L(t("«El truco de la ola es el mismo que el de la convivencia: no se le gana, se la acompaña.»")),
     L(t("«Theo dice que dejo las tablas por medio. Yo digo que decoro. Llevamos diez años con esta conversación.»")),
@@ -35,6 +38,8 @@ const LINES = {
     L(t("«¿Os cuento un secreto? Theo friega. Yo seco. Tardamos tres años en firmar la paz.»"), { f: 2 }),
   ],
   remedios: [
+    L(t("«La maleta del muelle está bien. Ayer le puse una mantita. No sé por qué se lo cuento.»"), { c: [9, 13] }),
+    L(t("«Han marcado “otros”. En cuarenta años de alcaldía, nadie había marcado “otros”.»"), { c: [14, 99] }),
     L(t("«Pasad cuando queráis. El Ayuntamiento tiene la puerta abierta y el bote de las galletas, medio vacío.»")),
     L(t("«Este valle tiene memoria, ¿sabéis? Se acuerda de todo el que alguna vez ha querido bien a alguien.»")),
     L(t("«Cada mañana repaso el buzón, por si acaso. El ‘por si acaso’ es el motor de un pueblo.»"), { h: 'm' }),
@@ -49,7 +54,7 @@ const LINES = {
     L(t("«Rosa ha encendido el horno y Tomás ha abierto la tienda. Ya solo falta que alguien me diga que no tengo nada que hacer.»"), { c: [3, 4] }),
     L(t("«Íñigo no duerme, pero esta vez es de ilusión. Cada pieza que traéis le devuelve media hora de sueño.»"), { c: [5, 6] }),
     L(t("«Cuando el reloj marque la hora, quiero veros a los dos en la plaza. A los dos, a la vez, aunque sea cada uno desde su lado.»"), { c: [7, 7] }),
-    L(t("«¡Qué tardes tiene ahora el valle! Y todo empezó con dos desconocidos y un huerto.»"), { c: [8, 9] }),
+    L(t("«¡Qué tardes tiene ahora el valle! Y todo empezó con dos desconocidos y un huerto.»"), { c: [8, 99] }),
     L(t("«{0} y tú sois la mejor noticia que ha llegado al valle en años. Y mira que ha habido buenas cosechas.»"), { f: 3, p: true }),
     L(t("«Un día os contaré a quién escribía yo cada tarde. De momento, sabed que conozco muy bien lo que es esperar una respuesta.»"), { f: 4, c: [1, 6] }),
   ],
@@ -101,7 +106,7 @@ const LINES = {
     L(t("«El otoño es trampa: todo ocre, todo oro, todo ‘ya me voy’. Y aun así, qué ganas de quedarse.»"), { s: 2 }),
     L(t("«¿Os pasa que el color de las cosas cambia cuando alguien no está? A mí me pasa con la colina.»"), { c: [1, 4] }),
     L(t("«El color de la espera… creo que se parece al de una carta aún sin abrir. Casi lo tengo.»"), { c: [5, 5] }),
-    L(t("«El Café del Puente huele a pintura fresca y a café. No sé qué es más peligroso para mis dedos.»"), { c: [6, 8] }),
+    L(t("«El Café del Puente huele a pintura fresca y a café. No sé qué es más peligroso para mis dedos.»"), { c: [6, 99] }),
     L(t("«{0} y tú aparecéis juntos en mis cuadros aunque no esté pintando a nadie. Es raro y bonito.»"), { f: 3, p: true }),
   ],
   rosa: [
@@ -115,7 +120,7 @@ const LINES = {
     L(t("«El invierno es mi mejor temporada: el que entra en la panadería, ya no se quiere ir.»"), { s: 3 }),
     L(t("«Heredé este horno y no la receta de mi abuela. Es como heredar un violín sin saber la canción.»"), { c: [1, 2] }),
     L(t("«¡El horno funciona! Se lo debo a unas zanahorias y a dos desconocidos. Qué cosa más buena es el azar.»"), { c: [3, 4] }),
-    L(t("«¿Ya habéis visto la fila en la panadería? Sois responsables, aunque os hagáis los distraídos.»"), { c: [5, 8] }),
+    L(t("«¿Ya habéis visto la fila en la panadería? Sois responsables, aunque os hagáis los distraídos.»"), { c: [5, 99] }),
     L(t("«Mi abuela decía que el pan se parte en dos: una mitad para ti, otra para quien no está. Estoy dándole vueltas.»"), { f: 2 }),
     L(t("«{0} me dijo que a veces os coméis el mismo pan a la misma hora, cada uno en su casa. ¡Eso es cocinar a distancia!»"), { f: 3, p: true }),
     L(t("«La receta de las dos mitades ya sale casi sola. Falta el pellizco final, y creo que ya sé de dónde viene.»"), { f: 4 }),
@@ -132,7 +137,7 @@ const LINES = {
     L(t("«¿Ustedes saben qué es lo más difícil de un reloj? Que nadie lo mira hasta que falla.»"), { c: [1, 2] }),
     L(t("«Las piezas que me traen… no quiero hacerme ilusiones, pero me tiemblan las manos y no es por la edad.»"), { c: [3, 5] }),
     L(t("«Falta el muelle. Sin él, todo lo demás es bonito, pero decoración.»"), { c: [6, 6] }),
-    L(t("«El reloj anda. No me lo creo: me paso el día mirándolo por si se arrepiente.»"), { c: [7, 8] }),
+    L(t("«El reloj anda. No me lo creo: me paso el día mirándolo por si se arrepiente.»"), { c: [7, 99] }),
     L(t("«A veces pienso que fui yo. Que, de alguna forma, dejé de darle cuerda al valle.»"), { f: 2, c: [1, 6] }),
     L(t("«{0} y tú os dais cuerda el uno al otro a distancia. No hay mecanismo más fino, se lo digo yo.»"), { f: 3, p: true }),
   ],
@@ -147,7 +152,7 @@ const LINES = {
     L(t("«El verano es una asignatura optativa: nadie quiere estudiarlo y todos lo aprueban.»"), { s: 1 }),
     L(t("«Mis tres alumnos quieren plantar ‘cosas que crecen rápido’. Les he dicho que la paciencia también se siembra.»"), { c: [1, 3] }),
     L(t("«¡El huerto de la escuela ya tiene lechugas! Biel les ha puesto nombre. Prefiero no saber cuál.»"), { c: [4, 5] }),
-    L(t("«Los niños dicen que el columpio es un reloj: cuando está arriba, es la hora de reír.»"), { c: [5, 8] }),
+    L(t("«Los niños dicen que el columpio es un reloj: cuando está arriba, es la hora de reír.»"), { c: [5, 99] }),
     L(t("«Nuri me preguntó cómo se escribe a alguien que está lejos. Le dije que se empieza por lo que se ve desde la ventana.»"), { f: 2 }),
     L(t("«{0} y tú sois los que habéis traído el huerto a la escuela. Si necesitáis una referencia, tenéis a veinte vecinos y tres niños.»"), { f: 3, p: true }),
     L(t("«Un día les daré las notas del curso. Todos aprobados: es la única forma de enseñar.»"), { f: 4 }),
@@ -164,7 +169,7 @@ const LINES = {
     L(t("«Tengo un cajón con cartas que nunca llegué a entregar. No me preguntéis; todavía me da vergüenza.»"), { c: [1, 2] }),
     L(t("«Vuestras cartas me han hecho recordar lo bonito que es repartir algo que alguien espera.»"), { c: [3, 5] }),
     L(t("«Me da la sensación de que hay una cosa en el cajón que no es una carta. Y no sé a quién devolvérsela.»"), { c: [3, 6], f: 2 }),
-    L(t("«La tienda abre cada día. Me he dado cuenta de que no es que no cierre: es que no quiero.»"), { c: [7, 8] }),
+    L(t("«La tienda abre cada día. Me he dado cuenta de que no es que no cierre: es que no quiero.»"), { c: [7, 99] }),
     L(t("«{0} y tú escribís tanto que ya tengo un estante entero para vuestras cartas. Yo las entrego con mimo, no se pierde ni una.»"), { f: 3, p: true }),
     L(t("«Guardo todo porque me da miedo tirar algo que alguien aún espera. Es un defecto con buena intención.»"), { f: 4 }),
   ],

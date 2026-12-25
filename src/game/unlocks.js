@@ -3,7 +3,7 @@
 //  · Las parejas creadas ANTES de LEGACY_BEFORE conservan todo visible (sin migración ni sorpresas).
 //  · Ajustes → «Mostrar todas las funciones» (por dispositivo) lo desactiva para quien lo prefiera.
 //  · `?progressive` en la URL (o localStorage nc_progressive='1') fuerza el modo progresivo (pruebas).
-import { CHAPTERS } from './story/chapters';
+import { BOOK1 } from './story/chapters';
 
 /** Parejas creadas antes de esta fecha (UTC) ven todo desde el principio. */
 export const LEGACY_BEFORE = Date.UTC(2026, 10, 22);
@@ -28,10 +28,10 @@ export const FEATURE_CHAPTER = {
 };
 
 /** Función que da acceso a cada objeto que la historia pide entregar (se comprueba en tests: nunca un callejón sin salida). */
-export const ITEM_SOURCE = { carrot: 'plant', lettuce: 'plant', omelette: 'food', egg: 'animals' };
+export const ITEM_SOURCE = { carrot: 'plant', lettuce: 'plant', omelette: 'food', egg: 'animals', wood: 'hand', strawberry: 'plant', pavlova: 'food' };
 
 /** Función que exige cada métrica de las condiciones `stat` de los capítulos (se comprueba en tests). */
-export const METRIC_FEATURE = { harvest: 'plant', sell: 'market', order: 'orders', fish: 'fish', memory: 'mem', letter: 'mail', feed: 'animals', hug: 'hug', build: 'build', quest: 'quests', gather: 'hand', date: 'dates' };
+export const METRIC_FEATURE = { harvest: 'plant', sell: 'market', order: 'orders', fish: 'fish', memory: 'mem', letter: 'mail', feed: 'animals', hug: 'hug', build: 'build', quest: 'quests', gather: 'hand', date: 'dates', wild: 'explore' };
 
 const flag = (k) => { try { return typeof localStorage !== 'undefined' && localStorage.getItem(k) === '1'; } catch { return false; } };
 const urlFlag = () => { try { return typeof location !== 'undefined' && location.search.includes('progressive'); } catch { return false; } };
@@ -44,10 +44,10 @@ export function progressiveMode(couple, { showAll = flag('nc_showall'), force = 
   return (couple.startedAt || 0) >= LEGACY_BEFORE;
 }
 
-/** Capítulo actual (1-based); 99 cuando el libro está terminado. Sin historia aún: 1. */
+/** Capítulo actual (1-based); 99 cuando el Libro I está terminado. Sin historia aún: 1. */
 export function chapterOf(couple) {
   const n = couple?.story?.chapter || 1;
-  return n > CHAPTERS.length ? 99 : n;
+  return n > BOOK1 ? 99 : n;
 }
 
 /**

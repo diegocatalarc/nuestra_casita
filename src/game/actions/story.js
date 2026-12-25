@@ -2,7 +2,8 @@
 import { CHAPTERS } from '../story/chapters';
 import { currentChapter, chapterStatus, canClaim, stepMark, hasStory, storyOf } from '../story/engine';
 import { totalsSnapshot, presenceMet, ACTION_TYPES } from '../story/conditions';
-import { AVATAR_LOCKS, lockKey } from '../constants';
+import { AVATAR_LOCKS, ZONES, lockKey } from '../constants';
+import { valleyDock } from '../austral';
 import { me, others } from '../runtime';
 import { serverNow } from '../time';
 import { sfx } from '../audio';
@@ -83,6 +84,7 @@ export function claimStoryChapter(chapterId) {
     if (AVATAR_LOCKS[u]) data[`unlocks.${lockKey(u)}`] = true; // prenda/decoración de catálogo
   }
   if (rw.piece) ops.push({ op: 'inc', field: 'story.pieces', by: rw.piece });
+  if (rw.zone) { if (s.couple.zones?.[rw.zone]) ops.push(coinOp(ZONES[rw.zone].coins)); else data[`zones.${rw.zone}`] = true; } // ya comprado: se devuelve
   Object.assign(data, {
     [`story.claimed.${ch.id}`]: true,
     'story.chapter': (storyOf(s).chapter || 1) + 1,
@@ -99,7 +101,7 @@ export function claimStoryChapter(chapterId) {
 /** Observación de presencia con lo que hay en el runtime (no React). */
 function observe(s) {
   const pu = s.partner?.uid, p = pu && others[pu];
-  return { partner: { online: !!s.partner?.online, x: p?.x, z: p?.z }, me: { x: me.x, z: me.z }, hour: s.env?.hour ?? 0, chatOpen: !!s.chatOpen };
+  return { partner: { online: !!s.partner?.online, x: p?.x, z: p?.z }, me: { x: me.x, z: me.z }, hour: s.env?.hour ?? 0, chatOpen: !!s.chatOpen, dock: valleyDock(s.world) };
 }
 
 /** Cada segundo (App.jsx): arranca la historia y marca los pasos automáticos y de presencia ya cumplidos. */

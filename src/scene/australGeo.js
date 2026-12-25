@@ -275,6 +275,22 @@ const make = {
     post(m, [0.05, 1.92, 0], [0.05, 2.75, 0], 0.016, '#8a6248'); m.lock([[0.05, 2.62, 0], [-0.25, 2.66, 0.04], [-0.55, 2.58, -0.04]], 0.12, { th: 0.01, up: [0, 2.6, 3], n: 6, k: 4, prof: (t) => 1 - t * 0.7, color: '#ffd15c', tone: () => 1 });
     return m;
   },
+  /** La maleta del Libro II: cerrada en el muelle; abierta y con flores junto a la puerta de casa. Mira a +z. */
+  suitcase: (open = 0) => {
+    const m = new Mesher(), c = '#b5653f', d = '#7a4128', g = '#e3b23c';
+    const shell = (y, z, r) => { box(m, [0, y, z], [0.86, 0.16, 0.56], c, { r }); };
+    if (!open) {
+      box(m, [0, 0.33, 0], [0.86, 0.62, 0.24], c); box(m, [0, 0.33, 0], [0.875, 0.635, 0.03], d);
+      for (const x of [-0.27, 0.27]) { box(m, [x, 0.33, 0], [0.07, 0.64, 0.262], d); box(m, [x, 0.5, 0.135], [0.09, 0.07, 0.02], g); }
+      m.lock([[-0.11, 0.65, 0], [-0.09, 0.73, 0], [0.09, 0.73, 0], [0.11, 0.65, 0]], 0.02, { th: 0.02, n: 8, k: 5, prof: () => 1, color: d });
+      for (const [x, k, r] of [[-0.02, '#fff6e0', 0.25], [0.1, '#a8d8e0', -0.2]]) { box(m, [x, 0.5, 0.15], [0.13, 0.21, 0.012], k, { r: [0, 0, r] }); box(m, [x, 0.48, 0.158], [0.08, 0.02, 0.006], '#6b4630', { r: [0, 0, r] }); }
+    } else {
+      shell(0.08, 0.05); box(m, [0, 0.165, 0.05], [0.78, 0.03, 0.48], '#5b3d2c'); box(m, [0, 0.42, -0.3], [0.86, 0.56, 0.12], c, { r: [-0.28, 0, 0] }); box(m, [0, 0.42, -0.232], [0.78, 0.48, 0.012], '#f3d9b8', { r: [-0.28, 0, 0] });
+      box(m, [0.18, 0.5, -0.2], [0.24, 0.13, 0.012], '#fff6e0', { r: [-0.28, 0, 0.08] }); // el billete de ida y vuelta, prendido en la tapa
+      for (let i = 0; i < 11; i++) { const x = -0.33 + (i % 6) * 0.13 + (i > 5 ? 0.06 : 0), z = i > 5 ? 0.17 : -0.05, h = 0.2 + hash2(i, 3) * 0.18; post(m, [x, 0.16, z], [x + 0.02, 0.17 + h, z + 0.02], 0.01, '#5f9d4c'); leaf(m, [x, 0.2 + h * 0.4, z], [0, i, 0.5], 0.09, '#79b562'); for (let k = 0; k < 5; k++) { const a = k * 1.257; ell(m, [x + 0.02 + Math.cos(a) * 0.036, 0.18 + h, z + 0.02 + Math.sin(a) * 0.036], [0.03, 0.02, 0.03], ['#ffcf33', '#f58aa8', '#fff6e0', '#a98af0'][i % 4]); } ell(m, [x + 0.02, 0.195 + h, z + 0.02], [0.022, 0.016, 0.022], '#8a5e3c'); }
+    }
+    return m;
+  },
   /** Coral: ramas y abanicos bajo el agua somera (se tiñe). */
   coral: (seed = 1) => { const m = new Mesher(); for (let i = 0; i < 7; i++) { const a = i * 0.9 + seed, r = 0.12 + hash2(i, seed) * 0.12; m.lock([[0, 0, 0], [Math.cos(a) * r, 0.09, Math.sin(a) * r], [Math.cos(a + 0.3) * r * 1.7, 0.16, Math.sin(a + 0.3) * r * 1.7]], 0.045, { th: 0.045, n: 3, k: 5, prof: tube(1, 0.7), tone: (t) => 0.8 + 0.4 * t }); } return m; },
 };

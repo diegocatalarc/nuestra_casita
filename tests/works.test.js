@@ -5,7 +5,7 @@ import { ITEMS, ALL_RECIPES } from '../src/game/constants';
 
 describe('Obras del Valle', () => {
   it('una obra por capítulo y todo lo que piden existe', () => {
-    expect(WORKS.map((w) => w.chapter)).toEqual(CHAPTERS.map((c) => c.id));
+    expect(WORKS.map((w) => w.chapter)).toEqual(CHAPTERS.filter((c) => !c.book).map((c) => c.id)); // las obras son del Libro I
     for (const w of WORKS) {
       for (const k of Object.keys(w.need)) expect(WORK_ITEMS[k]).toBeDefined();
       for (const p of w.parts) for (const k of Object.keys(p.in)) expect(ITEMS[k], `${p.id} usa ${k}`).toBeDefined();

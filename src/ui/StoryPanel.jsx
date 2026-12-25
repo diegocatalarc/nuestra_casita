@@ -1,8 +1,9 @@
 import { useGame } from '../store/gameStore';
-import { CHAPTERS } from '../game/story/chapters';
+import { BOOK_TITLES, CHAPTERS, bookOf, chapterLabel } from '../game/story/chapters';
 import { currentChapter, chapterStatus, canClaim, claimedChapters, storyFinished, hasStory, storyOf } from '../game/story/engine';
 import { completeStep, claimStoryChapter, startStory } from '../game/actions';
 import { ITEMS } from '../game/constants';
+import { castById } from '../game/story/characters';
 import { replayScene, sceneExists } from '../game/story/director';
 import Modal from './Modal';
 import { t } from '../i18n';
@@ -12,6 +13,7 @@ export const rewardChips = (rw = {}) => [
   rw.hearts && `+${rw.hearts} 💗`,
   ...Object.entries(rw.items || {}).map(([k, n]) => `${ITEMS[k]?.emoji || '🎁'} ×${n}`),
   rw.piece && t("🕰️ Pieza del reloj"),
+  rw.zone && '⛴️ ' + t("Transbordador a la isla"),
   rw.unlock && '🔓 ' + t("Desbloqueo"),
 ].filter(Boolean);
 
@@ -63,15 +65,16 @@ export default function StoryPanel() {
             <button className="btn primary big" onClick={startStory}>{t("Abrir el diario")}</button>
           </>
         )}
-        {started && <p className="sub">{t("Piezas del reloj")}: {pieces}/5 {'🕰️'.repeat(pieces)}</p>}
+        {started && cur && bookOf(cur) === 2 && <p className="sub">📕 {t("Libro II")} · {BOOK_TITLES[2]}</p>}
+        {started && bookOf(cur) === 1 && <p className="sub">{t("Piezas del reloj")}: {pieces}/5 {'🕰️'.repeat(pieces)}</p>}
         {started && cur && (
           <div className="quest">
             <div className="q-head">
-              <h3>💌 {cur.title}</h3>
+              <h3>💌 {cur.title}<br /><small>{chapterLabel(cur)}</small></h3>
               <span className="chip">{status.doneCount}/{status.total}</span>
             </div>
             {sceneExists(`${cur.id}.intro`) && <button className="btn ghost" onClick={() => { useGame.getState().set({ panel: null }); replayScene(`${cur.id}.intro`); }}>{t("▶ Ver la escena otra vez")}</button>}
-            {cur.from && <div className="who">{t("De")}: {cur.from}</div>}
+            {cur.from && <div className="who">{t("De")}: {castById[cur.from]?.name || cur.from}</div>}
             {cur.letter && <p className="hint" style={{ whiteSpace: 'pre-line' }}>{cur.letter}</p>}
             {status.steps.map((row) => <Step key={row.step.id} row={row} inv={s.couple?.inventory} />)}
             <div className="costs">{rewardChips(cur.reward).map((c) => <span key={c} className="chip">{c}</span>)}</div>
@@ -80,13 +83,13 @@ export default function StoryPanel() {
             </button>
           </div>
         )}
-        {started && storyFinished(s, CHAPTERS) && <p className="sub">{t("🌟 Habéis completado este libro. ¡Pronto más cartas!")}</p>}
+        {started && storyFinished(s, CHAPTERS) && <p className="sub">{t("🌟 Habéis terminado los dos libros. El Valle y la isla siguen siendo vuestros.")}</p>}
         {past.length > 0 && (
           <div>
             <h3>{t("Capítulos anteriores")}</h3>
             {past.map((c) => (
               <details key={c.id} className="goal done" style={{ marginTop: 8 }}>
-                <summary><b>✅ {c.title}</b></summary>
+                <summary><b>✅ {bookOf(c) === 2 ? '📕 ' : ''}{c.title}</b></summary>
                 {c.letter && <p className="hint" style={{ whiteSpace: 'pre-line' }}>{c.letter}</p>}
                 {sceneExists(`${c.id}.outro`) && <button className="btn ghost" onClick={() => { useGame.getState().set({ panel: null }); replayScene(`${c.id}.outro`); }}>{t("▶ Ver la escena otra vez")}</button>}
               </details>

@@ -1,10 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { CHAPTERS } from '../src/game/story/chapters';
-import { SCENES } from '../src/game/story/scenes';
 import { castById } from '../src/game/story/characters';
 import { speakerById } from '../src/game/story/speakers';
 import { plotWeather } from '../src/game/story/plot';
-import { dueScenes, stepTarget, objectiveFor, arrowAngle, objectivePos, chapterSceneIds } from '../src/game/story/director';
+import { SCENES, dueScenes, stepTarget, objectiveFor, arrowAngle, objectivePos, chapterSceneIds } from '../src/game/story/director';
 
 const state = (story) => ({ couple: { story: { chapter: 1, steps: {}, base: {}, claimed: {}, pieces: 0, flags: {}, ...story }, inventory: {}, stats: {}, friends: {} } });
 const mark = (c, s) => ({ [c]: { [s]: { done: true } } });

@@ -293,3 +293,13 @@ Lógica pura en `src/game/garden.js`; dibujo en `src/scene/Crops.jsx` (`Trouble`
 - **Fauna** (`wildAt`): posición calculada con la hora, así los dos ven lo mismo sin escribir en la nube. Saludar se cuenta una vez al día por especie (`couple.wild.<especie>`) y da 40 🪙 la primera vez.
 - **Vecinos** `ISLE_CAST` (Matilda y Wes): tienen diálogos y amistad, pero no agenda en el pueblo.
 - No se construyen edificios. La isla solo se modela y se dibuja al estar en ella (`store.region`): en el Valle solo cuesta el muelle.
+
+## Libro II: La casa del revés (v43)
+Capítulos `d1`–`d6` en `chapters.js` (`book: 2`), escenas en `scenes2.js`, traducción en `en-libro2.js`. Trata de vivir juntos: mudarse, repartirse las tareas, echar de menos, cuidar de alguien.
+- **Empieza solo** al terminar el Libro I, también en partidas que ya lo habían acabado (`story.chapter` = 8). No hay migración.
+- **Capítulo 1** abre la isla gratis (`reward.zone`); si ya la habían comprado, devuelve las monedas.
+- **Condiciones nuevas:** `discover` (rincones de la isla) y los sitios `dock`, `beach`, `stars` (solo de noche) y `home` para `together`. Métrica nueva `wild`.
+- **La flecha** apunta al transbordador si el objetivo está al otro lado del mar (`guidePos`).
+- **Lo que cambia en el mundo:** la maleta espera en el muelle y al final queda abierta y con flores junto a la puerta; la cría, Mañana, vive en el refugio desde el capítulo 5.
+- **Platos:** pavlova y lamington.
+- **Corregido:** los vecinos tenían frases según el capítulo que nunca salían, porque el diálogo no recibía el capítulo ni el nombre de la pareja.

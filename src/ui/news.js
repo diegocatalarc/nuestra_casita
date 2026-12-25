@@ -320,6 +320,14 @@ export const NEWS = [
       { emoji: '☀️', text: t("Allí las estaciones van al revés: cuando en el Valle nieva, en la isla es verano y crecen los tomates.") },
     ],
   },
+  {
+    v: 43, title: t("Libro II: La casa del revés"),
+    items: [
+      { emoji: '📕', text: t("La historia sigue: seis capítulos nuevos sobre vivir juntos. Empieza sola al terminar el Libro I.") },
+      { emoji: '🧳', text: t("Hay una maleta con dos etiquetas en el muelle. Nadie sabe qué lleva dentro.") },
+      { emoji: '🍰', text: t("Dos platos nuevos en la cocina: pavlova y lamington. Y los vecinos ya comentan por dónde vais en la historia.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 

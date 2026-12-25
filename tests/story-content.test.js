@@ -1,22 +1,22 @@
 import { describe, it, expect } from 'vitest';
-import { CHAPTERS, CONDITION_TYPES, STAT_METRICS } from '../src/game/story/chapters';
+import { BOOK1, chapterLabel, CHAPTERS, CONDITION_TYPES, STAT_METRICS } from '../src/game/story/chapters';
 import { lineFor, firstMeeting, GREETINGS, STORIES_NEW, LINES_PER_NPC } from '../src/game/story/dialogue';
-import { CAST } from '../src/game/story/characters';
+import { CAST, ISLE_CAST } from '../src/game/story/characters';
 import { ITEMS, CROPS, STORIES } from '../src/game/constants';
 
-const NPCS = CAST.map((c) => c.id);
+const NPCS = CAST.map((c) => c.id), ALL = [...NPCS, ...ISLE_CAST.map((c) => c.id)];
 import { PROJECTS as PROJECT_DATA } from '../src/game/story/projects';
 const PROJECTS = Object.keys(PROJECT_DATA); // los ids reales (antes una lista a mano que se desincronizó)
 const LOOP = ['harvest', 'sell', 'order'];
 
 describe('chapters', () => {
-  it('son 7, con ids únicos y 3 pasos cada uno', () => {
-    expect(CHAPTERS).toHaveLength(7);
-    expect(new Set(CHAPTERS.map((c) => c.id)).size).toBe(7);
+  it('son 7 + 6, con ids únicos y 3 pasos cada uno', () => {
+    expect(CHAPTERS).toHaveLength(13); expect(BOOK1).toBe(7); expect(chapterLabel(CHAPTERS[7])).toBe('Libro II · Capítulo 1');
+    expect(new Set(CHAPTERS.map((c) => c.id)).size).toBe(13);
     for (const c of CHAPTERS) {
       expect(c.title.length).toBeGreaterThan(0);
-      expect(NPCS).toContain(c.from);
-      expect(PROJECTS).toContain(c.project);
+      expect(ALL).toContain(c.from);
+      if (!c.book) expect(PROJECTS).toContain(c.project);
       expect(c.steps).toHaveLength(3);
       expect(new Set(c.steps.map((s) => s.id)).size).toBe(3);
       expect(c.id).not.toContain('.');
@@ -31,15 +31,15 @@ describe('chapters', () => {
       expect(CONDITION_TYPES).toContain(s.cond.type);
       if (s.cond.type === 'stat') { expect(STAT_METRICS).toContain(s.cond.metric); expect(s.cond.n).toBeGreaterThan(0); }
       if (s.cond.type === 'deliver') { expect(ITEMS[s.cond.item]).toBeTruthy(); expect(s.cond.n).toBeGreaterThan(0); }
-      if (s.cond.type === 'talk' || s.cond.type === 'friend') expect(NPCS).toContain(s.cond.npc);
+      if (s.cond.type === 'talk' || s.cond.type === 'friend') expect(ALL).toContain(s.cond.npc);
       if (s.cond.type === 'friend') expect(s.cond.level).toBeGreaterThanOrEqual(1);
       if (s.cond.type === 'project') expect(PROJECTS).toContain(s.cond.id);
-      if (s.cond.type === 'together') expect(['plaza', 'bench', 'chat', 'clock']).toContain(s.cond.what);
+      if (s.cond.type === 'together') expect(['plaza', 'bench', 'chat', 'clock', 'dock', 'beach', 'stars', 'home']).toContain(s.cond.what);
       if (s.cond.type === 'letter') expect(s.cond.n).toBeGreaterThan(0);
     }
   });
   it('cada capítulo usa el bucle de siempre (cosechar, vender o pedidos) o entrega cultivos', () => {
-    for (const c of CHAPTERS) {
+    for (const c of CHAPTERS.slice(0, BOOK1)) {
       const ok = c.steps.some((s) => (s.cond.type === 'stat' && LOOP.includes(s.cond.metric)) || (s.cond.type === 'deliver' && CROPS[s.cond.item]));
       expect(ok, c.id).toBe(true);
     }
@@ -47,6 +47,7 @@ describe('chapters', () => {
   it('capítulos 3, 6 y 7 tienen un paso juntos', () => {
     for (const n of [3, 6, 7]) expect(CHAPTERS[n - 1].steps.some((s) => ['together', 'dusk'].includes(s.cond.type))).toBe(true);
   });
+  it('en el Libro II todos los capítulos menos dos tienen un paso juntos', () => expect(CHAPTERS.slice(BOOK1).filter((c) => c.steps.some((s) => s.cond.type === 'together')).length).toBe(4));
   it('recompensas razonables y 5 piezas en los capítulos 2-6', () => {
     CHAPTERS.forEach((c, i) => {
       const r = c.reward;

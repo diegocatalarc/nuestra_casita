@@ -5,7 +5,8 @@ import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { useGame } from '../store/gameStore';
-import { TILE } from '../game/constants';
+import { HOUSE, TILE } from '../game/constants';
+import { BOOK1, CHAPTERS } from '../game/story/chapters';
 import { inMap, idx } from '../game/worldGen';
 import { ISLE, ISLE_DOCK, FOOT, KOALA_TREES, WILD_SLOTS, WILD, inland, onIsle, redness, seasonAt, valleyDock, wildAt } from '../game/austral';
 import { ISLE_CAST } from '../game/story/characters';
@@ -239,7 +240,18 @@ export function ValleyFerry() {
   const world = useGame((s) => s.world);
   const d = useMemo(() => valleyDock(world), [world]);
   useFrame(() => { const r = onIsle(me.x) ? 'austral' : 'valley'; if (useGame.getState().region !== r) useGame.setState({ region: r, hover: null }); });
-  return d ? <Dock x={d.x} z={d.z} turn={0} /> : null;
+  const ch = useGame((s) => s.couple?.story?.chapter || 1);
+  return (<>
+    {d && <Dock x={d.x} z={d.z} turn={0} />}
+    {d && ch > BOOK1 && ch <= CHAPTERS.length && <group position={[d.x + 1.1, 0.1, d.z + 0.35]} rotation={[0, 0.8, 0]}><M k="suitcase" /></group>}
+    {ch > CHAPTERS.length && <group position={[HOUSE.x + HOUSE.w / 2 + 1.35, 0, HOUSE.z + HOUSE.d + 0.45]} rotation={[0, 0.25, 0]}><ContactShadow w={1.1} d={0.8} /><M k="suitcase" args={[1]} /></group>}
+  </>);
+}
+/** Mañana, la cría que se salva en el capítulo «Un animal con prisa»: da saltitos junto al refugio. */
+function Joey() {
+  const g = useRef(), on = useGame((s) => !!s.couple?.story?.claimed?.d5);
+  useFrame((s) => { if (!g.current) return; const t = s.clock.elapsedTime, k = Math.max(0, Math.sin(t * 5)) * (Math.sin(t * 0.6) > 0.3 ? 1 : 0); g.current.position.y = k * 0.16; g.current.rotation.y = 0.6 + Math.sin(t * 0.3) * 0.9; });
+  return on ? <group position={W(23.3, 15.6)} scale={0.5}><ContactShadow w={0.7} d={0.8} /><group ref={g}><M k="kangaroo" /><group position={[0, 0.5, -0.1]}><M k="kangarooLegs" /></group></group></group> : null;
 }
 
 // ---------------------------------------------------------------- fauna
@@ -309,6 +321,7 @@ function Island() {
       <Land world={world} season={season} />
       <Plants world={world} season={season} />
       <Places />
+      <Joey />
       <Dock x={ISLE_DOCK.x} z={ISLE_DOCK.z} turn={PI} />
       {WILD_SLOTS.map((_, i) => <Animal key={i} i={i} />)}
       {ISLE_CAST.map((c) => <Islander key={c.id} c={c} />)}

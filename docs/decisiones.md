@@ -214,3 +214,5 @@ Decidido: frecuencia semanal, informe en Notion, solo `nuestra_casita`. El flujo
 - **La paga de los pedidos crecía a la vez en cantidad y en precio** (hasta 1.800 🪙 al día): ahora crece casi solo en cantidad (408 → 942 🪙 al día).
 - **La isla austral va dentro del mismo mundo, lejos del Valle:** una escena aparte habría obligado a rehacer movimiento, colisión, huerto y presencia. Se ensanchó la rejilla (`GRID`) sin tocar la generación base; `tests/austral.test.js` guarda la huella de la isla y comprueba que el Valle sale idéntico.
 - **Fauna sin guardar nada:** cada animal recorre puntos fijos en función de la hora. Evita escrituras y sincronización, a cambio de que no huyan ni sigan a nadie.
+- **El Libro II no dice dónde vive cada uno:** hay parejas juntas y parejas a distancia. Los textos hablan de lo que se siente al convivir y usan las mismas marcas de ciudad que el Libro I; los cuatro encuentros en pareja solo piden coincidir en el juego.
+- **Capítulos del Libro II añadidos al final de la misma lista:** el motor ya avanzaba por número. Las funciones se abren con el Libro I (`BOOK1`), así que nadie con el primer libro terminado pierde botones.

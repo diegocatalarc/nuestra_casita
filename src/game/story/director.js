@@ -3,16 +3,18 @@
 // Las escenas ya vistas se guardan en localStorage por pareja y persona: cada uno ve cada escena una vez en su dispositivo
 // y no se escribe nada en la nube.
 import { create } from 'zustand';
-import { CHAPTERS } from './chapters';
+import { CHAPTERS, chapterNo } from './chapters';
 import { SCENES as STORY } from './scenes';
+import { SCENES2 } from './scenes2';
 import { LOVE_SCENES } from './loveScenes';
+import { dockHere, onIsle, valleyDock } from '../austral';
 import { LOVE_LEVELS } from '../love';
 import { PLACES } from './conditions';
 import { currentChapter, chapterStatus, hasStory, storyOf } from './engine';
 import { castById } from './characters';
 import { t } from '../../i18n';
 
-export const SCENES = { ...STORY, ...LOVE_SCENES };
+export const SCENES = { ...STORY, ...SCENES2, ...LOVE_SCENES };
 /** Primera escena del nivel de pareja que falta por ver (de una en una), o null. */
 export const dueLoveScene = (level, seen) => LOVE_LEVELS.slice(0, level).find((l) => l.scene && !seen.has(l.scene))?.scene || null;
 
@@ -61,7 +63,8 @@ export function stepTarget(chapter, step) {
     case 'talk': return { npc: c.npc };
     case 'deliver': return { npc: chapter?.from };
     case 'friend': return { npc: c.npc };
-    case 'together': return PLACES[c.what] && (c.what === 'plaza' || c.what === 'clock') ? { place: c.what } : null;
+    case 'together': return ['plaza', 'clock', 'dock', 'beach', 'stars', 'home'].includes(c.what) ? { place: c.what } : null;
+    case 'discover': return { place: 'beach' };
     case 'dusk': return { place: 'plaza' };
     case 'project': return c.id === 'clock' ? { place: 'clock' } : null;
     default: return null;
@@ -74,7 +77,7 @@ export function objectiveFor(state, chapters = CHAPTERS) {
   const ch = currentChapter(state, chapters);
   if (!ch) return null;
   const status = chapterStatus(state, ch);
-  const num = chapters.indexOf(ch) + 1;
+  const num = chapterNo(ch) || chapters.indexOf(ch) + 1;
   if (status.allDone && !status.claimed) {
     return { chapter: ch, num, step: null, text: t("Capítulo completado: recibid vuestra recompensa"), progress: 1, target: 1, npc: ch.from, place: null, ready: true };
   }
@@ -91,6 +94,13 @@ export function objectivePos(obj, npcPos = {}) {
   if (obj.npc && castById[obj.npc]?.stops?.work) return castById[obj.npc].stops.work;
   if (obj.place && PLACES[obj.place]) return PLACES[obj.place];
   return null;
+}
+/** Hacia dónde apunta la flecha: el objetivo o, si está al otro lado del mar, el transbordador ({ ferry: true }). */
+export function guidePos(obj, npcPos, world, mx) {
+  const p = obj?.place === 'dock' ? valleyDock(world) : objectivePos(obj, npcPos);
+  if (!p || p.x == null || onIsle(p.x) === onIsle(mx)) return p;
+  const d = dockHere(world, mx);
+  return d && { ...d, ferry: true };
 }
 
 /** Ángulo (rad) de la flecha en pantalla: 0 = hacia arriba, positivo = hacia la derecha. yaw = ángulo de la cámara. */

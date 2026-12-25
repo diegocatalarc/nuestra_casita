@@ -32,7 +32,7 @@ export const speech = { until: 0 };
 function text(npc, n) {
   const s = useGame.getState();
   let r;
-  try { r = lineSource(npc, { day: dayUTC(serverNow()), n, hour: s.env.hour, weather: s.env.weather, friendLevel: friendLevel(friendPts(s.couple, npc)), couple: s.couple }); } catch { r = stubLine(npc, { n }); }
+  try { r = lineSource(npc, { day: dayUTC(serverNow()), n, hour: s.env.hour, weather: s.env.weather, friendLevel: friendLevel(friendPts(s.couple, npc)), chapter: s.couple?.story?.chapter || 1, partner: s.partner?.name, couple: s.couple }); } catch { r = stubLine(npc, { n }); }
   return typeof r === 'string' ? r : r?.text || r?.line || stubLine(npc, { n });
 }
 

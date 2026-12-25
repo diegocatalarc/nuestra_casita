@@ -28,6 +28,13 @@ try {
   await page.evaluate(async (A) => (await import(A)).gatherNode(window.__node), A);
   await page.waitForTimeout(3500);
   check((await get(() => window.__nc.useGame.getState().couple.inventory.wood || 0)) > wood, 'los eucaliptos dan madera');
+  // huerto en la isla: arar y plantar, y que se vea
+  const plot = await get(async () => { const { BLOCKED } = await import('/src/game/austral.js'); const { useGame, runtime } = window.__nc, w = useGame.getState().world; for (let z = 72; z < 92; z++) for (let x = 216; x < 224; x++) if ([0, 1].every((i) => w.tiles[z * 256 + x + i] === 0 && !BLOCKED.has(`${x + i}_${z}`) && !w.byTile.has(`${x + i}_${z}`))) { runtime.me.x = x + 0.5; runtime.me.z = z + 1.6; runtime.me.path = []; return { x, z }; } return null; });
+  await page.evaluate(async ([A, p]) => (await import(A)).tillAt(p.x, p.z), [A, plot]);
+  check(await page.waitForFunction((p) => !!window.__nc.useGame.getState().soil[`${p.x}_${p.z}`], plot, { timeout: 15000 }).then(() => true, () => false), 'en la isla se puede arar');
+  await page.evaluate(async ([A, p]) => (await import(A)).plantAt(p.x, p.z, 'lettuce'), [A, plot]);
+  check(await page.waitForFunction((p) => Object.values(window.__nc.useGame.getState().crops).some((c) => c && c.type === 'lettuce' && window.__nc.useGame.getState().crops[`${p.x}_${p.z}`]), plot, { timeout: 15000 }).then(() => true, () => false), 'y plantar');
+  if (SHOTS) { await page.evaluate(() => { window.__camTarget.zoom = 90; }); await page.waitForTimeout(3000); await page.screenshot({ path: `${SHOTS}/huerto.png` }); }
   await get(() => window.__nc.useGame.getState().set({ panel: 'map' }));
   check(await page.waitForSelector('.mapwrap.isle canvas', { timeout: 10000 }).then(() => true, () => false), 'el mapa enseña la isla');
   if (SHOTS) { await page.waitForTimeout(600); await page.locator('.mapwrap.isle').scrollIntoViewIfNeeded(); await page.screenshot({ path: `${SHOTS}/mapa.png` }); }

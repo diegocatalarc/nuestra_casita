@@ -5,7 +5,7 @@ import { useGame, partnerUid } from '../store/gameStore';
 import { fillTokens, localZone, cityOf, clockText, minutesApart, diffText } from '../game/tz';
 import { NARRATOR } from '../game/story/scenes';
 import { coupleLevel, LOVE_LEVELS } from '../game/love';
-import { CHAPTERS } from '../game/story/chapters';
+import { BOOK_TITLES, CHAPTERS, chapterLabel } from '../game/story/chapters';
 import { speakerById } from '../game/story/speakers';
 import { SCENES, dueLoveScene, dueScenes, loadSeen, addSeen, enqueueScenes, nextScene, useScene, objectiveFor } from '../game/story/director';
 import { claimStoryChapter } from '../game/actions';
@@ -33,13 +33,15 @@ export function buildPages(id, replay = false) {
   const ch = CHAPTERS.find((c) => c.id === chId);
   const pages = [];
   if (id === 'prologue') pages.push({ kind: 'card', kicker: t("Libro I"), title: t("El Valle Atrasado") });
-  else if (part === 'intro' && ch) pages.push({ kind: 'card', kicker: t("Capítulo {0}", [CHAPTERS.indexOf(ch) + 1]), title: ch.title });
+  if (id === 'd1.intro') pages.push({ kind: 'card', kicker: t("Libro II"), title: BOOK_TITLES[2] });
+  if (part === 'intro' && ch) pages.push({ kind: 'card', kicker: chapterLabel(ch), title: ch.title });
   if (chId === 'love') pages.push({ kind: 'card', kicker: t("Nivel de pareja {0}", [+part]), title: LOVE_LEVELS[part - 1].name });
   sc.pages.forEach((p, k) => {
     pages.push({ kind: 'say', ...p });
     if (id === 'c6.outro' && k === 0) pages.push({ kind: 'clocks' }); // las dos horas, lado a lado
   });
   if (id === 'c7.outro') pages.push({ kind: 'card', kicker: t("Fin del Libro I"), title: t("El Valle Atrasado") });
+  if (id === 'd6.outro') pages.push({ kind: 'card', kicker: t("Fin del Libro II"), title: BOOK_TITLES[2] });
   if (part === 'outro' && ch && !replay) pages.push({ kind: 'reward', ch });
   return pages;
 }

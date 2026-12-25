@@ -87,6 +87,8 @@ export const DISHES = {
   grilled: { label: t("Trucha asada"), emoji: '🍤', need: { trout: 1 }, food: 50, energy: 12 },
   sushi: { label: 'Sushi', emoji: '🍣', need: { carp: 1, lettuce: 1 }, food: 55, energy: 14 },
   crabrice: { label: t("Arroz con cangrejo"), emoji: '🍛', need: { crab: 1, tomato: 1 }, food: 60, energy: 14 },
+  pavlova: { label: t("Pavlova"), emoji: '🍰', need: { egg: 2, strawberry: 1 }, food: 45, energy: 16 },
+  lamington: { label: t("Lamington"), emoji: '🟫', need: { egg: 1, milk: 1, strawberry: 1 }, food: 50, energy: 16 },
 };
 
 // ---------- Pesca ----------
@@ -235,7 +237,7 @@ export const PRICES = {
   mushroom: 12, shiitake: 18, pinkshroom: 30, egg: 8, milk: 14,
   minnow: 6, shrimp: 7, carp: 14, trout: 20, catfish: 24, crab: 16, goldfish: 40, koi: 90,
   ...Object.fromEntries(Object.values(COLLECT).flat().map((c) => [c.id, c.price])),
-  salad: 40, carrotsoup: 35, omelette: 30, jam: 50, stew: 60, pie: 75, cheese: 40, fishsoup: 40, grilled: 50, sushi: 55, crabrice: 65,
+  salad: 40, carrotsoup: 35, omelette: 30, jam: 50, stew: 60, pie: 75, cheese: 40, fishsoup: 40, grilled: 50, sushi: 55, crabrice: 65, pavlova: 50, lamington: 60,
 };
 for (const [k, v] of Object.entries(CRAFT_ITEMS)) PRICES[k] = v.price;
 export const DEMAND_MULT = 1.5;

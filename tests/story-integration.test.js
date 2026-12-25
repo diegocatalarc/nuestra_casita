@@ -2,16 +2,16 @@
 import { describe, it, expect } from 'vitest';
 import { CHAPTERS } from '../src/game/story/chapters';
 import { PROJECTS } from '../src/game/story/projects';
-import { CAST } from '../src/game/story/characters';
+import { CAST, ISLE_CAST } from '../src/game/story/characters';
 import { ITEMS, CROPS, FOOD } from '../src/game/constants';
 
 const steps = CHAPTERS.flatMap((c) => c.steps.map((s) => ({ c, s })));
 const projectFlags = new Set(Object.values(PROJECTS).flatMap((p) => p.unlocks || []));
 const rewardFlags = new Set(CHAPTERS.flatMap((c) => [c.reward?.flag, typeof c.reward?.unlock === 'string' ? c.reward.unlock : null].filter(Boolean)));
-const npcIds = new Set(CAST.map((c) => c.id));
+const npcIds = new Set([...CAST, ...ISLE_CAST].map((c) => c.id));
 
 describe('historia: contenido ↔ proyectos ↔ motor', () => {
-  it('hay 7 capítulos con 3 pasos', () => { expect(CHAPTERS).toHaveLength(7); for (const c of CHAPTERS) expect(c.steps).toHaveLength(3); });
+  it('hay 13 capítulos con 3 pasos', () => { expect(CHAPTERS).toHaveLength(13); for (const c of CHAPTERS) expect(c.steps).toHaveLength(3); });
   it('los proyectos que piden los pasos existen', () => {
     for (const { c, s } of steps) if (s.cond.type === 'project') expect(PROJECTS[s.cond.id], `${c.id}.${s.id}`).toBeTruthy();
     for (const c of CHAPTERS) if (c.project) expect(PROJECTS[c.project], c.id).toBeTruthy();
