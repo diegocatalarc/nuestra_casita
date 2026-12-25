@@ -7,7 +7,7 @@ import Avatar from './scene/Avatar';
 import Beast from './scene/Beast';
 import { flora, useFlora } from './scene/flora';
 import Place, { PLACES, Piece } from './scene/Places';
-import { usePlaces } from './scene/places';
+import { usePlaces } from './scene/placeGeo';
 import { tintMaterial } from './scene/plants';
 import { OutlineSync } from './scene/toon';
 import { DECOR } from './game/constants';

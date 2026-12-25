@@ -14,7 +14,7 @@ describe('lugares especiales', () => {
     for (const q of TOWN_BUILDINGS) expect(!!PLACES[q.style] || !!TOWN_PARTS[q.style], q.id).toBe(true);
   });
   it('están todas las piezas que dibuja Places.jsx', () => {
-    const src = fs.readFileSync('src/scene/Places.jsx', 'utf8') + fs.readFileSync('src/scene/Austral.jsx', 'utf8') + fs.readFileSync('src/scene/places.js', 'utf8');
+    const src = fs.readFileSync('src/scene/Places.jsx', 'utf8') + fs.readFileSync('src/scene/Austral.jsx', 'utf8') + fs.readFileSync('src/scene/placeGeo.js', 'utf8');
     const used = [...src.matchAll(/<Piece k="([^"]+)"|place\('([^']+)'\)/g)].map((m) => m[1] || m[2]);
     expect(used.length).toBeGreaterThan(14);
     for (const n of used) expect(mesh[n], n).toBeTruthy();

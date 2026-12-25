@@ -28,7 +28,7 @@ import ContactShadow from './shadow';
 import Avatar from './Avatar';
 import Beast from './Beast';
 import { Piece } from './Places';
-import { usePlaces } from './places';
+import { usePlaces } from './placeGeo';
 import { cheer, isNight, makeHappy, restClip } from '../game/beasts';
 import { sfx } from '../game/audio';
 

@@ -1,4 +1,4 @@
-// Lugares especiales del Valle: árbol abuelo, faro, santuario, barco encallado y molino. Una malla cada uno (scene/places.js)
+// Lugares especiales del Valle: árbol abuelo, faro, santuario, barco encallado y molino. Una malla cada uno (scene/placeGeo.js)
 // más lo que se mueve (aspas, haz del faro, vela) o se enciende de noche. La Roca que Cambia de Color va en Austral.jsx.
 import { useLayoutEffect, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
@@ -9,7 +9,7 @@ import { LAMPMAT, WINMAT } from './nightmats';
 import { applySnow } from './snow';
 import { windMaterial } from './wind';
 import { tintMaterial } from './plants';
-import { grandpa, place, usePlaces } from './places';
+import { grandpa, place, usePlaces } from './placeGeo';
 
 const SOLID = applySnow(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 }), { lo: 0.6, hi: 0.85 });
 const TREE = tintMaterial(applySnow(windMaterial(0.006, { side: THREE.DoubleSide }), { lo: 0.35, hi: 0.7 }));

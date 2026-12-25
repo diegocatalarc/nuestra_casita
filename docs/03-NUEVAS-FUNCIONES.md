@@ -319,7 +319,7 @@ Doce animales con huesos hechos en Blender: gallina, conejo, gato, perro, oveja,
 - La isla austral conserva sus eucaliptos.
 
 ## Lugares con historia (v46)
-Árbol abuelo, faro, santuario, barco encallado, molino y la Roca que Cambia de Color, en `src/assets/places/lugares.glb`. Se cargan con `scene/places.js` y se dibujan en `scene/Places.jsx` (la roca, en `Austral.jsx`).
+Árbol abuelo, faro, santuario, barco encallado, molino y la Roca que Cambia de Color, en `src/assets/places/lugares.glb`. Se cargan con `scene/placeGeo.js` y se dibujan en `scene/Places.jsx` (la roca, en `Austral.jsx`).
 - **De noche** se encienden ventanas y faroles, y el faro gira su haz (`BEAM`): solo se dibuja a oscuras.
 - **Se mueven** las aspas del molino (más deprisa con tormenta), la vela rota y la copa del árbol.
 - **El árbol abuelo** cambia con la estación: flores, hojas caídas o ramas desnudas.
