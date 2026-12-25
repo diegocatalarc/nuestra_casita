@@ -3,7 +3,8 @@ import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import { AVATAR_OPTS, normAvatar } from '../game/constants';
 import * as THREE from 'three';
-import { P, geo, basicMat } from './toon';
+import { P, geo, basicMat, toonVC } from './toon';
+import { hairModel, hairTint, hatFlattens } from './hairGeo';
 import { STRAW_HAT, STRAW_BAND } from '../game/sculptModels';
 
 const SPH = (r, w = 22, h = 16) => geo('Sphere', r, w, h);
@@ -18,64 +19,29 @@ let HAT_GEO = null;
 const hatGeo = () => HAT_GEO || (HAT_GEO = { hat: sculptGeo(STRAW_HAT), band: sculptGeo(STRAW_BAND) });
 const EYE = '#2a1f24';
 
-function Hair({ style, color }) {
-  const c = color;
-  const cap = <P g={geo('Sphere', 0.37, 26, 16, 0, Math.PI * 2, 0, Math.PI * 0.55)} color={c} p={[0, 0.02, -0.03]} r={[-0.5, 0, 0]} />;
-  const bangs = [[-0.15, 0.2, 0.29, 0.6], [0, 0.23, 0.31, 0.75], [0.15, 0.2, 0.29, 0.6]].map(([x, y, z, k], i) => (
-    <P key={i} g={SPH(0.1 * (k + 0.4), 14, 10)} color={c} p={[x, y, z]} s={[1.1, 0.75, 0.7]} out={0.1} />
-  ));
-  const sides = [-1, 1].map((s) => <P key={s} g={SPH(0.1, 12, 8)} color={c} p={[s * 0.33, 0.0, 0.0]} s={[0.8, 1.2, 1]} out={0.1} />);
-  switch (style) {
-    case 1: return (<group>{cap}{bangs}
-      <P g={SPH(0.36)} color={c} p={[0, -0.1, -0.13]} s={[1.02, 0.85, 0.72]} />
-      {[-1, 1].map((s) => <P key={s} g={SPH(0.12, 12, 8)} color={c} p={[s * 0.3, -0.12, 0.0]} s={[0.8, 1.3, 1]} out={0.1} />)}
-    </group>);
-    case 2: return (<group>{cap}{bangs}
-      <P g={geo('Capsule', 0.17, 0.4, 6, 12)} color={c} p={[0, -0.32, -0.22]} s={[1.6, 1, 0.8]} />
-      {[-1, 1].map((s) => <P key={s} g={geo('Capsule', 0.07, 0.25, 6, 10)} color={c} p={[s * 0.31, -0.2, 0.02]} out={0.1} />)}
-    </group>);
-    case 3: return (<group>{cap}{bangs}{sides}
-      <P g={SPH(0.14)} color={c} p={[0, 0.43, -0.08]} />
-      <P g={geo('Torus', 0.09, 0.025, 6, 12)} color="#e86a8a" p={[0, 0.32, -0.07]} r={[Math.PI / 2, 0, 0]} out={0} />
-    </group>);
-    case 4: return (<group>{cap}{bangs}
-      {[-1, 1].map((s) => (
-        <group key={s}>
-          <P g={SPH(0.12)} color={c} p={[s * 0.38, -0.1, -0.06]} />
-          <P g={geo('Capsule', 0.07, 0.22, 6, 10)} color={c} p={[s * 0.41, -0.3, -0.06]} out={0.1} />
-          <P g={SPH(0.035, 8, 6)} color="#e86a8a" p={[s * 0.37, -0.02, -0.04]} out={0} />
+/** Ajuste del complemento al volumen del peinado: sobre un afro sube a la superficie; los auriculares se abren con bob y ondas. */
+const hatFit = (hat, hair, flat) => {
+  if (hair === 8 && !flat) return hat === 7 ? { scale: 1.2, position: [0, 0.2, -0.1] } : hat === 9 ? { scale: [1.24, 1.3, 1.24], position: [0, 0.03, -0.11] } : hat === 4 || hat === 5 ? { scale: 1.3, position: [0, 0.18, -0.1] } : { scale: 1.27, position: [0, 0.05, -0.09] };
+  if (hat === 8 && (hair === 1 || hair === 9 || hair === 2)) return { scale: [1.13, 1.04, 1] };
+  return {};
+};
+const TIE = '#e86a8a';
+/** Pelo: el casquete va fijo a la cabeza; lo que cuelga (coletas, melena, trenza) se registra en `tails` para balancearse. */
+function Hair({ style, color, flat, tails }) {
+  const h = hairModel(style, flat), mat = toonVC(hairTint(color));
+  return (
+    <group>
+      <P g={h.cap} material={mat} />
+      {h.ties.map((t, i) => <P key={'t' + i} g={geo('Torus', 0.09, 0.026, 6, 14)} color={TIE} p={t.p} r={t.r} out={0} />)}
+      {h.tails.map((t, i) => (
+        <group key={style + '-' + i + flat} position={t.p} ref={(o) => { tails.current[i] = o && { o, k: t.k, s: h.tails.length > 1 ? (i ? 1 : -1) : 0 }; }}>
+          <P g={t.g} material={mat} />
+          {t.tie && <P g={geo('Torus', 0.058, 0.026, 6, 12)} color={TIE} p={t.tie === 'back' ? [0, 0.02, -0.03] : [Math.sign(t.p[0]) * 0.03, 0.01, 0]} r={t.tie === 'back' ? [-0.6, 0, 0] : [0, Math.PI / 2, 0]} out={0} />}
+          {t.tieAt && <P g={geo('Torus', 0.03, 0.02, 6, 10)} color={TIE} p={t.tieAt} r={[Math.PI / 2, 0, 0]} out={0} />}
         </group>
       ))}
-    </group>);
-    case 5: return (<group>{cap}{bangs}{sides}
-      {[[0, 0.38, 0], [-0.17, 0.33, -0.02], [0.17, 0.33, -0.02], [-0.08, 0.37, -0.12], [0.1, 0.36, -0.12], [0, 0.34, 0.1]].map(([x, y, z], i) => (
-        <P key={i} g={geo('Cone', 0.09, 0.26, 6)} color={c} p={[x, y, z]} r={[z * 3, 0, -x * 2.5]} out={0.1} />
-      ))}
-    </group>);
-    case 6: return (<group>{cap}{bangs}{sides}
-      <P g={SPH(0.13)} color={c} p={[0, 0.34, -0.22]} />
-      <P g={geo('Capsule', 0.085, 0.36, 6, 12)} color={c} p={[0, 0.08, -0.4]} r={[0.35, 0, 0]} out={0.1} />
-      <P g={geo('Torus', 0.09, 0.025, 6, 12)} color="#e86a8a" p={[0, 0.33, -0.2]} r={[1.2, 0, 0]} out={0} />
-    </group>);
-    case 7: return (<group>{cap}{bangs}{sides}
-      {[[-0.12, 0.1], [-0.3, 0.09], [-0.47, 0.08]].map(([y, r], i) => <P key={i} g={SPH(r + 0.02, 12, 10)} color={c} p={[0, y, -0.33 - i * 0.015]} out={0.1} />)}
-      <P g={SPH(0.05, 8, 6)} color="#e86a8a" p={[0, -0.57, -0.36]} out={0} />
-    </group>);
-    case 8: return (<group>
-      <P g={SPH(0.47, 22, 16)} color={c} p={[0, 0.2, -0.17]} s={[1.02, 0.95, 0.95]} />
-      {[-1, 1].map((s) => <P key={s} g={SPH(0.11, 10, 8)} color={c} p={[s * 0.36, 0.0, -0.02]} out={0.1} />)}
-    </group>);
-    case 9: return (<group>{cap}{bangs}{sides}
-      <P g={SPH(0.37, 18, 12)} color={c} p={[0, -0.14, -0.2]} s={[1.05, 1.15, 0.55]} />
-      {[-1, 1].map((s) => (
-        <group key={s}>
-          <P g={SPH(0.13, 10, 8)} color={c} p={[s * 0.3, -0.28, -0.1]} out={0.1} />
-          <P g={SPH(0.1, 10, 8)} color={c} p={[s * 0.33, -0.44, -0.12]} out={0.1} />
-        </group>
-      ))}
-    </group>);
-    default: return <group>{cap}{bangs}{sides}</group>;
-  }
+    </group>
+  );
 }
 
 // ---------- Vestidor: complementos ----------
@@ -97,7 +63,7 @@ function HatWear({ kind, hairC }) {
       <group position={[0, 0.2, -0.02]}>
         {Array.from({ length: 9 }, (_, i) => {
           const a = (i / 9) * Math.PI * 2;
-          return <P key={i} g={SPH(0.05, 8, 6)} color={['#f4a6c0', '#fff2a8', '#ffffff', '#c9a6f0'][i % 4]} p={[Math.cos(a) * 0.33, 0, Math.sin(a) * 0.33]} out={0.12} />;
+          return <P key={i} g={SPH(0.05, 8, 6)} color={['#f4a6c0', '#fff2a8', '#ffffff', '#c9a6f0'][i % 4]} p={[Math.cos(a) * 0.365, 0, Math.sin(a) * 0.365]} out={0.12} />;
         })}
       </group>
     );
@@ -125,7 +91,7 @@ function HatWear({ kind, hairC }) {
       </group>
     );
     case 7: return (
-      <group position={[0, 0.31, 0]}>
+      <group position={[0, 0.335, 0]}>
         <P g={geo('Cylinder', 0.26, 0.24, 0.1, 16)} color="#f2c94c" />
         {Array.from({ length: 5 }, (_, i) => { const a = (i / 5) * Math.PI * 2; return <P key={i} g={geo('Cone', 0.06, 0.16, 6)} color="#f2c94c" p={[Math.cos(a) * 0.24, 0.12, Math.sin(a) * 0.24]} />; })}
         {[0, 2, 4].map((i) => { const a = (i / 5) * Math.PI * 2; return <P key={'g' + i} g={SPH(0.035, 8, 6)} color={['#e0524a', '#4aa3e0', '#5bd18a'][i % 3]} p={[Math.cos(a) * 0.255, 0.01, Math.sin(a) * 0.255]} out={0} />; })}
@@ -137,9 +103,9 @@ function HatWear({ kind, hairC }) {
     </group>);
     case 9: return (
       <group position={[0, 0.17, 0]}>
-        <P g={geo('Torus', 0.335, 0.045, 6, 24)} color="#e0524a" r={[Math.PI / 2 - 0.12, 0, 0]} p={[0, 0, -0.01]} out={0.05} />
-        <P g={SPH(0.07, 8, 6)} color="#e0524a" p={[0, 0.0, -0.36]} s={[1.3, 1, 0.8]} out={0.05} />
-        <P g={geo('Cone', 0.05, 0.14, 4)} color="#e0524a" p={[0.07, -0.08, -0.37]} r={[Math.PI, 0, 0.3]} out={0} />
+        <P g={geo('Torus', 0.352, 0.055, 8, 28)} color="#e0524a" r={[Math.PI / 2 - 0.12, 0, 0]} p={[0, 0, -0.01]} out={0.05} />
+        <P g={SPH(0.07, 8, 6)} color="#e0524a" p={[0, 0.0, -0.4]} s={[1.3, 1, 0.8]} out={0.05} />
+        <P g={geo('Cone', 0.05, 0.14, 4)} color="#e0524a" p={[0.07, -0.08, -0.41]} r={[Math.PI, 0, 0.3]} out={0} />
       </group>
     );
     default: return null;
@@ -351,7 +317,7 @@ function Mouth({ kind }) {
 }
 
 export default function Avatar({ avatar, getAnim, name, showName, status, spin }) {
-  const root = useRef(), head = useRef(), body = useRef(), aL = useRef(), aR = useRef(), lL = useRef(), lR = useRef(), eyes = useRef(), hair = useRef(), rod = useRef(), phase = useRef(Math.random() * 5);
+  const root = useRef(), head = useRef(), body = useRef(), aL = useRef(), aR = useRef(), lL = useRef(), lR = useRef(), eyes = useRef(), tails = useRef([]), rod = useRef(), phase = useRef(Math.random() * 5);
   const a = normAvatar(avatar);
   const O = AVATAR_OPTS;
   const skin = O.skin[a.skin ?? 0] || O.skin[0];
@@ -361,12 +327,14 @@ export default function Avatar({ avatar, getAnim, name, showName, status, spin }
   const shoe = O.shoes[a.shoes ?? 0] || O.shoes[0];
   const tStyle = a.topStyle ?? 0, bStyle = a.bottomStyle ?? 0;
   const dress = tStyle === 1;
+  const FLAT = hatFlattens(a.hat ?? 0, a.hair ?? 0);
   const bareLegs = dress || bStyle === 1;
 
-  useFrame((s) => {
+  useFrame((s, dt) => {
     const t = s.clock.elapsedTime;
     const anim = getAnim ? getAnim() : 'idle';
     const p = pose(anim, t, phase.current);
+    if (/dance|laugh|cheer|clap/.test(anim)) p.hair = Math.max(p.hair, 0.045);
     const r = root.current;
     if (r) {
       r.rotation.x = (-Math.PI / 2) * p.lie;
@@ -380,7 +348,14 @@ export default function Avatar({ avatar, getAnim, name, showName, status, spin }
     if (aR.current) { aR.current.rotation.x = p.armR; aR.current.rotation.z = p.armRz; }
     if (lL.current) { lL.current.rotation.x = p.legL; lL.current.rotation.z = p.legLz; }
     if (lR.current) { lR.current.rotation.x = p.legR; lR.current.rotation.z = p.legRz; }
-    if (hair.current) hair.current.rotation.x = Math.sin(t * 3 + phase.current) * p.hair;
+    // melena, coletas y trenza: siguen al cuerpo con retraso (al andar quedan atrás y rebotan)
+    const sw = p.hair * 3, tilt = 1 - p.lie, q = 1 - Math.exp(-Math.min(0.1, dt) * 14);
+    for (const c of tails.current) if (c) {
+      const beat = anim === 'walk' || p.hair > 0.03 ? 11 : 2;
+      const rx = (sw * 0.9 + Math.sin(t * beat * 2 + phase.current) * sw * 1.05 - p.headX * 0.5) * c.k * tilt;
+      const rz = (Math.sin(t * beat + phase.current) * sw * 0.5 - p.headZ * 0.6 + c.s * sw * 0.5) * c.k * tilt;
+      c.o.rotation.x += (rx - c.o.rotation.x) * q; c.o.rotation.z += (rz - c.o.rotation.z) * q;
+    }
     if (rod.current) rod.current.visible = anim === 'fish' || anim === 'reel';
     // parpadeo cada ~3.5 s
     if (eyes.current) { const b = (t + phase.current) % 3.5; eyes.current.scale.y = b < 0.12 ? 0.12 : 1; }
@@ -449,8 +424,9 @@ export default function Avatar({ avatar, getAnim, name, showName, status, spin }
             <mesh key={i} geometry={SPH(0.012, 6, 5)} material={basicMat(shade(skin, 0.62))} position={[x, y, 0.318 - Math.abs(x) * 0.45]} />
           ))}
           <Mouth kind={a.mouth ?? 0} />
-          <group ref={hair}><Hair style={a.hair ?? 0} color={hairC} /></group>
-          <HatWear kind={a.hat ?? 0} hairC={hairC} />
+          <Hair style={a.hair ?? 0} color={hairC} flat={FLAT} tails={tails} />
+          {/* sobre un afro, los complementos suben a la superficie del pelo */}
+          <group {...hatFit(a.hat ?? 0, a.hair ?? 0, FLAT)}><HatWear kind={a.hat ?? 0} hairC={hairC} /></group>
           <GlassesWear kind={a.glasses ?? 0} />
           <NeckWear kind={a.neck ?? 0} />
         </group>

@@ -258,3 +258,6 @@ Todo en `game/market.js` (puro y determinista por semilla + día UTC) y `game/ac
 
 ## Mejora gráfica (v38)
 Tejados de tejas, nieve posada en invierno, prado sin briznas negras, plazas sin hierba, y paleta nueva de otoño, noche, atardecer y agua. Vale para todas las calidades. Detalle y ajustes en `docs/visual.md` («Mejora gráfica v38»).
+
+## Modelado de personajes y entorno (v39)
+Mismo estilo, piezas mejor modeladas, todo por código. Detalle y ajustes en `docs/visual.md` («Modelado de personajes y entorno»). No cambia ningún dato guardado: peinados, ropa y colores conservan su índice.

@@ -11,6 +11,9 @@
 - Calidad: 23 tests Vitest pasan, `npm run lint` sin errores (12 avisos de directivas eslint-disable sin uso), build OK, test de humo manual con Playwright OK en la última sesión.
 - `game/actions/` dividido por dominio; datos de exploración en `game/exploreData.js`.
 
+## Modelado de personajes y entorno (v39)
+En curso, ocho puntos; cada uno lo revisa un agente sin contexto antes de subirlo. Hecho: 1 pelo. Pendiente: verlo en el iPad.
+
 ## Mejora gráfica (v38)
 Hecho: hierba sin briznas negras, tejados de tejas, nieve posada, plazas sin hierba, paleta de otoño, noche, atardecer y agua (`docs/visual.md`). Revisado con capturas en calidad normal y alta. Pendiente: verlo en el iPad.
 

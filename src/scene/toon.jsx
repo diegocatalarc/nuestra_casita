@@ -14,6 +14,12 @@ export const toonMat = (c) => {
   if (!mats.has(c)) mats.set(c, new THREE.MeshToonMaterial({ color: c, gradientMap: grad }));
   return mats.get(c);
 };
+/** Igual que toonMat, pero multiplica el color por el de cada vértice (mallas de mesher.js). */
+export const toonVC = (c) => {
+  const k = 'vc' + c;
+  if (!mats.has(k)) mats.set(k, new THREE.MeshToonMaterial({ color: c, gradientMap: grad, vertexColors: true }));
+  return mats.get(k);
+};
 // Contorno de «casco invertido» con GROSOR CONSTANTE EN PANTALLA: el casco (cara trasera) se empuja a lo largo de la normal
 // en el espacio de recorte, así el trazo mide siempre ~1,6 px (ajustado al zoom) en vez de crecer con el tamaño de la pieza.
 // Color marrón cálido oscuro (no negro). Un material compartido por (grosor, cajas) y UN uniforme de píxeles: sin coste por pieza.

@@ -178,3 +178,13 @@ Medidas (`perf-results/base.json` = `casita-sync` original, `f1.json` = fases 2 
 - **Árboles:** los pinos usan la paleta de verano también en otoño e invierno y cambian por tinte (otoño: verdes con algún alerce dorado; invierno: verde azulado + nieve). `colormap_autumn/winter.png` ya no se cargan.
 - **Luz (`lighting.js`):** atardecer menos naranja y con sombras violetas, noche más clara, ambiente azulado y más alto en invierno. **Agua:** más turquesa, y con más brillo propio para no quedar gris al atardecer (`Terrain.jsx` refleja menos el cielo bajo).
 - **Coste (calidad normal, 1000×640, antes → ahora):** casa 1057 → 1023 llamadas de dibujo y 798k → 792k triángulos; pueblo 1846 → 1856 y 1161k → 1158k; casa en invierno 1045 → 1011 y 773k → 768k.
+
+# Modelado de personajes y entorno (v39)
+Capturas rápidas de personajes: `?showroom` y en la consola `__avatars([{ hair: 3, … }, …], 'walk', { turn: 1.2, zoom: 190 })`.
+
+## 1. Pelo (`scene/hairGeo.js`, `scene/mesher.js`)
+- `Mesher` junta piezas en una malla con color de vértice (multiplicador: sombra en la raíz, banda de brillo, puntas claras). `lock()` es el mechón: tubo aplanado que sigue una curva y acaba en punta. El color de pelo lo pone el material (`toonVC`), así cada peinado se modela una vez y vale para todos los tonos.
+- Los 10 peinados conservan su índice (`AVATAR_OPTS.hairStyles`). `cap` es fijo; `tails` son las partes que cuelgan (melena, coletas, cola, trenza, ondas) y se balancean con retraso en `Avatar.jsx`.
+- `hatFlattens(sombrero, pelo)`: con paja o gorro de lana, el pelo de arriba se comprime y el moño y la cola bajan a la nuca.
+- `hairTint`: los tonos muy oscuros se aclaran un poco, si no los mechones no se ven.
+- Coste: menos de 2.800 triángulos por peinado y de 1 a 3 mallas de pelo (con contorno y gomas, de 2 a 8 llamadas; antes, 6-12 o más).

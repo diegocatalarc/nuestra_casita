@@ -292,7 +292,14 @@ export const markNewsSeen = () => { try { localStorage.setItem(KEY, String(NEWS_
 
 /** Botones de la barra marcados con 🆕 hasta que se abren por primera vez. */
 const NEW_TABS = ['photo', 'album', 'minigames', 'orders', 'market', 'events', 'land', 'dates', 'explore', 'craft', 'map'];
-const seenTabs = () => { try { return JSON.parse(localStorage.getItem(TABS) || '[]'); } catch { return []; } };
+const seenTabs = () => { try { return JSON.parse(localStorage.getItem(TABS) || '[]'); } catch { return [  {
+    v: 39, title: t("Personajes y pueblo con más detalle"),
+    items: [
+      { emoji: '💇', text: t("Los diez peinados tienen mechones y brillo, y las melenas, coletas y trenzas se mueven al andar.") },
+    ],
+  },
+];
+} };
 /** ¿Se abrió ya esta función (botón/entrada de menú)? Para el 🆕 de las funciones que se van desbloqueando. */
 export const tabSeen = (id) => seenTabs().includes(id);
 export const isNewTab = (id) => NEW_TABS.includes(id) && !seenTabs().includes(id);
