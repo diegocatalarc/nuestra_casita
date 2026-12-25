@@ -31,6 +31,7 @@ import Players from './Players';
 import Events from './Events';
 import Gifts from './Gifts';
 import Explore from './Explore';
+import Mushrooms from './Mushrooms';
 import Discover from './Discover';
 import Plaza from './Plaza';
 import Austral from './Austral';
@@ -115,6 +116,7 @@ export default memo(function GameCanvas() {
         <Events />
         <Gifts />
         <Explore />
+        <Mushrooms />
         <Discover />
         <Plaza />
         <Austral />

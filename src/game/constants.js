@@ -371,6 +371,7 @@ export const NODE_DEFS = {
   tree: { res: 'wood', min: 2, max: 3, respawnMin: 25, blocks: true, label: t("Árbol") },
   rock: { res: 'stone', min: 2, max: 3, respawnMin: 25, blocks: true, label: t("Roca") },
   clay: { res: 'clay', min: 2, max: 2, respawnMin: 20, blocks: false, label: t("Arcilla") },
+  mush: { res: 'mushroom', min: 1, max: 2, respawnMin: 180, blocks: false, label: t("Setas del bosque") }, // no salen de worldGen: las coloca scene/scatter.js
   flower: { res: 'flower', min: 1, max: 2, respawnMin: 15, blocks: false, label: t("Flores silvestres") },
   cotton: { res: 'cloth', min: 1, max: 2, respawnMin: 30, blocks: false, label: t("Algodón") },
   crystal: { res: 'crystal', min: 1, max: 1, respawnMin: 60, blocks: true, label: t("Cristal") },

@@ -331,3 +331,7 @@ Los 9 edificios del pueblo, las 3 casas de los vecinos y los 11 edificios que se
 - **De noche** se encienden ventanas (`.luz`) y faroles (`.lam`).
 - **La casita** sigue abierta por delante y el tejado se desvanece al entrar. Lo que cuelga del tejado (dinteles, hastiales) va con él para no tapar el interior.
 - Posiciones, casillas, colisiones y precios no cambian. La capilla no es un proyecto: se ve siempre arreglada.
+
+## Primera misión y setas del bosque (v48)
+- **Pedido fácil:** en el capítulo 1, el primer pedido del día pide 1–2 cultivos de huerto de temporada (2–3 de cada). `ordersFor()` es el único sitio que lo decide.
+- **Setas:** las del bosque se recogen con un toque (1–2 champiñones, vuelven a las 3 h). Las coloca `scatterMushrooms` y las dibuja `scene/Mushrooms.jsx`.

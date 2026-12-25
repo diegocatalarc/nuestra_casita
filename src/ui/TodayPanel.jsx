@@ -1,9 +1,9 @@
 import { useGame, partnerUid } from '../store/gameStore';
-import { dailyQuests, weeklyGoals, weekKey, dailyOrders, eventsFor, dayUTC } from '../game/logic';
+import { dailyQuests, weeklyGoals, weekKey, eventsFor, dayUTC } from '../game/logic';
 import { dateKey } from '../game/time';
 import { questsStatus, currentGoal, ordersStatus, todayEvent, craftSuggestion, recipeName } from '../game/today';
 import { ITEMS } from '../game/constants';
-import { orderTier } from '../game/market';
+import { ordersFor } from '../game/actions';
 import { currentChapter, nextStep, chapterStatus, canClaim } from '../game/story/engine';
 import Modal from './Modal';
 import { goalPrize } from '../game/love';
@@ -68,7 +68,7 @@ export default function TodayPanel() {
   );
 
   // 3) Pedidos
-  const o = ordersStatus(dailyOrders(couple.seed, day, env.season, orderTier(couple.startedAt, now)), couple.orders?.[day]);
+  const o = ordersStatus(ordersFor(couple, now, env.season), couple.orders?.[day]);
   const orders = (
     <Card icon="📋" title={t("Pedidos del tablón")} to="orders"
       cls={o.all ? 'ok' : ''}

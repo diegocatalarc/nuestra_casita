@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { dailyOrders, weeklyOrder, weeklyStatus, weekIdx, sourceHint } from '../src/game/logic';
 import { CROPS, CRAFT_ITEMS, PRICES } from '../src/game/constants';
+import { generateWorld } from '../src/game/worldGen';
+import { scatterMushrooms } from '../src/scene/scatter';
 
 const DAYS = Array.from({ length: 60 }, (_, i) => 20400 + i);
 const isCrop = (k) => !!CROPS[k];
@@ -28,6 +30,20 @@ describe('pedidos del día', () => {
       const v = Object.entries(o.need).reduce((a, [k, n]) => a + PRICES[k] * n, 0);
       expect(o.coins).toBeLessThanOrEqual(v * 2.5 + 5);
     }
+  });
+});
+
+describe('capítulo 1: siempre hay un pedido que se puede cumplir solo con el huerto', () => {
+  it('en cualquier estación y día, y sin tocar los otros tres', () => {
+    for (const season of [0, 1, 2, 3]) for (let d = 20000; d < 20120; d++) {
+      const a = dailyOrders(3, d, season, 0, true), b = dailyOrders(3, d, season, 0);
+      const ks = Object.keys(a[0].need); expect(ks.length).toBeGreaterThan(0);
+      for (const k of ks) { expect(CROPS[k].shade).toBeFalsy(); expect(CROPS[k].seasons).toContain(season); expect(a[0].need[k]).toBeLessThanOrEqual(3); }
+      expect(a.slice(1)).toEqual(b.slice(1));
+    }
+  });
+  it('hay setas para recoger en el bosque de todas las partidas', () => {
+    for (const seed of [1, 7, 4242]) { const w = generateWorld(seed, {}), m = scatterMushrooms(w); expect(m.length).toBeGreaterThan(5); for (const n of m) expect(w.byTile.has(`${n.x}_${n.z}`)).toBe(false); }
   });
 });
 

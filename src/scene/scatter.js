@@ -10,12 +10,12 @@ export const h01 = (k) => (hashStr(k) % 10000) / 10000;
 const tmp = new THREE.Color();
 
 /**
- * Dónde van juncos, nenúfares, setas y piedras (los dibuja Details.jsx). Sale solo del mundo: igual en los dos dispositivos.
- * reeds [x, z, escala] · pads [x, z, escala, conFlor] · mush [x, z, escala, tono] · pebbles [x, z, escala, y]
+ * Dónde van juncos, nenúfares y piedras (los dibuja Details.jsx). Sale solo del mundo: igual en los dos dispositivos.
+ * reeds [x, z, escala] · pads [x, z, escala, conFlor] · pebbles [x, z, escala, y]
  */
 export function scatterDetails(world) {
   const tiles = world.tiles, at = (x, z) => (x < 0 || z < 0 || x >= MAP || z >= MAP ? TILE.WATER : tiles[idx(x, z)]);
-  const reeds = [], pads = [], mush = [], pebbles = [];
+  const reeds = [], pads = [], pebbles = [];
   const nodeAt = (x, z) => world.byTile.has(`${x}_${z}`);
   /** Mar o bahía: mucha agua alrededor. Ahí no crecen juncos ni nenúfares, que son de río y de charca. */
   const open = (x, z) => { let w = 0, n = 0; for (let b = -8; b <= 8; b += 2) for (let a = -8; a <= 8; a += 2) { const i = x + a, j = z + b; if (i < 0 || j < 0 || i >= MAP || j >= MAP) continue; n++; if (at(i, j) === TILE.WATER) w++; } return w / n > 0.4; };
@@ -32,7 +32,6 @@ export function scatterDetails(world) {
       for (let n = 0; n < 3; n++) if (h01(k + 'r' + n) < 0.6) reeds.push([x + h01(k + 'rx' + n), z + h01(k + 'rz' + n), 0.7 + h01(k + 'rs' + n) * 0.8]);
     }
     if (t === TILE.WATER && h01(k + 'p') < 0.09 && !open(x, z) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => at(x + a, z + b) !== TILE.WATER)) pads.push([x + 0.2 + h01(k + 'px') * 0.6, z + 0.2 + h01(k + 'pz') * 0.6, 0.5 + h01(k + 'ps') * 0.5, h01(k + 'pf') < 0.35]);
-    if (t === TILE.FOREST && !nodeAt(x, z) && h01(k + 'm') < 0.035) mush.push([x + 0.2 + h01(k + 'mx') * 0.6, z + 0.2 + h01(k + 'mz') * 0.6, 0.6 + h01(k + 'ms') * 0.7, h01(k + 'mc')]);
     if ((t === TILE.SAND || t === TILE.PATH || t === TILE.GRASS) && !nodeAt(x, z) && h01(k + 'b') < (t === TILE.GRASS ? 0.025 : 0.1)) stone(x + h01(k + 'bx'), z + h01(k + 'bz'), 0.5 + h01(k + 'bs'));
   }
   // piedrecitas que perfilan el camino y piedras medio hundidas en la orilla (solo aspecto)
@@ -51,5 +50,19 @@ export function scatterDetails(world) {
       }
     }
   }
-  return { reeds, pads, mush, pebbles };
+  return { reeds, pads, pebbles };
+}
+
+/**
+ * Setas del bosque, con forma de nodo de recolección (`gatherNode`). Sus claves (`mush_x_z`) salen del terreno, no de `worldGen`:
+ * así no cambian ni el mundo guardado ni dónde se puede plantar. Mismo sitio que las setas de adorno de antes.
+ */
+export function scatterMushrooms(world) {
+  const out = [];
+  for (let z = 1; z < MAP - 1; z++) for (let x = 1; x < MAP - 1; x++) {
+    const k = `${x},${z}`;
+    if (world.tiles[idx(x, z)] !== TILE.FOREST || world.byTile.has(`${x}_${z}`) || h01(k + 'm') >= 0.035) continue;
+    out.push({ key: `mush_${x}_${z}`, type: 'mush', x, z, v: h01(k + 'mc'), px: x + 0.2 + h01(k + 'mx') * 0.6, pz: z + 0.2 + h01(k + 'mz') * 0.6, k: 1 + h01(k + 'ms') * 0.5 });
+  }
+  return out;
 }

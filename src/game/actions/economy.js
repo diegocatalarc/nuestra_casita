@@ -4,6 +4,7 @@ import { serverNow } from '../time';
 import { canAfford, tierOf, rareCrop, dayUTC, demandItem, dailyOrders, ownsCosmetic, weeklyStatus, weekIdx, DAILY_BONUS } from '../logic';
 import { saleTotal, orderTier, nextStreak, streakBonus, upkeepPerDay, upkeepDue, STALL, stallYield, INVEST, investFactor } from '../market';
 import { PREMIUM, packPrice, premiumCount, SEED_PACK } from '../garden';
+import { chapterOf } from '../unlocks';
 import { coupleLevel, LOVE_LEVELS, lovePerk } from '../love';
 import { me } from '../runtime';
 import { sfx } from '../audio';
@@ -62,13 +63,14 @@ export function buyUpgrade(tool) {
 
 /** Nivel de pedidos de la pareja (sube con las semanas jugadas). */
 export const ordersTier = (couple, now = serverNow()) => orderTier(couple?.startedAt, now);
-export const ordersToday = () => { const s = st(); return dailyOrders(s.couple.seed, dayUTC(serverNow()), s.env?.season, ordersTier(s.couple)); };
+/** Los 4 pedidos de hoy de la pareja. Único sitio que decide nivel y pedido fácil: así el tablón, «Hoy» y la entrega no se contradicen. */
+export const ordersFor = (couple, now, season) => dailyOrders(couple.seed, dayUTC(now), season, ordersTier(couple, now), chapterOf(couple) === 1);
+export const ordersToday = () => { const s = st(); return ordersFor(s.couple, serverNow(), s.env?.season); };
 
 export function completeOrder(slot) {
   const s = st();
   const day = dayUTC(serverNow());
-  const tier = ordersTier(s.couple);
-  const o = dailyOrders(s.couple.seed, day, s.env?.season, tier).find((x) => x.slot === slot);
+  const all = ordersToday(), o = all.find((x) => x.slot === slot);
   if (!o || s.couple.orders?.[day]?.[slot]) return;
   if (!canAfford(s.couple.inventory, o.need)) return toast(t("Aún os faltan cosas para este pedido"));
   const ops = [...spend(o.need), coinOp(o.coins), statOp('order', 1), { op: 'patch', data: { [`orders.${day}.${slot}`]: s.user.uid } }];
@@ -79,7 +81,6 @@ export function completeOrder(slot) {
   }
   // Bonus por completar los 4 pedidos del día (se paga una sola vez, con el último)
   const doneNow = s.couple.orders?.[day] || {};
-  const all = dailyOrders(s.couple.seed, day, s.env?.season, tier);
   let bonus = '';
   if (!doneNow.bonus && all.every((x) => x.slot === slot || doneNow[x.slot])) {
     const streak = nextStreak(s.couple.orderStreak, day);

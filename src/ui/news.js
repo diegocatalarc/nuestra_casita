@@ -361,6 +361,12 @@ export const NEWS = [
       { emoji: '🕯️', text: t("De noche se encienden las ventanas, las buhardillas y los faroles de cada edificio.") },
     ],
   },
+  {
+    v: 48, title: t("Un valle más grande que el mapa"),
+    items: [
+      { emoji: '🍄', text: t("La primera misión ya se puede terminar en cualquier estación: el primer pedido pide cosas de vuestro huerto. Y las setas del bosque se recogen con un toque; vuelven a salir a las 3 horas.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 

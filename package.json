@@ -20,6 +20,7 @@
     "story": "node tests/e2e/story.mjs",
     "emotes": "node tests/e2e/emotes.mjs",
     "scenes": "node tests/e2e/scenes.mjs",
+    "mission1": "node tests/e2e/mission1.mjs",
     "progressive": "node tests/e2e/progressive.mjs",
     "install-prompt": "node tests/e2e/install.mjs",
     "startover": "node tests/e2e/startover.mjs",

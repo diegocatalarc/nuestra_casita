@@ -326,8 +326,12 @@ const EXCLUSIVES = Object.keys(AVATAR_LOCKS).filter((k) => AVATAR_LOCKS[k].visit
 const inSeason = (list, season) => (season == null ? list : list.filter((k) => CROPS[k]?.shade || CROPS[k]?.seasons.includes(season)));
 const SEASON_CROPS = [...ORDER_CROPS, 'mushroom'];
 
-/** 4 pedidos del día. `season` (0..3) es opcional: con ella los cultivos pedidos son de temporada. */
-export function dailyOrders(seed, day, season, tier = 0) {
+/**
+ * 4 pedidos del día. `season` (0..3) es opcional: con ella los cultivos pedidos son de temporada.
+ * `starter`: la pareja está en el capítulo 1 («entregad un pedido») y solo tiene el huerto. El primer pedido se limita a cultivos de
+ * huerto que se dan ahora; los otros tres no cambian.
+ */
+export function dailyOrders(seed, day, season, tier = 0, starter = false) {
   const r = mulberry32(hashStr('orders' + seed + day));
   const qm = 1 + 0.25 * tier, pm = 1 + ORDER_PAY.tier * tier; // nivel de pedidos (market.js · orderTier): más cantidad y mejor paga
   const cropPool = season == null ? ORDER_CROPS : inSeason(SEASON_CROPS, season);
@@ -339,6 +343,10 @@ export function dailyOrders(seed, day, season, tier = 0) {
   const reward = (need, mult) => ({ coins: Math.round((value(need) * mult * pm) / 5) * 5 });
   const orders = [];
   let need = take(cropPool, 2, 2, 5);
+  if (starter) {
+    const q = mulberry32(hashStr('starter' + seed + day)), pool = inSeason(ORDER_CROPS, season);
+    need = {}; for (let i = 0; i < 2 && pool.length; i++) need[pool.splice(Math.floor(q() * pool.length), 1)[0]] = 2 + Math.floor(q() * 2);
+  }
   orders.push({ slot: 0, npc: NEIGHBORS[0], line: Math.floor(r() * 3), need, ...reward(need, ORDER_PAY.normal) });
   need = take(ORDER_FISH, 2, 1, 3);
   orders.push({ slot: 1, npc: NEIGHBORS[1], line: Math.floor(r() * 3), need, ...reward(need, ORDER_PAY.normal) });
@@ -379,6 +387,7 @@ export function weeklyStatus(couple, now, season) {
 
 /** Pista corta de dónde conseguir un ingrediente (null si no hay) */
 export function sourceHint(item, season) {
+  if (item === 'mushroom') return { emoji: '🍄', text: t("Setas del bosque, o sembrarlas allí") };
   if (CROPS[item]) {
     const ok = CROPS[item].shade || season == null || CROPS[item].seasons.includes(season);
     return { emoji: '🌱', text: ok ? t("Sembrar {0}", [CROPS[item].label]) : t("Sembrar {0} (fuera de temporada)", [CROPS[item].label]) };
