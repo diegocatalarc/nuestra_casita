@@ -1,7 +1,10 @@
+import { partnerUid } from '../../store/gameStore';
 import { CROPS, UPGRADES, AVATAR_LOCKS, lockKey, PRICES, ITEMS } from '../constants';
 import { serverNow } from '../time';
-import { canAfford, tierOf, dayUTC, demandItem, dailyOrders, ownsCosmetic, weeklyStatus, weekIdx, DAILY_BONUS } from '../logic';
+import { canAfford, tierOf, rareCrop, dayUTC, demandItem, dailyOrders, ownsCosmetic, weeklyStatus, weekIdx, DAILY_BONUS } from '../logic';
 import { saleTotal, orderTier, nextStreak, streakBonus, upkeepPerDay, upkeepDue, STALL, stallYield, INVEST, investFactor } from '../market';
+import { PREMIUM, packPrice, premiumCount, SEED_PACK } from '../garden';
+import { lovePerk } from '../love';
 import { me } from '../runtime';
 import { sfx } from '../audio';
 import { t } from '../../i18n';
@@ -17,10 +20,12 @@ export function sellItem(id, n = 1) {
   if (n < 1 || !PRICES[id]) return;
   const day = dayUTC(serverNow());
   const sold = s.couple.market?.[day]?.[id] || 0;
-  const total = saleTotal(id, n, s.couple.seed, day, sold, demandItem(s.couple.seed, day));
-  commit([gain(id, -n), coinOp(total), statOp('sell', n), { op: 'inc', field: `market.${day}.${id}`, by: n }]);
+  const base = saleTotal(id, n, s.couple.seed, day, sold, demandItem(s.couple.seed, day));
+  // primero salen las unidades ⭐, que valen más
+  const star = Math.min(n, premiumCount(s.couple, id)), total = Math.round(base * (1 + (PREMIUM * star) / n) * (1 + lovePerk(s.couple, 'sales')));
+  commit([gain(id, -n), coinOp(total), statOp('sell', n), { op: 'inc', field: `market.${day}.${id}`, by: n }, ...(star ? [{ op: 'patch', data: { [`premium.${id}`]: premiumCount(s.couple, id) - star } }] : [])]);
   sfx('harvest');
-  fx(`+${total} 🪙`, me.x, me.z);
+  fx(`+${total} 🪙${star ? ' ⭐' : ''}`, me.x, me.z);
 }
 
 /** Compra un desbloqueo: semilla rara (crop:ID) o prenda (hat:7…). */
@@ -33,6 +38,16 @@ export function buyUnlock(key) {
   commit([coinOp(-price), { op: 'patch', data: { [`unlocks.${k}`]: true } }]);
   sfx('love');
   toast(t("🛍️ ¡Desbloqueado!"));
+}
+
+/** Saquito de semillas: diez con un 10 % de descuento. */
+export function buySeeds(id) {
+  const s = st(), price = packPrice(id, s.couple);
+  if (!CROPS[id] || !rareCrop(s.couple, id)) return;
+  if ((s.couple.coins || 0) < price) return toast(t("Faltan monedas 🪙"));
+  commit([coinOp(-price), { op: 'inc', field: `seeds.${id}`, by: SEED_PACK.n }]);
+  sfx('pop');
+  fx(`+${SEED_PACK.n} ${CROPS[id].emoji} −${price} 🪙`, me.x, me.z);
 }
 
 export function buyUpgrade(tool) {
@@ -56,7 +71,7 @@ export function completeOrder(slot) {
   const o = dailyOrders(s.couple.seed, day, s.env?.season, tier).find((x) => x.slot === slot);
   if (!o || s.couple.orders?.[day]?.[slot]) return;
   if (!canAfford(s.couple.inventory, o.need)) return toast(t("Aún os faltan cosas para este pedido"));
-  const ops = [...spend(o.need), coinOp(o.coins), ...heartOps(o.hearts), statOp('order', 1), { op: 'patch', data: { [`orders.${day}.${slot}`]: s.user.uid } }];
+  const ops = [...spend(o.need), coinOp(o.coins), statOp('order', 1), { op: 'patch', data: { [`orders.${day}.${slot}`]: s.user.uid } }];
   let extra = '';
   if (o.cos) {
     if (!ownsCosmetic(s.couple, o.cos)) { ops.push({ op: 'patch', data: { [`unlocks.${lockKey(o.cos)}`]: true } }); extra = t(" ¡y una prenda exclusiva para el Vestidor! 👗"); }
@@ -69,14 +84,14 @@ export function completeOrder(slot) {
   if (!doneNow.bonus && all.every((x) => x.slot === slot || doneNow[x.slot])) {
     const streak = nextStreak(s.couple.orderStreak, day);
     const bc = streakBonus(DAILY_BONUS.coins, streak.n);
-    ops.push(coinOp(bc), ...heartOps(DAILY_BONUS.hearts), { op: 'patch', data: { [`orders.${day}.bonus`]: true, orderStreak: streak } });
-    bonus = t(" ¡Bonus del día: +{0} 🪙 +{1} 💗!", [bc, DAILY_BONUS.hearts]) + (streak.n > 1 ? t(" 🔥 Racha de {0} días", [streak.n]) : '');
+    ops.push(coinOp(bc), { op: 'patch', data: { [`orders.${day}.bonus`]: true, orderStreak: streak } });
+    bonus = t(" ¡Bonus del día: +{0} 🪙!", [bc]) + (streak.n > 1 ? t(" 🔥 Racha de {0} días", [streak.n]) : '');
   }
   commit(ops);
   logActivity('order', o.npc.name);
   sfx('love');
-  fx(`+${o.coins} 🪙 +${o.hearts}💗`, me.x, me.z);
-  toast(t("📋 Pedido entregado: +{0} 🪙 +{1} 💗", [o.coins, o.hearts]) + extra + bonus);
+  fx(`+${o.coins} 🪙`, me.x, me.z);
+  toast(t("📋 Pedido entregado: +{0} 🪙", [o.coins]) + extra + bonus);
 }
 
 /** Aporta al pedido grande semanal todo lo que se pueda de un ingrediente (la mochila es compartida). */
@@ -90,10 +105,12 @@ export function contributeWeekly(item) {
   const ops = [...spend({ [item]: n }), { op: 'inc', field: `orders.${k}.${uid}.${item}`, by: n }];
   if (!s.couple.orders?.[k]?.need) ops.push({ op: 'patch', data: { [`orders.${k}.need`]: w.need } });
   const complete = Object.keys(w.need).every((x) => w.given[x] + (x === item ? n : 0) >= w.need[x]);
-  if (complete) ops.push(coinOp(w.coins), ...heartOps(w.hearts), statOp('order', 1), { op: 'patch', data: { [`orders.${k}.claimed`]: true } });
+  // el cariño es por hacerlo entre los dos: hace falta que ambos hayáis aportado algo
+  const pu = partnerUid(s), both = !!pu && Object.values(s.couple.orders?.[k]?.[pu] || {}).some((x) => x > 0), hearts = both ? w.hearts : 0;
+  if (complete) ops.push(coinOp(w.coins), ...heartOps(hearts), statOp('order', 1), { op: 'patch', data: { [`orders.${k}.claimed`]: true } });
   commit(ops);
   sfx(complete ? 'love' : 'harvest');
-  if (complete) { fx(`+${w.coins} 🪙 +${w.hearts}💗`, me.x, me.z); toast(t("🎁 ¡Pedido grande completado entre los dos! +{0} 🪙 +{1} 💗", [w.coins, w.hearts])); }
+  if (complete) { fx(`+${w.coins} 🪙${hearts ? ` +${hearts}💗` : ''}`, me.x, me.z); toast(both ? t("🎁 ¡Pedido grande completado entre los dos! +{0} 🪙 +{1} 💗", [w.coins, hearts]) : t("🎁 ¡Pedido grande completado! +{0} 🪙", [w.coins])); }
   else toast(t("Aportado: {0} × {1}", [ITEMS[item].label, n]));
 }
 
@@ -112,6 +129,20 @@ export function healCoins() {
 // =====================================================================
 //  GASTOS DE LA CASITA · PUESTO DEL MERCADO · COOPERATIVA (inversión semanal)
 // =====================================================================
+const SWAP_MAX = 600, SEEDS_GIFT = 10;
+let swapSent = null, swapWait = 0;
+/** Partidas de antes de las semillas de pago (una sola vez): semillas de regalo y los 💗 sin gastar pasan a monedas (tope 600).
+ *  El cariño acumulado (`heartsTotal`) no se toca. Lo hace la primera persona de la pareja; la otra, solo si pasa medio minuto. */
+export function economyUpdate() {
+  const s = st(), c = s.couple;
+  if (!c || !s.user || (c.econV || 0) >= 2 || swapSent === s.coupleId) return;
+  if (c.members?.[0] !== s.user.uid && ++swapWait < 30) return;
+  swapSent = s.coupleId;
+  const coins = Math.min(SWAP_MAX, Math.max(0, Math.floor(c.hearts || 0)));
+  commit([{ op: 'patch', data: { econV: 2 } }, ...['lettuce', 'carrot', 'tomato'].map((k) => ({ op: 'inc', field: `seeds.${k}`, by: SEEDS_GIFT })), ...(coins ? [coinOp(coins)] : [])]);
+  toast(t("🌱 Ahora las semillas cuestan: os regalamos 30, y vuestros 💗 sin gastar pasan a {0} 🪙. El cariño acumulado se queda igual.", [coins]));
+}
+
 let upkeepSent = '';
 /** Cobra los gastos diarios (edificios, animales, monturas). Lo hace solo la primera persona de la pareja
  *  (así no se cobra dos veces) y nunca deja por debajo de 50 🪙. Se llama desde el tick de App. */

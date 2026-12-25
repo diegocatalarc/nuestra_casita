@@ -6,27 +6,27 @@ import { t } from '../i18n';
 
 export default function DecorPanel() {
   const inv = useGame((s) => s.couple?.inventory);
-  const hearts = useGame((s) => s.couple?.hearts || 0);
+  const coins = useGame((s) => s.couple?.coins || 0);
   return (
     <Modal title={t("🛋️ Decorar")} wide>
       <p className="sub">{t("Elige un objeto y colócalo.")} <b>R</b> {t("rota,")} <b>C</b> {t("cambia el color,")} <b>Esc</b> {t("cancela.")}</p>
       <div className="grid">
         {Object.entries(DECOR).filter(([id, d]) => !d.craft || (inv?.[id] || 0) > 0).map(([id, d]) => {
-          const ok = canAfford(inv, d.cost) && (!d.heartCost || hearts >= d.heartCost);
+          const ok = canAfford(inv, d.cost) && (!d.coinCost || coins >= d.coinCost);
           return (
             <div key={id} className="item">
               <div className="emoji">{d.emoji}</div>
               <h3>{d.label}{d.craft ? <small> ×{inv?.[id]}</small> : null}</h3>
-              {d.craft ? <small className="hint">{t("Fabricado en 🛠️ Taller")}</small> : d.heartCost ? <small className={`hint ${ok ? '' : 'bad'}`}>💗 {d.heartCost}</small> : <Cost cost={d.cost} inv={inv} />}
+              {d.craft ? <small className="hint">{t("Fabricado en 🛠️ Taller")}</small> : d.coinCost ? <small className={`hint ${ok ? '' : 'bad'}`}>🪙 {d.coinCost}</small> : <Cost cost={d.cost} inv={inv} />}
               <button className="btn primary" disabled={!ok}
                 onClick={() => useGame.getState().setTool('decor', { decorSel: id, decorRot: 0, decorVariant: 0, panel: null })}>
-                {ok ? t("Colocar") : d.heartCost && hearts < d.heartCost ? t("Faltan corazones") : t("Faltan recursos")}
+                {ok ? t("Colocar") : d.coinCost && coins < d.coinCost ? t("Faltan monedas 🪙") : t("Faltan recursos")}
               </button>
             </div>
           );
         })}
       </div>
-      <p className="hint">{t("💗 Los objetos con corazones (banco de dos, arco de flores, fuente…) se pagan con vuestros corazones; al quitarlos se devuelve la mitad.")}</p>
+      <p className="hint">{t("🪙 Los objetos grandes (banco de dos, arco de flores, fuente…) se compran con monedas; al quitarlos se devuelve la mitad.")}</p>
       <p className="hint">{t("¿Quieres más objetos? Fabricadlos en 🛠️ Taller (Casita → Taller). Las estaciones de trabajo se colocan aquí.")}</p>
       <div className="row end">
         <button className="btn ghost" onClick={() => useGame.getState().setTool('decor', { panel: null })}>{t("✋ Mover o quitar objetos ya colocados")}</button>

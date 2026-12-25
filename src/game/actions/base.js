@@ -7,7 +7,8 @@ import { me, others } from '../runtime';
 import { HOUSE_DOC } from '../initialState';
 import { localZone } from '../tz';
 import { t } from '../../i18n';
-import { commit, doAnim, earn, fx, gain, heartOps, logActivity, spend, st, statOp, toast, xpOp } from './core';
+import { coinOp, commit, doAnim, fx, gain, heartOps, logActivity, spend, partnerNear, st, statOp, toast, xpOp } from './core';
+import { cropTrouble, premiumChance, rollRisk, seedCount, seedPrice } from '../garden';
 import { cancelFish } from './fishing';
 import { cook, wake } from './vitals';
 
@@ -78,6 +79,32 @@ export function rainWater() {
 }
 
 // ---------- Huerto ----------
+/** Para no quedarse nunca sin poder jugar: sin semillas ni dinero, Tomás regala tres lechugas (una vez al día). */
+function seedGift() {
+  const s = st(), day = dateKey();
+  if (Object.values(s.couple.seeds || {}).some((n) => n > 0) || (s.couple.coins || 0) >= seedPrice('lettuce', s.couple) || s.couple.seedGift === day) return false;
+  commit([{ op: 'patch', data: { seedGift: day } }, { op: 'inc', field: 'seeds.lettuce', by: 3 }]);
+  toast(t("🥬 Tomás os fía: 3 semillas de lechuga para volver a empezar"));
+  return true;
+}
+
+let troubleSeen = null;
+/** Avisa una vez cuando aparece una plaga o una helada en el huerto (no al cargar la partida). */
+export function gardenNotices() {
+  const s = st();
+  if (!s.loaded.crops) return;
+  const now = serverNow(), cur = new Set(), first = !troubleSeen;
+  let fresh = null;
+  for (const c of Object.values(s.crops)) {
+    const k = cropTrouble(c, now);
+    if (k !== 'pest' && k !== 'frost') continue;
+    const id = `${c.id}:${c.plantedAt}`; cur.add(id);
+    if (!first && !troubleSeen.has(id)) fresh = k;
+  }
+  troubleSeen = cur;
+  if (fresh) toast(fresh === 'pest' ? t("🐛 ¡Hay una plaga en el huerto! Toca la planta para quitarla antes de que madure.") : t("❄️ ¡Una planta se hiela! Tócala para abrigarla antes de que madure."));
+}
+
 export function plantAt(tx, tz, cropId) {
   goAndDo(tx + 0.5, tz + 0.5, () => {
     const s = st();
@@ -86,9 +113,19 @@ export function plantAt(tx, tz, cropId) {
     if (!isPlantable(s.world, s.buildings, tx, tz, cropId, s.soil)) return toast(CROPS[cropId]?.shade ? t("Los hongos crecen en el suelo del bosque o en el Cobertizo de hongos") : t("Aquí no se puede plantar"));
     const ex = s.crops[key];
     if (ex && !ex.harvested) return toast(t("Ya hay algo plantado ahí"));
+    // la semilla sale de la mochila; si no quedan, se compra al momento
+    const have = seedCount(s.couple, cropId) > 0, price = seedPrice(cropId, s.couple), now = serverNow();
+    if (!have && (s.couple.coins || 0) < price) { if (!seedGift()) toast(t("Una semilla de {0} cuesta {1} 🪙 y no os llega. Vended algo en el 🏪 Mercado.", [CROPS[cropId].label.toLowerCase(), price])); return; }
+    const auto = tierOf(s.couple, 'auto') > 0, indoors = !!buildingAt(s.buildings, tx, tz);
     doAnim('dig');
-    commit([{ op: 'set', col: 'crops', id: key, data: { type: cropId, x: tx, z: tz, plantedAt: serverNow(), wateredAt: null, lastWaterAt: 0, rate: 1, harvested: false, by: s.user.uid } }]);
-    fx('🌱', tx + 0.5, tz + 0.5);
+    commit([
+      { op: 'set', col: 'crops', id: key, data: {
+        type: cropId, x: tx, z: tz, plantedAt: now, wateredAt: auto ? now : null, lastWaterAt: auto ? now : 0, rate: auto ? rateAt(cropId, s.env.season, s.buildings, tx, tz) : 1, harvested: false, by: s.user.uid,
+        waters: 0, cured: false, risk: rollRisk(cropId, s.env.season, indoors, s.couple, Math.random()),
+      } },
+      have ? { op: 'inc', field: `seeds.${cropId}`, by: -1 } : coinOp(-price),
+    ]);
+    fx(have ? '🌱' : `🌱 −${price} 🪙`, tx + 0.5, tz + 0.5);
   }, 1.6);
 }
 
@@ -102,33 +139,45 @@ export function cropInteract(key) {
     const now = serverNow();
     const info = cropInfo(c2, now);
     const def = CROPS[c2.type];
+    const trouble = cropTrouble(c2, now);
+    if (trouble === 'lost') {
+      doAnim('harvest');
+      commit([{ op: 'set', col: 'crops', id: key, data: { harvested: true, harvestedAt: now } }, { op: 'inc', field: `seeds.${c2.type}`, by: 1 }]);
+      fx('🥀 +🌱', c2.x + 0.5, c2.z + 0.5);
+      toast(c2.risk === 'pest' ? t("🥀 La plaga se comió esta planta, pero habéis salvado la semilla. La próxima vez, toca los bichos en cuanto salgan.") : t("🥀 La helada pudo con esta planta, pero habéis salvado la semilla. El invernadero protege del frío."));
+      return;
+    }
+    if (trouble) {
+      doAnim('harvest');
+      commit([{ op: 'set', col: 'crops', id: key, data: { cured: true } }]);
+      fx(trouble === 'pest' ? t("🐛 ¡fuera!") : t("🧣 ¡abrigada!"), c2.x + 0.5, c2.z + 0.5);
+      return;
+    }
     if (info.stage === 4) {
-      const e = earn('harvest', def.hearts);
       const dbl = Math.random() < doubleHarvestChance(s.couple);
+      const star = Math.random() < premiumChance(s.couple, c2, partnerNear());
       const ops = [
         { op: 'set', col: 'crops', id: key, data: { harvested: true, harvestedAt: now } },
         gain(c2.type, dbl ? 2 : 1), statOp('harvest', 1), xpOp('farm', 2),
         ...Object.entries(def.bonus || {}).map(([k, v]) => gain(k, v)),
-        ...e.ops,
+        ...(star ? [{ op: 'inc', field: `premium.${c2.type}`, by: dbl ? 2 : 1 }] : []),
       ];
       doAnim('harvest');
       commit(ops); logActivity('harvest', def.label);
-      fx(`+${dbl ? 2 : 1} ${def.emoji}${dbl ? '✨' : ''}${e.n ? ` +${e.n}💗` : ''}`, c2.x + 0.5, c2.z + 0.5);
+      fx(`+${dbl ? 2 : 1} ${def.emoji}${dbl ? '✨' : ''}${star ? ' ⭐' : ''}`, c2.x + 0.5, c2.z + 0.5);
       return;
     }
     if (!c2.wateredAt) {
-      const e = earn('water');
       doAnim('water');
-      commit([{ op: 'set', col: 'crops', id: key, data: { wateredAt: now, lastWaterAt: now, rate: rateAt(c2.type, s.env.season, s.buildings, c2.x, c2.z) } }, ...e.ops]);
-      fx(`💧${e.n ? ' +1💗' : ''}`, c2.x + 0.5, c2.z + 0.5);
+      commit([{ op: 'set', col: 'crops', id: key, data: { wateredAt: now, lastWaterAt: now, rate: rateAt(c2.type, s.env.season, s.buildings, c2.x, c2.z) } }]);
+      fx('💧', c2.x + 0.5, c2.z + 0.5);
       return;
     }
     if (now - (c2.lastWaterAt || 0) > 4 * 60000) {
-      const e = earn('water');
       const shift = ((0.1 + 0.05 * tierOf(s.couple, 'can')) * def.growMin * 60000) / ((c2.rate || 1) * TIME_SCALE);
       doAnim('water');
-      commit([{ op: 'set', col: 'crops', id: key, data: { wateredAt: c2.wateredAt - shift, lastWaterAt: now } }, ...e.ops]);
-      fx(t("💧 ¡crece más rápido!{0}", [e.n ? ' +1💗' : '']), c2.x + 0.5, c2.z + 0.5);
+      commit([{ op: 'set', col: 'crops', id: key, data: { wateredAt: c2.wateredAt - shift, lastWaterAt: now, waters: (c2.waters || 0) + 1 } }]);
+      fx(t("💧 ¡crece más rápido!{0}", [(c2.waters || 0) < 3 ? ' +⭐' : '']), c2.x + 0.5, c2.z + 0.5);
       return;
     }
     toast(t('{0} {1}: listo en {2}', [def.emoji, def.label, fmtDuration(info.remaining)]));
@@ -157,12 +206,11 @@ export function placeBuilding(type, x, z) {
   const v = validateBuilding(s.world, s, type, x, z, now);
   if (!v.ok) return toast(v.reason);
   if (!canAfford(s.couple.inventory, def.cost)) return toast(t("Faltan recursos"));
-  const e = earn('build');
   const id = newId('b');
   doAnim('build', 1400);
-  commit([...spend(def.cost), { op: 'set', col: 'buildings', id, data: { type, x, z, w: def.w, d: def.d, builtAt: now, by: s.user.uid } }, statOp('build', 1), ...e.ops]);
+  commit([...spend(def.cost), { op: 'set', col: 'buildings', id, data: { type, x, z, w: def.w, d: def.d, builtAt: now, by: s.user.uid } }, statOp('build', 1)]);
   logActivity('build', def.label);
-  fx(`¡${def.label}!${e.n ? ` +${e.n}💗` : ''}`, x + def.w / 2, z + def.d / 2);
+  fx(`¡${def.label}!`, x + def.w / 2, z + def.d / 2);
   s.setTool('interact');
 }
 
@@ -192,8 +240,8 @@ export function placeDecor(type, x, z, rot, variant) {
   const v = validateDecor(s.world, s, type, x, z, rot, null, serverNow());
   if (!v.ok) return toast(v.reason);
   if (!canAfford(s.couple.inventory, def.cost)) { toast(t("Faltan recursos")); s.setTool('interact'); return; }
-  if (def.heartCost && (s.couple.hearts || 0) < def.heartCost) { toast(t("Faltan corazones")); s.setTool('interact'); return; }
-  commit([...spend(def.cost), ...(def.heartCost ? [{ op: 'inc', field: 'hearts', by: -def.heartCost }] : []), { op: 'set', col: 'decor', id: newId('d'), data: { type, x, z, rot, variant, by: s.user.uid } }]);
+  if (def.coinCost && (s.couple.coins || 0) < def.coinCost) { toast(t("Faltan monedas 🪙")); s.setTool('interact'); return; }
+  commit([...spend(def.cost), ...(def.coinCost ? [coinOp(-def.coinCost)] : []), { op: 'set', col: 'decor', id: newId('d'), data: { type, x, z, rot, variant, by: s.user.uid, ...(def.coinCost ? { paid: def.coinCost } : {}) } }]);
   fx('✨', x, z);
 }
 
@@ -246,8 +294,9 @@ export function removeDecor(id) {
   const o = st().decor[id];
   if (!o) return;
   const refund = Object.entries(DECOR[o.type].cost).map(([k, v]) => gain(k, DECOR[o.type].craft ? v : Math.floor(v / 2)));
-  const hr = Math.floor((DECOR[o.type].heartCost || 0) / 2); // reembolso del 50 % también en corazones
-  commit([{ op: 'del', col: 'decor', id }, ...refund, ...(hr ? [{ op: 'inc', field: 'hearts', by: hr }] : [])]);
+  // reembolso del 50 % de lo pagado; lo comprado en su día con corazones (sin `paid`) devuelve una décima parte
+  const back = Math.floor((o.paid ?? (DECOR[o.type].coinCost || 0) / 5) / 2);
+  commit([{ op: 'del', col: 'decor', id }, ...refund, ...(back ? [coinOp(back)] : [])]);
   toast(DECOR[o.type].craft ? t("Objeto guardado en la mochila") : t("Objeto guardado (50 % de reembolso)"));
 }
 
@@ -256,8 +305,7 @@ export function adoptAnimal(type) {
   const s = st();
   const def = ANIMALS[type];
   const c = s.couple;
-  if (c.heartsTotal < def.unlockAt) return toast(t("Aún no desbloqueado"));
-  if (c.hearts < def.cost) return toast(t("Faltan corazones"));
+  if ((c.coins || 0) < def.cost) return toast(t("Faltan monedas 🪙"));
   if (def.needsBarn && !Object.values(s.buildings).some((b) => b.type === 'barn')) return toast(t("Necesitáis construir un Granero para esos animales"));
   const total = Object.keys(s.animals).length, cap = animalCapacity(s.buildings);
   if (total >= cap) return toast(t("El corral está lleno ({0}/{1}). Un Granero da +6 plazas.", [total, cap]));
@@ -266,7 +314,7 @@ export function adoptAnimal(type) {
   const name = def.names[count % def.names.length];
   const home = { x: PASTURE.x0 + 1 + Math.random() * (PASTURE.x1 - PASTURE.x0 - 2), z: PASTURE.z0 + 1 + Math.random() * (PASTURE.z1 - PASTURE.z0 - 2) };
   commit([
-    { op: 'inc', field: 'hearts', by: -def.cost },
+    coinOp(-def.cost),
     { op: 'set', col: 'animals', id: newId('a'), data: { type, name, home, bornAt: now, fedAt: now, pettedAt: 0, lastCollectAt: now } },
   ]);
   toast(t("{0} ¡{1} se ha mudado a la casita!", [def.emoji, name]));
@@ -286,23 +334,20 @@ export function animalInteract(id) {
     const pos = animalPos(a, now);
     if (stt.ready) {
       const prod = stt.def.prod;
-      const e = earn('collect');
       commit([
         { op: 'set', col: 'animals', id, data: { lastCollectAt: now, bond: (a.bond || 0) + PET.collect } },
-        ...(prod.item === 'hearts' ? heartOps(prod.amount) : [gain(prod.item, prod.amount)]),
-        ...e.ops,
+        gain(prod.item, prod.amount),
       ]);
       doAnim('harvest');
-      fx(prod.item === 'hearts' ? `+${prod.amount} 💗` : `+${prod.amount} ${ITEMS[prod.item].emoji}`, pos.x, pos.z);
+      fx(`+${prod.amount} ${ITEMS[prod.item].emoji}`, pos.x, pos.z);
       return;
     }
     if (stt.hunger > 0.3) {
       const food = FOOD.find((f) => (s.couple.inventory?.[f] || 0) > 0);
       if (!food) return toast(t("No tenéis comida. ¡Cosechad algo del huerto!"));
-      const e = earn('feed');
-      commit([{ op: 'set', col: 'animals', id, data: { fedAt: now, bond: (a.bond || 0) + PET.feed } }, gain(food, -1), statOp('feed', 1), ...e.ops, ...(petTrait(a) === 'greedy' ? heartOps(1) : [])]);
+      commit([{ op: 'set', col: 'animals', id, data: { fedAt: now, bond: (a.bond || 0) + PET.feed * (petTrait(a) === 'greedy' ? 2 : 1) } }, gain(food, -1), statOp('feed', 1)]);
       doAnim('harvest');
-      fx(t("{0} ñam{1}", [ITEMS[food].emoji, e.n ? ' +1💗' : '']), pos.x, pos.z);
+      fx(t("{0} ñam{1}", [ITEMS[food].emoji, '']), pos.x, pos.z);
       return;
     }
     commit([{ op: 'set', col: 'animals', id, data: { pettedAt: now, bond: (a.bond || 0) + PET.pet } }]);

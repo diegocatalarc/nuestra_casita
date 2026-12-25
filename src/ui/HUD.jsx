@@ -28,6 +28,7 @@ import DaySummaryModal from './DaySummaryModal';
 import TravelModal from './TravelModal';
 import { isNewTab, markTab, tabSeen } from './news';
 import { useUnlocked } from './useUnlocked';
+import { seedCount, seedPrice } from '../game/garden';
 import { FEATURE_CHAPTER, progressiveMode } from '../game/unlocks';
 import Tutorial from './Tutorial';
 import AwayModal from './AwayModal';
@@ -127,12 +128,13 @@ function ModeBar() {
           return (
             <button key={id} className={`seed ${seed === id ? 'on' : ''}`} onClick={() => g().set({ seedSel: id })} title={c.shade ? t("{0} min · suelo del bosque o Cobertizo de hongos", [c.growMin]) : t("{0} min · {1}", [c.growMin, good ? t("buena estación") : t("fuera de estación (×0.5)")])}>
               {c.emoji}<small>{c.growMin}′{good ? '' : ' ⚠'}</small>
+              <small className="stock">{seedCount(couple, id) ? `×${seedCount(couple, id)}` : `🪙 ${seedPrice(id, couple)}`}</small>
             </button>
           );
         })}
         <button className={`seed ${seed === 'till' ? 'on' : ''}`} onClick={() => g().set({ seedSel: 'till' })} title={t("Convierte hierba y pradera en tierra de cultivo")}>⛏️<small>{t("Arar")}</small></button>
         <button className={`seed ${seed === 'untill' ? 'on' : ''}`} onClick={() => g().set({ seedSel: 'untill' })} title={t("Deshace la tierra arada")}>↩️<small>{t("Quitar")}</small></button>
-        <small className="hint">{seed === 'till' ? t("Clic en hierba o pradera para arar") : seed === 'untill' ? t("Clic en tierra arada para quitarla") : CROPS[seed]?.shade ? t("Hongos: suelo del bosque o Cobertizo de hongos") : t("Clic en tierra labrada")} {t("· Esc para salir")}</small>
+        <small className="hint">{seed === 'till' ? t("Clic en hierba o pradera para arar") : seed === 'untill' ? t("Clic en tierra arada para quitarla") : CROPS[seed]?.shade ? t("Hongos: suelo del bosque o Cobertizo de hongos") : (seedCount(couple, seed) ? t("Clic en tierra labrada") : t("Sin semillas: cada una se compra al plantar"))} {t("· Esc para salir")}</small>
       </div>
     );
   }

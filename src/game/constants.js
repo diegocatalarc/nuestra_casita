@@ -102,8 +102,8 @@ export const BOAT = { cost: { wood: 25, cloth: 6 }, speed: 3.7 };
 // ---------- Monturas y viaje rápido ----------
 /** Monturas de la pareja (una de cada tipo). speed = multiplicador sobre caminar. Pueden llevar pasajera/o. */
 export const MOUNTS = {
-  donkey: { id: 'donkey', emoji: '🫏', label: t("Burro"), coins: 150, unlockAt: 0, speed: 1.45, desc: t("Tranquilo y cabezota, pero os lleva a los dos.") },
-  horse: { id: 'horse', emoji: '🐴', label: t("Caballo"), coins: 450, unlockAt: 200, speed: 1.95, desc: t("El más rápido del valle. Ideal para viajes largos.") },
+  donkey: { id: 'donkey', emoji: '🫏', label: t("Burro"), coins: 150, speed: 1.45, desc: t("Tranquilo y cabezota, pero os lleva a los dos.") },
+  horse: { id: 'horse', emoji: '🐴', label: t("Caballo"), coins: 450, speed: 1.95, desc: t("El más rápido del valle. Ideal para viajes largos.") },
 };
 /** Postes de viaje rápido: uno por zona; se activan una vez (para los dos) y luego se viaja entre ellos. anchor = casilla aproximada. */
 export const WAYSTONES = [
@@ -233,6 +233,8 @@ export const PRICES = {
 };
 for (const [k, v] of Object.entries(CRAFT_ITEMS)) PRICES[k] = v.price;
 export const DEMAND_MULT = 1.5;
+/** Cuánto pagan los pedidos sobre el precio de mercado: más que vender, pero no el triple. `tier`: extra por semana jugada. */
+export const ORDER_PAY = { normal: 1.2, dish: 1.3, visitor: 1.5, week: 1.5, tier: 0.05 };
 
 /** Ropa que hay que desbloquear: coins = precio en el Mercado · visitor = solo la dan los visitantes del Tablón */
 export const AVATAR_LOCKS = {
@@ -257,6 +259,8 @@ export const skillNext = (lv) => 12 * lv * lv; // xp necesaria para pasar de lv 
 export const UPGRADES = {
   rod: { label: t("Caña"), emoji: '🎣', costs: [150, 400, 900, 1800], desc: t("−10 % de espera, +0,4 s para tirar y más peces raros por nivel") },
   can: { label: t("Regadera"), emoji: '💧', costs: [150, 400, 900, 1800], desc: t("Regar acelera más el cultivo y +8 % de cosecha doble por nivel") },
+  guard: { label: t("Protección del huerto"), emoji: '🧤', costs: [300, 700, 1400, 2600], desc: t("25 % menos de plagas y heladas por nivel: al máximo, ninguna") },
+  auto: { label: t("Riego automático"), emoji: '⛲', costs: [2500], desc: t("Lo que plantéis queda regado al momento") },
   pan: { label: t("Sartén"), emoji: '🍳', costs: [200, 500, 1100, 2200], desc: t("15 % de probabilidad de cocinar doble ración por nivel") },
 };
 
@@ -307,7 +311,7 @@ export const PET_TRAITS = {
   curious: { emoji: '🧐', label: t("Curiosa"), desc: t("Más probabilidad de traer objetos raros") },
   lazy: { emoji: '😴', label: t("Perezosa"), desc: t("Duerme mucho, pero su ayuda es más grande") },
   playful: { emoji: '🤸', label: t("Juguetona"), desc: t("Se vincula un 50 % más rápido jugando") },
-  greedy: { emoji: '🍗', label: t("Glotona"), desc: t("Le encanta comer: +1 💗 al darle de comer") },
+  greedy: { emoji: '🍗', label: t("Glotona"), desc: t("Le encanta comer: el vínculo sube el doble al darle de comer") },
   brave: { emoji: '🦁', label: t("Valiente"), desc: t("Gana más en los concursos") },
 };
 export const BOND_LEVELS = [0, 6, 16, 32, 56]; // vínculo → nivel 1..5
@@ -351,6 +355,8 @@ export const START_INVENTORY = {
   lettuce: 3, carrot: 3, egg: 2,
 };
 export const START_HEARTS = 20;
+export const START_SEEDS = { lettuce: 6, carrot: 4, tomato: 2 }; // semillas en la mochila al empezar
+export const START_COINS = 40;
 
 // ---------- Nodos de recurso ----------
 export const NODE_DEFS = {
@@ -454,28 +460,29 @@ export const SIMPLE_RECIPES = {
 };
 /** Todas las recetas (originales + sencillas): para buscar por id, p. ej. en trabajos guardados. */
 export const ALL_RECIPES = { ...RECIPES, ...SIMPLE_RECIPES, ...WORK_RECIPES };
-// Decoración "del corazón": se compra con 💗 (sumidero principal de corazones). Los modelos viven en loveParts.js.
+// Decoración "del corazón": se compra con monedas (antes, con 💗). Los modelos viven en loveParts.js.
 export const LOVE_ITEMS = [
-  { id: 'lovebench', label: t("Banco de dos"), emoji: '💺', w: 1.6, d: 0.6, heartCost: 40 },
-  { id: 'floralarch', label: t("Arco de flores"), emoji: '🌸', w: 1.9, d: 0.6, heartCost: 70 },
-  { id: 'lanterns', label: t("Farolillos"), emoji: '🏮', w: 0.8, d: 0.6, heartCost: 90 },
-  { id: 'wishtree', label: t("Árbol de los deseos"), emoji: '🌳', w: 1.6, d: 1.6, heartCost: 140 },
-  { id: 'homefountain', label: t("Fuente del hogar"), emoji: '⛲', w: 1.9, d: 1.9, heartCost: 180 },
-  { id: 'couplestatue', label: t("Estatua de pareja"), emoji: '💞', w: 1.1, d: 0.9, heartCost: 250 },
+  { id: 'lovebench', label: t("Banco de dos"), emoji: '💺', w: 1.6, d: 0.6, coinCost: 400 },
+  { id: 'floralarch', label: t("Arco de flores"), emoji: '🌸', w: 1.9, d: 0.6, coinCost: 700 },
+  { id: 'lanterns', label: t("Farolillos"), emoji: '🏮', w: 0.8, d: 0.6, coinCost: 600 },
+  { id: 'wishtree', label: t("Árbol de los deseos"), emoji: '🌳', w: 1.6, d: 1.6, coinCost: 1400 },
+  { id: 'homefountain', label: t("Fuente del hogar"), emoji: '⛲', w: 1.9, d: 1.9, coinCost: 1800 },
+  { id: 'couplestatue', label: t("Estatua de pareja"), emoji: '💞', w: 1.1, d: 0.9, coinCost: 2500 },
 ];
-for (const it of LOVE_ITEMS) DECOR[it.id] = { label: it.label, emoji: it.emoji, w: it.w, d: it.d, cost: {}, heartCost: it.heartCost, love: true, colors: LOVE_PARTS[it.id].colors, parts: LOVE_PARTS[it.id].parts, ...(LOVE_PARTS[it.id].light ? { light: true } : {}) };
+for (const it of LOVE_ITEMS) DECOR[it.id] = { label: it.label, emoji: it.emoji, w: it.w, d: it.d, cost: {}, coinCost: it.coinCost, love: true, colors: LOVE_PARTS[it.id].colors, parts: LOVE_PARTS[it.id].parts, ...(LOVE_PARTS[it.id].light ? { light: true } : {}) };
 Object.assign(ITEMS, Object.fromEntries(Object.entries(DECOR).filter(([, d]) => d.craft).map(([k, v]) => [k, { label: v.label, emoji: v.emoji }])));
 Object.assign(PRICES, Object.fromEntries(Object.entries(DECOR).filter(([, d]) => d.craft).map(([k]) => [k, 0])));
 for (const k of Object.keys(DECOR)) if (DECOR[k].craft) { delete PRICES[k]; DECOR[k].cost = { [k]: 1 }; }
 
 // ---------- Animales ----------
+// cost: monedas
 export const ANIMALS = {
-  chicken: { label: t("Gallina"), emoji: '🐔', unlockAt: 0, cost: 15, hungerMin: 120, prodMin: 20, prod: { item: 'egg', amount: 1 }, names: [t("Pepita"), t("Clara"), t("Yema"), t("Plumita")] },
-  rabbit: { label: t("Conejo"), emoji: '🐇', unlockAt: 50, cost: 40, hungerMin: 150, prodMin: 60, prod: { item: 'cloth', amount: 1 }, names: [t("Nube"), t("Bombón"), t("Trébol"), t("Copito")] },
-  cat: { label: t("Gato"), emoji: '🐈', unlockAt: 120, cost: 60, hungerMin: 240, prodMin: 180, prod: { item: 'crystal', amount: 1 }, names: [t("Mochi"), t("Luna"), t("Canela"), t("Miso")] },
-  dog: { label: t("Perro"), emoji: '🐕', unlockAt: 250, cost: 80, hungerMin: 240, prodMin: 60, prod: { item: 'hearts', amount: 3 }, names: [t("Toby"), t("Churro"), t("Ron"), t("Bimba")] },
-  sheep: { label: t("Oveja"), emoji: '🐑', unlockAt: 150, cost: 70, hungerMin: 200, prodMin: 75, prod: { item: 'cloth', amount: 2 }, needsBarn: true, names: [t("Lana"), t("Nubecita"), t("Rizos"), t("Algodón")] },
-  cow: { label: t("Vaca"), emoji: '🐄', unlockAt: 200, cost: 90, hungerMin: 240, prodMin: 90, prod: { item: 'milk', amount: 1 }, needsBarn: true, names: [t("Margarita"), t("Manchas"), t("Paca"), t("Flor")] },
+  chicken: { label: t("Gallina"), emoji: '🐔', cost: 60, hungerMin: 120, prodMin: 20, prod: { item: 'egg', amount: 1 }, names: [t("Pepita"), t("Clara"), t("Yema"), t("Plumita")] },
+  rabbit: { label: t("Conejo"), emoji: '🐇', cost: 180, hungerMin: 150, prodMin: 60, prod: { item: 'cloth', amount: 1 }, names: [t("Nube"), t("Bombón"), t("Trébol"), t("Copito")] },
+  cat: { label: t("Gato"), emoji: '🐈', cost: 250, hungerMin: 240, prodMin: 180, prod: { item: 'crystal', amount: 1 }, names: [t("Mochi"), t("Luna"), t("Canela"), t("Miso")] },
+  dog: { label: t("Perro"), emoji: '🐕', cost: 300, hungerMin: 240, prodMin: 60, prod: { item: 'clay', amount: 2 }, names: [t("Toby"), t("Churro"), t("Ron"), t("Bimba")] },
+  sheep: { label: t("Oveja"), emoji: '🐑', cost: 400, hungerMin: 200, prodMin: 75, prod: { item: 'cloth', amount: 2 }, needsBarn: true, names: [t("Lana"), t("Nubecita"), t("Rizos"), t("Algodón")] },
+  cow: { label: t("Vaca"), emoji: '🐄', cost: 600, hungerMin: 240, prodMin: 90, prod: { item: 'milk', amount: 1 }, needsBarn: true, names: [t("Margarita"), t("Manchas"), t("Paca"), t("Flor")] },
 };
 export const PASTURE = { x0: 22, z0: 26, x1: 30, z1: 32 };
 

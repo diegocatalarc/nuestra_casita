@@ -1,4 +1,4 @@
-import { START_HEARTS, START_INVENTORY, HOUSE } from './constants';
+import { START_COINS, START_SEEDS, START_HEARTS, START_INVENTORY, HOUSE } from './constants';
 
 export const SCHEMA_VERSION = 1;
 export const COLLECTIONS = ['crops', 'buildings', 'decor', 'animals', 'memories', 'nodes', 'questLog', 'children', 'mailbox', 'activity', 'chat', 'soil', 'gifts', 'crafts'];
@@ -12,6 +12,9 @@ export function initialCouple(uid, name, code) {
     startedAt: Date.now(),
     hearts: START_HEARTS,
     heartsTotal: START_HEARTS,
+    coins: START_COINS,
+    seeds: { ...START_SEEDS },
+    econV: 2, // economía con semillas de pago (ver actions/economy.js: economyUpdate)
     inventory: { ...START_INVENTORY },
     players: { [uid]: { name } },
     daily: {},

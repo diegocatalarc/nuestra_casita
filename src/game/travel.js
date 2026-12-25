@@ -29,7 +29,6 @@ export function waystonesFor(world, couple) {
 /** ¿Se puede comprar esta montura? → '' si sí, o el motivo. */
 export function mountBlock(def, couple) {
   if (couple?.mounts?.[def.id]) return 'owned';
-  if ((couple?.heartsTotal || 0) < def.unlockAt) return 'locked';
   if ((couple?.coins || 0) < def.coins) return 'coins';
   return '';
 }

@@ -1,19 +1,23 @@
 import { useGame } from '../store/gameStore';
-import { ITEMS, RESOURCES } from '../game/constants';
+import { CROPS, ITEMS, RESOURCES } from '../game/constants';
+import { premiumCount, seedCount } from '../game/garden';
 import Modal from './Modal';
 import { t } from '../i18n';
 
 export default function InventoryPanel() {
   const inv = useGame((s) => s.couple?.inventory) || {};
+  const couple = useGame((s) => s.couple);
+  const seeds = Object.keys(CROPS).filter((k) => seedCount(couple, k));
   const keys = Object.keys(ITEMS);
   return (
     <Modal title={t("🎒 Mochila compartida")}>
       <p className="sub">{t("Todo lo que recojáis es de los dos.")}</p>
+      {seeds.length > 0 && <div className="costs">{t("🌱 Semillas")} {seeds.map((k) => <span className="chip" key={k}>{CROPS[k].emoji} ×{seedCount(couple, k)}</span>)}</div>}
       <div className="inv">
         {keys.map((k) => (
           <div key={k} className={`inv-cell ${(inv[k] || 0) === 0 ? 'zero' : ''}`}>
             <span className="emoji">{ITEMS[k].emoji}</span>
-            <b>{inv[k] || 0}</b><small>{ITEMS[k].label}</small>
+            <b>{inv[k] || 0}</b><small>{ITEMS[k].label}{premiumCount(couple, k) ? ` ⭐${premiumCount(couple, k)}` : ''}</small>
             {k in RESOURCES ? null : <i className="tag">{t("cosecha")}</i>}
           </div>
         ))}

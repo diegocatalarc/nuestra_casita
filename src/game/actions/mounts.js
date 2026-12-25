@@ -20,7 +20,6 @@ export function buyMount(kind) {
   if (!d) return;
   const why = mountBlock(d, s.couple);
   if (why === 'owned') return;
-  if (why === 'locked') return toast(t("🔒 Se desbloquea con {0} 💗 acumulados", [d.unlockAt]));
   if (why === 'coins') return toast(t("Faltan monedas"));
   const x = +(me.x + 1).toFixed(2), z = +(me.z + 0.5).toFixed(2);
   commit([coinOp(-d.coins), { op: 'patch', data: { [`mounts.${kind}`]: { x, z, rot: 0, at: serverNow() } } }, ...heartOps(5)]);

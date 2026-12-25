@@ -2,9 +2,10 @@ import { useUnlocked } from './useUnlocked';
 import { useState } from 'react';
 import { useGame } from '../store/gameStore';
 import { ITEMS, PRICES, CROPS, AVATAR_LOCKS, AVATAR_OPTS, UPGRADES, SKILLS, lockKey, skillLevel, skillNext } from '../game/constants';
-import { dayUTC, demandItem, tierOf, weekIdx } from '../game/logic';
+import { rareCrop, dayUTC, demandItem, tierOf, weekIdx } from '../game/logic';
 import { marketPrice, trendDir, saturation, upkeepPerDay, UPKEEP, STALL, stallYield, marketMood, INVEST } from '../game/market';
-import { sellItem, buyUnlock, buyUpgrade, buyStall, collectStall, invest, claimInvest } from '../game/actions';
+import { sellItem, buySeeds, buyUnlock, buyUpgrade, buyStall, collectStall, invest, claimInvest } from '../game/actions';
+import { packPrice, premiumCount, seedCount, seedPrice, SEED_PACK, RISK, PREMIUM } from '../game/garden';
 import Modal from './Modal';
 import { t } from '../i18n';
 
@@ -31,7 +32,7 @@ export default function MarketPanel() {
     <Modal title={t("🏪 Mercado")} wide>
       <div className="vitals-line"><span>🪙 <b>{coins}</b></span><span>🔥 {t("Hoy se paga más:")} <b>{ITEMS[hot].emoji} {ITEMS[hot].label}</b></span></div>
       <div className="tabs">
-        {[['sell', t("💰 Vender")], ['shop', t("🛍️ Tienda")], ['up', t("⬆️ Mejoras")], ['inv', t("📈 Inversiones")]].filter(([id]) => id === 'sell' || id === 'inv' || unlocked('market_' + id)).map(([id, l]) => <button key={id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>{l}</button>)}
+        {[['sell', t("💰 Vender")], ['seeds', t("🌱 Semillas")], ['shop', t("🛍️ Tienda")], ['up', t("⬆️ Mejoras")], ['inv', t("📈 Inversiones")]].filter(([id]) => id === 'sell' || id === 'seeds' || id === 'inv' || unlocked('market_' + id)).map(([id, l]) => <button key={id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>{l}</button>)}
       </div>
 
       {tab === 'sell' && (<>
@@ -40,7 +41,7 @@ export default function MarketPanel() {
           {sellable.map((k) => (
             <div className={`item ${k === hot ? 'hot' : ''}`} key={k}>
               <div className="emoji">{ITEMS[k].emoji}</div>
-              <h3>{ITEMS[k].label} <small>×{inv[k]}</small></h3>
+              <h3>{ITEMS[k].label} <small>×{inv[k]}{premiumCount(couple, k) ? ` · ⭐${premiumCount(couple, k)}` : ''}</small></h3>
               <p>🪙 {marketPrice(k, couple.seed, day, sold[k] || 0, hot)} {t("c/u")} {k === hot ? '🔥' : ''}
                 {(() => { const d = trendDir(k, couple.seed, day); return d ? <span className={d > 0 ? 'up' : 'down'}> {d > 0 ? '▲' : '▼'}</span> : null; })()}
                 {sold[k] > 0 && <small className="hint"> · {t("saturado {0} %", [Math.round((1 - saturation(sold[k])) * 100)])}</small>}</p>
@@ -54,7 +55,18 @@ export default function MarketPanel() {
         {!sellable.length && <p className="hint">{t("No tenéis nada que vender. Cosechad, pescad o cocinad algo.")}</p>}
       </>)}
 
-      {tab === 'shop' && (<>
+      {tab === 'seeds' && (<>
+        <p className="sub">{t("Tomás vende saquitos de {0} semillas, un {1} % más baratos que comprarlas al plantar.", [SEED_PACK.n, SEED_PACK.off * 100])}</p>
+        <div className="grid">
+          {Object.entries(CROPS).filter(([id]) => rareCrop(couple, id)).map(([id, c]) => (
+            <div className="item" key={id}>
+              <div className="emoji">{c.emoji}</div><h3>{c.label} <small>×{seedCount(couple, id)}</small></h3>
+              <p>{t("Semilla 🪙 {0} · cosecha 🪙 {1}", [seedPrice(id, couple), PRICES[id]])}</p>
+              <button className="btn primary" disabled={coins < packPrice(id, couple)} onClick={() => buySeeds(id)}>{t("Saquito · 🪙 {0}", [packPrice(id, couple)])}</button>
+            </div>
+          ))}
+        </div>
+        {unlocked('market_shop') && (<>
         <h3>{t("🌱 Semillas raras")}</h3>
         <div className="grid">
           {Object.entries(CROPS).filter(([, c]) => c.rare).map(([id, c]) => (
@@ -66,6 +78,12 @@ export default function MarketPanel() {
             </div>
           ))}
         </div>
+        </>)}
+        <p className="hint">{t("⭐ Regar durante el crecimiento mejora la cosecha: las unidades ⭐ se venden un {0} % más caras.", [PREMIUM * 100])}</p>
+        <p className="hint">{t("🐛 Una de cada {0} plantas coge plaga: tócala antes de que madure o solo recuperaréis la semilla. ❄️ En invierno, lo que no es de temporada puede helarse. Dentro del invernadero no pasa nada de esto.", [Math.round(1 / RISK.pest)])}</p>
+      </>)}
+
+      {tab === 'shop' && (<>
         <h3>{t("👗 Ropa para el Vestidor")}</h3>
         <div className="grid">
           {Object.entries(AVATAR_LOCKS).map(([key, l]) => {

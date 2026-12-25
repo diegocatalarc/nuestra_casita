@@ -46,12 +46,12 @@ export default function OrdersPanel() {
             );
           })}
         </div>
-        <div className="rewards"><span className="chip">🪙 {week.coins}</span><span className="chip">💗 {week.hearts}</span></div>
+        <div className="rewards"><span className="chip">🪙 {week.coins}</span><span className="chip" title={t("Si los dos aportáis algo")}>👫 💗 {week.hearts}</span></div>
         {week.claimed && <div className="done-tag">{t("✅ ¡Completado entre los dos!")}</div>}
       </div>
       <div className="order-bar" style={{ margin: '4px 0 12px' }}>
         <div className="bar"><div style={{ width: `${(nDone / orders.length) * 100}%`, background: '#e8788f' }} /></div>
-        <small>{done.bonus ? t("✅ Bonus del día cobrado") : t("Completad los 4 y ganad +{0} 🪙 +{1} 💗", [DAILY_BONUS.coins, DAILY_BONUS.hearts])} · <b>{nDone}/{orders.length}</b></small>
+        <small>{done.bonus ? t("✅ Bonus del día cobrado") : t("Completad los 4 y ganad +{0} 🪙", [DAILY_BONUS.coins])} · <b>{nDone}/{orders.length}</b></small>
       </div>
       <div className="orders">
         {orders.map((o) => {
@@ -68,7 +68,7 @@ export default function OrdersPanel() {
                 })}
               </div>
               <div className="rewards">
-                <span className="chip">🪙 {o.coins}</span><span className="chip">💗 {o.hearts}</span>
+                <span className="chip">🪙 {o.coins}</span>
                 {o.cos && <span className="chip rare" title={t("Prenda exclusiva")}>👗 {cosLabel(o.cos)}</span>}
               </div>
               {o.kitchen && !kitchen && !by && <small className="hint">{t("Necesitáis la Cocina para prepararlo")}</small>}

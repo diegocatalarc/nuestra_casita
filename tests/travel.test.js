@@ -18,7 +18,6 @@ describe('viaje', () => {
     expect(waystonesFor(w, { zones: { southeast: true } }).length).toBe(4);
   });
   it('montura: motivos de bloqueo', () => {
-    expect(mountBlock(MOUNTS.horse, { heartsTotal: 10, coins: 999 })).toBe('locked');
     expect(mountBlock(MOUNTS.donkey, { coins: 10 })).toBe('coins');
     expect(mountBlock(MOUNTS.donkey, { coins: 500 })).toBe('');
     expect(mountBlock(MOUNTS.donkey, { coins: 500, mounts: { donkey: {} } })).toBe('owned');

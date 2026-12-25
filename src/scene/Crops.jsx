@@ -2,6 +2,7 @@ import { memo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { useGame } from '../store/gameStore';
 import { cropInfo } from '../game/logic';
+import { cropTrouble } from '../game/garden';
 import { cropInteract } from '../game/actions';
 
 const G = ({ r = 0.1, p, c, s = [1, 1, 1], d = 0 }) => (
@@ -105,6 +106,16 @@ function Plant({ type, stage, p }) {
   );
 }
 
+/** Problemas a la vista: orugas en la planta, escarcha azulada o planta marchita. */
+function Trouble({ kind }) {
+  if (kind === 'frost') return <>{ring(5, 0.27, (x, z, i) => <mesh key={i} position={[x, 0.16 + (i % 2) * 0.12, z]} rotation={[0.3 * i, i, 0.2]}><octahedronGeometry args={[0.07, 0]} /><meshStandardMaterial color="#d3efff" emissive="#8fd0ff" emissiveIntensity={0.35} roughness={0.2} flatShading /></mesh>)}</>;
+  return <>{ring(3, 0.24, (x, z, i) => (
+    <group key={i} position={[x, 0.2 + i * 0.08, z]} rotation={[0, i * 2.1, 0]}>
+      {[-0.07, -0.02, 0.03, 0.08].map((k, j) => <Ball key={k} r={0.036} p={[k, j % 2 ? 0.02 : 0, 0]} c={j === 3 ? '#7a4a2a' : j % 2 ? '#a7c93a' : '#d6df4f'} />)}
+    </group>
+  ))}</>;
+}
+
 const Crop = memo(function Crop({ crop, now }) {
   const info = cropInfo(crop, now);
   const spark = useRef(), sway = useRef();
@@ -120,6 +131,7 @@ const Crop = memo(function Crop({ crop, now }) {
     if (sway.current) { const t = s.clock.elapsedTime, a = 0.012 + info.stage * 0.012; sway.current.rotation.z = Math.sin(t * 1.5 + crop.x * 0.7 + crop.z) * a; sway.current.rotation.x = Math.cos(t * 1.2 + crop.z * 0.9) * a * 0.7; }
     if (spark.current) { const t = s.clock.elapsedTime; spark.current.position.y = 1.15 + Math.sin(t * 3) * 0.08; spark.current.rotation.y = t * 2; }
   });
+  const trouble = cropTrouble(crop, now), lost = trouble === 'lost';
   const wet = crop.wateredAt && !crop.harvested;
   return (
     <group
@@ -133,8 +145,11 @@ const Crop = memo(function Crop({ crop, now }) {
         <cylinderGeometry args={[0.4, 0.44, 0.08, 8]} />
         <meshStandardMaterial color={crop.harvested ? '#6b4630' : wet ? '#52361f' : '#8a5e3c'} roughness={1} flatShading />
       </mesh>
-      {!crop.harvested && <group ref={sway} position={[0, 0.06, 0]}><Plant type={crop.type} stage={info.stage} p={info.p} /></group>}
-      {info.stage === 4 && (
+      {!crop.harvested && !lost && <group ref={sway} position={[0, 0.06, 0]}><Plant type={crop.type} stage={info.stage} p={info.p} /></group>}
+      {lost && [-0.12, 0.02, 0.13].map((x, i) => <Stem key={x} p={[x, 0.17, 0.05 * (i - 1)]} h={0.26} c="#8a6b45" rot={[0.5 - i * 0.5, 0, 0.7 - i * 0.7]} />)}
+      {trouble && !lost && <Trouble kind={trouble} />}
+      {trouble && !lost && <mesh position={[0, 1.02, 0]}><coneGeometry args={[0.07, 0.18, 5]} /><meshBasicMaterial color={trouble === 'pest' ? '#e8553f' : '#5fb4f0'} toneMapped={false} /></mesh>}
+      {info.stage === 4 && !lost && (
         <mesh ref={spark} position={[0, 1.15, 0]}><octahedronGeometry args={[0.07, 0]} /><meshBasicMaterial color="#ffe27a" toneMapped={false} /></mesh>
       )}
       {info.stage === 1 && <mesh position={[0, 0.2, 0]}><sphereGeometry args={[0.03, 6, 4]} /><meshBasicMaterial color="#8ad0ff" /></mesh>}

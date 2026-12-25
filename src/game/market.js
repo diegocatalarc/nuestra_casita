@@ -1,6 +1,6 @@
 // Economía dinámica (funciones puras, deterministas por semilla + día UTC: los dos veis lo mismo).
 // Precios con tendencia semanal y saturación, gastos diarios, pedidos que crecen, puesto del mercado e inversión semanal.
-import { PRICES, DEMAND_MULT } from './constants';
+import { PRICES, DEMAND_MULT, ORDER_PAY } from './constants';
 import { hashStr, mulberry32 } from './rng';
 
 const dayNum = (day) => Math.floor(Date.parse(day) / 86400000);
@@ -37,7 +37,7 @@ export function trendDir(id, seed, day) {
 }
 
 // ---------- Gastos de la casita ----------
-export const UPKEEP = { building: 3, animal: 2, mount: { donkey: 4, horse: 8 }, maxDays: 3, keep: 50 };
+export const UPKEEP = { building: 6, animal: 4, mount: { donkey: 6, horse: 12 }, maxDays: 3, keep: 50 };
 export function upkeepPerDay(buildings, animals, mounts) {
   const nb = Object.values(buildings || {}).filter(Boolean).length;
   const na = Object.values(animals || {}).filter(Boolean).length;
@@ -56,7 +56,7 @@ export function upkeepDue(couple, perDay, day) {
 // ---------- Pedidos ----------
 /** Nivel de los pedidos según las semanas jugadas (0–4): más cantidad y más paga. */
 export const orderTier = (startedAt, now) => Math.max(0, Math.min(4, Math.floor((now - (startedAt || now)) / (7 * 86400000))));
-export const tierMults = (tier) => ({ qty: 1 + 0.25 * tier, pay: 1 + 0.3 * tier });
+export const tierMults = (tier) => ({ qty: 1 + 0.25 * tier, pay: 1 + ORDER_PAY.tier * tier });
 /** Racha de días con los 4 pedidos hechos. */
 export function nextStreak(prev, day) {
   if (prev?.day === day) return prev;

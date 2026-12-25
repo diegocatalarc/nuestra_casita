@@ -23,9 +23,9 @@ describe('economía dinámica', () => {
   });
   it('gastos: máx. 3 días y nunca por debajo de 50', () => {
     const per = upkeepPerDay({ a: {}, b: {} }, { x: {} }, { horse: {} });
-    expect(per).toBe(3 * 2 + 2 + 8);
+    expect(per).toBe(6 * 2 + 4 + 12);
     expect(upkeepDue({ coins: 500 }, per, '2026-05-10').first).toBe(true);
-    expect(upkeepDue({ coins: 500, upkeepDay: '2026-05-01' }, per, '2026-05-10')).toMatchObject({ days: 3, cost: 48, charge: 48 });
+    expect(upkeepDue({ coins: 500, upkeepDay: '2026-05-01' }, per, '2026-05-10')).toMatchObject({ days: 3, cost: 84, charge: 84 });
     expect(upkeepDue({ coins: 60, upkeepDay: '2026-05-09' }, per, '2026-05-10').charge).toBe(10);
     expect(upkeepDue({ coins: 30, upkeepDay: '2026-05-09' }, per, '2026-05-10').charge).toBe(0);
   });

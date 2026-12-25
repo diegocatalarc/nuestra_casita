@@ -1,0 +1,22 @@
+// Nivel de pareja: los corazones solo miden cariño (v40)
+export default {
+  "Primeros pasos": "First steps",
+  "Abrazos, besos, bailes y paseos de la mano": "Hugs, kisses, dances and walks hand in hand",
+  "Cómplices": "Partners in crime",
+  "Cosechar cerca el uno del otro: +15 % de cosechas ⭐": "Harvesting near each other: +15% ⭐ crops",
+  "Podéis formar una familia": "You can start a family",
+  "A compás": "In step",
+  "Gesto nuevo: dar vueltas de la mano": "New gesture: spinning hand in hand",
+  "Equipo": "Team",
+  "Semillas un 15 % más baratas": "Seeds are 15% cheaper",
+  "Manos compartidas": "Shared hands",
+  "Trabajar cerca el uno del otro cansa la mitad": "Working near each other is half as tiring",
+  "Sin palabras": "No words needed",
+  "Gesto nuevo: frente con frente": "New gesture: forehead to forehead",
+  "Raíces": "Roots",
+  "Un 30 % menos de plagas y heladas": "30% fewer pests and frosts",
+  "Promesa": "Promise",
+  "Vendéis todo un 5 % más caro": "You sell everything for 5% more",
+  "Para siempre": "Forever",
+  "Vuestra última escena… por ahora": "Your last scene… for now",
+};

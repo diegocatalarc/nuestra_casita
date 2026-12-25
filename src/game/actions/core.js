@@ -1,9 +1,10 @@
-import { useGame } from '../../store/gameStore';
+import { useGame, partnerUid } from '../../store/gameStore';
 import { getBackend } from '../../services/backend';
 import { HEART_RULES, VITALS } from '../constants';
 import { serverNow, dateKey } from '../time';
 import { newId, vitals, weekKey } from '../logic';
-import { me, doAnim as rawAnim } from '../runtime';
+import { me, others, doAnim as rawAnim } from '../runtime';
+import { lovePerk, TEAM_RANGE } from '../love';
 import { explainError } from '../errors';
 import { t } from '../../i18n';
 
@@ -27,10 +28,13 @@ export function vitalsPatch(v, extra = {}) {
 }
 export const myVitals = () => { const s = st(); return vitals(s.couple?.players?.[s.user.uid], serverNow()); };
 
-/** Animación + coste de energía de la acción */
+/** ¿Está tu pareja conectada y a menos de `r` casillas? (trabajáis juntos) */
+export const partnerNear = (r = TEAM_RANGE) => { const u = partnerUid(st()), o = u && others[u]; return !!o?.online && Math.hypot(o.x - me.x, o.z - me.z) <= r; };
+
+/** Animación + coste de energía de la acción (la mitad si trabajáis juntos y tenéis el vínculo). */
 export function doAnim(name, ms) {
   rawAnim(name, ms);
-  const cost = VITALS.actionCost[name];
+  const cost = VITALS.actionCost[name] * (partnerNear() ? 1 - lovePerk(st().couple, 'energy') : 1);
   if (cost && !me.sleeping) {
     const v = myVitals();
     getBackend().write(st().coupleId, [vitalsPatch({ ...v, energy: Math.max(0, v.energy - cost) })]).catch(() => {});

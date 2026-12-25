@@ -21,17 +21,14 @@ export default function AnimalsPanel() {
       <p className="sub">{t("Plazas:")} <b>{list.length}/{cap}</b>{hasBarn ? t(" · 🛖 el granero da de comer solo a los hambrientos") : t(" · un Granero da +6 plazas, vacas y ovejas")}{t(". Haz clic en ellos para recoger, alimentar o acariciar.")}</p>
       <div className="grid">
         {Object.entries(ANIMALS).map(([id, d]) => {
-          const unlocked = couple.heartsTotal >= d.unlockAt;
           return (
-            <div key={id} className={`item ${unlocked ? '' : 'locked'}`}>
+            <div key={id} className="item">
               <div className="emoji">{d.emoji}</div>
               <h3>{d.label}</h3>
-              <p>{t("Produce")} {d.prod.item === 'hearts' ? `${d.prod.amount} 💗` : `${ITEMS[d.prod.item].emoji} ${ITEMS[d.prod.item].label.toLowerCase()}`} {t("cada")} {d.prodMin} {t("min.")}</p>
-              {unlocked && d.needsBarn && !hasBarn
+              <p>{t("Produce")} {`${ITEMS[d.prod.item].emoji} ${ITEMS[d.prod.item].label.toLowerCase()}`} {t("cada")} {d.prodMin} {t("min.")}</p>
+              {d.needsBarn && !hasBarn
                 ? <div className="hint">{t("🛖 Necesita un Granero")}</div>
-                : unlocked
-                ? <button className="btn primary" disabled={couple.hearts < d.cost} onClick={() => adoptAnimal(id)}>{t("Adoptar ·")} {d.cost} 💗</button>
-                : <div className="hint">{t("🔒 Con")} {d.unlockAt} {t("💗 acumulados (")}{couple.heartsTotal})</div>}
+                : <button className="btn primary" disabled={(couple.coins || 0) < d.cost} onClick={() => adoptAnimal(id)}>{t("Adoptar ·")} {d.cost} 🪙</button>}
             </div>
           );
         })}
@@ -42,7 +39,7 @@ export default function AnimalsPanel() {
         {Object.values(MOUNTS).map((d) => {
           const why = mountBlock(d, couple);
           return (
-            <div key={d.id} className={`item ${why === 'locked' ? 'locked' : ''}`}>
+            <div key={d.id} className="item">
               <div className="emoji">{d.emoji}</div>
               <h3>{d.label}</h3>
               <p>{d.desc} {t("Velocidad ×{0}.", [d.speed])}</p>
@@ -51,9 +48,7 @@ export default function AnimalsPanel() {
                   <button className="btn primary" onClick={() => { useGame.getState().set({ panel: null }); boardMount(d.id); }}>{t("Montar")}</button>
                   <button className="btn ghost" onClick={() => callMount(d.id)}>{t("🎵 Silbar")}</button>
                 </div>
-              ) : why === 'locked'
-                ? <div className="hint">{t("🔒 Con")} {d.unlockAt} {t("💗 acumulados (")}{couple.heartsTotal})</div>
-                : <button className="btn primary" disabled={why === 'coins'} onClick={() => buyMount(d.id)}>{t("Comprar · {0} 🪙", [d.coins])}</button>}
+              ) : <button className="btn primary" disabled={why === 'coins'} onClick={() => buyMount(d.id)}>{t("Comprar · {0} 🪙", [d.coins])}</button>}
             </div>
           );
         })}

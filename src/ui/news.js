@@ -296,6 +296,15 @@ export const NEWS = [
       { emoji: '🌾', text: t("Prados con lomas suaves, caminos con piedrecitas y orillas con juncos, nenúfares y cantos rodados.") },
     ],
   },
+  {
+    v: 40, title: t("Un huerto con decisiones"),
+    items: [
+      { emoji: '🌱', text: t("Las semillas cuestan dinero: salen de vuestra mochila y, si se acaban, se compran al plantar o en saquitos en el 🏪 Mercado. Tenéis 30 de regalo.") },
+      { emoji: '⭐', text: t("Regad mientras crece la planta: saldrán más cosechas ⭐, que se venden un 50 % más caras.") },
+      { emoji: '🐛', text: t("A veces hay plagas y, en invierno, heladas: tocad la planta a tiempo. El invernadero y la nueva 🧤 Protección del huerto lo evitan.") },
+      { emoji: '🪙', text: t("Animales y adornos grandes se compran con monedas. Los pedidos pagan algo menos y hay mejoras nuevas, como el ⛲ Riego automático. Conserváis todo lo que ya teníais.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 
