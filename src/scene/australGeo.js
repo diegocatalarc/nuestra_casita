@@ -152,19 +152,6 @@ const make = {
     for (const x of [-0.5, 0.45]) { m.add(CYL, { p: [x, 0.46, 1.6], s: [0.19, 0.06, 0.19], color: wood }); for (let k = 0; k < 3; k++) { const a = k * 2.1; post(m, [x + Math.cos(a) * 0.15, 0, 1.6 + Math.sin(a) * 0.15], [x + Math.cos(a) * 0.08, 0.45, 1.6 + Math.sin(a) * 0.08], 0.022, '#a87a4c'); } }
     return m;
   },
-  /** La gran roca: meseta roja con surcos verticales y estratos. Huella 7×4 centrada, unos 3 de alto. Se tiñe con la hora. */
-  monolith: () => {
-    const m = new Mesher(), NU = 72, NV = 14;
-    m.grid(NU, NV, (u, v) => {
-      const a = u * PI * 2, c = Math.cos(a), s = Math.sin(a), sq = Math.pow(Math.pow(Math.abs(c), 3) + Math.pow(Math.abs(s), 3), -1 / 3);
-      const wall = v < 0.62 ? v / 0.62 : 1, inn = v < 0.62 ? 1 - 0.16 * wall ** 2 : (1 - 0.16) * Math.cos(((v - 0.62) / 0.38) * PI / 2);
-      const groove = 1 - 0.1 * Math.abs(Math.sin(a * 11 + vnoise(u * 9, 2) * 3)) * Math.sin(Math.min(1, v * 1.3) * PI) - 0.05 * vnoise(c * 3 + 7, s * 3 + v * 4);
-      const y = v < 0.62 ? 2.45 * Math.pow(wall, 0.85) : 2.45 + 0.45 * Math.sin(((v - 0.62) / 0.38) * PI / 2);
-      return [c * sq * 3.45 * inn * groove, y * (0.9 + 0.14 * vnoise(c * 1.6 + 3, s * 1.6)), s * sq * 1.95 * inn * groove];
-    }, { tone: (u, v) => (0.84 + 0.2 * v + 0.09 * Math.sin(v * 34 + Math.sin(u * 12) * 1.2)) * (0.86 + 0.26 * vnoise(u * 70, v * 2.5)) });
-    return m;
-  },
-  boulders: () => { const m = new Mesher(); for (const [x, z, r] of [[-3.5, 1.7, 0.34], [-3.1, 2.15, 0.2], [2.7, 2.2, 0.3], [3.6, 1.4, 0.42], [3.2, -1.9, 0.3], [-0.6, 2.25, 0.18]]) m.add(ROUND, { p: [x, r * 0.35, z], r: [x, z, 0], s: [r, r * 0.72, r * 0.9], tone: (a, y) => 0.85 + y * 0.5 }); return m; },
   /** Bomba de agua de viento (el rotor va aparte). */
   pump: () => {
     const m = new Mesher(), c = '#a9b3b6';

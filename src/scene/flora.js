@@ -23,10 +23,14 @@ function unpack(g) {
 }
 
 const clean = (n) => n.replace('.', ''); // three quita los puntos de los nombres al cargar
+/** Todas las mallas de un glb de tools/blender, por nombre (sin puntos). */
+export const loadParts = async (url) => {
+  const g = await new GLTFLoader().parseAsync(await toBuffer(url), ''), out = {};
+  g.scene.traverse((o) => { if (o.isMesh) out[clean(o.userData.name || o.name)] = unpack(o.geometry); });
+  return out;
+};
 let parts = null, wait = null;
-const load = () => (wait ||= urls['../assets/nature/flora.glb']().then(toBuffer).then((b) => new GLTFLoader().parseAsync(b, '')).then((g) => {
-  parts = {}; g.scene.traverse((o) => { if (o.isMesh) parts[clean(o.userData.name || o.name)] = unpack(o.geometry); });
-}).catch((e) => { console.warn('Árboles no disponibles, se usan formas de reserva', e); wait = null; }));
+const load = () => (wait ||= urls['../assets/nature/flora.glb']().then(loadParts).then((p) => { parts = p; }).catch((e) => { console.warn('Árboles no disponibles, se usan formas de reserva', e); wait = null; }));
 
 const ball = (() => { let g = null; return () => { if (!g) { g = new THREE.IcosahedronGeometry(0.5, 1).translate(0, 0.6, 0); const n = g.attributes.position.count; g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3)); g.setAttribute('aTint', new THREE.BufferAttribute(new Float32Array(n).fill(1), 1)); } return g; }; })();
 const cache = new Map();

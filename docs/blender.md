@@ -39,3 +39,11 @@ Con Blender instalado: `blender -b -P tools/blender/animales.py -- --blend ~/ble
 - El color se guarda multiplicado por 0,7 y el canal alfa es el teñido (1 lo tiñe el juego, 0 color propio). `flora.js` lo deshace.
 - Límites en `tests/flora.test.js`: menos de 600 triángulos por árbol de copa y 331 por pino.
 - Para verlos: `?showroom` y `__flora([['roble', 2, '#cf5236']])` (forma, estación, color).
+
+## Lugares especiales
+`tools/blender/lugares.py` genera `src/assets/places/lugares.glb` (unos 12 s) y, con `--blend carpeta`, un `lugares.blend`.
+- La clase `Obra` trae ayudas para construir: `box`, `beam`, `tube`, `lathe`, `ball`, `ring_stones`, y `door` y `window`. `at(giro, sitio)` coloca lo que se añada después.
+- `ao()` calcula la sombra ambiental lanzando 26 rayos por vértice: va en el color y no cuesta nada al jugar.
+- Las piezas que se mueven o se encienden son mallas aparte: `faro.luz`, `faro.cristal`, `arbol.luz`, `santuario.luz`, `molino.luz`, `aspas`, `vela`.
+- Límites en `tests/places.test.js`: 4600 triángulos por malla y 1,1 MB en total.
+- Para verlos: `?showroom` y `__place('lighthouse', { zoom: 80, turn: 0.7, up: 2.9 })` (o `bigtree`, `shrine`, `wreck`, `windmill`, `roca`).

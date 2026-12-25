@@ -27,6 +27,7 @@ npm run perf -- --label x        # arnés de rendimiento (draw calls, JS por fot
 npm run test:rules               # reglas de Firestore contra el emulador (requiere Java)
 python tools/blender/animales.py # regenera los animales (necesita `pip install bpy`; ver docs/blender.md)
 python tools/blender/flora.py    # regenera árboles, arbustos y rocas
+python tools/blender/lugares.py  # regenera los lugares especiales (faro, molino…)
 node tools/i18n-missing.cjs      # lista textos t("…") sin traducción al inglés (vacío = OK)
 ```
 Probar sin Firebase: abrir **dos pestañas** en `npm run dev` → demo → Crear / Unirme con el código (localStorage + BroadcastChannel).
@@ -53,6 +54,7 @@ src/
     story/                 historia del Valle: characters, chapters, dialogue, engine, conditions, projects, routines (ver docs/historia.md)
   assets/animals/          animales con huesos generados con Blender (tools/blender, docs/blender.md); se ven con scene/Beast.jsx
   assets/nature/           árboles, arbustos y rocas (tools/blender/flora.py); scene/flora.js
+  assets/places/           lugares especiales (tools/blender/lugares.py); scene/places.js y Places.jsx
   scene/                   R3F: un componente por elemento del mundo (Terrain, Crops, Buildings, Decor, Fog, Discover…)
   ui/                      paneles HTML (HUD.jsx con la barra de menús, un *Panel.jsx por sistema), news.js = Novedades
   i18n/                    index.js (t()), en.js + en-extra.js (diccionario inglés)

@@ -12,6 +12,7 @@ import { updateNightMats } from './nightmats';
 import { rbGeo } from './rb';
 import ContactShadow from './shadow';
 import Avatar from './Avatar';
+import Place, { PLACES } from './Places';
 
 const BENCH = [['m', [0, 0, 0], ['bench', 1.25], '#ffffff']];
 const hashRot = (x, z) => (((x * 12.9898 + z * 78.233) % 6.28) + 6.28) % 6.28;
@@ -27,9 +28,9 @@ function Pois() {
     <group>
       {pois.filter((p) => !p.isle).map((p) => (
         <Fragment key={p.id}>
-          <group position={[p.x, 0, p.z]} rotation={[0, hashRot(p.x, p.z), 0]}>
-            <ContactShadow w={3.2} d={3.2} k={1.2} />
-            <PartsList parts={POI_PARTS[p.kind] || []} />
+          <group position={[p.x, 0, p.z]} rotation={[0, PLACES[p.kind]?.[1] ?? hashRot(p.x, p.z), 0]}>
+            <ContactShadow w={PLACES[p.kind]?.[2] || 3.2} d={PLACES[p.kind]?.[2] || 3.2} k={1.2} />
+            {PLACES[p.kind] ? <Place kind={p.kind} /> : <PartsList parts={POI_PARTS[p.kind] || []} />}
             {!found[p.id] && <Html position={[0, 2.4, 0]} center style={{ pointerEvents: 'none' }} zIndexRange={[3, 0]}><div className="gift-tag">❔</div></Html>}
           </group>
         </Fragment>
@@ -81,7 +82,7 @@ function Town() {
         <Fragment key={q.id}>
           <group position={[q.x + q.w / 2, 0, q.z + q.d / 2]}>
             <ContactShadow w={q.w + 1} d={q.d + 1} k={1.15} />
-            <SiteBuilding q={q} />
+            {PLACES[q.style] ? <Place kind={q.style} /> : <SiteBuilding q={q} />}
             {!q.plain && <Html position={[0, q.style === 'clock' ? 7.4 : q.style === 'windmill' ? 5.2 : 4.6, 0]} center style={{ pointerEvents: 'none' }} zIndexRange={[3, 0]}><div className="fest-tag small">{q.emoji}</div></Html>}
           </group>
         </Fragment>

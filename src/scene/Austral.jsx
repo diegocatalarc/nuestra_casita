@@ -27,6 +27,8 @@ import { LAMPMAT } from './nightmats';
 import ContactShadow from './shadow';
 import Avatar from './Avatar';
 import Beast from './Beast';
+import { Piece } from './Places';
+import { usePlaces } from './places';
 import { cheer, isNight, makeHappy, restClip } from '../game/beasts';
 import { sfx } from '../game/audio';
 
@@ -194,13 +196,13 @@ function Plants({ world, season }) {
 // ---------------------------------------------------------------- construcciones
 const rockCol = { dawn: C('#eea595'), noon: C('#cf7a4c'), dusk: C('#d4583a'), night: C('#75586c') };
 function Rock() {
-  const mat = useMemo(() => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }), []);
+  const mat = useMemo(() => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }), []), leafMat = useMemo(() => windMaterial(0.02, { vertexColors: true, side: THREE.DoubleSide }), []);
   useFrame(() => { // rosa al amanecer, naranja a mediodía, brasa al caer el sol
     const h = L.hour; tc.copy(rockCol.night);
     if (h >= 5 && h < 9) tc.lerp(rockCol.dawn, sm(5, 6.5, h)).lerp(rockCol.noon, sm(7, 9, h)); else if (h >= 9 && h < 21.5) tc.copy(rockCol.noon).lerp(rockCol.dusk, sm(15.5, 18.5, h)).lerp(rockCol.night, sm(19.5, 21.5, h));
     mat.color.copy(tc); mat.emissive.copy(tc).multiplyScalar(0.16 * sm(16, 18.5, h) * (1 - sm(19, 21, h)));
   });
-  return <group position={mid(FOOT.rock)}><mesh geometry={austral('monolith')} material={mat} castShadow receiveShadow /><mesh geometry={austral('boulders')} material={mat} castShadow receiveShadow /></group>;
+  return usePlaces() && <group position={mid(FOOT.rock)}><Piece k="roca" mat={mat} /><Piece k="roca.pie" mat={leafMat} cast={false} /></group>;
 }
 function Lamp({ p, r = 0.09 }) { return <mesh position={p}><sphereGeometry args={[r, 10, 8]} /><primitive object={LAMPMAT} attach="material" /></mesh>; }
 function Smoke({ p }) {

@@ -345,6 +345,14 @@ export const NEWS = [
       { emoji: '🪵', text: t("Al talar un árbol queda su tocón, con los anillos a la vista.") },
     ],
   },
+  {
+    v: 46, title: t("Lugares con historia"),
+    items: [
+      { emoji: '🌳', text: t("El árbol abuelo tiene por fin raíces, puertecita, columpio y casa de pájaros, y cambia con las estaciones.") },
+      { emoji: '🗼', text: t("El faro, el santuario, el barco encallado y el molino son nuevos por completo. De noche se encienden sus ventanas y el faro barre la bahía con su luz.") },
+      { emoji: '🪨', text: t("En la isla, la Roca que Cambia de Color luce paredes con canales, estratos y cuevas.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 

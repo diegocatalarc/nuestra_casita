@@ -12,7 +12,7 @@
 - `game/actions/` dividido por dominio; datos de exploración en `game/exploreData.js`.
 
 ## Mapa con Blender (v45)
-Plan de cuatro partes, solo de aspecto (ni el terreno ni las casillas cambian): **1 árboles, arbustos y rocas (hecho)** · 2 lugares especiales (faro, barco, árbol abuelo, santuario, molino, roca roja) · 3 relieve en los bordes que no se pisan · 4 fachadas del pueblo y la casita. Coste en calidad normal, sin subir (llamadas / triángulos): casa 674 → 614 / 684k → 595k; bosque 394 → 387 / 541k → 507k. Las cifras son orientativas: cada medida genera un mundo distinto. Falta verlo en el iPad.
+Plan de cuatro partes, solo de aspecto (ni el terreno ni las casillas cambian): **1 árboles, arbustos y rocas (hecho, v45)** · **2 lugares especiales: faro, barco, árbol abuelo, santuario, molino y roca roja (hecho, v46)** · 3 relieve en los bordes que no se pisan · 4 fachadas del pueblo y la casita. Coste en calidad normal, sin subir (llamadas / triángulos): casa 674 → 614 / 684k → 595k; bosque 394 → 387 / 541k → 507k. Las cifras son orientativas: cada medida genera un mundo distinto. Lugares (v46): árbol 243 → 264 / 451k → 464k; faro 246 → 256 / 335k → 358k; molino 490 → 488 / 702k → 696k. Falta verlo en el iPad.
 
 ## Animales de Blender (v44)
 Los doce animales tienen modelo y seis animaciones propias, generados con `tools/blender/animales.py` (ver `docs/blender.md`). Granja con 10 animales y 2 monturas en calidad normal: 1230 → 626 llamadas de dibujo, mismos triángulos. Falta verlos en el iPad. Siguiente en el plan: personajes con esqueleto, con el mismo método.

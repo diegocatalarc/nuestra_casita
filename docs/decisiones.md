@@ -222,3 +222,5 @@ Decidido: frecuencia semanal, informe en Notion, solo `nuestra_casita`. El flujo
 - **Un árbol, una malla:** tronco, copa y detalles van juntos y el atributo `aTint` separa lo que se tiñe. Antes eran cuatro capas (tronco y tres bolas). Con cuatro formas de copa el coste no sube porque cada zona de 10×10 usa solo tres.
 - **Las copas son un bulto con hojas encima, no solo hojas:** la primera versión, casi sin hojas, parecía de plastilina; solo con hojas se veía a través y costaba el doble. Las hojas heredan la normal de la copa para que la luz sea suave.
 - **`emotes` falla a veces si hay varios navegadores a la vez** (el baile acaba antes de que la otra pestaña lo lea). Repetir sola antes de buscar un error.
+- **Lugares con giro fijo:** los de Blender tienen frente (puerta, torii), así que `PLACES` les da un giro que lo enseña a la cámara. Antes el giro salía de la posición y a veces quedaban de espaldas.
+- **El haz del faro suma luz (`AdditiveBlending`) al 30 %.** Al 100 % tapaba la bahía entera. No es niebla: solo se dibuja de noche.

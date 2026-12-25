@@ -317,3 +317,10 @@ Doce animales con huesos hechos en Blender: gallina, conejo, gato, perro, oveja,
 - **Estaciones:** cada árbol de copa suma flores en primavera, fruta en verano (el frutal) y hojas caídas en otoño; en invierno usa otra malla, sin hojas.
 - **Qué forma le toca a cada árbol** sale de su clave y de su zona: los dos veis el mismo bosque, y las posiciones no han cambiado.
 - La isla austral conserva sus eucaliptos.
+
+## Lugares con historia (v46)
+Árbol abuelo, faro, santuario, barco encallado, molino y la Roca que Cambia de Color, en `src/assets/places/lugares.glb`. Se cargan con `scene/places.js` y se dibujan en `scene/Places.jsx` (la roca, en `Austral.jsx`).
+- **De noche** se encienden ventanas y faroles, y el faro gira su haz (`BEAM`): solo se dibuja a oscuras.
+- **Se mueven** las aspas del molino (más deprisa con tormenta), la vela rota y la copa del árbol.
+- **El árbol abuelo** cambia con la estación: flores, hojas caídas o ramas desnudas.
+- Posiciones, premios y pistas no cambian. El Muelle de las gaviotas usa el mismo barco, como antes.

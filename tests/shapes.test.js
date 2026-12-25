@@ -6,7 +6,7 @@ import { neglect } from '../src/game/neglect';
 
 const finite = (g) => ['position', 'normal', 'color'].every((n) => g.attributes[n].array.every(Number.isFinite));
 const tris = (g) => (g.index ? g.index.count : g.attributes.position.count) / 3;
-const list = Object.values(TOWN_BUILDINGS).map((b) => [b.id ?? b.kind, b]);
+const list = Object.values(TOWN_BUILDINGS).map((b) => [b.id ?? b.kind, b]).filter(([, b]) => b.style !== 'windmill'); // el molino es de Blender (tests/places.test.js)
 
 describe('formas modeladas de las casas', () => {
   it('los edificios del pueblo se construyen sin huecos y con un gasto razonable', () => {
@@ -22,7 +22,7 @@ describe('formas modeladas de las casas', () => {
     expect(n).toBeGreaterThan(5);
   });
   it('todas las casas tienen ventanas delanteras que no pisan la puerta', () => {
-    const all = [...list.filter(([, b]) => !['clock', 'windmill'].includes(b.style)).map(([id, b]) => [id, b, TOWN_PARTS[b.style](b)]), ...Object.entries(HOUSE_STYLE).map(([id, st]) => [id, { d: 3 }, house({ w: 3, d: 3, winX: [-1.02, 1.02], doorX: 0, ...st })])];
+    const all = [...list.filter(([, b]) => b.style !== 'clock').map(([id, b]) => [id, b, TOWN_PARTS[b.style](b)]), ...Object.entries(HOUSE_STYLE).map(([id, st]) => [id, { d: 3 }, house({ w: 3, d: 3, winX: [-1.02, 1.02], doorX: 0, ...st })])];
     for (const [id, b, parts] of all) {
       const door = parts.find((p) => p[0] === 'm' && p[2][0] === 'door'), win = parts.filter((p) => p[0] === 'm' && p[2][0] === 'window' && p[1][1] === 1.4 && p[1][2] > b.d / 2 - 0.01 && !p[4]?.r);
       expect(win.length, id).toBeGreaterThan(0);
