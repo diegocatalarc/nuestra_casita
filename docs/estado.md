@@ -12,7 +12,7 @@
 - `game/actions/` dividido por dominio; datos de exploración en `game/exploreData.js`.
 
 ## Economía y corazones (v40 y v41)
-Hecho en la rama: semillas de pago, calidad, plagas y heladas, pedidos más bajos, animales y adornos con monedas, y nivel de pareja con gestos, escenas y ventajas. **Falta que la persona responsable apruebe la tabla de precios** antes de desplegar o actualizar el artifact. Sin probar con Firebase real ni en el iPad. Siguientes puntos del plan (sin empezar): Libro II «juntos», tareas a cuatro manos, misiones con decisiones, música, recortar menús.
+Hecho en la rama: semillas de pago, calidad, plagas y heladas, pedidos más bajos, animales y adornos con monedas, y nivel de pareja con gestos, escenas y ventajas. Precios aprobados por la persona responsable (25-12-2026). Falta desplegar en el sitio real. Sin probar con Firebase real ni en el iPad. Siguientes puntos del plan (sin empezar): Libro II «juntos», tareas a cuatro manos, misiones con decisiones, música, recortar menús.
 
 ## Modelado de personajes y entorno (v39)
 Terminado, ocho puntos; cada uno lo revisó un agente sin contexto antes de subirlo. Hecho: 1 pelo, 2 cara, 3 cuerpo y ropa, 4 vecinos, 5 casas, 6 flores y rocas, 7 objetos, 8 terreno. Coste frente a v38 en calidad normal (llamadas / triángulos): casa 950 → 682 / 772k → 742k; pueblo 1853 → 1136 / 1149k → 1222k. Pendiente: verlo en el iPad.
