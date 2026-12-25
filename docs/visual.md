@@ -206,3 +206,9 @@ Capturas rápidas de personajes: `?showroom` y en la consola `__avatars([{ hair:
 ## 4. Vecinos (`scene/kitGeo.js`)
 - `kitOf(id)` da la complexión (alto, ancho, cabeza) y las piezas propias de cada vecino o visitante, agrupadas por la parte del cuerpo que las mueve (torso, falda, brazos, cabeza): como mucho una malla más por parte.
 - `Avatar` las recibe con `kit={id}`. Un vecino nuevo = una entrada en `KITS`; sin entrada, el avatar sale normal.
+
+## 5. Casas (`scene/shapes.js`, `scene/shapeKit.js`)
+- Forma nueva `'m'` en las listas de piezas: `['m', pos, [nombre, ...parámetros], color, { r }]`. `shape()` la modela una vez y se funde con el resto del edificio, así que no suma llamadas de dibujo.
+- El color de la pieza **multiplica** los colores de la forma: pasar el color como parámetro de la forma y blanco en la pieza; darlo dos veces la oscurece.
+- `house({...})` en `game/worldParts.js` monta los edificios del pueblo; `HOUSE_STYLE` en `Village.jsx`, las casas de los vecinos. Las formas acabadas en «oof» usan el material de tejado (con nieve).
+- `BRICK` y `HALF_LEAF` no tienen caras traseras: solo para piezas pegadas a una pared.

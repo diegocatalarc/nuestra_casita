@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { useGame } from '../store/gameStore';
@@ -8,7 +8,8 @@ import { serverNow } from '../game/time';
 import { WIND } from './wind';
 import { L } from '../game/lighting';
 import { hashStr, mulberry32, clamp } from '../game/rng';
-import { DecorModel } from './Decor';
+import { DecorModel, PartsList } from './Decor';
+import { shape } from './shapes';
 import { rbGeo } from './rb';
 import { tiledRoof } from './roof';
 import { applySnow, ROOF_SNOW } from './snow';
@@ -20,18 +21,15 @@ const Bx = ({ p, s, c, o, ...r }) => (
   </mesh>
 );
 
+const N = '#ffffff'; // las formas modeladas (shapes.js) conservan sus colores
+const WINDOW_PARTS = [['m', [0, 0, 0], ['window', 0.7, 0.7, '#7aa6c8'], N], ['m', [0, -0.4, 0.14], ['flowerbox', 0.74, 2], N]];
 function Window({ p, rot = 0 }) {
   const m = useRef();
   useFrame(() => { if (m.current) m.current.emissiveIntensity = 0.15 + L.night * 1.6; });
   return (
     <group position={p} rotation={[0, rot, 0]}>
-      <Bx p={[0, 0, 0]} s={[0.86, 0.86, 0.04]} c="#fff4e6" />
-      {[-1, 1].map((k) => <Bx key={k} p={[k * 0.58, 0, 0.02]} s={[0.26, 0.86, 0.05]} c="#7aa6c8" />)}
-      <Bx p={[0, -0.52, 0.1]} s={[0.9, 0.12, 0.2]} c="#8a5e3c" />
-      {[-0.28, 0, 0.28].map((x, i) => <mesh key={i} position={[x, -0.4, 0.12]} castShadow><icosahedronGeometry args={[0.1, 0]} /><meshStandardMaterial color={['#f48aa8', '#ffe27a', '#ffffff'][i]} flatShading /></mesh>)}
+      <PartsList parts={WINDOW_PARTS} />
       <mesh position={[0, 0, 0.03]}><planeGeometry args={[0.7, 0.7]} /><meshStandardMaterial ref={m} color="#ffe9b0" emissive="#ffc96a" emissiveIntensity={0.3} /></mesh>
-      <Bx p={[0, 0, 0.04]} s={[0.04, 0.7, 0.02]} c="#fff4e6" />
-      <Bx p={[0, 0, 0.04]} s={[0.7, 0.04, 0.02]} c="#fff4e6" />
     </group>
   );
 }
@@ -223,8 +221,13 @@ function Roof({ b, def, hideRef }) {
   const { w, d } = b;
   // material propio: cada tejado se desvanece por su cuenta al entrar en el edificio
   const tiles = useMemo(() => applySnow(new THREE.MeshStandardMaterial({ color: def.roof || '#fff', vertexColors: true, roughness: 0.95 }), ROOF_SNOW), [def.roof]);
+  const detail = useMemo(() => applySnow(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, flatShading: true }), { lo: 0.6, hi: 0.85, minY: 1.6 }), []);
+  const pane = useMemo(() => new THREE.MeshStandardMaterial({ color: '#ffe9b0', emissive: '#ffc96a' }), []);
+  useEffect(() => () => tiles.dispose(), [tiles]);
+  useEffect(() => () => { detail.dispose(); pane.dispose(); }, [detail, pane]);
   useFrame((_, dt) => {
     if (!g.current) return;
+    pane.emissiveIntensity = 0.15 + L.night * 1.6;
     const hide = occupied.has(b.id) || hideRef.current;
     const u = g.current.userData;
     u.o = u.o ?? 1;
@@ -268,14 +271,16 @@ function Roof({ b, def, hideRef }) {
         <meshStandardMaterial color={def.roof} roughness={0.1} flatShading side={2} />
       </mesh>}
       {!glass && b.type !== 'barn' && (<>
-        <Bx p={[w * 0.74, def.H + 0.85, d * 0.3]} s={[0.5, 1.1, 0.5]} c="#b8a898" />
-        <Bx p={[w * 0.74, def.H + 1.45, d * 0.3]} s={[0.62, 0.12, 0.62]} c="#8f8174" />
+        <mesh position={[w * 0.74, def.H + 0.45, d * 0.3]} geometry={shape(['chimney', 0.46, 1.0])} material={detail} castShadow />
+        {w >= 4 && <mesh position={[w * 0.36, def.H + 0.36, d * 0.5 + (d * R / 2) * 0.68]} geometry={shape(['dormer', 0.78, 0.6, d * 0.22, def.wall, def.roof])} material={detail} castShadow />}
+        {w >= 4 && <mesh position={[w * 0.36, def.H + 0.36 + 0.3, d * 0.5 + (d * R / 2) * 0.68 + 0.008]} geometry={shape(['pane', 0.44, 0.42])} material={pane} />}
       </>)}
       {glass && <Bx p={[w / 2, def.H + 0.02, d / 2]} s={[w * 1.02, 0.06, d * 1.02]} c="#a8764c" />}
     </group>
   );
 }
 
+const PI2 = Math.PI / 2;
 function Building({ b }) {
   const def = BUILDINGS[b.type];
   const root = useRef();
@@ -290,18 +295,18 @@ function Building({ b }) {
     const s = useGame.getState();
     hideRef.current = s.tool === 'decor' || (s.tool === 'build' && !!s.buildSel);
   });
+  // zócalo de piedra, arbustos y enredaderas que asientan el edificio en el terreno (todo en una sola malla)
+  const base = useMemo(() => [
+    ['m', [w / 2, 0, d / 2], ['stones', w + 0.2, d + 0.2, 0.2], N],
+    ...[[-0.32, d - 0.4], [-0.32, 0.6], [w + 0.32, 0.6], [w + 0.32, d - 0.45]].map(([x, z], i) => ['m', [x, 0.02, z], ['shrub', 0.27 + (i % 2) * 0.05, i + 1, ['#f48aa8', '#ffe27a', '#ffffff', '#c9a6f0'][i], ['#6fae5c', '#5fa152', '#7ab865', '#6fae5c'][i]], N]),
+    ...(glass ? [] : [['m', [w + 0.02, 0.1, 0.12], ['vine', 0.5, H * 0.98, w * 3 + d, '#f48aa8'], N, { r: [0, PI2, 0] }], ['m', [-0.03, 0.1, d * 0.35], ['vine', 1.0, H * 0.9, w + d * 5, '#ffe27a'], N, { r: [0, -PI2, 0] }]]),
+  ], [w, d, H, glass]);
   const wallColor = def.wall;
   const wc = glass ? 0.38 : null;
   return (
     <group ref={root} position={[b.x, 0, b.z]}>
       {/* zócalo de piedra y arbustos que asientan el edificio en el terreno */}
-      {!def.open && <Bx p={[w / 2, 0.03, d / 2]} s={[w + 0.34, 0.14, d + 0.34]} c="#bdb2a2" />}
-      {!def.open && [[-0.28, d - 0.4], [-0.28, 0.5], [w + 0.28, 0.5], [w + 0.28, d - 0.3], [w * 0.5, d + 0.3]].map(([x, z], i) => (
-        <group key={i} position={[x, 0.12, z]}>
-          <mesh castShadow><icosahedronGeometry args={[0.3, 1]} /><meshStandardMaterial color={['#6fae5c', '#5fa152', '#7ab865'][i % 3]} roughness={1} flatShading /></mesh>
-          <mesh position={[0.12, 0.18, 0.1]}><icosahedronGeometry args={[0.07, 0]} /><meshStandardMaterial color={['#f48aa8', '#ffe27a', '#ffffff', '#c9a6f0', '#ff9a6a'][i]} flatShading /></mesh>
-        </group>
-      ))}
+      {!def.open && <PartsList parts={base} />}
       {/* suelo */}
       <Bx p={[w / 2, 0.06, d / 2]} s={[w, 0.12, d]} c={def.floor} />
       {/* muros traseros (oeste y norte): vista de casa de muñecas */}

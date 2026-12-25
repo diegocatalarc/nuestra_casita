@@ -11,8 +11,8 @@ import Npcs from './Npcs';
 import { t } from '../i18n';
 import ContactShadow from './shadow';
 import { PLAZA_TILES } from './paving';
-import { tiledRoof } from './roof';
-import { applySnow, ROOF_SNOW } from './snow';
+import { PartsList } from './Decor';
+import { house, tree, LAMPPOST, HOUSE_STYLE } from '../game/worldParts';
 import { propFree } from '../game/villageProps';
 
 const PLAZA = { x: 43.5, z: 19.0 };
@@ -25,76 +25,34 @@ const Ball = ({ p, r, c, s = [1, 1, 1] }) => <mesh position={p} scale={s} castSh
 const can = () => useGame.getState().tool === 'interact';
 const ptr = (on) => () => { if (can()) document.body.style.cursor = on ? 'pointer' : ''; };
 
-// material de ventanas compartido: se enciende de noche
-const winMat = new THREE.MeshStandardMaterial({ color: '#cfe8f2', emissive: '#ffd27a', emissiveIntensity: 0 });
-const lampMat = new THREE.MeshStandardMaterial({ color: '#fff1c8', emissive: '#ffb84a', emissiveIntensity: 0.3 });
-
 function Cobbles() {
   return <group>{PLAZA_TILES.map(([x, z], i) => <Bx key={i} p={[x + 0.5, 0.03, z + 0.5]} s={[0.96, 0.06, 0.96]} c={['#d6cdbb', '#cfc5b0', '#dcd3c2'][(x * 3 + z) % 3]} />)}</group>;
 }
 
 function Fountain() {
   const drops = useRef([]);
-  useFrame((s) => { const t = s.clock.elapsedTime; drops.current.forEach((d, i) => { if (!d) return; const k = ((t * 0.9 + i / 6) % 1); d.position.set(Math.cos(i * 1.05) * 0.5 * k, 0.9 + Math.sin(k * Math.PI) * 0.55 - k * 0.2, Math.sin(i * 1.05) * 0.5 * k); d.visible = true; }); });
+  useFrame((s) => { const t = s.clock.elapsedTime; drops.current.forEach((d, i) => { if (!d) return; const k = ((t * 0.9 + i / 6) % 1); d.position.set(Math.cos(i * 1.05) * 0.5 * k, 1.15 + Math.sin(k * Math.PI) * 0.4 - k * 0.7, Math.sin(i * 1.05) * 0.5 * k); d.visible = true; }); });
   return (
     <group position={[PLAZA.x, 0, PLAZA.z]}>
-      <Cyl p={[0, 0.2, 0]} a={[1.0, 1.1]} h={0.4} c="#cfc9bd" seg={14} />
-      <mesh position={[0, 0.38, 0]}><cylinderGeometry args={[0.85, 0.85, 0.05, 14]} /><meshStandardMaterial color="#6cc3d8" roughness={0.2} /></mesh>
-      <Cyl p={[0, 0.7, 0]} a={[0.12, 0.18]} h={0.8} c="#cfc9bd" />
-      <Cyl p={[0, 1.12, 0]} a={[0.42, 0.22]} h={0.14} c="#cfc9bd" seg={12} />
+      <PartsList parts={FOUNTAIN} />
+      <mesh position={[0, 0.36, 0]}><cylinderGeometry args={[0.93, 0.93, 0.04, 24]} /><meshStandardMaterial color="#6cc3d8" roughness={0.2} /></mesh>
       {Array.from({ length: 6 }, (_, i) => <mesh key={i} ref={(r) => (drops.current[i] = r)}><sphereGeometry args={[0.045, 6, 5]} /><meshBasicMaterial color="#bfeaf6" /></mesh>)}
     </group>
   );
 }
 
-function Lantern({ x, z }) {
-  return (
-    <group position={[x, 0, z]}>
-      <Cyl p={[0, 0.05, 0]} a={[0.12, 0.15]} h={0.1} c="#5a4a52" />
-      <Cyl p={[0, 0.78, 0]} a={[0.03, 0.045]} h={1.5} c="#4a3e48" />
-      <mesh position={[0, 1.5, 0]} material={lampMat}><boxGeometry args={[0.22, 0.26, 0.22]} /></mesh>
-      <mesh position={[0, 1.7, 0]}><coneGeometry args={[0.2, 0.16, 4]} /><meshStandardMaterial color="#4a3e48" /></mesh>
-    </group>
-  );
-}
-
-function Bench({ x, z, r = 0 }) {
-  return (
-    <group position={[x, 0, z]} rotation={[0, r, 0]}>
-      <Bx p={[0, 0.42, 0]} s={[1.2, 0.08, 0.4]} c="#b98254" /><Bx p={[0, 0.75, -0.18]} s={[1.2, 0.35, 0.06]} c="#a8764c" />
-      <Bx p={[-0.5, 0.2, 0]} s={[0.08, 0.4, 0.36]} c="#6b4630" /><Bx p={[0.5, 0.2, 0]} s={[0.08, 0.4, 0.36]} c="#6b4630" />
-    </group>
-  );
-}
-
-function Stall({ x, z, r }) {
-  return (
-    <group position={[x, 0, z]} rotation={[0, r, 0]}>
-      {[[-0.8, -0.5], [0.8, -0.5], [-0.8, 0.5], [0.8, 0.5]].map(([a, b], i) => <Bx key={i} p={[a, 0.85, b]} s={[0.08, 1.7, 0.08]} c="#8a5e3c" />)}
-      <Bx p={[0, 0.5, 0]} s={[1.8, 0.7, 0.9]} c="#d9b384" />
-      {[0, 1, 2, 3, 4].map((i) => <Bx key={i} p={[-0.8 + i * 0.4, 1.78, 0]} s={[0.4, 0.06, 1.3]} c={i % 2 ? '#ffffff' : '#e8624a'} r={[0.12, 0, 0]} />)}
-      {[[-0.5, '#e0524a'], [-0.15, '#f2c94c'], [0.2, '#7fc45a'], [0.55, '#f4a6c0']].map(([a, c], i) => <Ball key={i} p={[a, 0.95, 0.05]} r={0.13} c={c} />)}
-      <Bx p={[1.2, 0.25, 0.3]} s={[0.5, 0.5, 0.5]} c="#c9a070" /><Bx p={[1.25, 0.65, 0.3]} s={[0.4, 0.3, 0.4]} c="#d9b384" />
-    </group>
-  );
-}
-
-function Garden() {
-  return (
-    <group position={[42.2, 0, 11.4]}>
-      {[-1.9, 1.9].map((x) => <Bx key={x} p={[x, 0.3, 0]} s={[0.08, 0.6, 2.4]} c="#8a5e3c" />)}
-      <Bx p={[0, 0.3, 1.2]} s={[3.9, 0.08, 0.08]} c="#8a5e3c" /><Bx p={[0, 0.5, 1.2]} s={[3.9, 0.08, 0.08]} c="#8a5e3c" />
-      {[-1.2, 0, 1.2].map((x, i) => (
-        <group key={i} position={[x, 0, 0]}>
-          <Bx p={[0, 0.07, 0]} s={[0.9, 0.14, 2.0]} c="#6a4630" />
-          {[-0.7, -0.25, 0.2, 0.65].map((z, k) => <group key={k} position={[0, 0.2, z]}><Ball p={[0, 0.08, 0]} r={0.17} c={['#6fbf4a', '#e8793a', '#d96a8a', '#7fc45a'][(i + k) % 4]} s={[1, 0.8, 1]} /><Ball p={[0.18, 0.05, 0.05]} r={0.1} c="#5fae55" /></group>)}
-        </group>
-      ))}
-      <group position={[2.4, 0, 0.8]}><Cyl p={[0, 0.2, 0]} a={[0.2, 0.17]} h={0.4} c="#8fb8de" /><Bx p={[0.22, 0.28, 0]} s={[0.3, 0.06, 0.06]} c="#8fb8de" /></group>
-    </group>
-  );
-}
-
+const N = '#ffffff';
+const FOUNTAIN = [['m', [0, 0, 0], ['fountain', 1.08, 0.44], N]], BENCH = [['m', [0, 0, 0], ['bench', 1.25], N]], STALL = [['m', [0, 0, 0], ['stall'], N]];
+const Bench = ({ x, z, r = 0 }) => <group position={[x, 0, z]} rotation={[0, r, 0]}><PartsList parts={BENCH} /></group>;
+const Stall = ({ x, z, r }) => <group position={[x, 0, z]} rotation={[0, r, 0]}><PartsList parts={STALL} /></group>;
+/** Lo quieto del pueblo de los vecinos (farolas, huerto de Marta, tendal, muelle, secadero, árboles), en una sola lista. */
+const STATIC = [
+  ...VILLAGE_LIGHTS.flatMap(({ x, z }) => LAMPPOST.map(([k, p, ...o]) => [k, [x + p[0], p[1], z + p[2]], ...o])),
+  ...[-1.9, 1.9].map((x) => ['b', [42.2 + x, 0.3, 11.4], [0.08, 0.6, 2.4], '#8a5e3c']), ['b', [42.2, 0.3, 12.6], [3.9, 0.08, 0.08], '#8a5e3c'], ['b', [42.2, 0.5, 12.6], [3.9, 0.08, 0.08], '#8a5e3c'],
+  ...[-1.2, 0, 1.2].flatMap((x, i) => [['b', [42.2 + x, 0.07, 11.4], [0.9, 0.14, 2.0], '#6a4630'], ...[-0.7, -0.25, 0.2, 0.65].map((z, k) => ['m', [42.2 + x + (k % 2 ? 0.14 : -0.12), 0.13, 11.4 + z], ['veg', ['cabbage', 'pumpkin', 'cabbage'][(i + (k > 1 ? 1 : 0)) % 3], 0.17 + (k % 2) * 0.03], N])]),
+  ['m', [44.65, 0, 12.2], ['barrel', 0.22, 0.5, 1], N], ['m', [40.0, 0, 17.95], ['fruitbox', 'no', 0.42, 0.26, 0.4], N], ['c', [39.9, 0.25, 17.2], [0.14, 0.3, 0.11], '#8fb8de'],
+  ...tree(49.2, 10.5, 1.2), ...tree(39.8, 10.2, 1, '#7ab865'), ...tree(48.8, 17.6, 0.9, '#f4a6c0'),
+];
 function Laundry() {
   const cloths = useRef([]);
   useFrame((s) => { const t = s.clock.elapsedTime; cloths.current.forEach((c, i) => { if (c) c.rotation.x = Math.sin(t * 1.6 + i) * 0.2; }); });
@@ -112,8 +70,6 @@ function Pier() {
     <group position={[39.0, 0, 17.0]}>
       {[0, 1, 2, 3, 4].map((i) => <Bx key={i} p={[-1.4 + i * 0.45, 0.14, 0.5]} s={[0.4, 0.06, 1.1]} c="#b98254" />)}
       {[[-1.5, 0], [-1.5, 1], [0.3, 0], [0.3, 1]].map(([a, b], i) => <Bx key={i} p={[a, -0.1, b]} s={[0.1, 0.5, 0.1]} c="#6b4630" />)}
-      <Cyl p={[0.9, 0.25, 0.2]} a={[0.14, 0.11]} h={0.3} c="#8fb8de" />
-      <Bx p={[1.2, 0.2, 0.9]} s={[0.4, 0.28, 0.4]} c="#c9a070" />
     </group>
   );
 }
@@ -157,10 +113,6 @@ function Arch() {
   );
 }
 
-function Tree({ x, z, s = 1, c = '#6fae5c' }) {
-  return <group position={[x, 0, z]} scale={s}><Cyl p={[0, 0.5, 0]} a={[0.1, 0.16]} h={1} c="#8a5e3c" seg={6} /><Ball p={[0, 1.4, 0]} r={0.7} c={c} /><Ball p={[0.3, 1.1, 0.2]} r={0.45} c={c} /></group>;
-}
-
 function Cat() {
   const tail = useRef();
   useFrame((s) => { if (tail.current) tail.current.rotation.z = Math.sin(s.clock.elapsedTime * 2) * 0.4; });
@@ -175,20 +127,11 @@ function Cat() {
 
 function House({ n, visit }) {
   const { x, z, wall, roof } = n.house;
-  const roofMat = useMemo(() => applySnow(new THREE.MeshStandardMaterial({ color: roof, vertexColors: true, roughness: 0.95 }), ROOF_SNOW), [roof]);
+  const parts = useMemo(() => house({ w: 3, d: 3, h: 1.95, wall, roof, winX: [-1.02, 1.02], doorX: 0, ...HOUSE_STYLE[n.id] }), [wall, roof, n.id]);
   return (
-    <group position={[x, 0, z]} onClick={visit} onPointerOver={ptr(true)} onPointerOut={ptr(false)}>
-      <Bx p={[1.5, 0.06, 1.5]} s={[3.6, 0.12, 3.6]} c="#d9c9a8" />
-      <Bx p={[1.5, 1.0, 1.5]} s={[3, 1.9, 3]} c={wall} />
-      <Bx p={[0.05, 1.0, 1.5]} s={[0.12, 1.9, 3.1]} c="#a8764c" /><Bx p={[2.95, 1.0, 1.5]} s={[0.12, 1.9, 3.1]} c="#a8764c" />
-      <Bx p={[1.5, 1.95, 1.5]} s={[3.3, 0.14, 3.3]} c="#8a5e3c" />
-      <mesh position={[1.5, 2.0, 1.5]} geometry={tiledRoof(1.85, 1.85, 1.6)} material={roofMat} castShadow receiveShadow />
-      <Bx p={[2.4, 3.3, 0.9]} s={[0.5, 1.0, 0.5]} c="#b8a898" />
-      <Bx p={[1.5, 0.75, 3.02]} s={[0.8, 1.4, 0.08]} c="#8a5e3c" /><mesh position={[1.75, 0.75, 3.08]}><sphereGeometry args={[0.05, 6, 5]} /><meshStandardMaterial color="#f2c94c" /></mesh>
-      <Bx p={[1.5, 1.75, 3.05]} s={[0.9, 0.1, 0.1]} c="#6b4630" />
-      {[0.5, 2.5].map((a) => <group key={a}><mesh position={[a, 1.2, 3.02]} material={winMat}><boxGeometry args={[0.7, 0.6, 0.06]} /></mesh><Bx p={[a, 1.2, 3.06]} s={[0.78, 0.07, 0.08]} c="#6b4630" /><Bx p={[a, 0.85, 3.1]} s={[0.8, 0.07, 0.14]} c="#6b4630" /><Bx p={[a, 0.5, 3.25]} s={[0.8, 0.3, 0.3]} c="#6aa85a" />{[-0.2, 0, 0.2].map((f, i) => <Ball key={i} p={[a + f, 0.72, 3.25]} r={0.07} c={['#f48aa8', '#ffe27a', '#ffffff'][i]} />)}</group>)}
-      <mesh position={[-0.02, 1.3, 1.5]} material={winMat}><boxGeometry args={[0.06, 0.6, 0.7]} /></mesh>
-      <Html position={[1.5, 4.4, 1.5]} center style={{ pointerEvents: 'none' }} zIndexRange={[3, 0]}><div className="fest-tag small">{n.emoji}</div></Html>
+    <group position={[x + 1.5, 0, z + 1.5]} onClick={visit} onPointerOver={ptr(true)} onPointerOut={ptr(false)}>
+      <PartsList parts={parts} />
+      <Html position={[0, 4.4, 0]} center style={{ pointerEvents: 'none' }} zIndexRange={[3, 0]}><div className="fest-tag small">{n.emoji}</div></Html>
     </group>
   );
 }
@@ -196,21 +139,15 @@ function House({ n, visit }) {
 export default function Village() {
   const buildings = useGame((s) => s.buildings);
   const free = (id) => propFree(id, buildings);
-  useFrame(() => {
-    const n = Math.min(1, L.night * 1.3 + (L.weather === 'rain' || L.weather === 'storm' ? 0.4 : 0));
-    winMat.emissiveIntensity = n * 1.6;
-    lampMat.emissiveIntensity = 0.25 + n * 2.2;
-  });
   const visit = (n) => (e) => { if (!can()) return; e.stopPropagation(); const { x, z } = n.house; goAndDo(x + 1.5, z + 3.6, () => useGame.getState().set({ panel: 'explore', exploreTab: 'neighbors', neighborFocus: n.id }), 2.4); };
   return (
     <group>
       {[[PLAZA.x, PLAZA.z, 2.4, 2.4], [41.2, 19.6, 0.6, 1.3], [45.8, 18.6, 0.6, 1.3], [40.6, 20.6, 2.0, 1.2], [44.9, 20.2, 1.0, 0.7], [46.5, 22.55, 0.5, 0.5], [42.2, 11.4, 4.4, 2.7], [39.0, 17.6, 2.4, 1.4], [44.6, 11.6, 2.0, 0.5], [49.2, 10.5, 1.3, 1.3], [39.8, 10.2, 1.1, 1.1], [48.8, 17.6, 1.0, 1.0], ...VILLAGE_LIGHTS.map((q) => [q.x, q.z, 0.5, 0.5]), ...NEIGHBORS.map((n) => [n.house.x + 1.5, n.house.z + 1.5, 4.2, 4.2])].map(([x, z, w, d], i) => <group key={'sh' + i} position={[x, 0, z]}><ContactShadow w={w} d={d} k={1.25} y={0.02} /></group>)}
       {free('cobbles') && <Cobbles />}{free('fountain') && <Fountain />}
-      {VILLAGE_LIGHTS.map((q) => <Lantern key={q.x + '' + q.z} x={q.x} z={q.z} />)}
+      <PartsList parts={STATIC} />
       {free('benchA') && <Bench x={41.2} z={19.6} r={Math.PI / 2} />}{free('benchB') && <Bench x={45.8} z={18.6} r={-Math.PI / 2} />}
       {free('stall') && <Stall x={40.6} z={20.6} r={0.35} />}
-      <Garden /><Laundry /><Pier /><PabloLine /><DryRack /><Easel /><Cat /><Arch />
-      <Tree x={49.2} z={10.5} s={1.2} /><Tree x={39.8} z={10.2} s={1} c="#7ab865" /><Tree x={48.8} z={17.6} s={0.9} c="#f4a6c0" />
+      <Laundry /><Pier /><PabloLine /><DryRack /><Easel /><Cat /><Arch />
       {NEIGHBORS.map((n) => <House key={n.id} n={n} visit={visit(n)} />)}
       <Npcs />
     </group>

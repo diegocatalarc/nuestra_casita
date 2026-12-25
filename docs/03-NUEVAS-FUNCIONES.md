@@ -262,3 +262,4 @@ Tejados de tejas, nieve posada en invierno, prado sin briznas negras, plazas sin
 ## Modelado de personajes y entorno (v39)
 Mismo estilo, piezas mejor modeladas, todo por código. Detalle y ajustes en `docs/visual.md` («Modelado de personajes y entorno»). No cambia ningún dato guardado: peinados, ropa y colores conservan su índice.
 - **Vecinos:** cada uno (y cada visitante) tiene complexión y objetos propios (`src/scene/kitGeo.js`, prop `kit` de `Avatar`). La alcaldesa, el relojero y la capitana cambian orejas y gorro por sombrerito, bombín y tricornio.
+- **Casas:** formas modeladas `'m'` (`src/scene/shapes.js`) fundidas con el edificio; cada casa y edificio del pueblo tiene su combinación.

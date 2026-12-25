@@ -1,14 +1,18 @@
 // Modelos de los descubrimientos y del pueblo grande. Pieza = [forma, posición, tamaño, color, opciones] (ver scene/Decor.jsx → Part).
 const W = '#b98254', W2 = '#8a5e3c', W3 = '#d9b384', WH = '#f6efe6', GOLD = '#f2c94c', ST = '#a8a29a', ST2 = '#8c8a9c', PI = Math.PI;
+const N = '#ffffff'; // color neutro: las formas modeladas ('m', scene/shapes.js) conservan los suyos
 const ring = (n, r, fn) => Array.from({ length: n }, (_, i) => { const a = (i / n) * 2 * PI; return fn(Math.cos(a) * r, Math.sin(a) * r, i, a); });
 const pick = (i, l) => l[i % l.length];
 const rows = (n, a, b) => Array.from({ length: n }, (_, i) => a + ((b - a) * i) / Math.max(1, n - 1));
 
 // ---------- árbol genérico (huerto, cerezos) ----------
-export const tree = (x, z, s = 1, fol = '#6fae5c', fruit = null) => [
-  ['c', [x, 0.5 * s, z], [0.1 * s, 1.0 * s, 0.15 * s], W2], ['o', [x, 1.35 * s, z], [0.7 * s, 1, 0.85, 1], fol], ['o', [x + 0.35 * s, 1.1 * s, z + 0.2 * s], [0.45 * s], fol], ['o', [x - 0.3 * s, 1.15 * s, z - 0.2 * s], [0.42 * s], fol],
-  ...(fruit ? [[0.3, 1.5, 0.3], [-0.3, 1.2, 0.35], [0.1, 1.0, -0.4], [-0.2, 1.55, -0.2]].map(([a, b, c]) => ['o', [x + a * s, b * s, z + c * s], [0.07 * s], fruit]) : []),
-];
+export const tree = (x, z, s = 1, fol = '#6fae5c', fruit = null) => {
+  const k = Math.round(Math.abs(x * 3 + z * 7)) % 5 + 1;
+  return [
+    ['m', [x, 0, z], ['trunk', 1.05 * s, 0.14 * s, k], N], ['m', [x, 1.38 * s, z], ['foliage', 0.68 * s, k, 0.88], fol], ['m', [x + 0.36 * s, 1.12 * s, z + 0.2 * s], ['foliage', 0.44 * s, k], fol], ['m', [x - 0.32 * s, 1.16 * s, z - 0.2 * s], ['foliage', 0.42 * s, k], fol],
+    ...(fruit ? [[0.42, 1.6, 0.42], [-0.3, 1.3, 0.55], [0.75, 1.15, 0.3], [0.15, 1.9, 0.3], [0.3, 1.0, 0.6]].map(([a, b, c], i) => ['m', [x + a * s, b * s, z + c * s], ['fruit', 'apple', (0.075 + (i % 2) * 0.01) * s], N]) : []),
+  ];
+};
 
 // ---------- descubrimientos ----------
 export const POI_PARTS = {
@@ -33,7 +37,7 @@ export const POI_PARTS = {
   ],
   bigtree: [
     ['c', [0, 1.6, 0], [0.85, 3.2, 1.2], '#7a5a3a'], ...ring(6, 1.0, (x, z, i, a) => ['b', [x, 0.3, z], [0.5, 0.6, 0.3], '#7a5a3a', { r: [0, -a, 0] }]),
-    ['o', [0, 4.2, 0], [1.9, 1, 0.8, 1], '#5fae55'], ['o', [1.3, 3.7, 0.5], [1.3], '#6fae5c'], ['o', [-1.2, 3.8, -0.4], [1.4], '#4f9a4a'], ['o', [0.2, 5.0, -0.3], [1.1], '#76c262'], ['o', [-0.5, 3.5, 1.1], [1.0], '#6fae5c'],
+    ['m', [0, 4.2, 0], ['foliage', 1.9, 1, 0.8], '#5fae55'], ['m', [1.3, 3.7, 0.5], ['foliage', 1.3, 2], '#6fae5c'], ['m', [-1.2, 3.8, -0.4], ['foliage', 1.4, 3], '#4f9a4a'], ['m', [0.2, 5.0, -0.3], ['foliage', 1.1, 4], '#76c262'], ['m', [-0.5, 3.5, 1.1], ['foliage', 1.0, 5], '#6fae5c'],
     ['b', [0, 0.55, 1.18], [0.42, 0.72, 0.06], '#c9a070'], ['o', [0.1, 0.55, 1.22], [0.03], GOLD], ['b', [0, 1.05, 1.2], [0.3, 0.2, 0.05], '#ffe9a0', { glow: true, op: 0.9 }],
     ['c', [1.1, 2.6, 0.4], [0.015, 1.4], '#e8d8b0'], ['t', [1.1, 1.8, 0.4], [0.2, 0.06], '#3a3a46', { r: [PI / 2, 0, 0] }],
     ...ring(5, 1.5, (x, z, i) => ['o', [x, 0.1, z], [0.12, 1.3, 0.7, 1], pick(i, ['#f48aa8', '#ffe27a', '#fff', '#c9a6f0'])]),
@@ -57,12 +61,7 @@ export const POI_PARTS = {
     ['b', [1.6, 0.5, 0.05], [1.5, 0.07, 0.07], W2, { r: [0, 0, -0.25] }], ['b', [1.6, 0.5, -0.45], [1.5, 0.07, 0.07], W2, { r: [0, 0, -0.25] }],
     ['o', [-0.3, 1.1, 0], [0.4, 1.3, 0.8, 0.9], '#e8d28a'], ['o', [0.3, 1.1, 0.1], [0.35, 1.3, 0.8, 0.9], '#e8d28a'], ['c', [-0.65, 1.0, -0.1], [0.2, 0.45], W2], ['b', [0.6, 1.0, -0.2], [0.35, 0.35, 0.35], '#c9a070'],
   ],
-  well: [
-    ['c', [0, 0.4, 0], [0.8, 0.8, 0.85], ST], ['t', [0, 0.8, 0], [0.8, 0.07], ST2, { r: [PI / 2, 0, 0] }], ['c', [0, 0.72, 0], [0.7, 0.05], '#2a5a6a'],
-    ['b', [-0.85, 1.2, 0], [0.12, 2.4, 0.12], W2], ['b', [0.85, 1.2, 0], [0.12, 2.4, 0.12], W2], ['b', [0, 1.55, 0], [1.9, 0.1, 0.1], W2], ['c', [0, 1.55, 0], [0.07, 1.8], W3, { r: [0, 0, PI / 2] }],
-    ['k', [0, 2.6, 0], [1.3, 0.9], '#a8764c', { seg: 4, r: [0, PI / 4, 0] }], ['c', [0, 1.1, 0], [0.012, 0.9], '#e8d8b0'], ['c', [0, 0.65, 0], [0.12, 0.18, 0.09], W2],
-    ...ring(6, 0.95, (x, z, i) => ['o', [x, 0.1, z], [0.16, 1.2, 0.7, 1.2], '#6cae4a']),
-  ],
+  well: [['m', [0, 0, 0], ['well'], N], ['m', [0, 2.32, 0], ['gableRoof', 1.2, 0.72, 0.5, 'x'], '#b5654a'], ['m', [0, 2.3, 0], ['gable', 0.72, 1.2, 0.5, '#d9b384', W2, 0.12], N, { r: [0, PI / 2, 0] }]],
   shrine: [
     ['b', [0, 0.1, 0], [2.6, 0.2, 2.0], ST], ['b', [0, 0.28, 0.3], [1.8, 0.16, 1.2], ST2],
     ['b', [-0.7, 1.15, 0], [0.18, 2.1, 0.18], '#c9443a'], ['b', [0.7, 1.15, 0], [0.18, 2.1, 0.18], '#c9443a'], ['b', [0, 2.15, 0], [2.0, 0.16, 0.26], '#c9443a'], ['b', [0, 1.85, 0], [1.6, 0.1, 0.14], '#2b2024'],
@@ -111,74 +110,90 @@ export const POI_PARTS = {
 };
 
 // ---------- casas del pueblo ----------
-function house({ w, d, h = 2, wall, roof, trim = W2, roofH = 1.3, winN = 2, doorX = 0, chimney = true, flat = false, sides = true, extra = [] }) {
-  const p = [];
-  p.push(['b', [0, 0.06, 0], [w + 0.3, 0.12, d + 0.3], '#d6cdbb']);
-  p.push(['b', [0, 0.12 + h / 2, 0], [w, h, d], wall]);
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) p.push(['b', [sx * w / 2, 0.12 + h / 2, sz * d / 2], [0.15, h, 0.15], trim]);
-  p.push(['b', [0, 0.12 + h + 0.07, 0], [w + 0.28, 0.14, d + 0.28], trim]);
-  p.push(['b', [doorX, 0.84, d / 2 + 0.03], [0.85, 1.44, 0.08], '#8a5e3c'], ['o', [doorX + 0.28, 0.88, d / 2 + 0.09], [0.045], GOLD], ['b', [doorX, 1.7, d / 2 + 0.06], [1.05, 0.1, 0.1], trim], ['b', [doorX, 0.08, d / 2 + 0.3], [1.15, 0.1, 0.42], '#bdb2a2']);
-  const xs = rows(winN + 2, -w / 2, w / 2).slice(1, -1).filter((x) => Math.abs(x - doorX) > 0.95);
-  for (const x of xs) p.push(['b', [x, 1.42, d / 2 + 0.03], [0.64, 0.6, 0.06], '#6b4630'], ['b', [x, 1.42, d / 2 + 0.065], [0.5, 0.46, 0.05], '#cfe8f2', { win: true }], ['b', [x, 1.1, d / 2 + 0.13], [0.74, 0.07, 0.2], trim], ['b', [x, 0.98, d / 2 + 0.22], [0.68, 0.15, 0.2], '#6aa85a'], ...[-0.2, 0, 0.2].map((f, i) => ['o', [x + f, 1.1, d / 2 + 0.22], [0.07], pick(i, ['#f48aa8', '#ffe27a', '#fff'])]));
-  if (sides) for (const sx of [-1, 1]) p.push(['b', [sx * (w / 2 + 0.03), 1.42, 0], [0.06, 0.6, 0.64], '#cfe8f2', { win: true }]);
-  if (flat) { p.push(['b', [0, 0.12 + h + 0.3, 0], [w + 0.3, 0.2, d + 0.3], roof]); }
+/**
+ * Casa del pueblo con formas modeladas (scene/shapes.js): zócalo de piedra, entramado, puerta de tablas, ventanas con contraventanas y jardinera.
+ *  roofType: 'hip' (cuatro aguas) | 'x' | 'z' (dos aguas, con la cumbrera en ese eje) | 'flat'
+ *  winX: posiciones de las ventanas delanteras (si no, se reparten `winN` saltándose la puerta) · gableWin: ventanuco del hastial
+ *  shutter: color de las contraventanas ('no' = sin ellas) · dormer/porch: buhardilla y porche · vine: lado de la enredadera (-1 | 1 | 0) · bloom: color de sus flores
+ */
+export function house({ w, d, h = 2, wall, roof, trim = W2, roofH = 1.3, winN = 2, doorX = 0, chimney = true, flat = false, sides = true, extra = [], roofType = 'hip', shutter = '#7aa6c8', door = '#8a5e3c', dormer = false, porch = false, vine = 0, bloom = '#f48aa8', timber = 1, winX = null, gableWin = true }) {
+  const p = [], y0 = 0.12, top = y0 + h, fz = d / 2;
+  p.push(['m', [0, 0, 0], ['stones', w + 0.12, d + 0.12, 0.44], N]);
+  p.push(['b', [0, y0 + h / 2, 0], [w, h, d], wall], ['m', [0, y0, 0], ['beams', w, d, h, trim, timber], N]);
+  p.push(['m', [doorX, y0 + 0.02, fz + 0.02], ['door', 0.8, 1.42, door, 1], N]);
+  const xs = winX || rows(winN + 2, -w / 2, w / 2).slice(1, -1).filter((x) => Math.abs(x - doorX) > 0.95), sw = w / Math.max(1, winN) < 1.05 || (winX && winX.length > 1) ? 'no' : shutter;
+  xs.forEach((x, i) => p.push(['b', [x, 1.4, fz + 0.012], [0.54, 0.62, 0.05], '#cfe8f2', { win: true }], ['m', [x, 1.4, fz + 0.02], ['window', 0.54, 0.62, sw], N], ['m', [x, 0.98, fz + 0.2], ['flowerbox', 0.72, i + 1], N]));
+  if (sides) for (const sx of [-1, 1]) p.push(['b', [sx * (w / 2 + 0.012), 1.4, 0], [0.05, 0.62, 0.54], '#cfe8f2', { win: true }], ['m', [sx * (w / 2 + 0.02), 1.4, 0], ['window', 0.54, 0.62, shutter], N, { r: [0, sx * PI / 2, 0] }]);
+  if (vine) p.push(['m', [vine * (w / 2 + 0.03), 0.1, fz - 0.1], ['vine', Math.min(1.1, d * 0.4), h * 1.02, w + d, bloom], N, { r: [0, vine * PI / 2, 0] }]);
+  if (flat) { p.push(['b', [0, top + 0.07, 0], [w + 0.28, 0.14, d + 0.28], trim], ['b', [0, top + 0.3, 0], [w + 0.3, 0.2, d + 0.3], roof]); return [...p, ...extra]; }
+  const hw = w / 2 + 0.3, hd = d / 2 + 0.3, ry = top + 0.02;
+  const slope = (z) => (roofType === 'z' ? 1 : 1 - Math.abs(z) / hd); // altura relativa del faldón delantero
+  if (roofType === 'hip') p.push(['b', [0, top + 0.02, 0], [w + 0.3, 0.1, d + 0.3], trim], ['m', [0, ry + 0.04, 0], ['roof', hw, hd, roofH], roof], ['o', [0, ry + roofH + 0.1, 0], [0.11], GOLD]);
   else {
-    const n = 9;
-    for (let i = 0; i < n; i++) { const k = i / n; p.push(['b', [0, 0.12 + h + 0.2 + roofH * k + 0.08, 0], [(w + 0.5) * (1 - k * 0.9), roofH / n + 0.03, (d + 0.5) * (1 - k * 0.9)], i % 2 ? roof : '#' + roof.slice(1)]); }
-    p.push(['o', [0, 0.12 + h + 0.35 + roofH, 0], [0.12], GOLD]);
-    if (chimney) p.push(['b', [w * 0.24, 0.12 + h + roofH * 0.75, -d * 0.15], [0.42, roofH * 0.9, 0.42], '#b8a898'], ['b', [w * 0.24, 0.12 + h + roofH * 1.25, -d * 0.15], [0.54, 0.12, 0.54], '#8f8174']);
+    p.push(['m', [0, ry, 0], ['gableRoof', hw, hd, roofH, roofType], roof]);
+    p.push(['m', [0, ry - 0.04, 0], ['gable', roofType === 'z' ? hw : hd, roofType === 'z' ? hd : hw, roofH, wall, trim, 0.3], N, roofType === 'z' ? {} : { r: [0, PI / 2, 0] }]);
+    if (roofType === 'z' && gableWin) p.push(['m', [0, ry + roofH * 0.4, fz + 0.02], ['window', 0.34, 0.34, 'no'], N], ['b', [0, ry + roofH * 0.4, fz + 0.012], [0.34, 0.34, 0.05], '#cfe8f2', { win: true }]);
   }
+  if (dormer) { const z = hd * 0.62, y = ry + roofH * slope(z) * 0.84; p.push(['m', [dormer === true ? -w * 0.18 : dormer, y, z], ['dormer', 0.72, 0.58, hd * 0.55, wall, roof], N], ['b', [dormer === true ? -w * 0.18 : dormer, y + 0.29, z + 0.005], [0.42, 0.4, 0.03], '#cfe8f2', { win: true }]); }
+  if (porch) p.push(['m', [doorX, y0, fz + 0.02], ['porch', 1.5, 1.72, 0.85, roof, trim], N]);
+  if (chimney) p.push(['m', [w * 0.24, top + roofH * 0.35, -d * 0.15], ['chimney', 0.44, roofH * 0.95], N]);
   return [...p, ...extra];
 }
 const awning = (w, y, z, c1, c2) => rows(Math.round(w / 0.5), -w / 2 + 0.25, w / 2 - 0.25).map((x, i) => ['b', [x, y, z], [0.5, 0.06, 0.8], i % 2 ? c1 : c2, { r: [0.35, 0, 0] }]);
-const crates = (x, z) => [['b', [x, 0.25, z], [0.5, 0.5, 0.5], '#c9a070'], ['b', [x + 0.55, 0.2, z + 0.1], [0.4, 0.4, 0.4], '#d9b384'], ['b', [x + 0.05, 0.7, z], [0.4, 0.3, 0.4], '#c9a070'], ['c', [x - 0.6, 0.3, z + 0.1], [0.22, 0.6], W2]];
+const crates = (x, z) => [['m', [x, 0, z], ['crate', 0.5], N, { r: [0, 0.1, 0] }], ['m', [x + 0.55, 0, z + 0.12], ['fruitbox', 'apple', 0.46, 0.28, 0.42, 3], N, { r: [0, -0.2, 0] }], ['m', [x + 0.03, 0.53, z], ['fruitbox', 'orange', 0.44, 0.2, 0.4, 5], N, { r: [0, 0.25, 0] }], ['m', [x - 0.58, 0, z + 0.1], ['barrel', 0.24, 0.62], N]];
 
 export const TOWN_PARTS = {
-  bakery: (b) => house({ w: b.w, d: b.d, h: 2, wall: '#f6d9a8', roof: '#c9643c', doorX: 0.55, winN: 1, extra: [...awning(1.6, 2.0, b.d / 2 + 0.4, '#e8624a', '#ffffff').map(([k, p, s, c, o]) => [k, [p[0] + 0.55, p[1], p[2]], s, c, o]), ['b', [-0.9, 0.5, b.d / 2 + 0.5], [0.9, 0.9, 0.5], W3], ['o', [-1.1, 1.05, b.d / 2 + 0.5], [0.12, 1.4, 0.7, 0.9], '#e8b86a'], ['o', [-0.8, 1.05, b.d / 2 + 0.5], [0.12, 1.4, 0.7, 0.9], '#d9a050'], ['b', [-0.9, 1.9, b.d / 2 + 0.55], [0.8, 0.3, 0.05], '#fff7e6'], ['c', [0.3, 0.12, b.d / 2 + 0.8], [0.01, 0.02], W]] }),
-  hall: (b) => house({ w: b.w, d: b.d, h: 2.7, wall: '#efe6d6', roof: '#6c7a9a', flat: true, winN: 4, doorX: 0, trim: '#c9b79c', chimney: false, extra: [
-    ...[-1.9, -0.65, 0.65, 1.9].map((x) => ['c', [x, 1.4, b.d / 2 + 0.55], [0.17, 2.6], WH]), ['b', [0, 2.85, b.d / 2 + 0.55], [4.6, 0.2, 0.55], '#c9b79c'], ['k', [0, 3.35, b.d / 2 + 0.55], [1.4, 0.9], '#c9b79c', { seg: 3, r: [0, 0, 0] }],
+  bakery: (b) => house({ w: b.w, d: b.d, h: 2, wall: '#f6d9a8', roof: '#c9643c', roofType: 'z', shutter: '#e8a25a', door: '#a8603a', vine: 1, bloom: '#ffe27a', doorX: 0.55, winX: [-0.85], extra: [...awning(1.6, 2.0, b.d / 2 + 0.4, '#e8624a', '#ffffff').map(([k, p, s, c, o]) => [k, [p[0] + 0.55, p[1], p[2]], s, c, o]), ['m', [-0.95, 0, b.d / 2 + 0.55], ['breadstand'], N], ['b', [0.55, 2.08, b.d / 2 + 0.68], [0.9, 0.32, 0.05], '#fff7e6'], ['c', [0.3, 0.12, b.d / 2 + 0.8], [0.01, 0.02], W]] }),
+  hall: (b) => house({ w: b.w, d: b.d, h: 2.7, wall: '#efe6d6', roof: '#6c7a9a', roofType: 'hip', roofH: 0.95, winN: 4, shutter: '#6c7a9a', door: '#4a5a78', timber: 0, doorX: 0, trim: '#c9b79c', chimney: false, extra: [
+    ...[-1.9, -0.65, 0.65, 1.9].map((x) => ['c', [x, 1.4, b.d / 2 + 0.55], [0.17, 2.6], WH]), ['b', [0, 2.85, b.d / 2 + 0.55], [4.6, 0.2, 0.55], '#c9b79c'], ['m', [0, 2.94, b.d / 2 + 0.55], ['pediment', 2.45, 0.85, 0.5], '#e6dac4'],
     ...[0, 1, 2].map((i) => ['b', [0, 0.14 + i * 0.13, b.d / 2 + 0.95 - i * 0.12], [4.8 - i * 0.2, 0.14, 0.5], '#d6cdbb']),
     ['c', [-b.w / 2 + 0.5, 4.2, 0], [0.04, 2.4], '#6a6a7a'], ['b', [-b.w / 2 + 0.9, 4.9, 0], [0.8, 0.5, 0.03], '#e86a6a', { anim: 'flutter', amp: 0.18 }],
-    ['o', [0, 3.2, b.d / 2 + 0.6], [0.25, 1, 1, 0.4], GOLD],
+    ['o', [0, 3.25, b.d / 2 + 0.8], [0.2, 1, 1, 0.4], GOLD],
   ] }),
   clock: (b) => [
     ['b', [0, 0.1, 0], [b.w + 0.4, 0.2, b.d + 0.4], '#bdb2a2'], ['b', [0, 2.4, 0], [b.w, 4.4, b.d], '#c9a58a'], ['b', [0, 4.7, 0], [b.w + 0.3, 0.3, b.d + 0.3], '#a8826a'],
-    ...rows(6, 0.5, 3.9).map((y, i) => ['b', [0, y, 0], [b.w + 0.06, 0.04, b.d + 0.06], '#b08c72']),
+    ...rows(5, 1.2, 3.0).map((y) => ['b', [0, y, 0], [b.w + 0.04, 0.035, b.d + 0.04], '#b08c72']),
     ...[[0, b.d / 2 + 0.05, 0], [b.w / 2 + 0.05, 0, PI / 2]].flatMap(([x, z, ry]) => [['c', [x, 3.7, z], [0.5, 0.08], WH, { r: [PI / 2, 0, ry ? PI / 2 : 0] }], ['b', [x, 3.7, z], ry ? [0.04, 0.4, 0.04] : [0.04, 0.4, 0.04], '#2b2024'], ['b', [x, 3.7, z], ry ? [0.04, 0.04, 0.3] : [0.3, 0.04, 0.04], '#2b2024']]),
     ['b', [0, 5.0, 0], [1.4, 0.6, 1.4], '#a8826a'], ['b', [0, 5.0, 0.72], [0.7, 0.5, 0.05], '#2b2024'], ['o', [0, 4.9, 0], [0.2, 1, 1.2, 1], GOLD],
-    ...[0, 1, 2, 3].map((i) => ['b', [0, 5.45 + i * 0.28, 0], [1.5 - i * 0.4, 0.3, 1.5 - i * 0.4], '#6c4a3a']), ['o', [0, 6.75, 0], [0.1], GOLD],
-    ['b', [0, 0.9, b.d / 2 + 0.03], [0.8, 1.5, 0.06], '#6b4630'],
+    ['m', [0, 5.3, 0], ['roof', 0.98, 0.98, 1.35], '#7a5546'], ['o', [0, 6.75, 0], [0.1], GOLD], ['m', [0, 0, 0], ['stones', b.w + 0.1, b.d + 0.1, 0.62], N], ['m', [0, 0.2, 0], ['beams', b.w, b.d, 4.4, '#8a5e4a', 0], N], ['m', [b.w / 2 + 0.03, 0.1, b.d / 2 - 0.15], ['vine', 1.0, 2.4, 3, '#f48aa8'], N, { r: [0, PI / 2, 0] }],
+    ['m', [0, 0.14, b.d / 2 + 0.03], ['door', 0.8, 1.42, '#6b4630', 1], N],
   ],
-  school: (b) => house({ w: b.w, d: b.d, h: 2, wall: '#f2d27a', roof: '#6aa85a', winN: 5, doorX: 0, extra: [
-    ['b', [0, 3.6, 0], [0.8, 0.8, 0.8], '#f6efe6'], ['k', [0, 4.35, 0], [0.7, 0.6], '#c9443a', { seg: 4, r: [0, PI / 4, 0] }], ['o', [0, 3.6, 0.42], [0.12, 1, 1.3, 0.4], GOLD],
+  school: (b) => house({ w: b.w, d: b.d, h: 2, wall: '#f2d27a', roof: '#6aa85a', roofType: 'x', shutter: '#5a9a8a', door: '#c9443a', winN: 5, doorX: 0, extra: [
+    ['b', [0, 3.6, 0], [0.8, 0.8, 0.8], '#f6efe6'], ['m', [0, 3.98, 0], ['roof', 0.58, 0.58, 0.72], '#d9584c'], ['o', [0, 3.6, 0.42], [0.12, 1, 1.3, 0.4], GOLD],
     ['b', [0, 1.95, b.d / 2 + 0.1], [1.4, 0.28, 0.05], '#f6efe6'], ['c', [b.w / 2 + 0.6, 0.9, b.d / 2 - 0.2], [0.03, 1.8], '#6a6a7a'], ['b', [b.w / 2 + 1.0, 1.55, b.d / 2 - 0.2], [0.7, 0.4, 0.03], '#6a9bd9', { anim: 'flutter', amp: 0.18 }],
   ] }),
-  chapel: (b) => house({ w: b.w, d: b.d, h: 2.2, wall: '#f6f2ea', roof: '#6c4a3a', winN: 2, doorX: 0, sides: true, extra: [
-    ['b', [0, 2.6, b.d / 2 - 0.5], [1.2, 2.6, 1.2], '#f6f2ea'], ...[0, 1, 2, 3].map((i) => ['b', [0, 4.1 + i * 0.28, b.d / 2 - 0.5], [1.4 - i * 0.34, 0.3, 1.4 - i * 0.34], '#4a3a52']), ['b', [0, 5.6, b.d / 2 - 0.5], [0.07, 0.5, 0.07], GOLD], ['b', [0, 5.7, b.d / 2 - 0.5], [0.3, 0.07, 0.07], GOLD],
+  chapel: (b) => house({ w: b.w, d: b.d, h: 2.2, wall: '#f6f2ea', roof: '#6c4a3a', roofType: 'z', roofH: 1.5, shutter: 'no', door: '#5a3e58', timber: 0, trim: '#d9cdb8', winX: [-1.05, 1.05], gableWin: false, doorX: 0, sides: true, extra: [
+    ['b', [0, 2.6, b.d / 2 - 0.5], [1.2, 2.6, 1.2], '#f6f2ea'], ['m', [0, 3.9, b.d / 2 - 0.5], ['roof', 0.8, 0.8, 1.5], '#6a5478'], ['b', [0, 5.6, b.d / 2 - 0.5], [0.07, 0.5, 0.07], GOLD], ['b', [0, 5.7, b.d / 2 - 0.5], [0.3, 0.07, 0.07], GOLD],
     ['b', [0, 3.3, b.d / 2 + 0.12], [0.5, 0.7, 0.05], '#2b2024'], ['o', [0, 3.3, b.d / 2 + 0.16], [0.14, 1, 1.3, 0.3], '#ffd98a', { glow: true, anim: 'glow' }],
-    ['c', [0, 1.8, b.d / 2 + 0.1], [0.3, 0.05], '#6a9bd9', { r: [PI / 2, 0, 0], win: true }],
+    ['c', [0, 2.24, b.d / 2 + 0.12], [0.3, 0.05], '#6a9bd9', { r: [PI / 2, 0, 0], win: true }],
   ] }),
-  store: (b) => house({ w: b.w, d: b.d, h: 2, wall: '#a8d5a0', roof: '#7a5238', winN: 2, doorX: 0.9, extra: [...awning(3.2, 2.0, b.d / 2 + 0.45, '#4f9a4a', '#ffffff'), ...crates(-1.4, b.d / 2 + 0.7), ['b', [-0.6, 2.25, b.d / 2 + 0.55], [1.4, 0.4, 0.05], '#f6efe6'], ['o', [-1.0, 0.92, b.d / 2 + 0.7], [0.14], '#e0524a'], ['o', [-0.7, 0.92, b.d / 2 + 0.7], [0.14], '#f2c94c']] }),
-  cafe: (b) => house({ w: b.w, d: b.d, h: 2, wall: '#f6d9e0', roof: '#d98a8a', winN: 2, doorX: 0.5, extra: [
+  store: (b) => house({ w: b.w, d: b.d, h: 2, wall: '#a8d5a0', roof: '#7a5238', roofType: 'x', dormer: true, shutter: '#3f7a4a', door: '#6b4630', winN: 2, doorX: 0.9, extra: [...awning(3.2, 2.0, b.d / 2 + 0.45, '#4f9a4a', '#ffffff'), ...crates(-1.4, b.d / 2 + 0.7), ['b', [-0.6, 2.1, b.d / 2 + 0.74], [1.4, 0.4, 0.05], '#f6efe6']] }),
+  cafe: (b) => house({ w: b.w, d: b.d, h: 2, wall: '#f6d9e0', roof: '#d98a8a', dormer: -0.55, vine: 1, shutter: '#b8708a', door: '#c97b8a', winN: 2, doorX: 0.5, extra: [
     ...[[-1.8, 1.9], [0.2, 2.4], [2.0, 1.9]].flatMap(([x, z], i) => [['c', [x, 0.5, z], [0.3, 0.05], '#fffaf0'], ['c', [x, 0.25, z], [0.04, 0.5], '#6a6a7a'], ['k', [x, 1.7, z], [0.7, 0.45], pick(i, ['#e8624a', '#6a9bd9', '#f2c94c']), { seg: 8 }], ['c', [x, 0.9, z], [0.025, 1.6], '#6a6a7a'], ['b', [x - 0.5, 0.25, z], [0.28, 0.5, 0.28], W2], ['b', [x + 0.5, 0.25, z], [0.28, 0.5, 0.28], W2]]),
-    ['b', [-0.6, 2.25, b.d / 2 + 0.1], [0.9, 0.3, 0.05], '#f6efe6'], ['c', [0.9, 2.4, b.d / 2 + 0.15], [0.12, 0.05], '#c9a070', { r: [PI / 2, 0, 0] }],
+    ['b', [-0.6, 1.98, b.d / 2 + 0.42], [0.9, 0.3, 0.05], '#f6efe6'], ['c', [-0.6, 1.98, b.d / 2 + 0.46], [0.1, 0.04], '#c9a070', { r: [PI / 2, 0, 0] }],
   ] }),
-  cottage: (b) => house({ w: b.w, d: b.d, h: 1.9, wall: '#f6e3c8', roof: '#7a9a6a', winN: 1, doorX: 0.4, extra: [...rows(4, -1.3, 1.3).map((x) => ['b', [x, 0.3, b.d / 2 + 1.0], [0.08, 0.6, 0.08], W]), ['b', [0, 0.4, b.d / 2 + 1.0], [2.8, 0.06, 0.05], W2], ...rows(6, -1.2, 1.2).map((x, i) => ['o', [x, 0.2, b.d / 2 + 1.5], [0.12], pick(i, ['#f48aa8', '#ffe27a', '#c9a6f0']), {}])] }),
-  cottage2: (b) => house({ w: b.w, d: b.d, h: 1.9, wall: '#e8d8c0', roof: '#b86a55', winN: 1, doorX: -0.4, extra: [['b', [1.7, 0.45, 0.2], [0.5, 0.9, 1.4], '#b98254'], ...rows(3, -0.2, 0.7).map((z) => ['o', [1.7, 1.0, z], [0.14, 1, 0.5, 1], '#6cae4a']), ['c', [-1.9, 0.3, b.d / 2 + 0.5], [0.22, 0.6], W2]] }),
+  cottage: (b) => house({ w: b.w, d: b.d, h: 1.9, wall: '#f6e3c8', roof: '#7a9a6a', roofType: 'z', porch: true, vine: 1, shutter: '#c9643c', winX: [-0.75], doorX: 0.55, extra: [...rows(4, -1.3, 1.3).map((x) => ['b', [x, 0.3, b.d / 2 + 1.0], [0.08, 0.6, 0.08], W]), ['b', [0, 0.4, b.d / 2 + 1.0], [2.8, 0.06, 0.05], W2], ...rows(6, -1.2, 1.2).map((x, i) => ['o', [x, 0.2, b.d / 2 + 1.5], [0.12], pick(i, ['#f48aa8', '#ffe27a', '#c9a6f0']), {}])] }),
+  cottage2: (b) => house({ w: b.w, d: b.d, h: 1.9, wall: '#e8d8c0', roof: '#b86a55', roofType: 'x', dormer: 0.6, porch: true, shutter: '#5a8aa8', winX: [0.85], doorX: -0.4, extra: [['b', [1.7, 0.45, 0.2], [0.5, 0.9, 1.4], '#b98254'], ...rows(3, -0.2, 0.7).map((z) => ['o', [1.7, 1.0, z], [0.14, 1, 0.5, 1], '#6cae4a']), ['c', [-1.9, 0.3, b.d / 2 + 0.5], [0.22, 0.6], W2]] }),
   windmill: () => [
     ['c', [0, 0.1, 0], [1.6, 0.2], '#bdb2a2'], ['c', [0, 1.45, 0], [0.95, 2.6, 1.35], '#e8dcc8'], ...rows(4, 0.5, 2.2).map((y) => ['t', [0, y, 0], [1.15 - (y - 0.5) * 0.13, 0.025], '#c9b79c', { r: [PI / 2, 0, 0] }]),
-    ['k', [0, 3.45, 0], [1.15, 1.0], '#8a5e3c'], ['b', [0, 0.8, 1.32], [0.7, 1.5, 0.08], '#6b4630'], ['b', [0, 2.2, 1.0], [0.5, 0.5, 0.06], '#cfe8f2', { win: true }],
-    ['o', [0, 3.0, 1.05], [0.2], W2], ['b', [0, 3.0, 1.15], [0.3, 4.0, 0.05], WH, { anim: 'spinz', amp: 0.45 }], ['b', [0, 3.0, 1.15], [4.0, 0.3, 0.05], WH, { anim: 'spinz', amp: 0.45, r: [0, 0, PI / 2] }],
-    ['b', [0, 3.0, 1.1], [0.16, 0.16, 0.12], GOLD],
+    ['m', [0, 2.72, 0], ['coneRoof', 1.22, 1.25], '#9a5a42'], ['m', [0, 0.02, 0], ['roundStones', 1.42, 0.6, 0.36], N], ['m', [0, 0.04, 1.39], ['door', 0.72, 1.36, '#6b4630', 1], N, { r: [-0.15, 0, 0] }], ['b', [0, 2.08, 1.08], [0.42, 0.46, 0.05], '#cfe8f2', { win: true, r: [-0.15, 0, 0] }], ['m', [0, 2.08, 1.09], ['window', 0.42, 0.46, 'no'], N, { r: [-0.15, 0, 0] }],
+    ['c', [0, 3.0, 1.1], [0.09, 0.7], W2, { r: [PI / 2, 0, 0] }], ['b', [0, 3.0, 1.45], [0.3, 4.0, 0.05], WH, { anim: 'spinz', amp: 0.45 }], ['b', [0, 3.0, 1.45], [4.0, 0.3, 0.05], WH, { anim: 'spinz', amp: 0.45 }],
+    ['b', [0, 3.0, 1.5], [0.2, 0.2, 0.12], GOLD],
     ...[[-1.6, 0.6], [1.7, 0.9]].map(([x, z]) => ['b', [x, 0.3, z], [0.5, 0.6, 0.5], '#c9a070']), ['o', [1.5, 0.28, -0.7], [0.4, 1, 0.8, 1], '#e8d28a'],
   ],
 };
 
+/** Cada casa a su manera: la de Marta con porche y enredadera, la de Pablo con buhardilla, la de Luna alta y con ventanal. */
+export const HOUSE_STYLE = {
+  marta: { roofType: 'z', roofH: 1.6, porch: true, vine: 1, bloom: '#f48aa8', shutter: '#7aa66a', door: '#a8603a' },
+  pablo: { roofType: 'hip', roofH: 1.5, dormer: -0.6, shutter: '#f4efe6', door: '#3f6d8f' },
+  luna: { roofType: 'x', roofH: 1.9, dormer: 0.55, vine: 1, bloom: '#c9a6f0', shutter: '#b07ad9', door: '#6c4aa8' },
+};
+
 export const PLAZA_PARTS = [
-  ['c', [0, 0.2, 0], [1.4, 0.4, 1.5], '#cfc9bd'], ['t', [0, 0.42, 0], [1.4, 0.08], '#b8b4a8', { r: [PI / 2, 0, 0] }], ['c', [0, 0.4, 0], [1.2, 0.05], '#6cc3d8'],
-  ['c', [0, 0.95, 0], [0.22, 1.0, 0.3], '#cfc9bd'], ['c', [0, 1.5, 0], [0.7, 0.12, 0.4], '#cfc9bd'], ['c', [0, 1.7, 0], [0.12, 0.4], '#cfc9bd'], ['o', [0, 1.95, 0], [0.16], '#9fe0f0', { glow: true, anim: 'glow' }],
+  ['m', [0, 0, 0], ['fountain', 1.45, 0.46], N], ['c', [0, 0.36, 0], [1.24, 0.05], '#6cc3d8', { seg: 24 }], ['o', [0, 1.62, 0], [0.14], '#9fe0f0', { glow: true, anim: 'glow' }],
   ...ring(8, 1.0, (x, z, i) => ['o', [x * 0.4, 1.25, z * 0.4], [0.05], '#bfeaf6', { glow: true, anim: 'bob', amp: 0.1 + (i % 3) * 0.04 }]),
 ];
 export const LAMPPOST = [
-  ['c', [0, 0.06, 0], [0.12, 0.12, 0.15], '#4a3e48'], ['c', [0, 0.8, 0], [0.03, 1.5, 0.045], '#4a3e48'], ['b', [0, 1.5, 0], [0.24, 0.28, 0.24], '#fff1c8', { lamp: true }], ['k', [0, 1.72, 0], [0.2, 0.16], '#4a3e48', { seg: 4, r: [0, PI / 4, 0] }], ['o', [0, 1.82, 0], [0.035], '#c9a46a'],
+  ['m', [0, 0, 0], ['lamppost', 1.5], N], ['b', [0, 1.5, 0], [0.22, 0.25, 0.22], '#fff1c8', { lamp: true }],
 ];

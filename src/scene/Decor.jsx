@@ -6,7 +6,8 @@ import { useGame } from '../store/gameStore';
 import { DECOR } from '../game/constants';
 import { useKGeo } from '../game/models';
 import { rbGeo } from './rb';
-import { applySnow } from './snow';
+import { applySnow, ROOF_SNOW } from './snow';
+import { shape } from './shapes';
 import { sleepAt } from '../game/actions';
 import ContactShadow from './shadow';
 
@@ -51,6 +52,7 @@ const darken = (c, k) => lighten(c, -k);
  * Objetos fabricados: se dibujan a partir de la lista de piezas de su definición.
  * Pieza = [forma, posición, tamaño, color, opciones]
  *  formas: b caja · c cilindro · o elipsoide (r,sx,sy,sz) · k cono (r,h) · t toro (R,tubo) · g cristal (caja translúcida) · d octaedro (r)
+ *  m forma modelada: tamaño = [nombre, ...parámetros] (ver shapes.js); con '#ffffff' conserva sus colores
  *  color: '#hex' · 'v' color elegido · 'v+' más claro · 'v-' más oscuro
  *  opciones: r:[rx,ry,rz] giro · anim:'sway'|'spin'|'bob'|'flutter'|'glow'|'swim'|'pulse' · glow:true (brilla) · op:opacidad
  */
@@ -108,12 +110,13 @@ const isStatic = ([k, , , , o = {}]) => !o.anim && !o.win && !o.lamp && !o.glow 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector3(), _s = new THREE.Vector3(), _c = new THREE.Color();
 const bakedMats = new Map();
 function bakedMat(sig, rough, metal, flat) {
-  if (!bakedMats.has(sig)) bakedMats.set(sig, applySnow(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, metalness: metal, flatShading: flat }), { lo: 0.6, hi: 0.85, minY: 1.6 })); // minY: nada de nieve en los muebles
+  if (!bakedMats.has(sig)) bakedMats.set(sig, applySnow(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, metalness: metal, flatShading: flat }), sig[0] === 'r' ? ROOF_SNOW : { lo: 0.6, hi: 0.85, minY: 1.6 })); // minY: nada de nieve en los muebles
   return bakedMats.get(sig);
 }
 function bakePart([k, p, sz, , o = {}], cc) {
   let g, scl = null, sig;
-  if (k === 'b') { g = rbGeo(sz[0], sz[1], sz[2]); sig = ['b', 0.95, 0, false, true, true]; }
+  if (k === 'm') { g = shape(sz); sig = sz[0].endsWith('oof') ? ['roof', 0.95, 0, false, true, true] : ['m', 0.92, 0, true, true, true]; }
+  else if (k === 'b') { g = rbGeo(sz[0], sz[1], sz[2]); sig = ['b', 0.95, 0, false, true, true]; }
   else if (k === 'c') { g = geo('Cylinder', sz[0], sz[2] ?? sz[0], sz[1], o.seg ?? 14); sig = ['c', o.rough ?? 0.85, o.metal ?? 0, false, true, true]; }
   else if (k === 'k') { g = geo('Cone', sz[0], sz[1], o.seg ?? 10); sig = ['k', o.rough ?? 0.85, o.metal ?? 0, false, true, false]; }
   else if (k === 't') { g = geo('Torus', sz[0], sz[1], 8, 20, sz[2] ?? Math.PI * 2); sig = ['t', o.rough ?? 0.85, o.metal ?? 0, false, true, false]; }
@@ -127,8 +130,7 @@ function bakePart([k, p, sz, , o = {}], cc) {
   const n = out.attributes.position.count, col = new Float32Array(n * 3), ao = out.attributes.color;
   _c.set(cc);
   for (let i = 0; i < n; i++) {
-    const f = ao ? ao.getX(i) : 1;
-    col[i * 3] = _c.r * f; col[i * 3 + 1] = _c.g * f; col[i * 3 + 2] = _c.b * f;
+    col[i * 3] = _c.r * (ao ? ao.getX(i) : 1); col[i * 3 + 1] = _c.g * (ao ? ao.getY(i) : 1); col[i * 3 + 2] = _c.b * (ao ? ao.getZ(i) : 1);
   }
   out.setAttribute('color', new THREE.BufferAttribute(col, 3));
   return { g: out, sig };

@@ -8,6 +8,7 @@ import { useGame } from '../store/gameStore';
 import { TOWN_PARTS, PLAZA_PARTS } from '../game/worldParts';
 import { PROJECTS, PROJECT_BY_SITE, projectDone } from '../game/story/projects';
 import { goAndDo } from '../game/actions';
+import { neglect, doorSign, web } from '../game/neglect';
 import { PartsList } from './Decor';
 import ContactShadow from './shadow';
 import { t } from '../i18n';
@@ -19,52 +20,19 @@ export const useProjectDone = (id) => useGame((s) => !!id && projectDone(s.coupl
 
 export const openProject = (id) => useGame.getState().set({ panel: 'project', projectId: id });
 
-// ---------- piezas «descuidadas» ----------
-const DRY_PLANT = '#9a8a52', DRY_FLOWER = '#a08c6e', DARK_GLASS = '#56606a';
-const FLOWER_COLORS = new Set(['#f48aa8', '#ffe27a', '#fff', '#ffffff']);
-const web = (x, y, z, s = 0.5, ry = 0) => [
-  ['b', [x, y, z], [s, 0.015, s], '#e9e9f0', { r: [0, ry + PI / 4, 0] }],
-  ['b', [x, y, z], [s * 1.5, 0.012, 0.012], '#e9e9f0', { r: [0, ry, 0] }],
-  ['b', [x, y, z], [0.012, 0.012, s * 1.5], '#e9e9f0', { r: [0, ry, 0] }],
-];
-
-/** Convierte las piezas de un edificio en su versión cerrada y desvencijada */
-export function neglect(parts, q) {
-  const fz = q.d / 2;
-  const out = [];
-  const boards = [];
-  for (const pt of parts) {
-    const [k, p, sz, col, o = {}] = pt;
-    if (o.win) {
-      out.push([k, p, sz, DARK_GLASS, { r: o.r }]);
-      if (k === 'b' && sz[2] <= 0.1 && p[2] > 0) boards.push(['b', [p[0], p[1], p[2] + 0.06], [sz[0] + 0.2, 0.08, 0.05], W2, { r: [0, 0, 0.45] }], ['b', [p[0], p[1], p[2] + 0.07], [sz[0] + 0.2, 0.08, 0.05], '#a8764c', { r: [0, 0, -0.45] }]);
-    } else if (o.lamp) out.push([k, p, sz, '#6a6a72']);
-    else if (col === '#6aa85a') out.push([k, p, sz, DRY_PLANT, o]);
-    else if (FLOWER_COLORS.has(col) && k === 'o') out.push([k, p, sz, DRY_FLOWER, o]);
-    else if (k === 'k' && sz[0] === 0.7 && o.seg === 8) out.push([k, [p[0], 1.0, p[2]], [0.1, 1.5], '#a99a8a', { seg: 6 }]); // sombrillas cerradas
-    else out.push(pt);
-  }
-  // cartel de «cerrado» colgado, telarañas y una macetita seca junto a la puerta
-  out.push(...boards,
-    ['b', [0, 1.25, fz + 0.16], [0.72, 0.4, 0.04], WH], ['b', [0, 1.25, fz + 0.19], [0.58, 0.08, 0.02], '#c9443a'], ['b', [0, 1.55, fz + 0.14], [0.03, 0.3, 0.02], W2],
-    ...web(-q.w / 2 + 0.35, 2.0, fz + 0.12, 0.5), ...web(q.w / 2 - 0.3, 0.9, fz + 0.62, 0.3, 1),
-    ['c', [-q.w / 2 + 0.2, 0.15, fz + 0.9], [0.17, 0.3, 0.13], '#b86a55'], ['b', [-q.w / 2 + 0.2, 0.42, fz + 0.9], [0.04, 0.3, 0.04], DRY_PLANT, { r: [0, 0, 0.35] }], ['o', [-q.w / 2 + 0.3, 0.6, fz + 0.9], [0.06], '#8a7a62']);
-  return out;
-}
-
 /** Extras de «abierto»: cartel verde, luz en la puerta y un detalle propio de cada sitio */
 const OPEN_EXTRA = {
   bakery: (q) => [['o', [q.w * 0.24, 3.95, -q.d * 0.15], [0.16, 1, 1.1, 1], '#fff', { glow: true, anim: 'bob', amp: 0.35, op: 0.45 }], ['o', [q.w * 0.24 + 0.1, 4.5, -q.d * 0.15], [0.22, 1, 1.1, 1], '#fff', { glow: true, anim: 'bob', amp: 0.4, op: 0.3 }]],
-  store: (q) => [['b', [-0.6, 2.7, q.d / 2 + 0.55], [0.6, 0.3, 0.05], '#f2c94c', { anim: 'sway', amp: 0.05 }]],
+  store: (q) => [['b', [-0.6, 2.46, q.d / 2 + 0.74], [0.6, 0.3, 0.05], '#f2c94c', { anim: 'sway', amp: 0.05 }]],
   cafe: (q) => [...[-1.5, -0.5, 0.5, 1.5].map((x, i) => ['o', [x, 2.55 - (i % 2) * 0.1, q.d / 2 + 0.55], [0.07], ['#ffd98a', '#f7a8c4', '#8fd0f0', '#ffd98a'][i], { glow: true, anim: 'glow' }]),
     ['b', [-1.2, 0.8, q.d / 2 + 1.55], [0.7, 0.9, 0.05], '#fff7e6', { r: [-0.2, 0.3, 0] }], ['o', [-1.3, 0.95, q.d / 2 + 1.6], [0.07], '#e86a8a'], ['o', [-1.1, 0.8, q.d / 2 + 1.6], [0.07], '#6a9bd9']],
 };
-const openSign = (q) => [['b', [0, 1.25, q.d / 2 + 0.16], [0.72, 0.4, 0.04], WH], ['b', [0, 1.25, q.d / 2 + 0.19], [0.58, 0.08, 0.02], '#4f9a4a'], ['b', [-0.5, 1.7, q.d / 2 + 0.18], [0.1, 0.1, 0.1], '#fff1c8', { lamp: true }]];
+const openSign = (parts, q) => { const d = parts.find((p) => p[0] === 'm' && p[2][0] === 'door'), [x, y, z] = d ? d[1] : [0, 0.14, q.d / 2 + 0.02], tilt = d?.[4]?.r?.[0] || 0; return [...doorSign(parts, q, '#4f9a4a'), ['b', [x - 0.56, y + 1.5, z + 0.1 + tilt * 1.5], [0.1, 0.13, 0.1], '#fff1c8', { lamp: true }]]; };
 
 const useBuildingParts = (q, done) => useMemo(() => {
   const base = TOWN_PARTS[q.style](q);
   if (q.style === 'clock') return base.filter((p) => !(p[3] === '#2b2024' && p[1][1] === 3.7)); // las manecillas las dibuja ClockHands
-  return done ? [...base, ...openSign(q), ...(OPEN_EXTRA[q.id]?.(q) || [])] : neglect(base, q);
+  return done ? [...base, ...openSign(base, q), ...(OPEN_EXTRA[q.id]?.(q) || [])] : neglect(base, q);
 }, [q, done]);
 
 // ---------- el reloj: manecillas ----------
@@ -123,9 +91,8 @@ function ConstructionSign({ id, y, z = 0 }) {
 
 // ---------- la fuente de la plaza ----------
 const FOUNTAIN_DRY = [
-  ['c', [0, 0.2, 0], [1.4, 0.4, 1.5], '#cfc9bd'], ['t', [0, 0.42, 0], [1.4, 0.08], '#b8b4a8', { r: [PI / 2, 0, 0] }], ['c', [0, 0.37, 0], [1.2, 0.05], '#9a9488'],
+  ['m', [0, 0, 0], ['fountain', 1.45, 0.46, '#bdb6a6'], '#ffffff'], ['c', [0, 0.36, 0], [1.24, 0.05], '#9a9488', { seg: 24 }],
   ['c', [0.35, 0.395, 0.25], [0.32, 0.02], '#7f948b'],
-  ['c', [0, 0.95, 0], [0.22, 1.0, 0.3], '#cfc9bd'], ['c', [0, 1.5, 0], [0.7, 0.12, 0.4], '#cfc9bd'], ['c', [0, 1.7, 0], [0.12, 0.4], '#cfc9bd'], ['o', [0, 1.95, 0], [0.16], '#b8b4a8'],
   ...[[0.55, 0.5], [-0.7, 0.3], [0.1, -0.75], [-0.35, -0.55], [0.75, -0.2], [-0.3, 0.7]].map(([x, z], i) => ['o', [x, 0.43, z], [0.11, 1, 0.7 + (i % 3) * 0.25, 1], i % 2 ? '#8a9a4a' : '#6cae4a']),
   ...[[0.2, 0.1], [-0.5, -0.1], [0.5, -0.45], [-0.1, 0.55]].map(([x, z], i) => ['b', [x, 0.385, z], [0.12, 0.012, 0.08], i % 2 ? '#c28a3a' : '#b0693a', { r: [0, i * 1.3, 0] }]),
   ['b', [0.95, 0.28, 0.55], [0.03, 0.3, 0.03], '#6a665c', { r: [0, 0, 0.3] }],

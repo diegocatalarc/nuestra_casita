@@ -63,3 +63,42 @@ function build(hw, hd, rh) {
   g.computeVertexNormals(); // sin índices: normales planas
   return g;
 }
+
+/**
+ * Tejado a dos aguas con las mismas tejas. axis: 'x' o 'z', dirección de la cumbrera. hw, hd: medio ancho y fondo del alero.
+ * Las paredes triangulares y los tapajuntas van aparte (forma `gable` de shapes.js).
+ */
+export function gableRoof(hw, hd, rh, axis = 'x') {
+  const k = 'g' + axis + [hw, hd, rh].map((v) => v.toFixed(3)).join('|');
+  if (!cache.has(k)) cache.set(k, buildGable(axis === 'x' ? hw : hd, axis === 'x' ? hd : hw, rh, axis));
+  return cache.get(k);
+}
+function buildGable(hl, hs, rh, axis) { // hl: medio largo de la cumbrera; hs: media luz del faldón
+  const pos = [], col = [];
+  const put = (p) => (axis === 'x' ? p : [p[2], p[1], -p[0]]);
+  const quad = (a, b, c, d, ca, cb) => { for (const p of [a, b, c, a, c, d]) pos.push(...put(p)); for (const f of [ca, ca, cb, ca, cb, cb]) col.push(...f); };
+  const tone = (f, w) => [f * (1 + w), f, f * (1 - w)];
+  const rows = Math.max(4, Math.round(Math.hypot(hs, rh) / 0.34)), n = Math.round((hl * 2) / TILE_W);
+  for (const s of [1, -1]) for (let r = 0; r < rows; r++) for (let i = 0; i <= n; i++) {
+    const off = r % 2 ? 0.5 : 0, x0 = Math.max(-hl, (((i - off) / n) * 2 - 1) * hl), x1 = Math.min(hl, (((i + 1 - off) / n) * 2 - 1) * hl);
+    if (x1 - x0 < 1e-3) continue;
+    const at = (x, t, up) => [x * s, rise(t) * rh + up, s * hs * (1 - t)], t0 = r / rows, t1 = (r + 1) / rows;
+    const h = hash2(i * 7 + s * 131, r * 13 + 5), v = 0.9 + h * 0.2 + (h > 0.9 ? 0.1 : 0) - (h < 0.08 ? 0.12 : 0), w = (hash2(r * 17 + s, i * 5) - 0.5) * 0.12;
+    const A = at(x0, t0, LIP), B = at(x1, t0, LIP), Cc = at(x1, t1, 0), D = at(x0, t1, 0);
+    quad(A, B, Cc, D, tone(v * 1.06, w), tone(v * 0.8, w));
+    quad(at(x0, t0, -0.012), at(x1, t0, -0.012), B, A, tone(v * 0.55, w), tone(v * 0.68, w));
+    if (i === 0 || i === n) for (const e of [-1, 1]) { const x = e * hl; if (x0 === x || x1 === x) { const p = [at(x, t0, -0.05), at(x, t0, LIP), at(x, t1, 0), at(x, t1, -0.06)]; quad(...(e < 0 ? p.reverse() : p), tone(v * 0.7, w), tone(v * 0.62, w)); } } // canto en el hastial
+  }
+  const N = Math.max(4, Math.round((hl * 2) / 0.4));
+  for (let i = 0; i < N; i++) { // cumbrera
+    const x0 = lerpN(-hl - 0.03, hl + 0.03, i / N), x1 = lerpN(-hl - 0.03, hl + 0.03, (i + 1) / N), v = 0.98 + hash2(i, 9) * 0.18, lo = tone(v, 0.02), hi = tone(v * 0.86, 0.02);
+    quad([x0, rh - 0.05, 0.16], [x1, rh - 0.07, 0.15], [x1, rh + 0.07, 0], [x0, rh + 0.1, 0], lo, hi);
+    quad([x1, rh - 0.07, -0.15], [x0, rh - 0.05, -0.16], [x0, rh + 0.1, 0], [x1, rh + 0.07, 0], lo, hi);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.computeVertexNormals();
+  return g;
+}
+const lerpN = (a, b, t) => a + (b - a) * t;
