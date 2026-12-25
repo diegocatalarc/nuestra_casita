@@ -5,7 +5,7 @@ import { useGame } from '../store/gameStore';
 import { MAP, TILE } from '../game/constants';
 import { idx } from '../game/worldGen';
 import { L, isWet } from '../game/lighting';
-import { N, sm, hash2, sampleGround, buildAO, aoAt, footprintKey } from './ground';
+import { N, sm, hash2, relief, reliefMask, reliefSlope, reliefTone, sampleGround, buildAO, aoAt, footprintKey } from './ground';
 import { rbGeo } from './rb';
 import { applyCloudShade } from './clouds';
 import { WATER_U, WATER_Y, shoreTexture, makeWaterMaterial } from './water';
@@ -34,7 +34,17 @@ function detailTexture() {
   return t;
 }
 
+const tmpV = new THREE.Vector3();
 const tmp = new THREE.Color(), foamC = new THREE.Color('#f6f3e8');
+
+/** Relieve y pendiente por vértice: no dependen del mundo ni de la estación, así que se calculan una sola vez. */
+let RELIEF = null;
+function reliefGrid(pos) {
+  if (RELIEF) return RELIEF;
+  RELIEF = new Float32Array(pos.count * 3);
+  for (let k = 0; k < pos.count; k++) { const x = pos.getX(k), z = pos.getZ(k), [dx, dz] = reliefSlope(x, z); RELIEF[k * 3] = relief(x, z); RELIEF[k * 3 + 1] = dx; RELIEF[k * 3 + 2] = dz; }
+  return RELIEF;
+}
 
 /**
  * Terreno suave: una sola malla con colores por vértice (ver ground.js: mezcla entre casillas, manchas del prado,
@@ -59,6 +69,16 @@ function buildTerrain(world, season, buildings) {
   }
   geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   geo.computeVertexNormals();
+  // lomas suaves dibujadas con la luz (ground.js → relief): se inclinan las normales y se aclaran las crestas
+  const nor = geo.attributes.normal, R = reliefGrid(pos), K = 1;
+  for (let k = 0; k < pos.count; k++) {
+    const q = reliefMask(pos.getY(k)); if (q <= 0) continue;
+    const dx = R[k * 3 + 1], dz = R[k * 3 + 2];
+    tmpV.set(nor.getX(k) - dx * q * K, nor.getY(k), nor.getZ(k) - dz * q * K).normalize();
+    nor.setXYZ(k, tmpV.x, tmpV.y, tmpV.z);
+    const f = reliefTone(R[k * 3], dx, dz, q);
+    colors[k * 3] *= f; colors[k * 3 + 1] *= f; colors[k * 3 + 2] *= f;
+  }
   return geo;
 }
 
@@ -84,7 +104,6 @@ function chunkTerrain(geo, K = 64) {
     return g;
   });
 }
-const tmpV = new THREE.Vector3();
 
 /** Falda del diorama: pared de tierra alrededor del terreno. */
 function buildSkirt(terrain) {

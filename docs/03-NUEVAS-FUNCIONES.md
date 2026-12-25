@@ -265,3 +265,4 @@ Mismo estilo, piezas mejor modeladas, todo por código. Detalle y ajustes en `do
 - **Casas:** formas modeladas `'m'` (`src/scene/shapes.js`) fundidas con el edificio; cada casa y edificio del pueblo tiene su combinación.
 - **Flores, arbustos y rocas:** cuatro especies de flor, copas y arbustos con hojas, rocas facetadas con musgo (`src/scene/plants.js`).
 - **Objetos cercanos:** puesto, pozo, barriles, buzón, farolas, fuente, bancos y espantapájaros modelados (`src/scene/propShapes.js`).
+- **Terreno:** lomas dibujadas con la luz, piedrecitas en los caminos y orillas irregulares. Solo aspecto: no cambia `worldGen` ni la colisión.

@@ -67,6 +67,19 @@ function tileColor(t, season, px, pz, out) {
   }
 }
 
+/**
+ * Relieve aparente: lomas y hondonadas suaves que solo existen en la LUZ (normales y tono) — la altura real no cambia, así
+ * que nadie flota ni se hunde y el mapa guardado no se toca. Devuelve la «altura» imaginada en metros.
+ */
+export const relief = (x, z) => (vnoise(x * 0.17 + 5, z * 0.17 - 3) - 0.5) * 1.5 + (vnoise(x * 0.42 - 8, z * 0.42 + 12) - 0.5) * 0.42 + (vnoise(x * 1.2 + 2, z * 1.2) - 0.5) * 0.07;
+const E = 0.3;
+/** Pendiente aparente [d/dx, d/dz]. */
+export const reliefSlope = (x, z) => [(relief(x + E, z) - relief(x - E, z)) / (2 * E), (relief(x, z + E) - relief(x, z - E)) / (2 * E)];
+/** Factor de tono de las lomas: crestas y laderas que miran al sol, más claras. Lo comparten el suelo y la hierba, que lo tapa. */
+export const reliefTone = (r, dx, dz, mask) => 1 + (r * 0.17 - (dx + dz) * 0.19) * mask;
+/** Cuánto relieve admite el punto: pleno en el prado, poco en caminos, nada en el agua ni en la arena mojada. */
+export const reliefMask = (h) => sm(-0.09, 0.0, h) * (1 - sm(0.035, 0.06, h) * 0.5);
+
 /** Mundo → casilla con borde acotado. */
 const tileAt = (world, i, j) => world.tiles[idx(Math.min(MAP - 1, Math.max(0, i)), Math.min(MAP - 1, Math.max(0, j)))];
 
@@ -78,7 +91,9 @@ const cA = new THREE.Color(), cB = new THREE.Color(), cC = new THREE.Color(), cD
 export function sampleGround(world, season, px, pz, out) {
   // bordes orgánicos: se deforma ligeramente el punto de muestreo
   const wx = px + (vnoise(px * 1.7, pz * 1.7) - 0.5) * 0.45, wz = pz + (vnoise(px * 1.7 + 40, pz * 1.7 + 40) - 0.5) * 0.45;
-  const u = wx - 0.5, v = wz - 0.5;
+  // orilla: entrantes y salientes algo mayores solo junto al agua (unos 15 cm: lo pisable apenas cambia)
+  const near = tileAt(world, Math.floor(wx), Math.floor(wz)), bay = near === TILE.SAND || near === TILE.WATER ? 1 : 0;
+  const u = wx - 0.5 + bay * (vnoise(px * 0.8 + 61, pz * 0.8 - 13) - 0.5) * 0.3, v = wz - 0.5 + bay * (vnoise(px * 0.8 - 27, pz * 0.8 + 44) - 0.5) * 0.3;
   const i = Math.floor(u), j = Math.floor(v);
   const fx = sm(0.3, 0.7, u - i), fz = sm(0.3, 0.7, v - j);
   const t00 = tileAt(world, i, j), t10 = tileAt(world, i + 1, j), t01 = tileAt(world, i, j + 1), t11 = tileAt(world, i + 1, j + 1);
@@ -97,6 +112,15 @@ export function sampleGround(world, season, px, pz, out) {
   for (let k = 0; k < 4; k++) { if (ts[k] === TILE.PATH) wp += w[k]; else if (ts[k] === TILE.SOIL) ws += w[k]; }
   const rim = Math.max(4 * wp * (1 - wp) * 0.45, 4 * ws * (1 - ws) * 0.55);
   if (rim > 0 && season !== 3) out.lerp(tmpC.copy(DIRT).multiplyScalar(ws > wp ? 0.72 : 0.9), rim);
+  // orillas: donde el prado cae a la arena, cepa de tierra y hierba más oscura; en la arena, vetas húmedas irregulares
+  let wsand = 0, wgreen = 0; for (let k = 0; k < 4; k++) { if (ts[k] === TILE.SAND) wsand += w[k]; else if (ts[k] === TILE.GRASS || ts[k] === TILE.MEADOW || ts[k] === TILE.FOREST) wgreen += w[k]; }
+  if (season !== 3) {
+    const turf = 4 * wsand * wgreen * (0.35 + 0.65 * vnoise(px * 1.3 + 9, pz * 1.3));
+    if (turf > 0.02) out.lerp(tmpC.copy(DIRT).multiplyScalar(0.8), Math.min(0.6, turf * 0.6));
+    if (wsand > 0.5) out.lerp(tmpC.set('#cdb27e'), sm(0.55, 0.8, vnoise(px * 0.9 + 21, pz * 2.1)) * 0.4);
+    // roderas del camino: dos bandas más gastadas y bordes con hierba suelta
+    if (wp > 0.9) out.lerp(tmpC.copy(DIRT), sm(0.62, 0.8, vnoise(px * 3.1, pz * 0.8 + 4) * 0.5 + vnoise(px * 0.8 + 7, pz * 3.1) * 0.5) * 0.22);
+  }
   // Pico Nevado: nieve todo el año (solo aspecto)
   const sk = snowAt(px, pz);
   if (sk > 0 && h > -0.2) out.lerp(grassColor(3, px, pz, tmpC), sk * (0.8 + 0.2 * vnoise(px * 0.2, pz * 0.2)));

@@ -9,7 +9,7 @@ import { makeChunks, useChunkSet, ChunkLayer } from './chunks';
 import { WIND } from './wind';
 import { applyCloudShade } from './clouds';
 import { PAVED } from './paving';
-import { hash2, sampleGround, buildAO, aoAt, footprintKey } from './ground';
+import { hash2, relief, reliefMask, reliefSlope, reliefTone, sampleGround, buildAO, aoAt, footprintKey } from './ground';
 
 /**
  * Prado: matas de briznas finas y curvadas que sustituyen a los antiguos conos de 4 caras.
@@ -134,7 +134,7 @@ export default function Grass() {
   // color y altura del suelo bajo cada mata (solo cambian con el mundo o la estación, no al construir o decorar)
   const ground = useMemo(() => {
     const ys = new Float32Array(spots.length), cs = new Float32Array(spots.length * 3);
-    spots.forEach(([x, z], i) => { ys[i] = sampleGround(world, season, x, z, col); cs[i * 3] = col.r; cs[i * 3 + 1] = col.g; cs[i * 3 + 2] = col.b; });
+    spots.forEach(([x, z], i) => { ys[i] = sampleGround(world, season, x, z, col); col.multiplyScalar(reliefTone(relief(x, z), ...reliefSlope(x, z), reliefMask(ys[i]))); cs[i * 3] = col.r; cs[i * 3 + 1] = col.g; cs[i * 3 + 2] = col.b; });
     return { ys, cs };
   }, [spots, world, season]);
   const set = useChunkSet(plan);

@@ -293,6 +293,7 @@ export const NEWS = [
       { emoji: '🏡', text: t("Casas con más encanto: zócalo de piedra, vigas, contraventanas, jardineras, enredaderas, buhardillas y chimeneas de ladrillo.") },
       { emoji: '🌷', text: t("Tulipanes, margaritas, lavandas y amapolas de verdad, copas con hojas y rocas con musgo.") },
       { emoji: '🧺', text: t("Puesto de fruta, pozo, barriles, buzón, farolas, fuente, bancos y espantapájaros, hechos con todo detalle.") },
+      { emoji: '🌾', text: t("Prados con lomas suaves, caminos con piedrecitas y orillas con juncos, nenúfares y cantos rodados.") },
     ],
   },
 ];

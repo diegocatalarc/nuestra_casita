@@ -206,3 +206,5 @@ Decidido: frecuencia semanal, informe en Notion, solo `nuestra_casita`. El flujo
 - **Platos con estrellas (dic. 2026):** no se crearon objetos nuevos por calidad (habría que tratarlos en pedidos, historia, regalos y mercado). Se cuenta aparte cuántos tienen estrellas y ese número nunca supera los que hay en la mochila.
 - **Remar: simula solo quien invita.** Simular en las dos pantallas se desincroniza con el retraso de la red. El invitado ve su remada al momento y el bote se corrige con suavidad.
 - **Novedades v39 en el sitio equivocado:** un script insertó la entrada en el `return []` de `seenTabs` y nadie la habría visto. `tests/news.test.js` comprueba ahora que todo bloque `v:` del fichero está en `NEWS`.
+- **Lomas solo con luz:** subir y bajar el terreno de verdad obligaría a corregir la altura de personajes, objetos y edificios, y se notaría en partidas guardadas. Se finge con normales y tono.
+- **Formas hechas a mano y caras del revés:** el buzón y el toldo salieron huecos y las capturas de lejos no lo enseñaban. `tests/props.test.js` lanza rayos desde fuera y falla si se ve el interior.
