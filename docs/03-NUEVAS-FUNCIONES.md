@@ -339,3 +339,6 @@ Los 9 edificios del pueblo, las 3 casas de los vecinos y los 11 edificios que se
 ## Un valle más grande que el mapa (v48)
 - **Paisaje** (`scene/Valley.jsx`): acantilados, montañas y cascada al norte y al oeste. No se pisa ni se toca. En esos lados ya no hay cerca; al sur y al este sigue.
 - **Río:** puente de piedra, rocas de orilla, muelle de adorno y barca con remos que se mueven. El muelle busca un hueco libre (`dockSpot`) y se aparta si construís ahí.
+
+## Plantas del huerto (v48)
+Cada cultivo tiene cuatro mallas (`cropPhase`: brote hasta el 10 %, joven hasta el 50 %, con flor o fruto verde hasta el 100 %, maduro). Cada mata cuesta 2 llamadas de dibujo; antes, entre 10 y 40. Tiempos, precios y plagas no cambian.

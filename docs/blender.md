@@ -63,3 +63,6 @@ Con Blender instalado: `blender -b -P tools/blender/animales.py -- --blend ~/ble
 - La cascada cae en `GAP`, que es `riverX(0)` del juego. Si cambiara el río, cambiarían los dos.
 - La barca mira a +Z con el agua a −0,26; las tablas del fondo van a −0,17. `remo` tiene el origen en el escálamo.
 - Topes en `tests/valley.test.js`: 12.000 triángulos por trozo y 6 MB.
+
+## Huerto
+`huerto.py` genera `huerto.glb` (unos 4 s): 12 cultivos × 4 fases, con nombre `<id><fase>` (`tomato2`). Un cultivo nuevo en `CROPS` necesita su función aquí; `tests/crops-models.test.js` avisa si falta.

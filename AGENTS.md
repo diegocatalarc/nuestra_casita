@@ -31,6 +31,7 @@ python tools/blender/flora.py    # regenera árboles, arbustos y rocas
 python tools/blender/lugares.py  # regenera los lugares especiales (faro, molino…)
 python tools/blender/fachadas.py # regenera los edificios del pueblo y las casas de los vecinos
 python tools/blender/valle.py    # regenera el paisaje del borde y el río (puente, barca, muelle)
+python tools/blender/huerto.py   # regenera las plantas del huerto (4 fases por cultivo)
 python tools/blender/casita.py   # regenera la casita y todo lo que se construye
 node tools/i18n-missing.cjs      # lista textos t("…") sin traducción al inglés (vacío = OK)
 ```

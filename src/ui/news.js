@@ -367,6 +367,7 @@ export const NEWS = [
       { emoji: '🍄', text: t("La primera misión ya se puede terminar en cualquier estación: el primer pedido pide cosas de vuestro huerto. Y las setas del bosque se recogen con un toque; vuelven a salir a las 3 horas.") },
       { emoji: '🏔️', text: t("Alrededor del mapa ya no hay vacío: acantilados con pinos, montañas nevadas y una cascada que alimenta el río.") },
       { emoji: '🌉', text: t("Puente de piedra con faroles, muelle, rocas en la orilla y una barca nueva que ya no hace agua.") },
+      { emoji: '🌻', text: t("Cada cultivo tiene su propia planta y cambia al crecer: brote, planta joven, flor o fruto verde y, por fin, cosecha.") },
     ],
   },
 ];
