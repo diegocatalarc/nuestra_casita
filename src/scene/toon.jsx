@@ -28,15 +28,19 @@ export const OUTLINE_PX = 1.6;
 export const OUTLINE_COLOR = '#4a2f26';
 const OUT_U = { uThick: { value: new THREE.Vector2(0.002, 0.003) } };
 const OUTLINES = new Map();
-function outlineMat(out, radial) {
-  const k = Math.round(Math.min(1.6, Math.max(0.5, out / 0.07)) * 4) / 4 + (radial ? 'r' : '');
+/** Contorno para mallas con huesos (usa la normal ya deformada). */
+export const skinOutline = (out = 0.07) => outlineMat(out, false, true);
+/** Material «dibujo» de los animales con huesos: el color va en los vértices. */
+export const toonSkin = () => { if (!mats.has('skin')) mats.set('skin', new THREE.MeshToonMaterial({ gradientMap: grad, vertexColors: true })); return mats.get('skin'); };
+function outlineMat(out, radial, skin) {
+  const k = Math.round(Math.min(1.6, Math.max(0.5, out / 0.07)) * 4) / 4 + (skin ? 's' : radial ? 'r' : '');
   if (!OUTLINES.has(k)) {
     const mul = parseFloat(k);
     const m = new THREE.MeshBasicMaterial({ color: OUTLINE_COLOR, side: THREE.BackSide, toneMapped: false });
     m.onBeforeCompile = (sh) => {
       sh.uniforms.uThick = OUT_U.uThick;
       sh.vertexShader = 'uniform vec2 uThick;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
-  vec3 on = ${radial ? 'normalize(position + 1e-5)' : 'normal'};
+  vec3 on = ${skin ? 'objectNormal' : radial ? 'normalize(position + 1e-5)' : 'normal'};
   vec2 od = normalize((normalMatrix * on).xy + 1e-5);
   gl_Position.xy += od * uThick * ${mul.toFixed(2)} * gl_Position.w;`);
     };

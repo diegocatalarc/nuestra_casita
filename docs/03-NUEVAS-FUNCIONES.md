@@ -303,3 +303,11 @@ Capítulos `d1`–`d6` en `chapters.js` (`book: 2`), escenas en `scenes2.js`, tr
 - **Lo que cambia en el mundo:** la maleta espera en el muelle y al final queda abierta y con flores junto a la puerta; la cría, Mañana, vive en el refugio desde el capítulo 5.
 - **Platos:** pavlova y lamington.
 - **Corregido:** los vecinos tenían frases según el capítulo que nunca salían, porque el diálogo no recibía el capítulo ni el nombre de la pareja.
+
+## Animales vivos (v44)
+Doce animales con huesos hechos en Blender: gallina, conejo, gato, perro, oveja, vaca, burro, caballo, canguro, koala, quokka y wombat. Cómo se generan y se retocan: `docs/blender.md`.
+- **Animaciones** (todas las especies): `idle`, `walk`, `eat`, `sleep`, `scratch` y `happy`.
+- **Qué hacen** (`game/beasts.js`, `restClip`): cada rato quieto le toca una según su especie; sale del identificador y la hora, así los dos ven lo mismo. De noche (21–6 h) duerme el 85 %.
+- **Se acercan** gallinas, conejos, gatos y perros si hay alguien a menos de 3,6 m (`approach`). Los demás solo giran la cabeza.
+- **Lo celebran** al subir su vínculo (mimo, comida o recogida, de cualquiera de los dos) y al saludar a la fauna.
+- **Dibujo** (`scene/Beast.jsx`): dos mallas por animal. Cada especie es un fichero que se pide solo cuando aparece. Mientras carga se ve una bolita de su color.

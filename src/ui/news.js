@@ -328,6 +328,15 @@ export const NEWS = [
       { emoji: '🍰', text: t("Dos platos nuevos en la cocina: pavlova y lamington. Y los vecinos ya comentan por dónde vais en la historia.") },
     ],
   },
+  {
+    v: 44, title: t("Animales vivos"),
+    items: [
+      { emoji: '🐾', text: t("Todos los animales son nuevos, modelados en Blender: gallinas, conejos, gatos, perros, ovejas, vacas, el burro, el caballo y la fauna austral.") },
+      { emoji: '😴', text: t("Ahora pastan, picotean, se rascan, parpadean y duermen. De noche, casi todos se tumban.") },
+      { emoji: '🐕', text: t("Las mascotas se acercan cuando estáis cerca, y todos os siguen con la mirada.") },
+      { emoji: '💗', text: t("Si les dais un mimo o de comer, lo celebran. Lo veis los dos.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 

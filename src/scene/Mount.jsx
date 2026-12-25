@@ -6,61 +6,25 @@ import { me, others } from '../game/runtime';
 import { MOUNTS } from '../game/constants';
 import { boardMount, useWaystone } from '../game/actions';
 import { waystonesFor } from '../game/travel';
+import { cheer, isNight, restClip } from '../game/beasts';
+import { serverNow } from '../game/time';
+import { L } from '../game/lighting';
 import { P, geo } from './toon';
+import Beast from './Beast';
+import ContactShadow from './shadow';
 
-// Aspecto de cada montura (el burro, más pequeño, gris y orejudo)
-const LOOK = {
-  donkey: { s: 1.02, body: '#9c938c', belly: '#d8d0c6', mane: '#4a403b', ear: 0.26, muzzle: '#e6ddd2', saddle: '#c9573f' },
-  horse: { s: 1.2, body: '#8a5a3a', belly: '#9c6a48', mane: '#3a2418', ear: 0.13, muzzle: '#6e4630', saddle: '#4f7fbf' },
-};
+const SIZE = { donkey: 1.02, horse: 1.2 };
 /** Altura del asiento (sobre el suelo) donde se coloca el avatar al montar. */
 export const SEAT_Y = { donkey: 0.53, horse: 0.64 };
 
-/** Montura apuntando a +Z, con el lomo en y≈0.8·s. getRun() → true si trota. */
-export function MountBody({ kind, getRun }) {
-  const L = LOOK[kind] || LOOK.horse;
-  const g = useRef(), legs = [useRef(), useRef(), useRef(), useRef()], head = useRef(), tail = useRef(), ph = useRef(Math.random() * 6);
-  useFrame((st) => {
-    const t = st.clock.elapsedTime + ph.current;
-    const run = getRun ? getRun() : false;
-    const w = run ? Math.sin(t * 12) : 0;
-    legs.forEach((r, i) => { if (r.current) r.current.rotation.x = (i === 0 || i === 3 ? w : -w) * 0.6; });
-    if (g.current) g.current.position.y = run ? Math.abs(Math.cos(t * 12)) * 0.05 : Math.sin(t * 1.2) * 0.006;
-    if (head.current) head.current.rotation.x = run ? Math.sin(t * 12) * 0.08 : Math.sin(t * 0.7) * 0.05 + 0.05;
-    if (tail.current) tail.current.rotation.z = Math.sin(t * (run ? 9 : 2)) * 0.25;
-  });
-  const leg = (i, x, z) => (
-    <group key={i} ref={legs[i]} position={[x, 0.46, z]}>
-      <P g={geo('Cylinder', 0.055, 0.045, 0.44, 7)} color={L.body} p={[0, -0.22, 0]} />
-      <P g={geo('Cylinder', 0.06, 0.06, 0.06, 7)} color={L.mane} p={[0, -0.43, 0]} out={0} />
-    </group>
-  );
-  return (
-    <group scale={L.s}>
-      <group ref={g}>
-        {leg(0, -0.13, 0.34)}{leg(1, 0.13, 0.34)}{leg(2, -0.13, -0.34)}{leg(3, 0.13, -0.34)}
-        <P g={geo('Sphere', 1, 14, 10)} color={L.body} p={[0, 0.66, 0]} s={[0.24, 0.23, 0.52]} />
-        <P g={geo('Sphere', 1, 12, 8)} color={L.belly} p={[0, 0.58, 0]} s={[0.2, 0.14, 0.4]} out={0} />
-        {/* silla */}
-        <P g={geo('Box', 0.34, 0.06, 0.34)} color={L.saddle} p={[0, 0.89, -0.02]} />
-        <P g={geo('Box', 0.36, 0.2, 0.05)} color={L.saddle} p={[0, 0.78, -0.02]} r={[0, Math.PI / 2, 0]} out={0} />
-        {/* cuello y cabeza */}
-        <group ref={head} position={[0, 0.78, 0.4]}>
-          <P g={geo('Cylinder', 0.09, 0.13, 0.42, 8)} color={L.body} p={[0, 0.14, 0.1]} r={[0.7, 0, 0]} />
-          <P g={geo('Box', 0.06, 0.08, 0.36)} color={L.mane} p={[0, 0.26, 0.0]} r={[0.7, 0, 0]} out={0} />
-          <group position={[0, 0.36, 0.26]} rotation={[0.55, 0, 0]}>
-            <P g={geo('Box', 0.17, 0.17, 0.34)} color={L.body} p={[0, 0, 0.08]} />
-            <P g={geo('Box', 0.15, 0.12, 0.12)} color={L.muzzle} p={[0, -0.03, 0.26]} out={0} />
-            {[-1, 1].map((sd) => <P key={sd} g={geo('Sphere', 0.022, 6, 5)} color="#1e1714" p={[sd * 0.088, 0.03, 0.12]} out={0} />)}
-            {[-1, 1].map((sd) => <P key={'e' + sd} g={geo('Cone', 0.04, L.ear, 5)} color={L.body} p={[sd * 0.06, 0.1 + L.ear / 2, -0.04]} r={[-0.2, 0, -sd * 0.25]} />)}
-          </group>
-        </group>
-        <group ref={tail} position={[0, 0.72, -0.5]}>
-          <P g={geo('Cone', 0.06, 0.38, 6)} color={L.mane} p={[0, -0.17, -0.06]} r={[2.7, 0, 0]} />
-        </group>
-      </group>
-    </group>
-  );
+/** Montura apuntando a +Z. getRun() → true si trota. `parked`: suelta en el campo, pasta, dormita y se mordisquea. */
+export function MountBody({ kind, getRun, parked }) {
+  const st = useRef({ clip: 'idle', speed: 1 }).current;
+  const get = () => {
+    st.clip = getRun?.() ? 'walk' : parked ? (cheer[kind] > performance.now() ? 'happy' : restClip(kind, kind, Math.floor(serverNow() / 14000), isNight(L.hour))) : 'idle';
+    return st;
+  };
+  return <group scale={SIZE[kind] || 1.2}><Beast kind={kind} getState={get} seed={kind.length} /></group>;
 }
 
 /** Monturas paradas donde las dejasteis (se ocultan mientras alguien las lleva). */
@@ -86,7 +50,9 @@ function Parked({ kind, m }) {
       onPointerOver={() => { if (can()) document.body.style.cursor = 'pointer'; }}
       onPointerOut={() => { document.body.style.cursor = ''; }}
     >
-      <MountBody kind={kind} />
+      <ContactShadow w={0.7} d={1.3} />
+      <MountBody kind={kind} parked />
+      <mesh position={[0, 0.7, 0]}><sphereGeometry args={[0.75, 8, 6]} /><meshBasicMaterial transparent opacity={0} depthWrite={false} /></mesh>
       <Html position={[0, 1.8, 0]} center style={{ pointerEvents: 'none' }} zIndexRange={[4, 0]}><div className="boat-tag" ref={tag}>{MOUNTS[kind].emoji}</div></Html>
     </group>
   );

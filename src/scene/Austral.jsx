@@ -26,6 +26,9 @@ import { plant, tintMaterial } from './plants';
 import { LAMPMAT } from './nightmats';
 import ContactShadow from './shadow';
 import Avatar from './Avatar';
+import Beast from './Beast';
+import { cheer, isNight, makeHappy, restClip } from '../game/beasts';
+import { sfx } from '../game/audio';
 
 const PI = Math.PI, COARSE = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches;
 const W = (u, v) => [ISLE.x0 + u, 0, ISLE.z0 + v];
@@ -249,43 +252,52 @@ export function ValleyFerry() {
 }
 /** Mañana, la cría que se salva en el capítulo «Un animal con prisa»: da saltitos junto al refugio. */
 function Joey() {
-  const g = useRef(), on = useGame((s) => !!s.couple?.story?.claimed?.d5);
-  useFrame((s) => { if (!g.current) return; const t = s.clock.elapsedTime, k = Math.max(0, Math.sin(t * 5)) * (Math.sin(t * 0.6) > 0.3 ? 1 : 0); g.current.position.y = k * 0.16; g.current.rotation.y = 0.6 + Math.sin(t * 0.3) * 0.9; });
-  return on ? <group position={W(23.3, 15.6)} scale={0.5}><ContactShadow w={0.7} d={0.8} /><group ref={g}><M k="kangaroo" /><group position={[0, 0.5, -0.1]}><M k="kangarooLegs" /></group></group></group> : null;
+  const g = useRef(), on = useGame((s) => !!s.couple?.story?.claimed?.d5), o = useRef({}).current;
+  useFrame((s) => {
+    if (!g.current) return;
+    const t = s.clock.elapsedTime, c = (t % 14) / 14; o.phase = undefined;
+    if (cheer.joey > performance.now()) o.clip = 'happy'; else if (c < 0.3) { o.clip = 'walk'; o.phase = (t * 1.5) % 1; } else o.clip = c < 0.55 ? 'idle' : c < 0.75 ? 'scratch' : 'eat';
+    g.current.position.y = o.clip === 'walk' ? air(o.phase) * 0.3 : 0; if (o.clip === 'walk') g.current.rotation.y += 0.012;
+  });
+  return on ? <group position={W(23.3, 15.6)} scale={0.5} {...hand(() => { sfx('love'); makeHappy('joey', 1900); })}><ContactShadow w={0.7} d={0.8} /><group ref={g}><Beast kind="kangaroo" getState={() => o} /></group><mesh position={[0, 0.6, 0]}><sphereGeometry args={[0.8, 8, 6]} /><meshBasicMaterial transparent opacity={0} depthWrite={false} /></mesh></group> : null;
 }
 
 // ---------------------------------------------------------------- fauna
-const near = { x: 0, z: 0 };
+/** Altura del salto (0–1) en la fase f: primero toma impulso y al final amortigua, como en la animación `walk` del canguro. */
+const air = (f) => (f < 0.16 || f > 0.88 ? 0 : Math.sin(((f - 0.16) / 0.72) * PI));
+const HOP = { kangaroo: 1.5, quokka: 0.55 }, JUMP = { kangaroo: 0.42, quokka: 0.14 };
 function Animal({ i }) {
-  const s = WILD_SLOTS[i], g = useRef(), body = useRef(), legs = useRef(), tag = useRef(), o = useRef({}).current, k0 = s.small ? 0.62 : 1;
-  const day = useGame((st) => st.couple?.wild?.[s.sp]?.day);
-  useFrame((st) => {
+  const s = WILD_SLOTS[i], g = useRef(), tag = useRef(), o = useRef({}).current, st = useRef({ clip: 'idle', look: 0 }).current, k0 = s.small ? 0.62 : 1;
+  const day = useGame((q) => q.couple?.wild?.[s.sp]?.day);
+  useFrame((_, dt) => {
     if (!g.current) return;
-    const p = wildAt(i, serverNow(), o), t = st.clock.elapsedTime + i * 1.7, G = g.current;
-    if (s.sp === 'koala') { G.position.set(p.x + 0.21, 1.02 + Math.sin(t * 0.15) * 0.12, p.z + 0.21); G.rotation.y = p.rot; body.current.scale.y = 1 + Math.sin(t * 1.3) * 0.02; body.current.rotation.z = Math.sin(t * 0.4) * 0.05; }
+    const p = wildAt(i, serverNow(), o), G = g.current, happy = cheer['w' + i] > performance.now(), d = Math.hypot(me.x - p.x, me.z - p.z);
+    const turn = (r, v) => { let e = r - G.rotation.y; e -= 2 * PI * Math.round(e / (2 * PI)); G.rotation.y += e * Math.min(1, dt * v); return e; };
+    st.phase = undefined; st.speed = 1;
+    if (s.sp === 'koala') { G.position.set(p.x + 0.21, 0.86, p.z + 0.21); G.rotation.y = p.rot; }
     else {
-      let dr = p.rot - G.rotation.y; while (dr > PI) dr -= 2 * PI; while (dr < -PI) dr += 2 * PI;
-      if (p.moving) G.rotation.y += dr * 0.15; 
-      const hop = s.sp === 'kangaroo' ? 1.5 : s.sp === 'quokka' ? 0.55 : 0, f = hop ? (p.k / hop) % 1 : 0, air = p.moving && hop ? Math.sin(f * PI) : 0;
-      G.position.set(p.x, air * (s.sp === 'kangaroo' ? 0.42 : 0.14), p.z);
-      if (s.sp === 'wombat') { body.current.rotation.z = p.moving ? Math.sin(t * 9) * 0.05 : 0; body.current.rotation.x = p.moving ? 0 : 0.05 + Math.max(0, Math.sin(t * 1.2)) ** 6 * 0.12; }
-      else { const graze = p.moving ? 0 : sm(0.55, 0.9, Math.sin(t * 0.45)) * (s.sp === 'kangaroo' ? 0.55 : 0.35); body.current.rotation.x = p.moving ? 0.22 - f * 0.34 : graze + Math.sin(t * 1.4) * 0.012; }
-      if (legs.current) legs.current.rotation.x = p.moving ? lerpA(-0.55, 0.85, air) - 0.15 : 0;
+      const hop = HOP[s.sp], f = hop ? (p.k / hop) % 1 : 0;
+      if (p.moving) turn(p.rot, 9);
+      if (p.moving && hop) st.phase = f;
+      G.position.set(p.x, p.moving && hop ? air(f) * JUMP[s.sp] : 0, p.z);
     }
-    near.x = me.x - p.x; near.z = me.z - p.z;
-    if (tag.current) { const on = Math.hypot(near.x, near.z) < 5 ? '' : 'none'; if (tag.current.style.display !== on) tag.current.style.display = on; }
+    st.clip = p.moving ? 'walk' : happy ? 'happy' : restClip(s.sp, 'w' + i, p.n, s.sp !== 'koala' && isNight(L.hour));
+    if (!p.moving && !happy && d < 3.2 && st.clip !== 'sleep') st.clip = 'idle'; // se queda quieto y os mira
+    let look = Math.atan2(me.x - p.x, me.z - p.z) - G.rotation.y; look -= 2 * PI * Math.round(look / (2 * PI));
+    if (st.clip === 'idle' && d < 3.2 && Math.abs(look) > 1.1 && s.sp !== 'koala') turn(G.rotation.y + look, 2.5);
+    st.look = d < 6 && st.clip === 'idle' && Math.abs(look) < 2 ? Math.max(-0.9, Math.min(0.9, look)) : 0;
+    if (tag.current) { const on = d < 5 ? '' : 'none'; if (tag.current.style.display !== on) tag.current.style.display = on; }
   });
   const greeted = day === new Date(serverNow()).toISOString().slice(0, 10);
   return (
-    <group ref={g} scale={k0} {...hand(() => greetWild(i, s.sp))}>
+    <group ref={g} scale={s.sp === 'koala' ? 1.25 : k0} {...hand(() => greetWild(i, s.sp))}>
       {s.sp !== 'koala' && <ContactShadow w={0.7} d={0.9} />}
-      <group ref={body}><M k={s.sp} />{s.sp === 'kangaroo' && <group ref={legs} position={[0, 0.5, -0.1]}><M k="kangarooLegs" /></group>}</group>
+      <Beast kind={s.sp} getState={() => st} seed={i * 3 + 1} />
       <mesh position={[0, 0.5, 0]}><sphereGeometry args={[0.75, 8, 6]} /><meshBasicMaterial transparent opacity={0} depthWrite={false} /></mesh>
       <Html position={[0, (s.sp === 'kangaroo' ? 1.75 : 0.9) + (s.sp === 'koala' ? 0.1 : 0), 0]} center style={{ pointerEvents: 'none' }} zIndexRange={[3, 0]}><div ref={tag} className="boat-tag" style={{ display: 'none' }}>{greeted ? '💗' : '👋'} {WILD[s.sp].name}</div></Html>
     </group>
   );
 }
-const lerpA = (a, b, t) => a + (b - a) * t;
 
 // ---------------------------------------------------------------- vecinos de la isla
 function Islander({ c }) {

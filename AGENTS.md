@@ -25,6 +25,7 @@ npm run libro2                   # e2e con dos jugadores: Libro II entero, del m
 npm run bench                    # medición orientativa de ms por fotograma
 npm run perf -- --label x        # arnés de rendimiento (draw calls, JS por fotograma, carga, paneles); ver docs/rendimiento.md
 npm run test:rules               # reglas de Firestore contra el emulador (requiere Java)
+python tools/blender/animales.py # regenera los animales (necesita `pip install bpy`; ver docs/blender.md)
 node tools/i18n-missing.cjs      # lista textos t("…") sin traducción al inglés (vacío = OK)
 ```
 Probar sin Firebase: abrir **dos pestañas** en `npm run dev` → demo → Crear / Unirme con el código (localStorage + BroadcastChannel).
@@ -49,6 +50,7 @@ src/
     initialState.js        COLLECTIONS, schemaVersion, estado inicial · runtime.js estado mutable fuera de React (posiciones)
     craftParts.js, worldParts.js, loveParts.js, models.js   modelos procedurales (formato de piezas, ver abajo)
     story/                 historia del Valle: characters, chapters, dialogue, engine, conditions, projects, routines (ver docs/historia.md)
+  assets/animals/          animales con huesos generados con Blender (tools/blender, docs/blender.md); se ven con scene/Beast.jsx
   scene/                   R3F: un componente por elemento del mundo (Terrain, Crops, Buildings, Decor, Fog, Discover…)
   ui/                      paneles HTML (HUD.jsx con la barra de menús, un *Panel.jsx por sistema), news.js = Novedades
   i18n/                    index.js (t()), en.js + en-extra.js (diccionario inglés)

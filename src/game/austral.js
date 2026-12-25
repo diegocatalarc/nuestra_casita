@@ -134,10 +134,10 @@ const SPOTS = WILD_SLOTS.map((s, i) => {
 /** Dónde está el animal i en el instante `now` (ms) → {x, z, rot, moving, k}. k = avance del salto o del paso. Escribe en `o`. */
 export function wildAt(i, now, o = {}) {
   const s = WILD_SLOTS[i], S = SPOTS[i];
-  if (!S) { const [u, v] = KOALA_TREES[s.tree]; o.x = ISLE.x0 + u + 0.5; o.z = ISLE.z0 + v + 0.5; o.rot = Math.PI / 4; o.moving = false; o.k = 0; return o; }
+  if (!S) { const [u, v] = KOALA_TREES[s.tree]; o.x = ISLE.x0 + u + 0.5; o.z = ISLE.z0 + v + 0.5; o.rot = Math.PI / 4; o.moving = false; o.k = 0; o.n = Math.floor(now / 24000); return o; }
   const T = s.T * 1000, n = Math.floor(now / T), f = (now - n * T) / T;
   const pt = (k) => (k % 2 === 0 || !S.out.length ? S.c : S.out[hashStr(`w${i}:${k}`) % S.out.length]);
   const a = pt(n), b = pt(n + 1), d = Math.hypot(b.x - a.x, b.z - a.z), go = Math.min(0.6, (d / (s.sp === 'wombat' ? 0.7 : s.sp === 'quokka' ? 1.5 : 2.1)) / s.T), k = Math.min(1, f / go);
-  o.x = a.x + (b.x - a.x) * k; o.z = a.z + (b.z - a.z) * k; o.moving = k < 1 && d > 0.05; o.k = k * d; o.rot = Math.atan2(b.x - a.x, b.z - a.z);
+  o.x = a.x + (b.x - a.x) * k; o.z = a.z + (b.z - a.z) * k; o.moving = k < 1 && d > 0.05; o.k = k * d; o.n = n; o.rot = Math.atan2(b.x - a.x, b.z - a.z);
   return o;
 }

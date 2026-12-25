@@ -11,6 +11,9 @@
 - Calidad: 23 tests Vitest pasan, `npm run lint` sin errores (12 avisos de directivas eslint-disable sin uso), build OK, test de humo manual con Playwright OK en la última sesión.
 - `game/actions/` dividido por dominio; datos de exploración en `game/exploreData.js`.
 
+## Animales de Blender (v44)
+Los doce animales tienen modelo y seis animaciones propias, generados con `tools/blender/animales.py` (ver `docs/blender.md`). Granja con 10 animales y 2 monturas en calidad normal: 1230 → 626 llamadas de dibujo, mismos triángulos. Falta verlos en el iPad. Siguiente en el plan: personajes con esqueleto, con el mismo método.
+
 ## Tierra Austral (v42) y Libro II
 Isla y Libro II (seis capítulos) hechos y probados en modo demo, el libro con dos jugadores (`npm run austral`, `npm run libro2`). Falta verlos en el iPad y con Firebase real. Siguiente en el plan: tareas para dos en el mismo sofá.
 

@@ -10,7 +10,7 @@ const cache = new Map();
 
 const fallback = (name) => (name === 'tree' ? new THREE.ConeGeometry(0.4, 1.8, 7).translate(0, 0.9, 0) : new THREE.BoxGeometry(0.5, 1, 0.5).translate(0, 0.5, 0));
 
-function toBuffer(url) {
+export function toBuffer(url) {
   if (url.startsWith('data:')) {
     const bin = atob(url.slice(url.indexOf(',') + 1));
     const u8 = new Uint8Array(bin.length);

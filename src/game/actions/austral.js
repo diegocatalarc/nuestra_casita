@@ -3,6 +3,7 @@ import { serverNow } from '../time';
 import { dayUTC } from '../logic';
 import { ISLE_DOCK, WILD, dockHere, onIsle, valleyDock, wildAt } from '../austral';
 import { me } from '../runtime';
+import { makeHappy } from '../beasts';
 import { sfx } from '../audio';
 import { t } from '../../i18n';
 import { goAndDo } from './base';
@@ -32,7 +33,7 @@ export function greetWild(slot, sp) {
   const p = wildAt(slot, serverNow());
   goAndDo(p.x, p.z, () => {
     const s = st(), w = WILD[sp], day = dayUTC(serverNow()), rec = s.couple.wild?.[sp], q = wildAt(slot, serverNow());
-    doAnim('wave', 1200); sfx('love');
+    doAnim('wave', 1200); sfx('love'); makeHappy('w' + slot, 1900);
     fx(w.emoji + ' 💗', q.x, q.z);
     toast(`${w.emoji} ${w.facts[(rec?.n || 0) % w.facts.length]}`);
     if (rec?.day === day) return;

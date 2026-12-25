@@ -74,6 +74,7 @@ export function animalStats(a, now) {
 }
 
 const SLOT = 8000;
+export const ANIMAL_SLOT = SLOT;
 const out = { x: 0, z: 0, rot: 0, moving: false };
 /** Paseo determinista: misma posición en ambas pantallas sin sincronizar. */
 export function animalPos(a, t) {
