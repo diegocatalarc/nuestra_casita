@@ -335,3 +335,7 @@ Los 9 edificios del pueblo, las 3 casas de los vecinos y los 11 edificios que se
 ## Primera misión y setas del bosque (v48)
 - **Pedido fácil:** en el capítulo 1, el primer pedido del día pide 1–2 cultivos de huerto de temporada (2–3 de cada). `ordersFor()` es el único sitio que lo decide.
 - **Setas:** las del bosque se recogen con un toque (1–2 champiñones, vuelven a las 3 h). Las coloca `scatterMushrooms` y las dibuja `scene/Mushrooms.jsx`.
+
+## Un valle más grande que el mapa (v48)
+- **Paisaje** (`scene/Valley.jsx`): acantilados, montañas y cascada al norte y al oeste. No se pisa ni se toca. En esos lados ya no hay cerca; al sur y al este sigue.
+- **Río:** puente de piedra, rocas de orilla, muelle de adorno y barca con remos que se mueven. El muelle busca un hueco libre (`dockSpot`) y se aparta si construís ahí.

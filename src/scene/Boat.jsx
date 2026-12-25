@@ -5,13 +5,19 @@ import * as THREE from 'three';
 import { useGame, partnerUid } from '../store/gameStore';
 import { me, others } from '../game/runtime';
 import { boardBoat } from '../game/actions';
-import { geo } from './toon';
+import { place, usePlaces } from './placeGeo';
+import { riverMat } from './Valley';
+import { LAMPMAT } from './nightmats';
 
 export const WATER_Y = -0.26;
-const wood = (c, extra = {}) => <meshStandardMaterial color={c} roughness={0.85} flatShading {...extra} />;
 
-/** Casco del bote, centrado en el origen y apuntando a +Z. getRow() → true si se está remando. */
+/**
+ * Barca (tools/blender/valle.py), centrada en el origen y apuntando a +Z. Las tablas del fondo van a −0,17: siempre por encima del
+ * agua (−0,26) aunque cabecee; antes estaban a −0,27 y parecía que hacía agua.
+ * getRow() → true si se está remando.
+ */
 export function BoatBody({ getRow }) {
+  const ready = usePlaces('rio');
   const g = useRef(), oL = useRef(), oR = useRef(), ph = useRef(Math.random() * 6);
   useFrame((s) => {
     const t = s.clock.elapsedTime + ph.current;
@@ -24,27 +30,14 @@ export function BoatBody({ getRow }) {
     if (oL.current) oL.current.rotation.y = -sw;
     if (oR.current) oR.current.rotation.y = sw;
   });
-  const oar = (side, ref) => (
-    <group ref={ref} position={[side * 0.6, 0.06, 0.4]}>
-      <group rotation={[0, 0, -side * (Math.PI / 2 - 0.25)]} position={[side * 0.3, 0.1, 0]}>
-        <mesh castShadow><cylinderGeometry args={[0.025, 0.025, 1.5, 6]} />{wood('#8a5e3c')}</mesh>
-        <mesh position={[0, 0.72, 0]} castShadow><boxGeometry args={[0.07, 0.34, 0.2]} />{wood('#d9b384')}</mesh>
-      </group>
-    </group>
-  );
+  if (!ready) return null;
+  const part = (k) => <mesh geometry={place(k, 'rio')} material={riverMat} castShadow receiveShadow />;
   return (
     <group ref={g}>
-      <mesh geometry={geo('Sphere', 1, 20, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2)} scale={[0.62, 0.5, 1.4]} castShadow receiveShadow>
-        <meshStandardMaterial color="#b9814f" roughness={0.9} flatShading side={THREE.DoubleSide} />
-      </mesh>
-      <mesh position={[0, -0.28, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[0.5, 1.2, 1]}><circleGeometry args={[1, 18]} />{wood('#e0c9a0')}</mesh>
-      <mesh rotation={[Math.PI / 2, 0, 0]} scale={[0.62, 1.4, 1]} castShadow><torusGeometry args={[1, 0.045, 6, 28]} />{wood('#8a5e3c')}</mesh>
-      <mesh position={[0, 0.0, 1.5]} rotation={[Math.PI / 2, 0, 0]} castShadow><coneGeometry args={[0.2, 0.5, 6]} />{wood('#b9814f')}</mesh>
-      <mesh position={[0, 0.05, 1.35]} castShadow><boxGeometry args={[0.5, 0.05, 0.12]} />{wood('#e86a5a')}</mesh>
-      {[0.4, -0.5].map((z) => <mesh key={z} position={[0, -0.1, z]} castShadow><boxGeometry args={[1.0, 0.06, 0.3]} />{wood('#d9b384')}</mesh>)}
-      <mesh position={[0, 0.18, -1.2]} castShadow><cylinderGeometry args={[0.03, 0.03, 0.5, 6]} />{wood('#6b4630')}</mesh>
-      <mesh position={[0, 0.5, -1.2]}><sphereGeometry args={[0.09, 8, 6]} /><meshStandardMaterial color="#fff1c8" emissive="#ffb84a" emissiveIntensity={0.9} /></mesh>
-      {oar(-1, oL)}{oar(1, oR)}
+      {part('barca')}
+      <mesh position={[0, 0.475, 1.9]} material={LAMPMAT}><boxGeometry args={[0.1, 0.18, 0.1]} /></mesh>
+      <group ref={oR} position={[0.66, 0.24, 0.3]}>{part('remo')}</group>
+      <group ref={oL} position={[-0.66, 0.24, 0.3]}><group scale={[-1, 1, 1]}>{part('remo')}</group></group>
     </group>
   );
 }

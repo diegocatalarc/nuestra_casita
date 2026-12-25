@@ -4,6 +4,7 @@ import { useGame } from '../store/gameStore';
 import { scatterDetails, h01 } from './scatter';
 import { windMaterial } from './wind';
 import { plant, tintMaterial } from './plants';
+import { dockSpot } from './Valley';
 import { makeChunks, useChunkSet, ChunkLayer } from './chunks';
 
 const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3(), c = new THREE.Color();
@@ -15,10 +16,12 @@ export default function Details() {
   const season = useGame((s) => s.env.season);
   const r = { pad: useRef(), padF: useRef() };
 
+  const dock = useGame((s) => dockSpot(s.world, s.buildings, s.decor)?.join() || ''); // texto: solo cambia si el muelle se mueve
   const d = useMemo(() => {
-    const o = scatterDetails(world);
+    const o = scatterDetails(world), [mx, , mz] = dock.split(',').map(Number);
+    if (dock) o.reeds = o.reeds.filter(([x, z]) => Math.abs(x - mx - 1.75) > 1.1 || Math.abs(z - mz) > 1.5); // sin juncos entre las tablas
     return { ...o, plan: makeChunks(o.pebbles), reedPlan: makeChunks(o.reeds) };
-  }, [world]);
+  }, [world, dock]);
 
   const peb = useChunkSet(d.plan), reed = useChunkSet(d.reedPlan);
   useLayoutEffect(() => {

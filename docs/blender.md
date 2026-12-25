@@ -55,3 +55,11 @@ Con Blender instalado: `blender -b -P tools/blender/animales.py -- --blend ~/ble
 - `prune` quita las caras enterradas y `compacta(…, True)` guarda las posiciones en 16 bits; la escala va en el nodo (`flora.js` la aplica).
 - Para verlos: `npm run dev`, abrir `?showroom` y en la consola `__place('bakery', { shut: true, turn: 0.6 })` o `__place('house', { inside: true })`.
 - Topes en `tests/facades.test.js`: 8.000 triángulos por pieza y 6 MB entre los dos ficheros.
+
+## Valle y río
+`valle.py` genera `valle.glb` (paisaje del borde) y `rio.glb` (puente, barca, remo, muelle, orillas, cascada). Tarda unos 20 s; `valle.py rio` rehace solo el río.
+- El paisaje va en trozos de 20 unidades: `n0`–`n5` (norte), `o0`–`o5` (oeste) y `esq`. Solo se dibujan los que se ven.
+- `rows` son los cuatro escalones de roca (distancia al mapa y altura); `PEAKS`, las montañas (x, z, altura, radio).
+- La cascada cae en `GAP`, que es `riverX(0)` del juego. Si cambiara el río, cambiarían los dos.
+- La barca mira a +Z con el agua a −0,26; las tablas del fondo van a −0,17. `remo` tiene el origen en el escálamo.
+- Topes en `tests/valley.test.js`: 12.000 triángulos por trozo y 6 MB.

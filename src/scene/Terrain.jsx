@@ -1,12 +1,10 @@
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useGame } from '../store/gameStore';
-import { MAP, TILE } from '../game/constants';
-import { idx } from '../game/worldGen';
+import { MAP } from '../game/constants';
 import { L, isWet } from '../game/lighting';
-import { N, sm, hash2, relief, reliefMask, reliefSlope, reliefTone, sampleGround, buildAO, aoAt, footprintKey } from './ground';
-import { rbGeo } from './rb';
+import { N, sm, relief, reliefMask, reliefSlope, reliefTone, sampleGround, buildAO, aoAt, footprintKey } from './ground';
 import { applyCloudShade } from './clouds';
 import { WATER_U, WATER_Y, shoreTexture, makeWaterMaterial } from './water';
 
@@ -141,7 +139,7 @@ export default function Terrain() {
   const season = useGame((s) => s.env.season);
   const buildings = useGame((s) => s.buildings);
   const fpKey = footprintKey(buildings); // el terreno solo se rehace si cambia la planta de algún edificio
-  const landMat = useRef(), waterMat = useRef(), plankRef = useRef(), railRef = useRef();
+  const landMat = useRef(), waterMat = useRef();
 
   const terrain = useMemo(() => buildTerrain(world, season, buildings), [world, season, fpKey]);
   const skirt = useMemo(() => buildSkirt(terrain), [terrain]);
@@ -157,62 +155,6 @@ export default function Terrain() {
   const landM = useMemo(() => applyCloudShade(new THREE.MeshStandardMaterial({ vertexColors: true, map: grain, roughness: 1 })), [grain]);
   landMat.current = landM; // material compartido por todos los bloques; useFrame lo ajusta con la lluvia
 
-  const { planks, rails, water } = useMemo(() => {
-    const planks = [], rails = [], water = [];
-    for (let z = 0; z < MAP; z++) for (let x = 0; x < MAP; x++) {
-      const t = world.tiles[idx(x, z)];
-      if (t === TILE.WATER || t === TILE.BRIDGE) water.push([x, z]);
-      if (t === TILE.BRIDGE) {
-        planks.push([x, z]);
-        if (world.tiles[idx(x, z - 1)] !== TILE.BRIDGE) rails.push([x, z, 0]);
-        if (world.tiles[idx(x, z + 1)] !== TILE.BRIDGE) rails.push([x, z, 1]);
-      }
-    }
-    return { planks, rails, water };
-  }, [world]);
-
-  const posts = useMemo(() => {
-    const has = new Set(rails.map(([x, z, s]) => `${x},${z},${s}`));
-    const o = [];
-    rails.forEach(([x, z, side]) => { o.push([x + 0.03, z + (side ? 0.96 : 0.04)]); if (!has.has(`${x + 1},${z},${side}`)) o.push([x + 0.97, z + (side ? 0.96 : 0.04)]); });
-    return o;
-  }, [rails]);
-  const postRef = useRef(), beamRef = useRef(), capRef = useRef(), knobRef = useRef();
-
-  useLayoutEffect(() => {
-    const m = new THREE.Matrix4();
-    const col = new THREE.Color(), q0 = new THREE.Quaternion();
-    planks.forEach(([x, z], i) => {
-      for (let b = 0; b < 4; b++) {
-        const k = i * 4 + b, h = hash2(x * 4 + b, z);
-        m.compose(new THREE.Vector3(x + 0.125 + b * 0.25, 0.02 + (h - 0.5) * 0.012, z + 0.5), q0, new THREE.Vector3(1, 1, 1));
-        plankRef.current.setMatrixAt(k, m);
-        plankRef.current.setColorAt(k, col.set('#b98254').offsetHSL((h - 0.5) * 0.02, 0, (h - 0.5) * 0.12));
-      }
-      for (const dz of [0.1, 0.9]) { // vigas bajo el puente
-        m.compose(new THREE.Vector3(x + 0.5, -0.1, z + dz), q0, new THREE.Vector3(1, 1, 1));
-        beamRef.current.setMatrixAt(i * 2 + (dz > 0.5 ? 1 : 0), m);
-      }
-    });
-    plankRef.current.instanceMatrix.needsUpdate = true; if (plankRef.current.instanceColor) plankRef.current.instanceColor.needsUpdate = true;
-    beamRef.current.instanceMatrix.needsUpdate = true;
-    rails.forEach(([x, z, side], i) => {
-      m.compose(new THREE.Vector3(x + 0.5, 0.47, z + (side ? 0.96 : 0.04)), q0, new THREE.Vector3(1, 1, 1));
-      capRef.current.setMatrixAt(i, m);
-    });
-    capRef.current.instanceMatrix.needsUpdate = true;
-    rails.forEach(([x, z, side], i) => {
-      m.compose(new THREE.Vector3(x + 0.5, 0.3, z + (side ? 0.96 : 0.04)), new THREE.Quaternion(), new THREE.Vector3(1, 1, 1));
-      railRef.current.setMatrixAt(i, m);
-    });
-    railRef.current.instanceMatrix.needsUpdate = true;
-  }, [planks, rails]);
-
-  useLayoutEffect(() => {
-    const m = new THREE.Matrix4();
-    posts.forEach(([x, z], i) => { m.compose(new THREE.Vector3(x, 0.32, z), new THREE.Quaternion(), new THREE.Vector3(1, 1, 1)); postRef.current.setMatrixAt(i, m); m.compose(new THREE.Vector3(x, 0.68, z), new THREE.Quaternion(), new THREE.Vector3(1, 1, 1)); knobRef.current.setMatrixAt(i, m); });
-    postRef.current.instanceMatrix.needsUpdate = true; knobRef.current.instanceMatrix.needsUpdate = true;
-  }, [posts]);
   useFrame((s, dt) => {
     const t = s.clock.elapsedTime;
     WATER_U.uTime.value = t;
@@ -242,25 +184,6 @@ export default function Terrain() {
         <planeGeometry args={[MAP, MAP]} />
         <primitive object={waterM} attach="material" />
       </mesh>
-      {/* puente */}
-      <instancedMesh ref={plankRef} args={[null, null, Math.max(1, planks.length * 4)]} castShadow receiveShadow>
-        <primitive object={rbGeo(0.23, 0.1, 0.98)} attach="geometry" /><meshStandardMaterial vertexColors roughness={0.95} />
-      </instancedMesh>
-      <instancedMesh ref={beamRef} args={[null, null, Math.max(1, planks.length * 2)]} castShadow receiveShadow>
-        <primitive object={rbGeo(1, 0.1, 0.12)} attach="geometry" /><meshStandardMaterial vertexColors color="#6b4630" roughness={1} />
-      </instancedMesh>
-      <instancedMesh ref={capRef} args={[null, null, Math.max(1, rails.length)]} castShadow>
-        <primitive object={rbGeo(1, 0.05, 0.13)} attach="geometry" /><meshStandardMaterial vertexColors color="#a8764c" roughness={0.9} />
-      </instancedMesh>
-      <instancedMesh ref={knobRef} args={[null, null, Math.max(1, posts.length)]} castShadow>
-        <sphereGeometry args={[0.07, 8, 6]} /><meshStandardMaterial color="#c9a46a" roughness={0.7} />
-      </instancedMesh>
-      <instancedMesh ref={postRef} args={[null, null, Math.max(1, posts.length)]} castShadow>
-        <cylinderGeometry args={[0.045, 0.055, 0.66, 8]} /><meshStandardMaterial color="#7a5238" roughness={1} />
-      </instancedMesh>
-      <instancedMesh ref={railRef} args={[null, null, Math.max(1, rails.length)]} castShadow>
-        <boxGeometry args={[1, 0.28, 0.08]} /><meshStandardMaterial color="#8a5e3c" roughness={1} flatShading />
-      </instancedMesh>
     </group>
   );
 }

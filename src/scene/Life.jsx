@@ -212,7 +212,8 @@ function Plants() {
 // ---------------------------------------------------------------- chispas al sembrar, regar y cosechar
 function Sparks() {
   const ref = useRef();
-  const P = useMemo(() => Array.from({ length: SPARK_N }, () => ({ life: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, c: '#fff', s: 0.06, on: false })), []);
+  // `on: true`: el primer fotograma las esconde. Sin eso se quedaban en el origen a tamaño 1 (una mancha blanca en la esquina del mapa)
+  const P = useMemo(() => Array.from({ length: SPARK_N }, () => ({ life: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, c: '#fff', s: 0.06, on: true })), []);
   const next = useRef(0), seen = useRef(new Set());
   useEffect(() => {
     const burst = (x, z, c, n, up, spread) => { for (let i = 0; i < n; i++) { const p = P[next.current++ % SPARK_N]; const a = Math.random() * 6.28, sp = rnd(0.3, 1) * spread; p.life = 1; p.x = x; p.y = 0.15; p.z = z; p.vx = Math.cos(a) * sp; p.vz = Math.sin(a) * sp; p.vy = rnd(0.6, 1) * up; p.c = c[i % c.length]; p.s = rnd(0.04, 0.08); } };

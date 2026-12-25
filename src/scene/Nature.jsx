@@ -89,7 +89,8 @@ export default function Nature() {
 
   const groups = useMemo(() => {
     const g = { tree: [], rock: [], crystal: [], clay: [], flower: [], cotton: [] };
-    for (const n of world.nodes) if (!n.far) g[n.type].push(n); // los de la isla los dibuja Austral.jsx
+    const bridge = (n) => n.type === 'clay' && n.x >= 33 && n.x <= 38 && (n.z === 23 || n.z === 24); // el barro que queda bajo el puente de piedra no se dibuja
+    for (const n of world.nodes) if (!n.far && !bridge(n)) g[n.type].push(n); // los de la isla los dibuja Austral.jsx
     // Cada árbol, arbusto y roca va a la capa de su forma. rnd: los dos primeros valores son el desplazamiento dentro de la casilla.
     const spread = (forms) => forms.map(() => []);
     g.pine = spread(PINES); g.broad = spread(BROAD); g.rocks = spread(ROCKS); g.bushes = spread(BUSHES);

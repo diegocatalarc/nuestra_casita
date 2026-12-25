@@ -152,6 +152,7 @@ function EdgeFence({ world }) {
       if (!OPEN_T(at(x, z))) continue;
       // lado este, oeste, sur y norte de la casilla: [x del centro del lado, z, horizontal?]
       for (const [dx, dz, cx, cz, horiz] of [[1, 0, x + 1, z + 0.5, false], [-1, 0, x, z + 0.5, false], [0, 1, x + 0.5, z + 1, true], [0, -1, x + 0.5, z, true]]) {
+        if (x + dx < 0 || z + dz < 0) continue; // norte y oeste: ahí están los acantilados (Valley.jsx)
         const nb = at(x + dx, z + dz); // -1 = fuera del mapa: también lleva cerca
         if ((nb !== TILE.VOID && nb !== -1) || inDoor(cx, cz)) continue;
         o.push([cx, cz, horiz]);
