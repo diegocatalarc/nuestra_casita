@@ -291,6 +291,7 @@ export const NEWS = [
       { emoji: '👕', text: t("Cuerpos y ropa con más detalle: hombros, manos con pulgar, cuellos, bolsillos, zapatillas y faldas que se mueven.") },
       { emoji: '🧑‍🌾', text: t("Cada vecino con su silueta y sus cosas: bastón, cesta, pinceles, rodillo, monóculo, libros… Se les reconoce de lejos.") },
       { emoji: '🏡', text: t("Casas con más encanto: zócalo de piedra, vigas, contraventanas, jardineras, enredaderas, buhardillas y chimeneas de ladrillo.") },
+      { emoji: '🌷', text: t("Tulipanes, margaritas, lavandas y amapolas de verdad, copas con hojas y rocas con musgo.") },
     ],
   },
 ];

@@ -13,6 +13,7 @@ import { makeChunks, useChunkSet, ChunkLayer } from './chunks';
 import { WIND, WIND_BY_WEATHER, windMaterial } from './wind';
 import { applySnow, SNOW_U } from './snow';
 import { L as LIGHT } from '../game/lighting';
+import { plant, tintMaterial, flowerKind, FLOWER_KINDS, FLOWER_COLORS } from './plants';
 
 /** Material con balanceo de viento (ver wind.js). base=true: textura/colores del modelo (sin flatShading). */
 function swayMaterial(amp, base = false, opts = {}) {
@@ -83,31 +84,6 @@ function pineTint(out, season, r0, r1, dens) {
   return out;
 }
 
-/** Cabeza de flor: 5 pétalos (planos inclinados) y un centro amarillo; radio 1. El color de instancia tiñe los pétalos. */
-function makeFlowerGeo() {
-  const pos = [], colr = [], nrm = [];
-  const P = 5, tilt = 0.35, w = 0.32;
-  const tri = (a, b, c, ca) => { for (const v of [a, b, c]) { pos.push(...v); nrm.push(0, 1, 0); colr.push(...ca); } };
-  for (let i = 0; i < P; i++) {
-    const a = (i / P) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
-    const px = -sa, pz = ca; // perpendicular
-    const r0 = 0.12, r1 = 1, y1 = Math.sin(tilt);
-    const A = [ca * r0, 0, sa * r0], B = [ca * 0.55 + px * w, y1 * 0.5, sa * 0.55 + pz * w], C = [ca * r1, y1, sa * r1], D = [ca * 0.55 - px * w, y1 * 0.5, sa * 0.55 - pz * w];
-    const pc = [1, 1, 1];
-    tri(A, B, C, pc); tri(A, C, D, pc);
-  }
-  const Y = [1.6, 1.25, 0.35]; // centro (se multiplica por el tinte de instancia: amarillo cálido)
-  for (let i = 0; i < 6; i++) {
-    const a0 = (i / 6) * Math.PI * 2, a1 = ((i + 1) / 6) * Math.PI * 2;
-    tri([0, 0.12, 0], [Math.cos(a1) * 0.24, 0.06, Math.sin(a1) * 0.24], [Math.cos(a0) * 0.24, 0.06, Math.sin(a0) * 0.24], Y);
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(colr, 3));
-  return g;
-}
-
 // Tipos de árbol de hoja ancha: copas (dx, dy, dz, escala x, escala y) relativas a la altura del tronco
 const BROAD_TYPES = [
   [[0, 1.3, 0, 1, 0.9], [0.32, 1.62, 0.12, 0.72, 0.68], [-0.3, 1.55, -0.14, 0.66, 0.62]], // roble: copa ancha de tres grupos
@@ -127,9 +103,8 @@ export default function Nature() {
   const season = useGame((s) => s.env.season);
   const tick = useGame((s) => Math.floor(s.now / 5000));
   // amp = balanceo por metro de altura: copas y pinos suaves, hierba y flores más
-  const swayTree = useMemo(() => applySnow(swayMaterial(0.022), { lo: 0.1, hi: 0.5 }), []);
-  const swayGrass = useMemo(() => swayMaterial(0.2), []);
-  const swayFlower = useMemo(() => swayMaterial(0.2, true, { roughness: 0.9, vertexColors: true, side: THREE.DoubleSide }), []);
+  const swayTree = useMemo(() => tintMaterial(applySnow(swayMaterial(0.022), { lo: 0.1, hi: 0.5 })), []);
+  const swayFlower = useMemo(() => tintMaterial(swayMaterial(0.2, true, { roughness: 0.9, side: THREE.DoubleSide })), []);
   useFrame((st, dt) => {
     WIND.uTime.value = st.clock.elapsedTime;
     const w = WIND_BY_WEATHER[LIGHT.weather] ?? 1; // el viento sube y baja poco a poco con el clima
@@ -147,13 +122,13 @@ export default function Nature() {
 
   // Geometrías y materiales compartidos por todos los bloques
   const G = useMemo(() => ({
-    trunk: new THREE.CylinderGeometry(0.1, 0.15, 0.9, 6), round: new THREE.IcosahedronGeometry(0.55, 1),
-    rock: new THREE.DodecahedronGeometry(0.6, 0), crystal: new THREE.OctahedronGeometry(0.7, 0), clay: new THREE.CylinderGeometry(0.6, 0.9, 1, 8),
-    cotton: new THREE.IcosahedronGeometry(0.7, 0), ico1: new THREE.IcosahedronGeometry(1, 0), petals: makeFlowerGeo(), stem: new THREE.CylinderGeometry(1, 1, 1, 4),
+    trunk: new THREE.CylinderGeometry(0.1, 0.15, 0.9, 6), round: plant('leafy', 46, 0.34, 1), top: plant('leafy', 26, 0.4, 1),
+    rock: plant('rock'), crystal: plant('crystal'), clay: plant('clay'), cotton: plant('cotton'),
   }), []);
   const M = useMemo(() => ({
     vc: applySnow(new THREE.MeshStandardMaterial({ roughness: 1, flatShading: true }), { lo: 0.35, hi: 0.7 }),
-    crystal: new THREE.MeshStandardMaterial({ roughness: 0.2, metalness: 0.2, emissive: '#6a8cff', emissiveIntensity: 0.55, flatShading: true }),
+    stone: tintMaterial(applySnow(new THREE.MeshStandardMaterial({ roughness: 1, flatShading: true, side: THREE.DoubleSide }), { lo: 0.35, hi: 0.7 })),
+    crystal: tintMaterial(new THREE.MeshStandardMaterial({ roughness: 0.2, metalness: 0.2, emissive: '#6a8cff', emissiveIntensity: 0.55, flatShading: true })),
   }), []);
 
   const groups = useMemo(() => {
@@ -161,8 +136,10 @@ export default function Nature() {
     for (const n of world.nodes) g[n.type].push(n);
     // Los pinos (tile de bosque) y los árboles de copa no comparten capas: así no se dibujan instancias ocultas.
     g.pine = []; g.broad = []; g.treeRef = g.tree.map((n) => (world.tiles[idx(n.x, n.z)] === TILE.FOREST ? { pine: true, k: g.pine.push(n) - 1 } : { pine: false, k: g.broad.push(n) - 1 }));
-    g.flower3 = g.flower.flatMap((n) => [n, n, n]);
-    g.wild = world.tufts.filter((_, i) => i % 7 === 0);
+    // flores por especie, en manchas de prado (flowerKind): cada bloque de mapa suele tener una o dos
+    g.fl = FLOWER_KINDS.map((k) => g.flower.filter((n) => flowerKind(n.x, n.z) === k));
+    const wild = world.tufts.filter((_, i) => i % 7 === 0).map((t, n) => ({ ...t, n }));
+    g.wl = FLOWER_KINDS.map((k) => wild.filter((t) => flowerKind(t.x, t.z) === k));
     // Matorral en la linde: casillas de bosque que tocan terreno abierto llevan 1–2 arbustos desplazados hacia fuera
     g.bush = [];
     const F = (x, z) => x >= 0 && z >= 0 && x < MAP && z < MAP && world.tiles[idx(x, z)] === TILE.FOREST;
@@ -187,13 +164,14 @@ export default function Nature() {
     return {
       trunk: makeChunks(groups.tree.map(pt)), pine: makeChunks(groups.pine.map(pt)), broad: makeChunks(groups.broad.map(pt)),
       rock: makeChunks(groups.rock.map(pt)), crystal: makeChunks(groups.crystal.map(pt)), clay: makeChunks(groups.clay.map(pt)), cotton: makeChunks(groups.cotton.map(pt)),
-      flower: makeChunks(groups.flower3.map(pt)), bush: makeChunks(groups.bush.map((b) => [b.x, b.z])), wild: makeChunks(groups.wild.map((t) => [t.x, t.z])),
+      fl: groups.fl.map((l) => makeChunks(l.map(pt))), wl: groups.wl.map((l) => makeChunks(l.map((t) => [t.x, t.z]))), bush: makeChunks(groups.bush.map((b) => [b.x, b.z])),
     };
   }, [groups, world]);
   const r = {
     trunk: useChunkSet(P.trunk), kpine: useChunkSet(P.pine), round: useChunkSet(P.broad), round2: useChunkSet(P.broad), round3: useChunkSet(P.broad), bush: useChunkSet(P.bush),
     rock: useChunkSet(P.rock), crystal: useChunkSet(P.crystal), clay: useChunkSet(P.clay), cotton: useChunkSet(P.cotton),
-    flower: useChunkSet(P.flower), stem: useChunkSet(P.flower), wild: useChunkSet(P.wild), wildStem: useChunkSet(P.wild),
+    f0: useChunkSet(P.fl[0]), f1: useChunkSet(P.fl[1]), f2: useChunkSet(P.fl[2]), f3: useChunkSet(P.fl[3]),
+    w0: useChunkSet(P.wl[0]), w1: useChunkSet(P.wl[1]), w2: useChunkSet(P.wl[2]), w3: useChunkSet(P.wl[3]),
   };
 
   // Árboles y piezas (se recalculan al cambiar estado de nodos / estación)
@@ -238,7 +216,7 @@ export default function Nature() {
           put(r.trunk.current, i, x, 0.45 * sc * th, z, sc * 0.9, sc * th, sc * 0.9, ry);
           const c = Math.cos(ry), s0 = Math.sin(ry);
           type.forEach(([dx, dy, dz, sxz, sy], j) => {
-            put(layers[j].current, k, x + (dx * c - dz * s0) * sc, dy * sc * th, z + (dx * s0 + dz * c) * sc, sxz * sc, sy * sc, sxz * sc, ry + j);
+            put(layers[j].current, k, x + (dx * c - dz * s0) * sc, dy * sc * th, z + (dx * s0 + dz * c) * sc, sxz * sc * 0.55, sy * sc * 0.55, sxz * sc * 0.55, ry + j);
             layers[j].current.setColorAt(k, col.set(leaf).offsetHSL(j * 0.006, 0.02 * j, lv + j * 0.045)); // las copas altas, más claras (les da el sol)
           });
         } else {
@@ -253,7 +231,7 @@ export default function Nature() {
     // Matorral de la linde: verde oscuro (otoño cobrizo, invierno nevado)
     const BUSH = [['#4f8f3f', '#5c9a45', '#6aa04a'], ['#3f7d3a', '#4a8a3e', '#57923f'], ['#9a6a2e', '#b0702c', '#7f6a34'], ['#5f8a72', '#6d957c', '#567f6b']][season];
     groups.bush.forEach((b, i) => {
-      put(r.bush.current, i, b.x, 0.16 * b.s, b.z, 0.42 * b.s, 0.34 * b.s, 0.42 * b.s, b.ry);
+      put(r.bush.current, i, b.x, 0.15 * b.s, b.z, 0.25 * b.s, 0.21 * b.s, 0.25 * b.s, b.ry);
       r.bush.current.setColorAt(i, col.set(BUSH[Math.floor(b.v * 3) % 3]));
     });
     upd(r.bush.current);
@@ -263,46 +241,41 @@ export default function Nature() {
       const sc = alive ? 1 : 0.001;
       put(ref.current, i, n.x + 0.5, y * sc, n.z + 0.5, sx * sc * (0.8 + n.v * 0.5), sy * sc * (0.8 + n.v * 0.5), sz * sc * (0.8 + n.v * 0.5), n.v * 6.28);
     });
-    simple(groups.rock, r.rock, 0.2, 0.55, 0.42, 0.5);
-    simple(groups.crystal, r.crystal, 0.4, 0.35, 0.7, 0.35);
-    simple(groups.clay, r.clay, 0.08, 0.5, 0.25, 0.5);
-    simple(groups.cotton, r.cotton, 0.28, 0.4, 0.4, 0.4);
+    simple(groups.rock, r.rock, 0, 0.4, 0.42, 0.38);
+    simple(groups.crystal, r.crystal, 0, 0.55, 0.55, 0.55);
+    simple(groups.clay, r.clay, 0, 0.42, 0.36, 0.42);
+    simple(groups.cotton, r.cotton, 0, 0.62, 0.62, 0.62);
     groups.rock.forEach((n, i) => r.rock.current.setColorAt(i, col.set(season === 3 ? '#9aa3ad' : '#a8a39c').offsetHSL(0, 0, (n.v - 0.5) * 0.1)));
     groups.crystal.forEach((n, i) => r.crystal.current.setColorAt(i, col.set(['#8fd3ff', '#c9a6ff', '#ff9ed2'][Math.floor(n.v * 3) % 3])));
     groups.clay.forEach((n, i) => r.clay.current.setColorAt(i, col.set('#c9805a')));
     groups.cotton.forEach((n, i) => r.cotton.current.setColorAt(i, col.set('#fffaf0')));
     ['rock', 'crystal', 'clay', 'cotton'].forEach((k) => upd(r[k].current));
 
-    // Flores: 3 flores por nodo
-    groups.flower.forEach((n, i) => {
-      const alive = nodeAlive(n, nodesState, now);
-      for (let k = 0; k < 3; k++) {
-        const a = n.v * 6.28 + k * 2.1;
-        const x = n.x + 0.5 + Math.cos(a) * 0.22, z = n.z + 0.5 + Math.sin(a) * 0.22;
-        const sc = alive ? 1 : 0.001;
-        put(r.stem.current, i * 3 + k, x, 0.12 * sc, z, 0.05 * sc, 0.24 * sc, 0.05 * sc);
-        put(r.flower.current, i * 3 + k, x, 0.25 * sc, z, 0.16 * sc, 0.16 * sc, 0.16 * sc, a * 1.7);
-        r.flower.current.setColorAt(i * 3 + k, col.set(['#f7a8c4', '#fff3b0', '#ffffff', '#c9a6f0', '#f6a07a'][(hashStr(n.key) + k) % 5]));
-        r.stem.current.setColorAt(i * 3 + k, col.set('#5f9a4a'));
-      }
+    // Flores: una mata de tres por nodo; la especie depende del prado y el color, del nodo
+    groups.fl.forEach((list, k) => {
+      const set = r['f' + k].current, C = FLOWER_COLORS[FLOWER_KINDS[k]];
+      list.forEach((n, i) => {
+        const sc = nodeAlive(n, nodesState, now) ? 1.2 + n.v * 0.3 : 0.001;
+        put(set, i, n.x + 0.5, 0, n.z + 0.5, sc, sc, sc, n.v * 6.28);
+        set.setColorAt(i, col.set(C[hashStr(n.key) % 5]));
+      });
+      upd(set);
     });
-    upd(r.flower.current); upd(r.stem.current);
   }, [groups, nodesState, season, tick, world]);
 
   // Florecillas silvestres sobre la hierba (la hierba en sí está en Grass.jsx)
   useLayoutEffect(() => {
-    // florecillas silvestres: una de cada 7 matas lleva una flor
-    const WILD = ['#f7a8c4', '#fff6c4', '#ffffff', '#cbb2f2', '#ffb48a'];
-    world.tufts.forEach((t, i) => {
-      if (i % 7) return;
-      const n = i / 7;
-      const sc = (0.9 + (i % 3) * 0.15) * (season === 0 ? 1.35 : season === 3 ? 0.001 : 1); // más y mayores en primavera; ninguna bajo la nieve
-      put(r.wildStem.current, n, t.x + 0.07, 0.11 * sc, t.z, season === 3 ? 0.0001 : 0.02, 0.22 * sc, season === 3 ? 0.0001 : 0.02);
-      put(r.wild.current, n, t.x + 0.07, 0.23 * sc, t.z, 0.09 * sc, 0.09 * sc, 0.09 * sc, i);
-      r.wild.current.setColorAt(n, col.set(WILD[i % 5])); r.wildStem.current.setColorAt(n, col.set('#6aa552'));
+    // una de cada 7 matas lleva una flor; más y mayores en primavera, ninguna bajo la nieve
+    groups.wl.forEach((list, k) => {
+      const set = r['w' + k].current, C = FLOWER_COLORS[FLOWER_KINDS[k]];
+      list.forEach((t, i) => {
+        const sc = (0.95 + (t.n % 3) * 0.14) * (season === 0 ? 1.3 : season === 3 ? 0.001 : 1);
+        put(set, i, t.x + 0.07, 0, t.z, sc, sc, sc, t.n);
+        set.setColorAt(i, col.set(C[t.n % 5]));
+      });
+      set.instanceMatrix.needsUpdate = true; set.instanceColor.needsUpdate = true; set.refresh();
     });
-    for (const k of ['wild', 'wildStem']) { r[k].current.instanceMatrix.needsUpdate = true; r[k].current.instanceColor.needsUpdate = true; r[k].current.refresh(); }
-  }, [world, season]);
+  }, [groups, season]);
 
   const L = (set, list, geo, mat, extra) => <ChunkLayer set={set} list={list} geo={geo} mat={mat} {...extra} />;
   const pick = { castShadow: true, receiveShadow: true, onPick: gatherNode };
@@ -311,17 +284,17 @@ export default function Nature() {
       {L(r.trunk, groups.tree, G.trunk, M.vc, pick)}
       {L(r.kpine, groups.pine, treeGeo, kMat, pick)}
       {L(r.round, groups.broad, G.round, swayTree, pick)}
-      {L(r.round2, groups.broad, G.round, swayTree, { castShadow: true })}
-      {L(r.round3, groups.broad, G.round, swayTree, { castShadow: true })}
-      {L(r.bush, groups.bush, G.round, swayTree, { receiveShadow: true })}
-      {L(r.rock, groups.rock, G.rock, M.vc, pick)}
+      {L(r.round2, groups.broad, G.top, swayTree, { castShadow: true })}
+      {L(r.round3, groups.broad, G.top, swayTree, { castShadow: true })}
+      {L(r.bush, groups.bush, G.top, swayTree, { receiveShadow: true })}
+      {L(r.rock, groups.rock, G.rock, M.stone, pick)}
       {L(r.crystal, groups.crystal, G.crystal, M.crystal, pick)}
-      {L(r.clay, groups.clay, G.clay, M.vc, pick)}
-      {L(r.cotton, groups.cotton, G.cotton, M.vc, pick)}
-      {L(r.flower, groups.flower3, G.petals, swayFlower, pick)}
-      {L(r.stem, groups.flower3, G.stem, swayGrass)}
-      {L(r.wildStem, null, G.stem, swayGrass)}
-      {L(r.wild, null, G.petals, swayFlower)}
+      {L(r.clay, groups.clay, G.clay, M.stone, pick)}
+      {L(r.cotton, groups.cotton, G.cotton, M.stone, pick)}
+      {FLOWER_KINDS.map((k, i) => <group key={k}>
+        {L(r['f' + i], groups.fl[i], plant('clump', k), swayFlower, pick)}
+        {L(r['w' + i], null, plant('single', k), swayFlower)}
+      </group>)}
       <Fence />
     </group>
   );

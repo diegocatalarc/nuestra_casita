@@ -212,3 +212,8 @@ Capturas rápidas de personajes: `?showroom` y en la consola `__avatars([{ hair:
 - El color de la pieza **multiplica** los colores de la forma: pasar el color como parámetro de la forma y blanco en la pieza; darlo dos veces la oscurece.
 - `house({...})` en `game/worldParts.js` monta los edificios del pueblo; `HOUSE_STYLE` en `Village.jsx`, las casas de los vecinos. Las formas acabadas en «oof» usan el material de tejado (con nieve).
 - `BRICK` y `HALF_LEAF` no tienen caras traseras: solo para piezas pegadas a una pared.
+
+## 6. Flores, arbustos y rocas (`scene/plants.js`)
+- `plant(nombre)` da la geometría instanciable. El atributo `aTint` marca qué se tiñe con el color de la instancia (pétalos) y qué conserva el suyo (tallo, hoja, musgo); el material pasa por `tintMaterial()`.
+- La especie sale de la posición (`flowerKind(x, z)`), en manchas: igual en los dos dispositivos.
+- En láminas de dos caras, el orden de los vértices debe coincidir con la normal o el pétalo sale negro (lo comprueba `Plant.quad`).

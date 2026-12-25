@@ -6,4 +6,5 @@ export default {
   "Cuerpos y ropa con más detalle: hombros, manos con pulgar, cuellos, bolsillos, zapatillas y faldas que se mueven.": "More detailed bodies and clothes: shoulders, hands with thumbs, collars, pockets, sneakers and skirts that sway.",
   "Cada vecino con su silueta y sus cosas: bastón, cesta, pinceles, rodillo, monóculo, libros… Se les reconoce de lejos.": "Every neighbour has their own silhouette and belongings: a cane, a basket, brushes, a rolling pin, a monocle, books… You can tell them apart from afar.",
   "Casas con más encanto: zócalo de piedra, vigas, contraventanas, jardineras, enredaderas, buhardillas y chimeneas de ladrillo.": "More charming houses: stone bases, beams, shutters, flower boxes, climbing vines, dormers and brick chimneys.",
+  "Tulipanes, margaritas, lavandas y amapolas de verdad, copas con hojas y rocas con musgo.": "Real tulips, daisies, lavender and poppies, leafy treetops and mossy rocks.",
 };

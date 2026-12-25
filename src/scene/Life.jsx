@@ -8,6 +8,7 @@ import { idx } from '../game/worldGen';
 import { L, isWet } from '../game/lighting';
 import { mulberry32 } from '../game/rng';
 import { me } from '../game/runtime';
+import { plant, tintMaterial, FLOWER_COLORS } from './plants';
 import { windMaterial } from './wind';
 
 /**
@@ -163,7 +164,7 @@ function Plants() {
   const world = useGame((s) => s.world);
   const buildings = useGame((s) => s.buildings);
   const season = useGame((s) => s.env.season);
-  const stemRef = useRef(), headRef = useRef();
+  const refs = useRef([]);
   const spots = useMemo(() => {
     const r = mulberry32(777), f = [];
     const ok = (x, z) => {
@@ -188,25 +189,22 @@ function Plants() {
     }
     return { f };
   }, [world, buildings]);
-  const stemMat = useMemo(() => windMaterial(0.25), []);
-  const headMat = useMemo(() => windMaterial(0.25, { roughness: 0.8 }), []);
+  const mat = useMemo(() => tintMaterial(windMaterial(0.25, { roughness: 0.85, side: THREE.DoubleSide })), []);
+  const kinds = useMemo(() => ['daisy', 'poppy', 'tulip'].map((k, j) => ({ k, list: spots.f.filter((_, i) => i % 3 === j) })), [spots]); // jardín mezclado junto a la casa
   useLayoutEffect(() => {
-    const sm = stemRef.current, hm = headRef.current;
-    const winter = season === 3, spring = season === 0;
-    const PAL = spring ? ['#f7a8c4', '#fff3b0', '#ffffff', '#c9a6f0', '#ff9ec8'] : ['#fff3b0', '#ffd24a', '#f6a07a', '#ffffff', '#f7a8c4'];
-    spots.f.forEach(([x, z, k, c], i) => {
-      const sc = winter ? 0.0001 : k * (spring ? 1.25 : 1);
-      e.set(0, c * 6, 0); q.setFromEuler(e);
-      m4.compose(v3.set(x, 0.13 * sc, z), q, s3.set(winter ? 0.0001 : 0.04, 0.26 * sc, winter ? 0.0001 : 0.04)); sm.setMatrixAt(i, m4); sm.setColorAt(i, col.set('#5f9a4a'));
-      m4.compose(v3.set(x, 0.29 * sc, z), q, s3.set(0.1 * sc, 0.1 * sc, 0.1 * sc)); hm.setMatrixAt(i, m4); hm.setColorAt(i, col.set(PAL[Math.floor(c * 5) % 5]));
+    kinds.forEach(({ k, list }, j) => {
+      const m = refs.current[j], C = FLOWER_COLORS[k];
+      list.forEach(([x, z, h, c], i) => {
+        const sc = season === 3 ? 0.0001 : h * (season === 0 ? 1.35 : 1.2);
+        q.setFromEuler(e.set(0, c * 6, 0)); m4.compose(v3.set(x, 0, z), q, s3.set(sc, sc, sc)); m.setMatrixAt(i, m4); m.setColorAt(i, col.set(C[Math.floor(c * 5) % 5]));
+      });
+      m.count = list.length; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
+      m.boundingSphere = null;
     });
-    sm.count = hm.count = spots.f.length;
-    for (const m of [sm, hm]) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
-  }, [spots, season]);
+  }, [kinds, season]);
   return (
     <group>
-      <instancedMesh ref={stemRef} args={[null, stemMat, FLOWER_N]}><cylinderGeometry args={[1, 1, 1, 4]} /></instancedMesh>
-      <instancedMesh ref={headRef} args={[null, headMat, FLOWER_N]}><icosahedronGeometry args={[1, 0]} /></instancedMesh>
+      {kinds.map(({ k }, j) => <instancedMesh key={k} ref={(m) => { refs.current[j] = m; }} args={[plant('single', k), mat, FLOWER_N]} />)}
     </group>
   );
 }
