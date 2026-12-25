@@ -85,6 +85,17 @@ export function updateLighting(env) {
   return L;
 }
 
+const DUSK = { zenith: new THREE.Color('#5d63a8'), horizon: new THREE.Color('#ffb070'), cloudCol: new THREE.Color('#ffc7a0'), sun: new THREE.Color('#ffa257'), amb: new THREE.Color('#c9a3c4') };
+const DUSK_DIR = new THREE.Vector3(0.8, 0.42, 0.5).normalize();
+/** Lleva la luz ya calculada hacia un atardecer despejado (0 nada … 1 del todo): la portada (game/intro.js). La estación no cambia. */
+export function duskMix(k) {
+  for (const n in DUSK) L[n].lerp(DUSK[n], k);
+  L.sky.copy(L.zenith).lerp(L.horizon, 0.55);
+  L.sunI += (2.7 - L.sunI) * k; L.ambI += (0.95 - L.ambI) * k; L.night += (0.29 - L.night) * k; L.hour += (18.4 - L.hour) * k; L.cloud += (0.3 - L.cloud) * k;
+  L.dir.lerp(DUSK_DIR, k).normalize();
+  if (k > 0.35) L.weather = 'clear';
+}
+
 // Colores por estación
 export const SEASON_COLORS = {
   grass: ['#98cf72', '#86c35a', '#aeb050', '#f4f9ff'],

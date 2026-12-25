@@ -2,7 +2,8 @@ import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { useGame } from '../store/gameStore';
 import { computeEnv, serverNow } from '../game/time';
-import { updateLighting, L, flash } from '../game/lighting';
+import { introMix } from '../game/intro';
+import { updateLighting, duskMix, L, flash } from '../game/lighting';
 import { thunder } from '../game/audio';
 import * as THREE from 'three';
 
@@ -26,6 +27,7 @@ export default function Lighting() {
     const env = localEnv(computeEnv(serverNow(), s.couple?.startedAt, s.couple?.seed), me.x);
     if (onIsle(me.x)) env.season = 1; // la isla nunca se nieva ni pierde la hoja: luz de verano todo el año
     updateLighting(env);
+    const cover = introMix(); if (cover > 0) duskMix(cover);
     // relámpagos en tormenta: doble destello y trueno retrasado
     const nowS = state.clock.elapsedTime;
     if (env.weather === 'storm' && nowS > flash.next) {

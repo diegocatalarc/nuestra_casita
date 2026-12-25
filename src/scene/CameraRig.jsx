@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { me, others, cam, currentAnim } from '../game/runtime';
 import { keys } from '../game/input';
 import { clamp } from '../game/rng';
+import { introMix, coverPose } from '../game/intro';
 import { camTarget, gesture, MAX_OFF, PAN_MAX, clampZoom } from '../game/cameraControl';
 import { frameRect } from '../game/photo';
 import { useGame } from '../store/gameStore';
@@ -13,7 +14,7 @@ const PITCH = 0.66;
 const DIST = 70;
 const focus = new THREE.Vector3(me.x, 0, me.z);
 /** Punto del suelo al que mira la cámara (lo usa la luz para centrar el mapa de sombras en lo que se ve). */
-export const camFocus = focus;
+export const camFocus = new THREE.Vector3(me.x, 0, me.z);
 // Sensación de cámara: se adelanta un poco hacia donde camina el personaje y se acerca levemente en las acciones
 const ACT_ZOOM = new Set(['harvest', 'water', 'dig', 'build', 'love', 'emo_hug', 'emo_heart', 'reel', 'eat']);
 const photo = { x: 0, y: 0, z: 0, d: 0 }; // cámara de fotos: sube el encuadre a la altura de la cara y, si la pareja está cerca, centra a los dos
@@ -110,7 +111,14 @@ export default function CameraRig() {
       focus.z + pz + Math.cos(cam.yaw) * Math.cos(PITCH) * DIST,
     );
     c.zoom = cam.zoom * lead.punch;
-    c.lookAt(focus.x + px, py, focus.z + pz);
+    camFocus.set(focus.x, 0, focus.z);
+    const kc = introMix();
+    if (kc > 0) { // portada: se mezcla su encuadre con el del juego
+      const q = coverPose(state.size.width, state.size.height), m = (a, b) => a + (b - a) * kc;
+      const x = m(focus.x + px, q.x), y = m(py, q.y), z = m(focus.z + pz, q.z), yaw = m(cam.yaw, q.yaw), pitch = m(PITCH, q.pitch);
+      c.position.set(x + Math.sin(yaw) * Math.cos(pitch) * DIST, y + Math.sin(pitch) * DIST, z + Math.cos(yaw) * Math.cos(pitch) * DIST);
+      c.zoom = m(c.zoom, q.zoom); c.lookAt(x, y, z); camFocus.set(x, 0, z);
+    } else c.lookAt(focus.x + px, py, focus.z + pz);
     c.updateProjectionMatrix();
   });
   return null;

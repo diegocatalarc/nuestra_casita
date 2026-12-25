@@ -368,6 +368,7 @@ export const NEWS = [
       { emoji: '🏔️', text: t("Alrededor del mapa ya no hay vacío: acantilados con pinos, montañas nevadas y una cascada que alimenta el río.") },
       { emoji: '🌉', text: t("Puente de piedra con faroles, muelle, rocas en la orilla y una barca nueva que ya no hace agua.") },
       { emoji: '🌻', text: t("Cada cultivo tiene su propia planta y cambia al crecer: brote, planta joven, flor o fruto verde y, por fin, cosecha.") },
+      { emoji: '🌇', text: t("Entrada nueva: la casita al atardecer. La cámara sobrevuela el valle y, al entrar, baja hasta tu personaje.") },
     ],
   },
 ];

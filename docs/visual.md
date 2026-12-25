@@ -228,3 +228,6 @@ Capturas rápidas de personajes: `?showroom` y en la consola `__avatars([{ hair:
 - La orilla se deforma unos 15 cm como mucho, solo en el dibujo: lo pisable y el mapa guardado no se tocan.
 - El reparto está en `scene/scatter.js` (función pura). Piedrecitas en racimos en el borde de caminos y ríos, agrupadas por zonas (`ChunkLayer`); juncos, nenúfares y lotos en `plants.js`.
 - El suelo no proyecta sombra (es casi plano): ahorra unos 100.000 triángulos por fotograma.
+
+# Valle, huerto y entrada (v48)
+Paisaje del borde y río en `docs/blender.md`; plantas del huerto y portada en `docs/03-NUEVAS-FUNCIONES.md`. La luz de la portada se ajusta en `DUSK` y `DUSK_DIR` (`game/lighting.js`); después de cambiarla, rehacer la imagen con `npm run portada`.

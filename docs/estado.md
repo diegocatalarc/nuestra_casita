@@ -11,6 +11,9 @@
 - Calidad: 23 tests Vitest pasan, `npm run lint` sin errores (12 avisos de directivas eslint-disable sin uso), build OK, test de humo manual con Playwright OK en la última sesión.
 - `game/actions/` dividido por dominio; datos de exploración en `game/exploreData.js`.
 
+## Valle, río, huerto y entrada (v48)
+Hecho y probado en modo demo: la primera misión se puede completar en cualquier estación y las setas se recogen; paisaje de montañas y acantilados, río con puente de piedra, muelle y barca nueva (`valle.py`); cada cultivo con su planta en cuatro fases (`huerto.py`); entrada al atardecer con vuelo de cámara (`game/intro.js`). Falta verlo en el iPad y con Firebase real. Propuesto y no aprobado todavía: personajes con esqueleto de Blender e interiores.
+
 ## Mapa con Blender (v45)
 Plan de cuatro partes, solo de aspecto (ni el terreno ni las casillas cambian): **1 árboles, arbustos y rocas (hecho, v45)** · **2 lugares especiales: faro, barco, árbol abuelo, santuario, molino y roca roja (hecho, v46)** · 3 relieve en los bordes que no se pisan · 4 fachadas del pueblo y la casita (hecho, v47: llamadas 821 → 551 en la casa, 1815 → 955 en el pueblo; triángulos 610k → 533k y 1072k → 1044k; medido con el v46 en la misma máquina). Queda solo el 3. Falta ver las fachadas en el iPad. Coste en calidad normal, sin subir (llamadas / triángulos): casa 674 → 614 / 684k → 595k; bosque 394 → 387 / 541k → 507k. Las cifras son orientativas: cada medida genera un mundo distinto. Lugares (v46): árbol 243 → 264 / 451k → 464k; faro 246 → 256 / 335k → 358k; molino 490 → 488 / 702k → 696k. Falta verlo en el iPad.
 

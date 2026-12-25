@@ -403,7 +403,7 @@ input, textarea, .chatdock, .modal-body, .menu-list { -webkit-user-select: text;
 @media (max-width: 900px) { .objective { top: calc(124px + env(safe-area-inset-top, 0px)); left: 12px; transform: none; max-width: min(280px, calc(50vw - 16px)); padding: 5px 9px; gap: 7px; opacity: .94; } .objective .ob-main b { font-size: 12.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .objective .ob-side small { display: none; } }
 
 /* ---- pantalla de carga ---- */
-.loading-screen { position: fixed; inset: 0; z-index: 2147483000; /* por encima de cualquier etiqueta flotante del mundo */ display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; background: linear-gradient(180deg, #fde7d0, #f4c6c0); color: #4a3828; }
+.loading-screen { position: fixed; inset: 0; z-index: 2147483000; /* por encima de cualquier etiqueta flotante del mundo */ display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center;  color: #4a3828; }
 .loading-screen .logo { font-size: 72px; } .loading-screen h1 { margin: 0; font-size: 34px; color: #d9577e; } .loading-screen p { margin: 0; max-width: 420px; }
 .ls-bar { width: min(320px, 80vw); height: 12px; border-radius: 99px; background: rgba(255,255,255,.7); overflow: hidden; } .ls-bar i { display: block; height: 100%; background: #e8688a; border-radius: 99px; transition: width .4s; }
 .loading-screen ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 15px; text-align: left; } .loading-screen li:not(.ok) { opacity: .6; }
@@ -514,3 +514,26 @@ body.photo-mode .signout { display: none; }
 .love-level > b { min-width: 44px; }
 .love-level > span { flex: 1; display: grid; }
 .love-level small { color: var(--ink-l); }
+
+/* ---------- Portada: la casita al atardecer (game/intro.js, ui/CoverArt.jsx) ---------- */
+.cover-art { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 46% 60%; z-index: 0; pointer-events: none; }
+.cover-title { position: relative; z-index: 1; margin: 0; font-weight: 900; font-size: clamp(38px, 9vmin, 76px); line-height: 1.05; color: #fff8ec; text-align: center; text-shadow: 0 3px 0 #7a3b2a, 0 8px 26px rgba(64, 24, 32, .55); }
+.screen.login { align-content: space-between; justify-items: center; gap: 24px; background: #6b3a44; }
+.screen.login .card { position: relative; z-index: 1; background: rgba(255, 250, 240, .93); padding: 20px 24px; border-radius: 24px; }
+.screen.login .cover-title { margin-top: 3vh; }
+.loading-screen { justify-content: space-between; background: #6b3a44; }
+.loading-screen .cover-art { transition: opacity 1.1s ease; }
+.loading-screen .cover-title { font-size: clamp(38px, 9vmin, 76px); color: #fff8ec; margin-top: 3vh; }
+.loading-screen.live { background: none; } .loading-screen.live .cover-art { opacity: 0; }
+.cover-foot { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 2vh; }
+.loading-screen:not(.live) .cover-foot { background: rgba(255, 250, 240, .93); border-radius: 22px; padding: 16px 22px; box-shadow: var(--shadow); }
+.loading-screen.live p { color: #fff8ec; text-shadow: 0 2px 8px rgba(64, 24, 32, .8); }
+/* con la portada en vivo solo se ve el lienzo: ni interfaz ni carteles del mundo */
+body.cover .game > :not(:first-child):not(.loading-screen):not(.grade), body.cover div:has(> div > canvas) > div:not(:has(canvas)) { opacity: 0 !important; pointer-events: none !important; }
+body.cover .game::after { content: ''; position: fixed; inset: 0; z-index: 3; pointer-events: none; transition: opacity 2.4s ease; background: radial-gradient(circle at 88% 10%, rgba(255, 208, 138, .5), rgba(255, 154, 80, 0) 45%), linear-gradient(rgba(255, 138, 90, 0) 40%, rgba(90, 42, 90, .3)); }
+body.cover.cover-out .game::after { opacity: 0; }
+.loading-screen:not(.live) .cover-foot p { max-width: 640px; } .loading-screen ul { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 2px 14px; font-size: 13px; }
+/* la tarjeta nunca tapa la casita: a la derecha en apaisado y debajo de la imagen en vertical */
+@media (min-aspect-ratio: 1/1) { .screen.login { justify-items: end; padding-inline: 5vw; } .screen.login .cover-title { justify-self: center; } .screen.login .card { max-width: min(350px, 38vw); } .screen.login .cover-art { object-position: 40% 60%; } }
+@media (max-aspect-ratio: 1/1) { .screen.login .cover-art { height: 60%; object-position: 46% 100%; } .screen.login { background: #4f2f31; } .screen.login .cover-title { margin-top: 6vh; } }
+@media (max-height: 520px) { .screen.login { align-content: center; gap: 8px; } .cover-title, .loading-screen .cover-title { font-size: 34px; margin-top: 0; } }

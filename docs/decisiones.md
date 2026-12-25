@@ -231,3 +231,9 @@ Decidido: frecuencia semanal, informe en Notion, solo `nuestra_casita`. El flujo
 - **Las setas del bosque no son nodos de `worldGen`:** añadirlas allí cambiaría el sorteo del mundo guardado y dejaría casillas donde ya no se podría plantar.
 - **Las montañas solo están al norte y al oeste:** la cámara gira ±30° sobre la vista base, así que esos lados quedan siempre al fondo y nunca tapan. Si algún día se deja girar más, habrá que ocultarlas según el ángulo.
 - **Las mallas instanciadas nacen en el origen a tamaño 1:** las chispas de sembrar no se escondían hasta usarse y dejaban una mancha blanca en la esquina (0, 0). Colocarlas o esconderlas en el primer fotograma.
+
+## Portada en vivo (v48)
+- El vuelo va encima de `CameraRig` y mezcla los dos encuadres: no toca `cam`, `camTarget` ni el zoom guardado, así que no hay nada que restaurar al entrar.
+- La duración sale del reloj, no de los fotogramas: en un aparato lento se ve a saltos, pero no se alarga.
+- La interfaz se esconde con `opacity`, no con `visibility`: algunos hijos fijan la suya y se veían encima de la portada.
+- `camFocus` (centro del mapa de sombras) es ahora un punto propio; durante la portada sigue a la casita.

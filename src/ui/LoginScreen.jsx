@@ -2,15 +2,16 @@ import { useState } from 'react';
 import { CLOUD_CONFIGURED } from '../services/backend';
 import { t } from '../i18n';
 import LangSwitch from './LangSwitch';
+import CoverArt from './CoverArt';
 
 export default function LoginScreen({ onGoogle, onDemo, onReset, error }) {
   const [name, setName] = useState('');
   return (
     <div className="screen login">
+      <CoverArt />
       <LangSwitch className="corner" />
+      <h1 className="cover-title">{t("Nuestra Casita")}</h1>
       <div className="card center">
-        <div className="logo">🏡</div>
-        <h1>{t("Nuestra Casita")}</h1>
         <p className="sub">{t("Un mundo para dos, aunque haya kilómetros entre vosotros.")}</p>
 
         {CLOUD_CONFIGURED && (

@@ -12,6 +12,7 @@ import { explainError } from './game/errors';
 import { touchSeen, computeAway } from './game/actions';
 import { L } from './game/lighting';
 import { plot } from './game/story/plot';
+import CoverArt from './ui/CoverArt';
 import LoginScreen from './ui/LoginScreen';
 import CoupleSetup from './ui/CoupleSetup';
 import GameCanvas from './scene/GameCanvas';
@@ -319,7 +320,7 @@ export default function App() {
   };
   const onReset = async () => { await loadBackend('demo'); getBackend().reset(); setError(t("Partida demo borrada")); };
 
-  if (phase === 'boot' || phase === 'loading') return <div className="screen"><div className="card center"><div className="logo bob">🏡</div><p>{t("Preparando vuestra casita…")}</p></div></div>;
+  if (phase === 'boot' || phase === 'loading') return <div className="screen login"><CoverArt /><h1 className="cover-title">{t("Nuestra Casita")}</h1><div className="card center"><p>{t("Preparando vuestra casita…")}</p></div></div>;
   if (phase === 'login') return <LoginScreen onGoogle={onGoogle} onDemo={onDemo} onReset={onReset} error={error} />;
   if (phase === 'setup') {
     return (

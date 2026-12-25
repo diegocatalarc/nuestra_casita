@@ -7,4 +7,5 @@ export default {
   "Alrededor del mapa ya no hay vacío: acantilados con pinos, montañas nevadas y una cascada que alimenta el río.": "There's no more emptiness around the map: cliffs with pine trees, snowy mountains and a waterfall that feeds the river.",
   "Puente de piedra con faroles, muelle, rocas en la orilla y una barca nueva que ya no hace agua.": "A stone bridge with lanterns, a dock, rocks along the banks and a new rowing boat that no longer takes on water.",
   "Cada cultivo tiene su propia planta y cambia al crecer: brote, planta joven, flor o fruto verde y, por fin, cosecha.": "Every crop has its own plant and changes as it grows: sprout, young plant, flower or green fruit and, at last, harvest.",
+  "Entrada nueva: la casita al atardecer. La cámara sobrevuela el valle y, al entrar, baja hasta tu personaje.": "New entrance: the little house at sunset. The camera flies over the valley and, as you enter, comes down to your character.",
 };

@@ -19,6 +19,8 @@ npm run build                    # vite build → dist/
 npm run smoke                    # e2e: arranque, todos los paneles, chat, táctil (Playwright, ~5 min)
 npm run story                    # e2e: historia (arranque, aportes a proyectos, reclamar capítulo)
 npm run buildmove                # e2e: mover un edificio y la guía de misión en pantalla estrecha
+npm run portada                  # rehace la imagen de la entrada (src/assets/portada.jpg) con el propio juego
+npm run portada:test             # e2e: entrada, carga, vuelo de cámara y paso al juego
 npm run mission1                 # e2e: capítulo 1 en invierno (pedido posible con el huerto) y recoger setas
 npm run emotes                   # e2e con dos jugadores: presencia, emotes, chat
 npm run austral                  # e2e: transbordador, isla austral, fauna y mapa

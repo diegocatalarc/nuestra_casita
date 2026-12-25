@@ -43,8 +43,8 @@ export default function Grade({ vignette }) {
   const base = { position: 'absolute', inset: 0, pointerEvents: 'none' };
   return (
     <>
-      <div ref={tint} style={{ ...base, mixBlendMode: 'soft-light' }} />
-      {vignette && <div ref={vig} style={base} />}
+      <div className="grade" ref={tint} style={{ ...base, mixBlendMode: 'soft-light' }} />
+      {vignette && <div className="grade" ref={vig} style={base} />}
     </>
   );
 }

@@ -342,3 +342,8 @@ Los 9 edificios del pueblo, las 3 casas de los vecinos y los 11 edificios que se
 
 ## Plantas del huerto (v48)
 Cada cultivo tiene cuatro mallas (`cropPhase`: brote hasta el 10 %, joven hasta el 50 %, con flor o fruto verde hasta el 100 %, maduro). Cada mata cuesta 2 llamadas de dibujo; antes, entre 10 y 40. Tiempos, precios y plagas no cambian.
+
+## Entrada al atardecer (v48)
+- `src/assets/portada.jpg` (una captura del propio juego) es el fondo de la entrada y de la carga. Se rehace con `npm run portada`.
+- Cuando el juego está listo se retira la imagen y se ve el valle de verdad: la cámara baja del valle a la casita (6,5 s) con luz de atardecer y espera a «Entrar al valle». Al pulsar, sigue hasta el personaje (2,6 s) y la luz pasa a la hora real.
+- `game/intro.js` tiene el reloj y los encuadres, `duskMix` (`game/lighting.js`) la luz y `body.cover` esconde interfaz y carteles. Con «reducir movimiento» no hay vuelo; si el personaje está a más de 60 casillas de la casita, se entra con un corte.
