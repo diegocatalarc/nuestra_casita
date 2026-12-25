@@ -312,6 +312,14 @@ export const NEWS = [
       { emoji: '💞', text: t("Diez niveles que abren gestos nuevos, escenas y ventajas al trabajar cerca el uno del otro. Vuestro cariño de siempre ya cuenta.") },
     ],
   },
+  {
+    v: 42, title: t("La Tierra Austral"),
+    items: [
+      { emoji: '⛴️', text: t("Un transbordador amarrado en la bahía del sur os lleva a una isla nueva, con arrecife, eucaliptos y un desierto rojo. Se abre con monedas, o gratis con el Libro II.") },
+      { emoji: '🦘', text: t("Canguros, koalas, quokkas y un wombat viven a su aire: acercaos y saludadlos. Matilda y Wes también tienen cosas que contar.") },
+      { emoji: '☀️', text: t("Allí las estaciones van al revés: cuando en el Valle nieva, en la isla es verano y crecen los tomates.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 

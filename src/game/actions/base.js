@@ -8,6 +8,7 @@ import { HOUSE_DOC } from '../initialState';
 import { localZone } from '../tz';
 import { t } from '../../i18n';
 import { coinOp, commit, doAnim, fx, gain, heartOps, logActivity, spend, partnerNear, st, statOp, toast, xpOp } from './core';
+import { seasonAt } from '../austral';
 import { cropTrouble, premiumChance, rollRisk, seedCount, seedPrice } from '../garden';
 import { cancelFish } from './fishing';
 import { cook, wake } from './vitals';
@@ -121,7 +122,7 @@ export function plantAt(tx, tz, cropId) {
     commit([
       { op: 'set', col: 'crops', id: key, data: {
         type: cropId, x: tx, z: tz, plantedAt: now, wateredAt: auto ? now : null, lastWaterAt: auto ? now : 0, rate: auto ? rateAt(cropId, s.env.season, s.buildings, tx, tz) : 1, harvested: false, by: s.user.uid,
-        waters: 0, cured: false, risk: rollRisk(cropId, s.env.season, indoors, s.couple, Math.random()),
+        waters: 0, cured: false, risk: rollRisk(cropId, seasonAt(s.env.season, tx), indoors, s.couple, Math.random()),
       } },
       have ? { op: 'inc', field: `seeds.${cropId}`, by: -1 } : coinOp(-price),
     ]);

@@ -33,6 +33,7 @@ import Gifts from './Gifts';
 import Explore from './Explore';
 import Discover from './Discover';
 import Plaza from './Plaza';
+import Austral from './Austral';
 import { TilledSoil, LockedZones } from './Land';
 import { MooredBoat, FishingGear, BiteMark } from './Boat';
 import { ParkedMounts, Waystones } from './Mount';
@@ -116,6 +117,7 @@ export default memo(function GameCanvas() {
         <Explore />
         <Discover />
         <Plaza />
+        <Austral />
         <MooredBoat />
         <ParkedMounts />
         <Waystones />

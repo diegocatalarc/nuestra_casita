@@ -38,6 +38,8 @@ import { weeklyGoals, weekKey } from '../game/logic';
 import { goalProgress } from '../game/actions';
 import { hug, wave, openCamera, goSleep, wake, reelIn, cancelFish, leaveBoat, leaveMount, rotateDecor, recolorDecor, startMoveDecor, deleteSelectedDecor } from '../game/actions';
 import { vitals } from '../game/logic';
+import { localEnv, seasonAt, ISLE } from '../game/austral';
+import FerryModal from './FerryModal';
 import { t } from '../i18n';
 import { retryImport } from './lazyRetry';
 
@@ -112,7 +114,7 @@ function ModeBar() {
   const couple = useGame((s) => s.couple);
   const tool = useGame((s) => s.tool);
   const seed = useGame((s) => s.seedSel);
-  const season = useGame((s) => s.env.season);
+  const season = useGame((s) => seasonAt(s.env.season, s.region === 'austral' ? ISLE.x0 : 0));
   const buildSel = useGame((s) => s.buildSel);
   const buildMoving = useGame((s) => !!s.moveBuildId);
   const decorSel = useGame((s) => s.decorSel);
@@ -277,6 +279,7 @@ function CraftChip() {
 export default function HUD({ onSignOut, onSwitchHouse, onStartOver }) {
   useEffect(() => { prefetchPanels(); }, []);
   const env = useGame((s) => s.env);
+  const here = localEnv(env, useGame((s) => (s.region === 'austral' ? ISLE.x0 : 0))); // estación y clima de donde estás
   const couple = useGame((s) => s.couple);
   const tool = useGame((s) => s.tool);
   const panel = useGame((s) => s.panel);
@@ -355,10 +358,10 @@ export default function HUD({ onSignOut, onSwitchHouse, onStartOver }) {
     <div className={`hud ${photoMode ? 'photo' : ''}`}>
       <div className="top-left">
         <div className="pill-box">
-          <span>{SEASONS[env.season].emoji} {SEASONS[env.season].label}</span>
+          <span>{SEASONS[here.season].emoji} {SEASONS[here.season].label}</span>
           <span>{t("Día")} {env.day}</span>
           <span>🕒 {fmtHour(env.hour)}</span>
-          <span>{WEATHER_EMOJI[env.weather]} {WEATHER_LABEL[env.weather]}</span>
+          <span>{WEATHER_EMOJI[here.weather]} {WEATHER_LABEL[here.weather]}</span>
         </div>
         <PartnerChip />
         {unlocked('events') && <EventChip />}
@@ -440,6 +443,7 @@ export default function HUD({ onSignOut, onSwitchHouse, onStartOver }) {
       <NewsModal />
       <DaySummaryModal />
       <TravelModal />
+      <FerryModal />
       {chatOpen && <ChatPanel />}
       <ChatFab />
       {unlocked('emotes') && <Emotes />}

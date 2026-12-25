@@ -20,6 +20,7 @@ npm run smoke                    # e2e: arranque, todos los paneles, chat, táct
 npm run story                    # e2e: historia (arranque, aportes a proyectos, reclamar capítulo)
 npm run buildmove                # e2e: mover un edificio y la guía de misión en pantalla estrecha
 npm run emotes                   # e2e con dos jugadores: presencia, emotes, chat
+npm run austral                  # e2e: transbordador, isla austral, fauna y mapa
 npm run bench                    # medición orientativa de ms por fotograma
 npm run perf -- --label x        # arnés de rendimiento (draw calls, JS por fotograma, carga, paneles); ver docs/rendimiento.md
 npm run test:rules               # reglas de Firestore contra el emulador (requiere Java)

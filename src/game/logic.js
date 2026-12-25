@@ -6,6 +6,7 @@ import { clamp, hashStr, mulberry32 } from './rng';
 import { coupleLevel, FAMILY_LEVEL } from './love';
 import { t } from '../i18n';
 import { touchesVillageProp } from './villageProps';
+import { onIsle, seasonAt, inIsle, BLOCKED } from './austral';
 
 // ---------- Cultivos ----------
 export function cropRate(type, season, greenhouse) {
@@ -18,7 +19,7 @@ export function rateAt(type, season, buildings, x, z) {
   const b = buildingAt(buildings, x, z);
   if (b?.type === 'greenhouse') return 1.5;
   if (b?.type === 'shroomhouse') return 1.6;
-  return cropRate(type, season, false);
+  return cropRate(type, seasonAt(season, x), false); // en la isla las estaciones van al revés
 }
 
 /** stage: 1 Sembrado · 2 Regado · 3 Creciendo · 4 Madurado · 5 Cosechado */
@@ -99,6 +100,7 @@ export const canAfford = (inv, cost) => Object.entries(cost).every(([k, v]) => (
 export function validateBuilding(world, st, type, x, z, now, ignoreId = null) {
   const def = BUILDINGS[type];
   const { w, d } = def;
+  if (onIsle(x)) return { ok: false, reason: t("Aquí no se construye: es un refugio de fauna") };
   if (x < 2 || z < 2 || x + w > MAP - 2 || z + d > MAP - 2) return { ok: false, reason: t("Fuera del terreno") };
   for (let j = z; j < z + d; j++) {
     for (let i = x; i < x + w; i++) {
@@ -130,13 +132,13 @@ export const decorSize = (type, rot) => {
 
 export function validateDecor(world, st, type, x, z, rot, ignoreId, now) {
   const { w, d } = decorSize(type, rot);
-  if (x - w / 2 < 1.5 || z - d / 2 < 1.5 || x + w / 2 > MAP - 1.5 || z + d / 2 > MAP - 1.5) return { ok: false, reason: t("Fuera del terreno") };
+  if (onIsle(x) ? !inIsle(x - w / 2, z - d / 2) || !inIsle(x + w / 2, z + d / 2) : x - w / 2 < 1.5 || z - d / 2 < 1.5 || x + w / 2 > MAP - 1.5 || z + d / 2 > MAP - 1.5) return { ok: false, reason: t("Fuera del terreno") };
   const tl = tileAt(world, Math.floor(x), Math.floor(z));
   if (tl === TILE.VOID) return { ok: false, reason: t("🔒 Terreno sin comprar") };
   if (tl === TILE.WATER || tl === TILE.BRIDGE) return { ok: false, reason: t("No se puede sobre el agua") };
   const crop = st.crops[`${Math.floor(x)}_${Math.floor(z)}`];
   if (tl === TILE.SOIL || st.soil?.[`${Math.floor(x)}_${Math.floor(z)}`] || (crop && !crop.harvested)) return { ok: false, reason: t("Esa tierra es para cultivar") };
-  if (nodeBlocksTile(world, Math.floor(x), Math.floor(z), st.nodes, now)) return { ok: false, reason: t("Hay algo en medio") };
+  if (nodeBlocksTile(world, Math.floor(x), Math.floor(z), st.nodes, now) || BLOCKED.has(`${Math.floor(x)}_${Math.floor(z)}`)) return { ok: false, reason: t("Hay algo en medio") };
   const flat = DECOR[type].flat;
   for (const [id, o] of Object.entries(st.decor)) {
     if (id === ignoreId) continue;

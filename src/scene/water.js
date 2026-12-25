@@ -13,6 +13,7 @@ const RIVER = { x0: 35 }; // centro del cauce: worldGen.riverX = 35 + 3 sin(0,14
  */
 export const WATER_Y = -0.26;
 export const WATER_U = {
+  uOrg: { value: new THREE.Vector2(0, 0) },
   uTime: { value: 0 }, uSky: { value: new THREE.Color('#cfe8ee') }, uSunCol: { value: new THREE.Color('#fff0cc') },
   uGlint: { value: 0.4 }, uReflect: { value: 0.14 }, uShore: { value: null }, uMap: { value: 50 }, uN: { value: 200 },
 };
@@ -37,19 +38,21 @@ float wNoise(vec2 p) {
 float riverX(float z) { return ${RIVER.x0.toFixed(1)} + 3.0 * sin(z * 0.14) + 1.5 * sin(z * 0.31 + 1.0); }
 `;
 
-export function makeWaterMaterial(coarse) {
+/** `own`: valores propios (otra textura de orilla, otro origen) para un mar aparte; lo demás se comparte. */
+export function makeWaterMaterial(coarse, own = null) {
   const m = new THREE.MeshStandardMaterial({ color: '#6cc3d8', roughness: 0.22, metalness: 0.1, transparent: true, opacity: 0.92 });
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, WATER_U);
+    Object.assign(sh.uniforms, WATER_U, own || {});
     sh.vertexShader = 'varying vec3 vWp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vWp = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = `varying vec3 vWp;
 uniform float uTime, uGlint, uMap, uN, uReflect;
 uniform vec3 uSky, uSunCol;
+uniform vec2 uOrg;
 uniform sampler2D uShore;
 ${RIVER_GLSL}
 ${sh.fragmentShader
     .replace('#include <color_fragment>', `#include <color_fragment>
-  vec2 suv = (vWp.xz / uMap * uN + 0.5) / (uN + 1.0);
+  vec2 suv = ((vWp.xz - uOrg) / uMap * uN + 0.5) / (uN + 1.0);
   float bed = texture2D(uShore, suv).r * 0.7 - 0.5;
   float dep = max(0.0, ${WATER_Y.toFixed(2)} - bed);               // profundidad sobre el lecho
   // CORRIENTE: coordenadas a lo largo del cauce (acr = distancia al centro); en la bahía y lejos del cauce, casi quieta
@@ -93,6 +96,6 @@ ${sh.fragmentShader
   #include <opaque_fragment>`)}`;
     if (coarse) sh.fragmentShader = '#define WATER_SIMPLE\n' + sh.fragmentShader;
   };
-  m.customProgramCacheKey = () => 'water3' + (coarse ? 's' : 'f');
+  m.customProgramCacheKey = () => 'water4' + (coarse ? 's' : 'f');
   return m;
 }

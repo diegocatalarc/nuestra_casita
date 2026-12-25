@@ -1,6 +1,6 @@
 // Monturas y postes de viaje rápido: funciones puras (sin React ni red).
-import { MAP, TILE, WAYSTONES, ZONES } from './constants';
-import { idx } from './worldGen';
+import { TILE, WAYSTONES, ZONES } from './constants';
+import { idx, inBounds } from './worldGen';
 
 const LAND = new Set([TILE.GRASS, TILE.MEADOW, TILE.PATH, TILE.SAND]);
 
@@ -11,7 +11,7 @@ export function waystoneSpot(world, ws) {
     for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) {
       if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue;
       const x = ax + dx, z = az + dz;
-      if (x < 2 || z < 2 || x >= MAP - 2 || z >= MAP - 2) continue;
+      if (!inBounds(x, z, 2)) continue;
       if (LAND.has(world?.tiles?.[idx(x, z)])) return { x: x + 0.5, z: z + 0.5 };
     }
   }

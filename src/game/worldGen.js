@@ -1,23 +1,26 @@
-import { MAP, MAP_V1, MAP_BASE, TILE, HOUSE, ZONES, TOWN, TOWN_STREET, POIS } from './constants';
+import { MAP, GRID, MAP_V1, MAP_BASE, TILE, HOUSE, ZONES, TOWN, TOWN_STREET, POIS } from './constants';
 import { mulberry32, hashStr } from './rng';
+import { expandAustral, inIsle, ISLE_POIS, ISLE } from './austral';
 
 // Centro del río (en x) para una fila z
 export const riverX = (z) => 35 + 3 * Math.sin(z * 0.14) + 1.5 * Math.sin(z * 0.31 + 1);
 
-export const idx = (x, z) => z * MAP + x;
+export const idx = (x, z) => z * GRID + x;
 
 /** Puntos fijos de la exploración (no dependen de la semilla) */
 export const BAY = { z: 69, rx: 9.5, rz: 6.5 };
 export const ISLAND = { x: riverX(BAY.z) + 3.2, z: BAY.z + 0.5, r: 2.7 };
 export const CAVE = { x: 62.5, z: 62.5 };
 export const VILLAGE = [39, 9, 50, 23]; // x0,z0,x1,z1 (casillas): se despeja de árboles
-export const inMap = (x, z) => x >= 0 && z >= 0 && x < MAP && z < MAP;
+export const inMap = (x, z) => (x >= 0 && z >= 0 && x < MAP && z < MAP) || inIsle(x, z);
+/** Casillas por las que se puede andar o construir: con un margen `m` hasta el borde del mapa o de la isla. */
+export const inBounds = (x, z, m = 1) => (x >= m && z >= m && x <= MAP - 1 - m && z <= MAP - 1 - m) || (x >= ISLE.x0 + m && z >= ISLE.z0 + m && x <= ISLE.x1 - 1 - m && z <= ISLE.z1 - 1 - m);
 
 /** Genera el mundo base de forma determinista. Solo se persisten las diferencias. */
 export function generateWorld(seed, zonesIn = {}) {
   const zones = withFree(zonesIn);
   const rnd = mulberry32(hashStr('world' + seed));
-  const tiles = new Uint8Array(MAP * MAP).fill(TILE.VOID);
+  const tiles = new Uint8Array(GRID * GRID).fill(TILE.VOID);
 
   for (let z = 0; z < MAP_BASE; z++) {
     for (let x = 0; x < MAP_BASE; x++) {
@@ -107,7 +110,7 @@ export function generateWorld(seed, zonesIn = {}) {
   for (let i = nodes.length - 1; i >= 0; i--) { const n = nodes[i]; if ((n.x >= 46 && n.z >= 2 && n.z <= 47) || (n.z >= 46 && n.x >= 2 && n.x <= 47)) nodes.splice(i, 1); }
   for (let z = 2; z <= 47; z++) for (let x = 46; x < MAP_BASE; x++) if (tiles[idx(x, z)] === TILE.FOREST) tiles[idx(x, z)] = TILE.MEADOW;
   for (let z = 46; z < MAP_BASE; z++) for (let x = 2; x <= 47; x++) if (tiles[idx(x, z)] === TILE.FOREST) tiles[idx(x, z)] = TILE.GRASS;
-  for (const zn of Object.values(ZONES)) if (zones[zn.id]) (zn.v2 ? expandZoneV2 : expandZone)(seed, zn, tiles, nodes, tufts);
+  for (const zn of Object.values(ZONES)) if (zones[zn.id] && !zn.isle) (zn.v2 ? expandZoneV2 : expandZone)(seed, zn, tiles, nodes, tufts);
   // puertas de las ampliaciones v2: se abre un paso en el borde arbolado del mapa antiguo (después de todo: no altera la secuencia)
   for (const zn of Object.values(ZONES)) {
     if (!zn.v2 || !zones[zn.id]) continue;
@@ -135,6 +138,8 @@ export function generateWorld(seed, zonesIn = {}) {
     for (let i = nodes.length - 1; i >= 0; i--) if (Math.hypot(nodes[i].x - best[0], nodes[i].z - best[1]) < 2.6) nodes.splice(i, 1);
     pois.push({ ...p, x: best[0] + 0.5, z: best[1] + 0.5 });
   }
+
+  if (zones.austral) { expandAustral(seed, tiles, nodes); pois.push(...ISLE_POIS.map((p) => ({ ...p, isle: true }))); }
 
   const byTile = new Map(nodes.map((n) => [`${n.x}_${n.z}`, n]));
   const byKey = new Map(nodes.map((n) => [n.key, n]));
@@ -289,5 +294,5 @@ function expandZoneV2(seed, zn, tiles, nodes, tufts) {
   }
 }
 /** ¿Está este punto en el Pico Nevado? (nieve todo el año: solo aspecto) → 0..1 */
-export const snowAt = (px, pz) => Math.min(1, Math.max(0, (pz - 80) / 5)) * Math.min(1, Math.max(0, (px - 51) / 5));
+export const snowAt = (px, pz) => (px > MAP ? 0 : 1) * Math.min(1, Math.max(0, (pz - 80) / 5)) * Math.min(1, Math.max(0, (px - 51) / 5));
 export const tileAt = (world, x, z) => (inMap(x, z) ? world.tiles[idx(x, z)] : TILE.WATER);

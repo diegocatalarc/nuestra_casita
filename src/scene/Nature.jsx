@@ -133,7 +133,7 @@ export default function Nature() {
 
   const groups = useMemo(() => {
     const g = { tree: [], rock: [], crystal: [], clay: [], flower: [], cotton: [] };
-    for (const n of world.nodes) g[n.type].push(n);
+    for (const n of world.nodes) if (!n.far) g[n.type].push(n); // los de la isla los dibuja Austral.jsx
     // Los pinos (tile de bosque) y los árboles de copa no comparten capas: así no se dibujan instancias ocultas.
     g.pine = []; g.broad = []; g.treeRef = g.tree.map((n) => (world.tiles[idx(n.x, n.z)] === TILE.FOREST ? { pine: true, k: g.pine.push(n) - 1 } : { pine: false, k: g.broad.push(n) - 1 }));
     // flores por especie, en manchas de prado (flowerKind): cada bloque de mapa suele tener una o dos

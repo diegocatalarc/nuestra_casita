@@ -25,7 +25,7 @@ function Pois() {
   const found = useGame((s) => s.couple?.discovered) || {};
   return (
     <group>
-      {pois.map((p) => (
+      {pois.filter((p) => !p.isle).map((p) => (
         <Fragment key={p.id}>
           <group position={[p.x, 0, p.z]} rotation={[0, hashRot(p.x, p.z), 0]}>
             <ContactShadow w={3.2} d={3.2} k={1.2} />

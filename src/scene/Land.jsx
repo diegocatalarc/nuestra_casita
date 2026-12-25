@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { Html } from '@react-three/drei';
 import { useGame } from '../store/gameStore';
-import { ZONES, MAP, TILE } from '../game/constants';
+import { ZONES, MAP, GRID, TILE } from '../game/constants';
 import { idx } from '../game/worldGen';
 import { rbGeo } from './rb';
 import { zoneAvailable, zoneOwned } from '../game/actions';
@@ -80,8 +80,10 @@ const OPEN_T = (t) => t !== TILE.VOID && t !== TILE.WATER;
 const hashN = (x, z) => { let h = (Math.imul(x | 0, 374761393) + Math.imul(z | 0, 668265263)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
+/** Casillas del mapa principal en una rejilla compacta MAP×MAP (el mundo guarda filas de GRID casillas). */
+const mainTiles = (world) => { const o = new Uint8Array(MAP * MAP); for (let z = 0; z < MAP; z++) o.set(world.tiles.subarray(z * GRID, z * GRID + MAP), z * MAP); return o; };
 /** Distancia (en casillas) de cada casilla VOID a la tierra que ya tenéis (transformada de distancia en dos pasadas). */
-export function voidDistance(tiles) {
+export function voidDistance(tiles) { // tiles: rejilla compacta MAP×MAP (ver mainTiles)
   const N = MAP, INF = 1e9, d = new Float32Array(N * N);
   for (let i = 0; i < N * N; i++) d[i] = tiles[i] === TILE.VOID ? INF : 0;
   const A = 1, B = Math.SQRT2;
@@ -106,7 +108,7 @@ export function voidDistance(tiles) {
 function EdgeMist({ world }) {
   const tex = useMemo(() => {
     if (!world) return null;
-    const dist = voidDistance(world.tiles), W = MAP * MIST_PX;
+    const dist = voidDistance(mainTiles(world)), W = MAP * MIST_PX;
     if (!dist.some((v) => v > 0)) return null;
     const cv = document.createElement('canvas'); cv.width = cv.height = W;
     const g = cv.getContext('2d'), img = g.createImageData(W, W);
@@ -195,7 +197,7 @@ export function LockedZones() {
     <group>
       <EdgeMist world={world} />
       <EdgeFence world={world} />
-      {Object.values(ZONES).filter((z) => !zoneOwned(couple, z.id)).map((z) => {
+      {Object.values(ZONES).filter((z) => !z.isle && !zoneOwned(couple, z.id)).map((z) => {
         const [x0, z0, x1, z1] = z.rect, w = x1 - x0, d = z1 - z0;
         const ok = zoneAvailable(couple, z.id);
         return (

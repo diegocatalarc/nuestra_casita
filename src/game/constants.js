@@ -8,6 +8,8 @@ import { WORK_ITEMS, WORK_RECIPES } from './story/works';
 export const MAP_BASE = 50; // el terreno inicial
 export const MAP = 120; // con las ampliaciones (hasta dic. 2026 era 80: ver MAP_V1)
 export const MAP_V1 = 80; // borde del mapa de las primeras ampliaciones: su generación lo usa y NO puede cambiar
+/** Ancho de la rejilla de casillas (paso de fila). Mayor que MAP: a la derecha del mapa cabe la isla (game/austral.js). */
+export const GRID = 256;
 export const TILE = { GRASS: 0, MEADOW: 1, FOREST: 2, WATER: 3, SAND: 4, SOIL: 5, PATH: 6, BRIDGE: 7, VOID: 8 };
 
 /** Ampliaciones de terreno (se compran con monedas). Los rectángulos son [x0,z0,x1,z1) en casillas. */
@@ -27,6 +29,9 @@ export const ZONES = {
     desc: t("50×40 casillas alrededor de un gran lago donde muere el río, con orillas para pescar.") },
   peak: { id: 'peak', v2: true, emoji: '🏔️', label: t("Pico Nevado"), rect: [50, 80, 120, 120], door: [60, 76, 66, 82], needs: ['lake', 'deepwood'], coins: 2000, items: { crystal: 10 },
     desc: t("70×40 casillas de montaña nevada todo el año, con rocas, cristales y un mirador.") },
+  // Isla aparte: no toca con nadie, se llega en transbordador (game/austral.js). La regala el Libro II.
+  austral: { id: 'austral', isle: true, emoji: '🦘', label: t("Tierra Austral"), rect: [200, 60, 248, 108], needs: null, coins: 1800, items: {},
+    desc: t("Una isla al otro lado del mar, con canguros, arrecife y desierto rojo. Allí las estaciones van al revés. Se llega en transbordador.") },
 };
 
 export const SEASONS = [
@@ -115,6 +120,7 @@ export const WAYSTONES = [
   { id: 'deepwood', zone: 'deepwood', anchor: [98, 64], label: t("Bosque Hondo") },
   { id: 'lake', zone: 'lake', anchor: [27, 86], label: t("Lago de los Sauces") },
   { id: 'peak', zone: 'peak', anchor: [86, 98], label: t("Pico Nevado") },
+  { id: 'austral', zone: 'austral', anchor: [221, 82], label: t("Tierra Austral") },
 ];
 export const WAYSTONE_COST = { stone: 8, wood: 6, crystal: 1 };
 

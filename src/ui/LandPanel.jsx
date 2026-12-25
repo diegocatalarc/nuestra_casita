@@ -17,8 +17,9 @@ export default function LandPanel() {
       <p className="sub">{t("Vuestro territorio tiene {0} casillas. La Pradera del Este y el Valle del Sur ya forman parte de él; las ampliaciones que faltan se compran con monedas.", [total])}</p>
       <div className="landmap">
         <div className="lm base">{t("🏡 Terreno inicial")}</div>
-        {zones.map((z) => <div key={z.id} className={`lm ${z.id} ${zoneOwned(couple, z.id) ? 'own' : ''}`}>{zoneOwned(couple, z.id) ? '✅' : '🔒'} {z.emoji}</div>)}
+        {zones.filter((z) => !z.isle).map((z) => <div key={z.id} className={`lm ${z.id} ${zoneOwned(couple, z.id) ? 'own' : ''}`}>{zoneOwned(couple, z.id) ? '✅' : '🔒'} {z.emoji}</div>)}
       </div>
+      {zones.filter((z) => z.isle).map((z) => <div key={z.id} className={`lm isle ${zoneOwned(couple, z.id) ? 'own' : ''}`}>{zoneOwned(couple, z.id) ? '✅' : '🔒'} {z.emoji} {z.label}</div>)}
       <div className="grid">
         {zones.map((z) => {
           const own = zoneOwned(couple, z.id), ok = zoneAvailable(couple, z.id);

@@ -24,3 +24,4 @@ export * from './minigames';
 export * from './duo';
 export * from './photos';
 export * from './play';
+export * from './austral';

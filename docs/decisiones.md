@@ -212,3 +212,5 @@ Decidido: frecuencia semanal, informe en Notion, solo `nuestra_casita`. El flujo
 - **El riesgo de una planta se sortea al plantar y se guarda:** así los dos ven lo mismo y no hace falta servidor. Perderla devuelve la semilla: quien planta y se desconecta no debe sentirse castigado.
 - **Corazones sin gasto:** sustituye a la decisión anterior de crear sumideros (decoración del corazón). Se usa `heartsTotal` porque las reglas ya impiden bajarlo y las partidas guardadas conservan su cariño. Las monedas pasan a ser la única moneda.
 - **La paga de los pedidos crecía a la vez en cantidad y en precio** (hasta 1.800 🪙 al día): ahora crece casi solo en cantidad (408 → 942 🪙 al día).
+- **La isla austral va dentro del mismo mundo, lejos del Valle:** una escena aparte habría obligado a rehacer movimiento, colisión, huerto y presencia. Se ensanchó la rejilla (`GRID`) sin tocar la generación base; `tests/austral.test.js` guarda la huella de la isla y comprueba que el Valle sale idéntico.
+- **Fauna sin guardar nada:** cada animal recorre puntos fijos en función de la hora. Evita escrituras y sincronización, a cambio de que no huyan ni sigan a nadie.

@@ -1,10 +1,11 @@
 // Colisiones y pathfinding sobre la rejilla. Estado mutable, fuera de React.
-import { MAP, TILE, NODE_DEFS, BUILDINGS, NEIGHBORS, TOWN_BUILDINGS } from './constants';
-import { idx, inMap } from './worldGen';
+import { GRID, TILE, NODE_DEFS, BUILDINGS, NEIGHBORS, TOWN_BUILDINGS } from './constants';
+import { idx, inBounds } from './worldGen';
+import { BLOCKED } from './austral';
 import { nodeAlive } from './logic';
 import { propFree } from './villageProps';
 
-export const ctx = { blocked: new Uint8Array(MAP * MAP), tiles: null, walls: [], ready: false };
+export const ctx = { blocked: new Uint8Array(GRID * GRID), tiles: null, walls: [], ready: false };
 
 export function rebuildCollision(world, nodesState, buildings, now) {
   const g = ctx.blocked;
@@ -15,6 +16,7 @@ export function rebuildCollision(world, nodesState, buildings, now) {
   for (const [x, z, k] of [[43, 18, 'fountain'], [43, 19, 'fountain'], [40, 20, 'stall'], [40, 21, 'stall'], [59, 19], [60, 19]]) if (!k || fr[k]) g[idx(x, z)] = 1; // fuentes y puesto del pueblo (si no hay un edificio encima)
   for (const b of TOWN_BUILDINGS) if (world.tiles[idx(b.x, b.z)] !== TILE.VOID) for (let dz = 0; dz < b.d; dz++) for (let dx = 0; dx < b.w; dx++) g[idx(b.x + dx, b.z + dz)] = 1;
   if (world.tiles[idx(62, 62)] !== TILE.VOID) for (let dx = -1; dx <= 1; dx++) g[idx(62 + dx, 62)] = 1;
+  for (const k of BLOCKED) { const [x, z] = k.split('_'); g[idx(+x, +z)] = 1; } // construcciones de la isla
   for (const n of world.nodes) {
     if (NODE_DEFS[n.type].blocks && nodeAlive(n, nodesState, now)) g[idx(n.x, n.z)] = 1;
   }
@@ -22,11 +24,11 @@ export function rebuildCollision(world, nodesState, buildings, now) {
   ctx.ready = true;
 }
 
-export const tileBlocked = (x, z) => !inMap(x, z) || x < 1 || z < 1 || x > MAP - 2 || z > MAP - 2 || ctx.blocked[idx(x, z)] === 1;
+export const tileBlocked = (x, z) => !inBounds(x, z) || ctx.blocked[idx(x, z)] === 1;
 
 /** El bote solo navega por agua (y bajo el puente). */
 export const boatTileBlocked = (x, z) => {
-  if (!ctx.tiles || !inMap(x, z) || x < 1 || z < 1 || x > MAP - 2 || z > MAP - 2) return true;
+  if (!ctx.tiles || !inBounds(x, z)) return true;
   const t = ctx.tiles[idx(x, z)];
   return t !== TILE.WATER && t !== TILE.BRIDGE;
 };
@@ -70,7 +72,7 @@ export function findPath(sx, sz, gx, gz, reach = 0.5, boat = false) {
   const start = [Math.floor(sx), Math.floor(sz)];
   const isGoal = (x, z) => Math.hypot(x + 0.5 - cx, z + 0.5 - cz) <= reach;
   if (isGoal(start[0], start[1])) return [];
-  const N = MAP * MAP;
+  const N = GRID * GRID;
   const g = new Float32Array(N).fill(Infinity);
   const came = new Int32Array(N).fill(-1);
   const closed = new Uint8Array(N);
@@ -84,10 +86,10 @@ export function findPath(sx, sz, gx, gz, reach = 0.5, boat = false) {
     const [, cur] = open.splice(bi, 1)[0];
     if (closed[cur]) continue;
     closed[cur] = 1;
-    const x = cur % MAP, z = (cur / MAP) | 0;
+    const x = cur % GRID, z = (cur / GRID) | 0;
     if (isGoal(x, z)) {
       const pts = [];
-      for (let c = cur; c !== si; c = came[c]) pts.push({ x: (c % MAP) + 0.5, z: ((c / MAP) | 0) + 0.5 });
+      for (let c = cur; c !== si; c = came[c]) pts.push({ x: (c % GRID) + 0.5, z: ((c / GRID) | 0) + 0.5 });
       return pts.reverse();
     }
     for (const [dx, dz] of DIRS) {

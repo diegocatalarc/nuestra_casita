@@ -284,3 +284,12 @@ Lógica pura en `src/game/garden.js`; dibujo en `src/scene/Crops.jsx` (`Trouble`
 - Lo que se hace a solas (cosechar, pescar, explorar, concursos, metas del huerto, entrar cada día) da monedas o nada.
 - Diez niveles sobre `heartsTotal`, que nunca baja: gestos `spin` (nivel 4) y `brow` (nivel 7), cuatro escenas, familia (nivel 3) y ventajas: más ⭐ al cosechar juntos, semillas −15 %, mitad de cansancio al trabajar cerca, −30 % de plagas y +5 % al vender.
 - El campo `hearts` queda en desuso (no se borra). e2e: `PART=nivel npm run duo`.
+
+## Tierra Austral (v42)
+`src/game/austral.js` (datos y reglas puras), `src/game/actions/austral.js`, `src/scene/Austral.jsx` + `australGeo.js`, `src/ui/FerryModal.jsx`.
+- **Dónde está:** casillas 200–247 × 60–107, fuera del mapa principal (`MAP` = 120). Las listas de casillas miden ahora `GRID` = 256 de ancho: usar siempre `idx(x, z)`. El terreno del Valle no cambia.
+- **Llegar:** transbordador en la bahía del sur (`valleyDock`, calculado para cada semilla). La zona `austral` cuesta 1800 🪙 o la abre el Libro II. El viaje es gratis. También hay mojón.
+- **Estaciones al revés** (`seasonAt`, `localEnv`): luz, cultivos, plagas y barra de arriba usan la estación del sitio donde se está. En la isla no nieva.
+- **Fauna** (`wildAt`): posición calculada con la hora, así los dos ven lo mismo sin escribir en la nube. Saludar se cuenta una vez al día por especie (`couple.wild.<especie>`) y da 40 🪙 la primera vez.
+- **Vecinos** `ISLE_CAST` (Matilda y Wes): tienen diálogos y amistad, pero no agenda en el pueblo.
+- No se construyen edificios. La isla solo se modela y se dibuja al estar en ella (`store.region`): en el Valle solo cuesta el muelle.

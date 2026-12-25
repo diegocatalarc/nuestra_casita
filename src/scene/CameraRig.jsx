@@ -96,6 +96,7 @@ export default function CameraRig() {
     if (t.photo) for (const o of Object.values(others)) if (o.online && Math.hypot(o.x - me.x, o.z - me.z) < 4) { ox = (o.x - me.x) / 2; oz = (o.z - me.z) / 2; }
     const kp = Math.min(1, dt * 4);
     photo.x += (ox - photo.x) * kp; photo.z += (oz - photo.z) * kp; photo.y += ((t.photo ? 0.65 : 0) - photo.y) * kp;
+    if (Math.hypot(me.x - focus.x, me.z - focus.z) > 60) { focus.x = me.x; focus.z = me.z; } // viaje largo (transbordador, poste): sin barrer el mapa entero
     focus.x += (me.x + lead.x + camTarget.px - focus.x) * Math.min(1, dt * 4);
     focus.z += (me.z + lead.z + camTarget.pz - focus.z) * Math.min(1, dt * 4);
     const c = state.camera;

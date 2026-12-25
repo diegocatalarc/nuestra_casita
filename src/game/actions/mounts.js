@@ -108,13 +108,19 @@ export function travelTo(id) {
   const dest = list.find((w) => w.id === id && w.active);
   useGame.setState({ travelFrom: null });
   if (!dest) return;
+  jumpTo(dest.x + 0.9, dest.z + 0.4, t("🪧 Llegáis a {0}", [dest.label]));
+}
+
+/** Fundido y salto a otro punto del mapa (poste de viaje o transbordador). */
+export function jumpTo(x, z, msg, sound = 'bell') {
+  if (me.fish) cancelFish();
   if (me.boat) leaveBoat(true);
   if (me.mountPassenger) leaveMount(true);
   useGame.setState({ travelFade: serverNow() });
-  sfx('bell');
+  sfx(sound);
   setTimeout(() => {
-    me.x = dest.x + 0.9; me.z = dest.z + 0.4; me.path = []; me.pending = null; me.moving = false;
+    me.x = x; me.z = z; me.path = []; me.pending = null; me.moving = false;
     if (me.mount) commit([{ op: 'patch', data: { [`mounts.${me.mount}`]: { x: +me.x.toFixed(2), z: +me.z.toFixed(2), rot: +me.rot.toFixed(2), at: serverNow() } } }]);
-    toast(t("🪧 Llegáis a {0}", [dest.label]));
+    toast(msg);
   }, 450);
 }

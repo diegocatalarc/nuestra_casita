@@ -4,7 +4,8 @@ import { Html } from '@react-three/drei';
 import { shallow } from 'zustand/shallow';
 import { useGame } from '../store/gameStore';
 import { BUILDINGS, DECOR, MAP, TILE } from '../game/constants';
-import { tileAt } from '../game/worldGen';
+import { tileAt, inMap } from '../game/worldGen';
+import { ISLE } from '../game/austral';
 import { me } from '../game/runtime';
 import { isPlantable, validateBuilding, validateDecor, decorSize } from '../game/logic';
 import { walkTo, plantAt, placeBuilding, moveBuilding, placeDecor, moveDecor, removeDecor, hug, wave, tillAt, untillAt, rotateDecor, recolorDecor, deleteSelectedDecor, castLine, reelIn, cancelFish, leaveBoat } from '../game/actions';
@@ -23,9 +24,9 @@ let lastDrop = 0;
 
 export default function Interaction() {
   // Selector fino: antes `useGame()` suscribía a TODO el estado (reloj, chat, jugadores…) y re-renderizaba cada segundo.
-  const { tool, buildSel, moveBuildId, decorSel, dragId, hover, decorRot, decorVariant, seedSel, world } = useGame((st) => ({
+  const { tool, buildSel, moveBuildId, decorSel, dragId, hover, decorRot, decorVariant, seedSel, world, region } = useGame((st) => ({
     tool: st.tool, buildSel: st.buildSel, moveBuildId: st.moveBuildId, decorSel: st.decorSel, dragId: st.dragId, hover: st.hover, decorRot: st.decorRot,
-    decorVariant: st.decorVariant, seedSel: st.seedSel, world: st.world,
+    decorVariant: st.decorVariant, seedSel: st.seedSel, world: st.world, region: st.region,
     // solo para volver a validar el fantasma cuando cambian estos datos
     soil: st.soil, crops: st.crops, buildings: st.buildings, decor: st.decor, nodes: st.nodes,
   }), shallow);
@@ -76,7 +77,7 @@ export default function Interaction() {
     if (gestureActive()) return; // fin de un pellizco o giro con dos dedos: no es un toque
     const g = useGame.getState();
     const tx = Math.floor(e.point.x), tz = Math.floor(e.point.z);
-    if (tx < 0 || tz < 0 || tx >= MAP || tz >= MAP) return;
+    if (!inMap(tx, tz)) return;
     if (me.fish && (g.tool === 'fish' || g.tool === 'interact')) { reelIn(); return; }
     const water = tileAt(g.world, tx, tz) === TILE.WATER;
     if (g.tool === 'fish') { if (water) castLine(tx, tz); else if (me.boat) walkTo(tx, tz); else { g.toast(t("🎣 Lanza la caña al agua 🌊")); walkTo(tx, tz); } }
@@ -127,6 +128,12 @@ export default function Interaction() {
         <planeGeometry args={[MAP, MAP]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
+      {region === 'austral' && (
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[ISLE.cx, 0, ISLE.cz]} onPointerMove={onMove} onPointerDown={onMove} onClick={onClick}>
+          <planeGeometry args={[ISLE.x1 - ISLE.x0, ISLE.z1 - ISLE.z0]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      )}
       {overlay}
     </group>
   );

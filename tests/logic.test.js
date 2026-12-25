@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll } from 'vitest';
 import { mulberry32, hashStr } from '../src/game/rng';
 import { generateWorld, riverX, tileAt, idx } from '../src/game/worldGen';
 import { dailyOrders, eventsFor, visitorGift, digSpots, dailyQuests, canAfford, priceOf, weekIdx, weekKey, friendLevel, dayUTC } from '../src/game/logic';
-import { MAP, TILE, NEIGHBORS, POIS, EXPLORE, TOWN } from '../src/game/constants';
+import { MAP, GRID, TILE, NEIGHBORS, POIS, EXPLORE, TOWN } from '../src/game/constants';
 
 describe('rng', () => {
   it('mulberry32 es determinista y está en [0,1)', () => {
@@ -19,7 +19,7 @@ describe('worldGen', () => {
     expect(w1.pois.map((p) => [p.id, p.x, p.z])).toEqual(w2.pois.map((p) => [p.id, p.x, p.z]));
   });
   it('cambia con otra semilla', () => { expect(Array.from(w1.tiles)).not.toEqual(Array.from(w3.tiles)); });
-  it('tiene el tamaño del mapa', () => { expect(w1.tiles.length).toBe(MAP * MAP); });
+  it('tiene el tamaño del mapa', () => { expect(w1.tiles.length).toBe(GRID * GRID); });
   it('todos los POIs están sobre tierra y dentro del mapa', () => {
     for (const p of w1.pois) {
       expect(p.x).toBeGreaterThan(0); expect(p.x).toBeLessThan(MAP);

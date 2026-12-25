@@ -24,4 +24,13 @@ export const CAST = [
     stops: { work: { x: 54, z: 25.6 }, social: { x: 61, z: 21 }, home: { x: 54, z: 25.6 } }, hours: [9, 21],
     look: { skin: 2, hair: 2, hairColor: 8, topStyle: 2, top: 1, bottom: 6, shoes: 0, eyes: 1, mouth: 0 } },
 ];
-export const castById = Object.fromEntries(CAST.map((c) => [c.id, c]));
+/** Vecinos de la Tierra Austral (Libro II): no pasean por el pueblo ni tienen agenda; los dibuja scene/Austral.jsx. `rot`: hacia dónde miran. */
+export const ISLE_CAST = [
+  { id: 'matilda', name: 'Matilda', emoji: '🧭', role: t("Guarda del refugio"), bio: t("Cuida animales huérfanos y huellas ajenas. Se mudó tantas veces que ya no deshace la última caja: dice que le hace compañía."),
+    stops: { work: { x: 221.7, z: 75.6, rot: 0.6 }, night: { x: 225.2, z: 100.3, rot: 0.9 } }, hours: [0, 24],
+    look: { skin: 4, hair: 7, hairColor: 0, topStyle: 0, top: 7, bottomStyle: 2, bottom: 9, shoes: 0, eyes: 1, mouth: 0 } },
+  { id: 'wes', name: 'Wes', emoji: '🏄', role: t("Surf, parrilla y consejos"), bio: t("Lleva quince años en la isla y diez años de pareja con Theo. Sabe de olas, de brasas y de discutir por quién friega."),
+    stops: { work: { x: 236.6, z: 72.7, rot: 0.5 } }, hours: [0, 24],
+    look: { skin: 2, hair: 9, hairColor: 3, topStyle: 0, top: 14, bottomStyle: 2, bottom: 0, shoes: 5, eyes: 1, mouth: 1, cheeks: 1 } },
+];
+export const castById = Object.fromEntries([...CAST, ...ISLE_CAST].map((c) => [c.id, c]));

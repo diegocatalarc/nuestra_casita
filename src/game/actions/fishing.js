@@ -1,9 +1,9 @@
 import { useGame, partnerUid } from '../../store/gameStore';
-import { FISH, FISHING, BOAT, TILE, MAP } from '../constants';
+import { FISH, FISHING, BOAT, TILE } from '../constants';
 import { serverNow } from '../time';
 import { canAfford, fishMods, rollCatch, biteWait } from '../logic';
 import { ctx as moveCtx } from '../movement';
-import { idx, riverX } from '../worldGen';
+import { idx, inBounds, riverX } from '../worldGen';
 import { me, others, doAnim as rawAnim } from '../runtime';
 import { sfx } from '../audio';
 import { t } from '../../i18n';
@@ -137,7 +137,7 @@ export function leaveBoat(auto = false) {
   let best = null;
   for (let dz = -4; dz <= 4; dz++) for (let dx = -4; dx <= 4; dx++) {
     const tx = cx + dx, tz = cz + dz;
-    if (tx < 1 || tz < 1 || tx > MAP - 2 || tz > MAP - 2) continue; // todo el mapa (antes 48: las islas lejanas no dejaban bajar)
+    if (!inBounds(tx, tz)) continue; // todo el mapa (antes 48: las islas lejanas no dejaban bajar)
     const tl = moveCtx.tiles?.[idx(tx, tz)];
     if (tl === undefined || tl === TILE.WATER || tl === TILE.BRIDGE || tl === TILE.VOID || moveCtx.blocked[idx(tx, tz)]) continue;
     const d = Math.hypot(tx + 0.5 - me.x, tz + 0.5 - me.z);

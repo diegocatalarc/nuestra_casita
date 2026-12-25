@@ -10,6 +10,30 @@ import { hashStr, mulberry32 } from '../rng';
 const L = (text, tags = {}) => ({ text, ...tags });
 
 const LINES = {
+  matilda: [
+    L(t("«Pasad por la sombra, que el sol aquí no avisa. Y mirad dónde pisáis: la mitad de esos bultos son amigos míos.»")),
+    L(t("«Mucho antes de este refugio ya había gente cuidando esta tierra, sus fuegos y sus aguas. Yo solo soy la última en llegar y procuro que se note poco.»")),
+    L(t("«Una huella no es una foto de quien pasó: es una pregunta sobre adónde iba.»")),
+    L(t("«A primera hora vienen los canguros a por fresco. Se quedan mirando como si la rara fuera yo.»"), { h: 'm' }),
+    L(t("«A estas horas no trabaja ni el viento. Sentaos en la hamaca. Es una orden.»"), { h: 'a' }),
+    L(t("«Mirad la roca ahora. Dentro de diez minutos será de otro color, y os lo habréis perdido hablando conmigo.»"), { h: 'e' }),
+    L(t("«Esas cuatro estrellas son la Cruz del Sur. Cuando llegué me sentía perdida hasta que alguien me la enseñó. Ahora os la enseño yo.»"), { h: 'n' }),
+    L(t("«¡Lluvia! Oled, oled. Ese olor es la tierra roja diciendo gracias.»"), { w: 'rain' }),
+    L(t("«Tuve un wombat que dormía dentro de una maleta. No quería irse a ningún sitio, el muy listo: solo quería la maleta.»"), { f: 2 }),
+    L(t("«Se os nota, ¿eh? Que ya no os miráis como quien se despide.»"), { f: 3 }),
+  ],
+  wes: [
+    L(t("«¡Eh, llegáis en buena marea! ¿Brocheta, limonada o consejo que nadie ha pedido?»")),
+    L(t("«El truco de la ola es el mismo que el de la convivencia: no se le gana, se la acompaña.»")),
+    L(t("«Theo dice que dejo las tablas por medio. Yo digo que decoro. Llevamos diez años con esta conversación.»")),
+    L(t("«Desayuno de campeones: café, pan tostado y quince minutos mirando el agua sin decir nada.»"), { h: 'm' }),
+    L(t("«Hoy el arrecife está de un turquesa que parece mentira. Meted los pies, invita la casa.»"), { h: 'a' }),
+    L(t("«La parrilla se apaga la última. Siempre hay alguien que llega tarde y con hambre, y suele ser quien más lo necesita.»"), { h: 'e' }),
+    L(t("«De noche el mar no se ve, pero se queda haciendo ruido para que no te sientas solo.»"), { h: 'n' }),
+    L(t("«Con lluvia surfeo igual. Total, ya estoy mojado.»"), { w: 'rain' }),
+    L(t("«La Navidad aquí es en bañador. El primer año lloré. El segundo hice pavlova. Desde entonces, pavlova.»"), { s: 3 }),
+    L(t("«¿Os cuento un secreto? Theo friega. Yo seco. Tardamos tres años en firmar la paz.»"), { f: 2 }),
+  ],
   remedios: [
     L(t("«Pasad cuando queráis. El Ayuntamiento tiene la puerta abierta y el bote de las galletas, medio vacío.»")),
     L(t("«Este valle tiene memoria, ¿sabéis? Se acuerda de todo el que alguna vez ha querido bien a alguien.»")),
@@ -182,6 +206,8 @@ export function lineFor(npcId, ctx = {}) {
 // ---------- Presentaciones ----------
 /** Saludo corto cuando ya os conocéis (se usa al abrir la conversación). */
 export const GREETINGS = {
+  matilda: t("«¡Buenas! Sombra a la izquierda, agua a la derecha.»"),
+  wes: t("«¡Eh! ¡Mirad quién trae la marea!»"),
   remedios: t("«¡Mis dos favoritos! Pasad, pasad.»"),
   marta: t("«¡Hola, vecinos! Llegáis justo a tiempo.»"),
   pablo: t("«Mm. Hola. Qué bien.»"),

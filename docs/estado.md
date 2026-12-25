@@ -11,6 +11,9 @@
 - Calidad: 23 tests Vitest pasan, `npm run lint` sin errores (12 avisos de directivas eslint-disable sin uso), build OK, test de humo manual con Playwright OK en la última sesión.
 - `game/actions/` dividido por dominio; datos de exploración en `game/exploreData.js`.
 
+## Tierra Austral (v42) y Libro II
+Isla nueva hecha y probada en modo demo (`npm run austral`). Falta verla en el iPad y con Firebase real.
+
 ## Economía y corazones (v40 y v41)
 Hecho en la rama: semillas de pago, calidad, plagas y heladas, pedidos más bajos, animales y adornos con monedas, y nivel de pareja con gestos, escenas y ventajas. Precios aprobados por la persona responsable (25-12-2026). Falta desplegar en el sitio real. Sin probar con Firebase real ni en el iPad. Siguientes puntos del plan (sin empezar): Libro II «juntos», tareas a cuatro manos, misiones con decisiones, música, recortar menús.
 

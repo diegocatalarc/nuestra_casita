@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { waystoneSpot, waystonesFor, mountBlock } from '../src/game/travel';
-import { MAP, TILE, MOUNTS, WAYSTONES } from '../src/game/constants';
+import { GRID, TILE, MOUNTS, WAYSTONES } from '../src/game/constants';
 import { idx } from '../src/game/worldGen';
 
-const world = () => ({ tiles: new Uint8Array(MAP * MAP).fill(TILE.WATER) });
+const world = () => ({ tiles: new Uint8Array(GRID * GRID).fill(TILE.WATER) });
 
 describe('viaje', () => {
   it('el poste busca la tierra más cercana al ancla', () => {

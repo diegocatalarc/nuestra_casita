@@ -8,6 +8,7 @@ import * as THREE from 'three';
 
 const WHITE = new THREE.Color('#dfe8ff');
 import { me } from '../game/runtime';
+import { localEnv, onIsle } from '../game/austral';
 import { camFocus } from './CameraRig';
 
 // Mapa de sombras: tamaño según dispositivo y cobertura ajustada a lo que se ve (zoom y tamaño de pantalla).
@@ -22,7 +23,8 @@ export default function Lighting() {
   const shR = useRef(0);
   useFrame((state, dt) => {
     const s = useGame.getState();
-    const env = computeEnv(serverNow(), s.couple?.startedAt, s.couple?.seed);
+    const env = localEnv(computeEnv(serverNow(), s.couple?.startedAt, s.couple?.seed), me.x);
+    if (onIsle(me.x)) env.season = 1; // la isla nunca se nieva ni pierde la hoja: luz de verano todo el año
     updateLighting(env);
     // relámpagos en tormenta: doble destello y trueno retrasado
     const nowS = state.clock.elapsedTime;

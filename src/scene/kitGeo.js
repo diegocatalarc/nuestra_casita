@@ -112,6 +112,20 @@ const KITS = {
     body: (m) => { apron(m, { prof: TORSO.baggy, color: '#3f6b5c', trim: '#c99a5b' }); const p = on(TORSO.baggy, 12, 0.13, 0.032); m.add(CYL(0.01, 0.01, 0.07, 6), { p, r: [0.1, 0, 0.15], color: '#f6c945' }); },
     skirt: (m) => apronSkirt(m, { color: '#3f6b5c', trim: '#c99a5b' }),
     head: (m) => { for (const s of [-1, 1]) m.lock([onFace(0, -0.09, 0.012), onFace(s * 0.055, -0.098, 0.028), onFace(s * 0.12, -0.112, 0.024), onFace(s * 0.158, -0.076, 0.026)], 0.03, { th: 0.022, n: 9, k: 6, prof: (t) => 0.8 + 0.3 * Math.sin(t * 3) - t ** 3 * 0.85, tone: (t) => 0.95 + t * 0.2, color: '#2f8d86' }); } },
+  // Guarda del refugio (Tierra Austral): sombrero de ala ancha, prismáticos y biberón
+  matilda: { build: { h: 1.03, w: 1.0, head: 1 },
+    body: (m) => {
+      strap(m, TORSO.slim, [[150, 0.31], [105, 0.33], [55, 0.28], [20, 0.18], [0, 0.13]], 0.014, '#5a3f2c'); strap(m, TORSO.slim, [[-150, 0.31], [-105, 0.33], [-55, 0.28], [-20, 0.18], [0, 0.13]], 0.014, '#5a3f2c');
+      for (const s of [-1, 1]) { const p = on(TORSO.slim, s * 14, 0.11, 0.05); m.add(CYL(0.04, 0.034, 0.1, 12), { p, r: [1.35, 0, 0], color: '#3a3f46' }); m.add(CYL(0.034, 0.034, 0.012, 12), { p: [p[0], p[1] - 0.012, p[2] + 0.052], r: [1.35, 0, 0], color: '#9fd0dc' }); }
+      for (const s of [-1, 1]) m.add(BOX(0.085, 0.07, 0.02), { p: on(TORSO.slim, s * 40, 0.2, 0.012), r: [0, s * 0.7, 0], color: '#b9764a' });
+    },
+    head: (m) => { hat(m, { p: [0, 0.25, -0.02], r: [-0.07, 0, 0], w: 0.43, top: 0.245, h: 0.15, dome: true, color: '#a8794c', band: '#5a3f2c' }); m.lock([[0.25, 0.3, 0.05], [0.31, 0.4, 0], [0.3, 0.5, -0.05]], 0.03, { th: 0.01, n: 6, up: [0, 0.3, 0], color: '#f4efe6' }); },
+    armR: (m) => { m.add(CYL(0.034, 0.034, 0.12, 12), { p: [0.02, -0.3, 0.09], r: [0.5, 0, 0], color: '#fffaf0' }); m.add(SPH(8, 6), { p: [0.02, -0.235, 0.125], s: [0.022, 0.034, 0.022], r: [0.5, 0, 0], color: '#f2a690' }); } },
+  // Surfista y parrillero: collar de conchas y espátula
+  wes: { build: { h: 1.09, w: 1.04, head: 1 },
+    body: (m) => { for (let i = 0; i < 13; i++) { const d = -70 + i * 11.6; m.add(SPH(7, 5), { p: on(TORSO.slim, d, 0.3 - 0.035 * Math.cos((d * Math.PI) / 150), 0.014), s: [0.018, 0.02, 0.014], color: i % 3 ? '#fff4e0' : '#ff8f6a' }); } },
+    head: (m) => { for (const s of [-1, 1]) { m.add(TOR(0.062, 0.012, 6, 16), { p: onFace(s * 0.1, 0.235, 0.06), r: [-0.75, 0, 0], color: '#e0524a' }); m.add(SPH(10, 5), { p: onFace(s * 0.1, 0.235, 0.055), r: [-0.75, 0, 0], s: [0.055, 0.055, 0.01], color: '#33404f' }); } m.lock([onFace(-0.04, 0.237, 0.07), onFace(0.04, 0.237, 0.07)], 0.01, { th: 0.01, n: 2, k: 4, prof: flat, tone: flat, color: '#e0524a' }); },
+    armR: (m) => { stick(m, [0, -0.32, -0.02], [0, -0.26, 0.2], 0.014, '#6b4630'); stick(m, [0, -0.26, 0.2], [0, -0.23, 0.31], 0.01, '#c9ccd4'); m.add(BOX(0.085, 0.01, 0.1), { p: [0, -0.215, 0.36], r: [-0.27, 0, 0], color: '#c9ccd4' }); } },
   // Visitantes
   baker: { build: { h: 1.0, w: 1.12, head: 1 },
     body: (m) => apron(m, { color: '#ffffff', trim: '#e0524a' }),
