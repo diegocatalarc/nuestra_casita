@@ -1,24 +1,26 @@
-// Lugares especiales hechos en Blender (src/assets/places/lugares.glb, tools/blender/lugares.py). Los dibuja Places.jsx.
+// Lugares y edificios hechos en Blender (src/assets/places/*.glb, tools/blender/). Los dibujan Places.jsx, Facades.jsx y Buildings.jsx.
 import { useEffect, useState } from 'react';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { loadParts } from './flora';
 
 const urls = import.meta.glob('../assets/places/*.glb', { query: '?url', import: 'default' });
-let parts = null, wait = null;
-const load = () => (wait ||= urls['../assets/places/lugares.glb']().then(loadParts).then((p) => { parts = p; }).catch((e) => { console.warn('Lugares no disponibles', e); wait = null; }));
+const files = {}, wait = {}; // fichero → piezas
+const load = (f) => (wait[f] ||= urls[`../assets/places/${f}.glb`]().then(loadParts).then((p) => { files[f] = p; }).catch((e) => { console.warn(f, 'no disponible', e); wait[f] = null; }));
 
 /** Pieza por nombre (`faro`, `faro.luz`…); null mientras carga. */
-export const place = (name) => parts?.[name.replace('.', '')] || null;
-let tree = null;
-/** El árbol abuelo en cada estación: flores en primavera, hojas caídas en otoño, desnudo en invierno. */
-export function grandpa(season) {
-  if (!parts) return null;
-  tree ||= [mergeGeometries([place('arbol'), place('arbol.pri')]), place('arbol'), mergeGeometries([place('arbol'), place('arbol.oto')]), place('arbol.inv')];
-  return tree[season];
+export const place = (name, file = 'lugares') => files[file]?.[name.replaceAll('.', '')] || null;
+const joined = new Map();
+/** Varias piezas del mismo material en una sola geometría: una llamada de dibujo. */
+export function placeAll(names, file) {
+  const k = file + names.join();
+  if (!joined.has(k)) { const l = names.map((n) => place(n, file)).filter(Boolean); if (!l.length) return null; joined.set(k, l.length > 1 ? mergeGeometries(l) : l[0]); }
+  return joined.get(k);
 }
-/** true cuando los modelos están cargados. */
-export function usePlaces() {
-  const [ok, set] = useState(!!parts);
-  useEffect(() => { let on = true; if (!ok) load().then(() => on && set(!!parts)); return () => { on = false; }; }, [ok]);
+/** El árbol abuelo en cada estación: flores en primavera, hojas caídas en otoño, desnudo en invierno. */
+export const grandpa = (season) => placeAll([['arbol', 'arbol.pri'], ['arbol'], ['arbol', 'arbol.oto'], ['arbol.inv']][season], 'lugares');
+/** true cuando los modelos de ese fichero están cargados. */
+export function usePlaces(file = 'lugares') {
+  const [ok, set] = useState(!!files[file]);
+  useEffect(() => { let on = true; if (!ok) load(file).then(() => on && set(!!files[file])); return () => { on = false; }; }, [ok, file]);
   return ok;
 }

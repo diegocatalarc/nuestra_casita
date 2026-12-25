@@ -11,22 +11,22 @@ const urls = import.meta.glob('../assets/nature/*.glb', { query: '?url', import:
 export const BROAD = ['roble', 'olmo', 'alamo', 'frutal'], PINES = ['pino1', 'pino2', 'pino3'], BUSHES = ['mata1', 'mata2'], ROCKS = ['roca1', 'roca2'];
 const HEAD = 0.7, EXTRA = ['pri', 'ver', 'oto', null]; // primavera, verano, otoño, invierno
 
-/** El glb guarda color + teñido en un solo atributo: aquí se separa en `color` y `aTint`. */
-function unpack(g) {
+/** El glb guarda color + teñido en un solo atributo: aquí se separa en `color` y `aTint`. k = escala del nodo (posiciones en 16 bits). */
+function unpack(g, k = 1) {
   const o = new THREE.BufferGeometry(), c = g.attributes.color, n = c.count, col = new Float32Array(n * 3), tint = new Float32Array(n), pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), P = g.attributes.position, N = g.attributes.normal;
   for (let i = 0; i < n; i++) {
     col.set([c.getX(i) / HEAD, c.getY(i) / HEAD, c.getZ(i) / HEAD], i * 3); tint[i] = c.getW(i);
-    pos.set([P.getX(i), P.getY(i), P.getZ(i)], i * 3); nor.set([N.getX(i), N.getY(i), N.getZ(i)], i * 3);
+    pos.set([P.getX(i) * k, P.getY(i) * k, P.getZ(i) * k], i * 3); nor.set([N.getX(i), N.getY(i), N.getZ(i)], i * 3);
   }
   o.setAttribute('position', new THREE.BufferAttribute(pos, 3)); o.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); o.setAttribute('color', new THREE.BufferAttribute(col, 3)); o.setAttribute('aTint', new THREE.BufferAttribute(tint, 1));
   o.setIndex(g.index.clone()); return o;
 }
 
-const clean = (n) => n.replace('.', ''); // three quita los puntos de los nombres al cargar
+const clean = (n) => n.replaceAll('.', ''); // three quita los puntos de los nombres al cargar
 /** Todas las mallas de un glb de tools/blender, por nombre (sin puntos). */
 export const loadParts = async (url) => {
   const g = await new GLTFLoader().parseAsync(await toBuffer(url), ''), out = {};
-  g.scene.traverse((o) => { if (o.isMesh) out[clean(o.userData.name || o.name)] = unpack(o.geometry); });
+  g.scene.traverse((o) => { if (o.isMesh) out[clean(o.userData.name || o.name)] = unpack(o.geometry, o.scale.x); });
   return out;
 };
 let parts = null, wait = null;

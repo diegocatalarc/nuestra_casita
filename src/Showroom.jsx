@@ -8,6 +8,15 @@ import Beast from './scene/Beast';
 import { flora, useFlora } from './scene/flora';
 import Place, { PLACES, Piece } from './scene/Places';
 import { usePlaces } from './scene/placeGeo';
+import Facade from './scene/Facades';
+import { TOWN_BUILDINGS } from './game/exploreData';
+import { BUILDINGS, NEIGHBORS } from './game/constants';
+import { Building } from './scene/Buildings';
+import { occupied } from './game/runtime';
+
+/** Un edificio de la casita; `inside` esconde el tejado. */
+function Own({ type, inside }) { const { w, d } = BUILDINGS[type]; occupied[inside ? 'add' : 'delete']('sala'); return <Building key={type} b={{ id: 'sala', type, x: -w / 2, z: -d / 2, w, d, builtAt: 1 }} />; }
+const FACADES = new Set([...TOWN_BUILDINGS.map((b) => b.style), ...NEIGHBORS.map((n) => n.id)]);
 import { tintMaterial } from './scene/plants';
 import { OutlineSync } from './scene/toon';
 import { DECOR } from './game/constants';
@@ -38,7 +47,7 @@ export default function Showroom() {
         <Zoom z={st.zoom} y={st.up} />
         <Suspense fallback={null}>
           {d && <group key={st.type} rotation={[0, st.rot * Math.PI / 2, 0]}>{!d.flat && <ContactShadow w={d.w} d={d.d} />}<DecorModel type={st.type} variant={st.variant} /></group>}
-          {st.place && <group rotation={[0, st.turn ?? 0.6, 0]}>{PLACES[st.place] ? <Place kind={st.place} /> : <Rock2 k={st.place} />}</group>}
+          {st.place && <group rotation={[0, st.turn ?? 0.6, 0]}>{PLACES[st.place] ? <Place kind={st.place} /> : BUILDINGS[st.place] ? <Own type={st.place} inside={st.inside} /> : FACADES.has(st.place) ? <Facade k={st.place} open={!st.shut} /> : <Rock2 k={st.place} />}</group>}
           {st.trees && <Trees list={st.trees} gap={st.gap || 1.5} cols={st.cols || 4} />}
           {st.beasts && <><OutlineSync />{st.beasts.map((b, i) => { const n = st.cols || 6, c = i % n - (Math.min(n, st.beasts.length) - 1) / 2, r = Math.floor(i / n), w = st.gap || 0.95; return ( // [especie, animación, fase 0–1, giro]
             <group key={i + b.join()} position={[c * w + (r - (st.back || 0)) * 1.35, 0, -c * w + (r - (st.back || 0)) * 1.35]} rotation={[0, b[3] ?? st.turn ?? 0.3, 0]}><ContactShadow w={0.4} d={0.6} /><Beast kind={b[0]} getState={() => ({ clip: b[1], phase: b[2] })} /></group>); })}</>}

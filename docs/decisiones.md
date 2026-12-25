@@ -224,3 +224,6 @@ Decidido: frecuencia semanal, informe en Notion, solo `nuestra_casita`. El flujo
 - **`emotes` falla a veces si hay varios navegadores a la vez** (el baile acaba antes de que la otra pestaña lo lea). Repetir sola antes de buscar un error.
 - **Lugares con giro fijo:** los de Blender tienen frente (puerta, torii), así que `PLACES` les da un giro que lo enseña a la cámara. Antes el giro salía de la posición y a veces quedaban de espaldas.
 - **El haz del faro suma luz (`AdditiveBlending`) al 30 %.** Al 100 % tapaba la bahía entera. No es niebla: solo se dibuja de noche.
+- **Los edificios comparten un material por fichero:** cada fachada son 2–5 mallas (cuerpo, cristales, farol, abierto/cerrado) en vez de una docena. Los triángulos no bajan mucho: el gasto se fue a tejas, hiedra y molduras.
+- **Nombres de pieza con dos puntos (`house.techo.luz`):** three quita todos los puntos al cargar; `clean()` quitaba solo el primero y las ventanas del tejado desaparecían sin ningún error. Se vio mirando de noche: comprobar siempre las piezas que solo se encienden.
+- **El suelo de la casita lleva un fondo bajo las juntas:** se añade después de podar las caras ocultas; antes la poda se lo llevaba y entre las tablas se veía la hierba.

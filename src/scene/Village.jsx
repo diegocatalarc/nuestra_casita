@@ -12,7 +12,8 @@ import { t } from '../i18n';
 import ContactShadow from './shadow';
 import { PLAZA_TILES } from './paving';
 import { PartsList } from './Decor';
-import { house, tree, LAMPPOST, HOUSE_STYLE } from '../game/worldParts';
+import Facade from './Facades';
+import { tree, LAMPPOST } from '../game/worldParts';
 import { propFree } from '../game/villageProps';
 
 const PLAZA = { x: 43.5, z: 19.0 };
@@ -125,12 +126,11 @@ function Cat() {
 }
 
 function House({ n, visit }) {
-  const { x, z, wall, roof } = n.house;
-  const parts = useMemo(() => house({ w: 3, d: 3, h: 1.95, wall, roof, winX: [-1.02, 1.02], doorX: 0, ...HOUSE_STYLE[n.id] }), [wall, roof, n.id]);
+  const { x, z } = n.house;
   return (
     <group position={[x + 1.5, 0, z + 1.5]} onClick={visit} onPointerOver={ptr(true)} onPointerOut={ptr(false)}>
-      <PartsList parts={parts} />
-      <Html position={[0, 4.4, 0]} center style={{ pointerEvents: 'none' }} zIndexRange={[3, 0]}><div className="fest-tag small">{n.emoji}</div></Html>
+      <Facade k={n.id} />
+      <Html position={[0, n.id === 'pablo' ? 4.4 : 5.2, 0]} center style={{ pointerEvents: 'none' }} zIndexRange={[3, 0]}><div className="fest-tag small">{n.emoji}</div></Html>
     </group>
   );
 }

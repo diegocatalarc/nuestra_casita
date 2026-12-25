@@ -47,3 +47,11 @@ Con Blender instalado: `blender -b -P tools/blender/animales.py -- --blend ~/ble
 - Las piezas que se mueven o se encienden son mallas aparte: `faro.luz`, `faro.cristal`, `arbol.luz`, `santuario.luz`, `molino.luz`, `aspas`, `vela`.
 - Límites en `tests/places.test.js`: 4600 triángulos por malla y 1,1 MB en total.
 - Para verlos: `?showroom` y `__place('lighthouse', { zoom: 80, turn: 0.7, up: 2.9 })` (o `bigtree`, `shrine`, `wreck`, `windmill`, `roca`).
+
+## Fachadas y casita
+`fachadas.py` (pueblo y vecinos → `pueblo.glb`) y `casita.py` (lo que se construye → `casita.glb`). Tardan unos 10 s cada uno; reparten el trabajo entre los núcleos.
+- La clase `Casa` tiene los elementos comunes: `walls`, `tim` (entramado), `slope`/`gable`/`hip` (tejados de tejas), `win`, `door`, `ivy`, `dormer`, `chimney`, `awning`, `sign`, `lantern`… Un edificio nuevo es una función que los llama y se añade a la lista del final.
+- Piezas: `x` cuerpo · `x.luz` cristales que se encienden · `x.lam` faroles · `x.ok` / `x.mal` abierto o abandonado · `x.techo` (y `x.techo.luz`, `x.techo.vidrio`) lo que se desvanece al entrar · `x.vidrio` cristal transparente.
+- `prune` quita las caras enterradas y `compacta(…, True)` guarda las posiciones en 16 bits; la escala va en el nodo (`flora.js` la aplica).
+- Para verlos: `npm run dev`, abrir `?showroom` y en la consola `__place('bakery', { shut: true, turn: 0.6 })` o `__place('house', { inside: true })`.
+- Topes en `tests/facades.test.js`: 8.000 triángulos por pieza y 6 MB entre los dos ficheros.

@@ -324,3 +324,10 @@ Doce animales con huesos hechos en Blender: gallina, conejo, gato, perro, oveja,
 - **Se mueven** las aspas del molino (más deprisa con tormenta), la vela rota y la copa del árbol.
 - **El árbol abuelo** cambia con la estación: flores, hojas caídas o ramas desnudas.
 - Posiciones, premios y pistas no cambian. El Muelle de las gaviotas usa el mismo barco, como antes.
+
+## Fachadas nuevas (v47)
+Los 9 edificios del pueblo, las 3 casas de los vecinos y los 11 edificios que se construyen, hechos en Blender: `src/assets/places/pueblo.glb` y `casita.glb`.
+- **Abierto o cerrado:** cada edificio del pueblo tiene piezas `.ok` (toldo, género, flores) y `.mal` (tablones, telarañas, tejas caídas). `<Facade k open />` elige según el proyecto esté terminado.
+- **De noche** se encienden ventanas (`.luz`) y faroles (`.lam`).
+- **La casita** sigue abierta por delante y el tejado se desvanece al entrar. Lo que cuelga del tejado (dinteles, hastiales) va con él para no tapar el interior.
+- Posiciones, casillas, colisiones y precios no cambian. La capilla no es un proyecto: se ve siempre arreglada.

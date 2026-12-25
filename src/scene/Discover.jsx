@@ -66,6 +66,7 @@ function Playground() {
   );
 }
 
+const TAG_Y = { clock: 8.7, hall: 6.6, chapel: 7.2, school: 5.9, windmill: 5.2 }; // por encima de cada tejado
 function Town() {
   const b = TOWN_BUILDINGS;
   return (
@@ -83,7 +84,7 @@ function Town() {
           <group position={[q.x + q.w / 2, 0, q.z + q.d / 2]}>
             <ContactShadow w={q.w + 1} d={q.d + 1} k={1.15} />
             {PLACES[q.style] ? <Place kind={q.style} /> : <SiteBuilding q={q} />}
-            {!q.plain && <Html position={[0, q.style === 'clock' ? 7.4 : q.style === 'windmill' ? 5.2 : 4.6, 0]} center style={{ pointerEvents: 'none' }} zIndexRange={[3, 0]}><div className="fest-tag small">{q.emoji}</div></Html>}
+            {!q.plain && <Html position={[0, TAG_Y[q.style] || 4.6, 0]} center style={{ pointerEvents: 'none' }} zIndexRange={[3, 0]}><div className="fest-tag small">{q.emoji}</div></Html>}
           </group>
         </Fragment>
       ))}

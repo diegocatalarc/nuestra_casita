@@ -210,7 +210,8 @@ Capturas rápidas de personajes: `?showroom` y en la consola `__avatars([{ hair:
 ## 5. Casas (`scene/shapes.js`, `scene/shapeKit.js`)
 - Forma nueva `'m'` en las listas de piezas: `['m', pos, [nombre, ...parámetros], color, { r }]`. `shape()` la modela una vez y se funde con el resto del edificio, así que no suma llamadas de dibujo.
 - El color de la pieza **multiplica** los colores de la forma: pasar el color como parámetro de la forma y blanco en la pieza; darlo dos veces la oscurece.
-- `house({...})` en `game/worldParts.js` monta los edificios del pueblo; `HOUSE_STYLE` en `Village.jsx`, las casas de los vecinos. Las formas acabadas en «oof» usan el material de tejado (con nieve).
+- **Desde la v47 los edificios son de Blender** (`tools/blender/fachadas.py` y `casita.py`): `scene/Facades.jsx` dibuja pueblo y vecinos; `Shell` y `Roof` en `Buildings.jsx`, la casita. En `shapes.js` quedan solo `roof`, `gableRoof`, `gable` y `shrub`. Las formas acabadas en «oof» usan el material de tejado (con nieve).
+- La nieve de los tejados es fina (`max: 0.76`): más, y se pierden las tejas.
 - `BRICK` y `HALF_LEAF` no tienen caras traseras: solo para piezas pegadas a una pared.
 
 ## 6. Flores, arbustos y rocas (`scene/plants.js`)

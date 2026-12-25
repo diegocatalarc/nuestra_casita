@@ -353,6 +353,14 @@ export const NEWS = [
       { emoji: '🪨', text: t("En la isla, la Roca que Cambia de Color luce paredes con canales, estratos y cuevas.") },
     ],
   },
+  {
+    v: 47, title: t("Fachadas nuevas"),
+    items: [
+      { emoji: '🏘️', text: t("Todas las casas del pueblo y de los vecinos son nuevas: escaparates, hiedra, toldos, carteles y tejados de tejas. Las que aún no habéis arreglado tienen tablones, telarañas y tejas caídas.") },
+      { emoji: '🏡', text: t("Vuestra casita y todo lo que construís estrenan muros de entramado, cortinas, tejado, farol y cartel. El invernadero ya parece de cristal y el hongario tiene sombrero de seta.") },
+      { emoji: '🕯️', text: t("De noche se encienden las ventanas, las buhardillas y los faroles de cada edificio.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 

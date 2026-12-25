@@ -13,7 +13,8 @@ CT = {np.dtype(v): k for k, v in DT.items()}
 N = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}
 
 
-def compacta(path):
+def compacta(path, quant=False):
+    """quant: posiciones en 16 bits con la escala en el nodo (solo para mallas sin huesos; las lee scene/flora.js)."""
     raw = open(path, 'rb').read(); n = struct.unpack('<I', raw[12:16])[0]
     j = json.loads(raw[20:20 + n]); blob = raw[28 + n:]
 
@@ -39,7 +40,11 @@ def compacta(path):
         for p in m['primitives']:
             for k, i in list(p['attributes'].items()):
                 d, a = read(i); t = 34962
-                if k == 'POSITION': r = put(d.copy(), 'VEC3', mm=True, target=t)
+                if k == 'POSITION' and quant:
+                    e = float(np.abs(d).max()); r = put(np.round(d / e * 32767).astype(np.int16), 'VEC3', True, True, t, 1)
+                    for o in j['nodes']:
+                        if o.get('mesh') == j['meshes'].index(m): o['scale'] = [e] * 3
+                elif k == 'POSITION': r = put(d.copy(), 'VEC3', mm=True, target=t)
                 elif k == 'NORMAL': r = put(np.round(d * 127).astype(np.int8) if d.dtype.kind == 'f' else d.copy(), 'VEC3', True, target=t, pad=1)
                 elif k == 'WEIGHTS_0' and d.dtype.kind == 'f':
                     q = np.round(d * 255).astype(int); q[np.arange(len(q)), q.argmax(1)] += 255 - q.sum(1); r = put(q.astype(np.uint8), 'VEC4', True, target=t)

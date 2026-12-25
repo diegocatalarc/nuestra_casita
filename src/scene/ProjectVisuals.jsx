@@ -1,15 +1,14 @@
 // Estado ROTO/ARREGLADO de los proyectos del pueblo, visible en el mundo (ver game/story/projects.js).
-// Reutiliza los modelos de piezas del pueblo (worldParts.js) y los materiales nocturnos compartidos (nightmats.js):
-// sin mallas nuevas en bucle, solo listas de piezas memorizadas.
+// Los edificios son de Blender (Facades.jsx); la fuente y el huerto, listas de piezas memorizadas.
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import { useGame } from '../store/gameStore';
-import { TOWN_PARTS, PLAZA_PARTS } from '../game/worldParts';
+import { PLAZA_PARTS } from '../game/worldParts';
 import { PROJECTS, PROJECT_BY_SITE, projectDone } from '../game/story/projects';
 import { goAndDo } from '../game/actions';
-import { neglect, doorSign, web } from '../game/neglect';
 import { PartsList } from './Decor';
+import Facade from './Facades';
 import ContactShadow from './shadow';
 import { t } from '../i18n';
 
@@ -20,20 +19,12 @@ export const useProjectDone = (id) => useGame((s) => !!id && projectDone(s.coupl
 
 export const openProject = (id) => useGame.getState().set({ panel: 'project', projectId: id });
 
-/** Extras de «abierto»: cartel verde, luz en la puerta y un detalle propio de cada sitio */
-const OPEN_EXTRA = {
-  bakery: (q) => [['o', [q.w * 0.24, 3.95, -q.d * 0.15], [0.16, 1, 1.1, 1], '#fff', { glow: true, anim: 'bob', amp: 0.35, op: 0.45 }], ['o', [q.w * 0.24 + 0.1, 4.5, -q.d * 0.15], [0.22, 1, 1.1, 1], '#fff', { glow: true, anim: 'bob', amp: 0.4, op: 0.3 }]],
-  store: (q) => [['b', [-0.6, 2.46, q.d / 2 + 0.74], [0.6, 0.3, 0.05], '#f2c94c', { anim: 'sway', amp: 0.05 }]],
-  cafe: (q) => [...[-1.5, -0.5, 0.5, 1.5].map((x, i) => ['o', [x, 2.55 - (i % 2) * 0.1, q.d / 2 + 0.55], [0.07], ['#ffd98a', '#f7a8c4', '#8fd0f0', '#ffd98a'][i], { glow: true, anim: 'glow' }]),
-    ['b', [-1.2, 0.8, q.d / 2 + 1.55], [0.7, 0.9, 0.05], '#fff7e6', { r: [-0.2, 0.3, 0] }], ['o', [-1.3, 0.95, q.d / 2 + 1.6], [0.07], '#e86a8a'], ['o', [-1.1, 0.8, q.d / 2 + 1.6], [0.07], '#6a9bd9']],
+/** Lo que se mueve en cada edificio abierto: humo del horno y banderas. */
+const flag = (x, y, z, c) => ['b', [x, y, z], [0.8, 0.48, 0.03], c, { anim: 'flutter', amp: 0.18 }];
+const MOVING = {
+  bakery: [['o', [0.92, 4.35, -0.62], [0.16, 1, 1.1, 1], '#fff', { glow: true, anim: 'bob', amp: 0.35, op: 0.45 }], ['o', [1.02, 4.9, -0.62], [0.22, 1, 1.1, 1], '#fff', { glow: true, anim: 'bob', amp: 0.4, op: 0.3 }]],
+  hall: [flag(0.42, 5.86, 0, '#e86a6a')], school: [flag(3.42, 2.2, 1.3, '#6a9bd9')],
 };
-const openSign = (parts, q) => { const d = parts.find((p) => p[0] === 'm' && p[2][0] === 'door'), [x, y, z] = d ? d[1] : [0, 0.14, q.d / 2 + 0.02], tilt = d?.[4]?.r?.[0] || 0; return [...doorSign(parts, q, '#4f9a4a'), ['b', [x - 0.56, y + 1.5, z + 0.1 + tilt * 1.5], [0.1, 0.13, 0.1], '#fff1c8', { lamp: true }]]; };
-
-const useBuildingParts = (q, done) => useMemo(() => {
-  const base = TOWN_PARTS[q.style](q);
-  if (q.style === 'clock') return base.filter((p) => !(p[3] === '#2b2024' && p[1][1] === 3.7)); // las manecillas las dibuja ClockHands
-  return done ? [...base, ...openSign(base, q), ...(OPEN_EXTRA[q.id]?.(q) || [])] : neglect(base, q);
-}, [q, done]);
 
 // ---------- el reloj: manecillas ----------
 const STOP_HOUR = 4 + 20 / 60; // hora a la que se paró (la del invierno que lo detuvo)
@@ -53,14 +44,11 @@ function ClockHands({ q, done }) {
   );
   return <group>{face(0, q.d / 2 + 0.06, 0, 0)}{face(q.w / 2 + 0.06, 0, PI / 2, 1)}</group>;
 }
-const CLOCK_DONE = [['o', [0, 6.95, 0], [0.18], '#fff6c2', { glow: true, anim: 'glow' }], ['b', [0, 2.3, 1.05], [0.5, 0.35, 0.05], '#fff1c8', { lamp: true }]];
-const CLOCK_BROKEN = (q) => [...web(-0.55, 4.55, q.d / 2 + 0.1, 0.5), ['b', [0, 3.7, q.d / 2 + 0.09], [0.66, 0.05, 0.04], W2, { r: [0, 0, 0.7] }], ['b', [0, 3.7, q.d / 2 + 0.09], [0.66, 0.05, 0.04], '#a8764c', { r: [0, 0, -0.7] }], ['b', [0, 1.35, q.d / 2 + 0.14], [0.55, 0.3, 0.04], WH], ['b', [0, 1.35, q.d / 2 + 0.17], [0.42, 0.07, 0.02], '#c9443a']];
-
 /** Un edificio del pueblo: si tiene proyecto, cambia con su estado; si no, es el de siempre. */
 export function SiteBuilding({ q }) {
   const id = PROJECT_BY_SITE[q.id];
   const done = useProjectDone(id);
-  const parts = useBuildingParts(q, !id || done);
+  const open = !id || done;
   const click = (e) => {
     if (!id || done || useGame.getState().tool !== 'interact') return;
     e.stopPropagation();
@@ -68,11 +56,9 @@ export function SiteBuilding({ q }) {
   };
   return (
     <group onClick={click}>
-      <PartsList parts={parts} />
-      {q.style === 'clock' && <>
-        <ClockHands q={q} done={done} />
-        <PartsList parts={done ? CLOCK_DONE : CLOCK_BROKEN(q)} />
-      </>}
+      <Facade k={q.style} open={open} />
+      {q.style === 'clock' && <ClockHands q={q} done={done} />}
+      {open && MOVING[q.style] && <PartsList parts={MOVING[q.style]} />}
       {id && !done && <ConstructionSign id={id} y={q.style === 'clock' ? 2.3 : 2.35} z={q.d / 2 + 0.8} />}
     </group>
   );
@@ -90,6 +76,13 @@ function ConstructionSign({ id, y, z = 0 }) {
 }
 
 // ---------- la fuente de la plaza ----------
+/** Telaraña. */
+const web = (x, y, z, s = 0.5, ry = 0) => [
+  ...[1, 3].map((k) => ['b', [x, y, z], [s * 1.35, 0.012, 0.012], '#e9e9f0', { r: [0, ry + (k * PI) / 4, 0] }]),
+  ...[0, 1, 2, 3].map((k) => { const a = ry + (k * PI) / 2, q = s * 0.36; return ['b', [x + Math.sin(a) * q, y, z + Math.cos(a) * q], [q * 1.7, 0.01, 0.01], '#e9e9f0', { r: [0, a, 0] }]; }),
+  ['b', [x, y, z], [s * 1.5, 0.012, 0.012], '#e9e9f0', { r: [0, ry, 0] }],
+  ['b', [x, y, z], [0.012, 0.012, s * 1.5], '#e9e9f0', { r: [0, ry, 0] }],
+];
 const FOUNTAIN_DRY = [
   ['m', [0, 0, 0], ['fountain', 1.45, 0.46, '#bdb6a6'], '#ffffff'], ['c', [0, 0.36, 0], [1.24, 0.05], '#9a9488', { seg: 24 }],
   ['c', [0.35, 0.395, 0.25], [0.32, 0.02], '#7f948b'],
