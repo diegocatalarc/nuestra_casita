@@ -371,6 +371,13 @@ export const NEWS = [
       { emoji: '🌇', text: t("Entrada nueva: la casita al atardecer. La cámara sobrevuela el valle y, al entrar, baja hasta tu personaje.") },
     ],
   },
+  {
+    v: 49, title: t("Hogar, dulce hogar"),
+    items: [
+      { emoji: '🏡', text: t("La casita por dentro, renovada: edredón de retales, chimenea de piedra encendida, mesa puesta para dos y un gato dormido en su cesta.") },
+      { emoji: '🍳', text: t("Cocina nueva: muebles verdes, fogón rojo con campana de cobre, nevera menta e isla con taburetes.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 

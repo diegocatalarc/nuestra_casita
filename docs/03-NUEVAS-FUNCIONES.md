@@ -347,3 +347,6 @@ Cada cultivo tiene cuatro mallas (`cropPhase`: brote hasta el 10 %, joven hasta 
 - `src/assets/portada.jpg` (una captura del propio juego) es el fondo de la entrada y de la carga. Se rehace con `npm run portada`.
 - Cuando el juego está listo se retira la imagen y se ve el valle de verdad: la cámara baja del valle a la casita (6,5 s) con luz de atardecer y espera a «Entrar al valle». Al pulsar, sigue hasta el personaje (2,6 s) y la luz pasa a la hora real.
 - `game/intro.js` tiene el reloj y los encuadres, `duskMix` (`game/lighting.js`) la luz y `body.cover` esconde interfaz y carteles. Con «reducir movimiento» no hay vuelo; si el personaje está a más de 60 casillas de la casita, se entra con un corte.
+
+## Interiores nuevos (v49)
+Los muebles de la casita y la cocina se hacen en Blender (`src/assets/places/interior.glb`, 0,9 MB) y van en una sola malla por edificio, más la lámpara y el fuego. La cama y el armario siguen en el mismo sitio: dormir y cambiarse de ropa funcionan igual. Como antes, dentro de la casita los muebles no bloquean el paso. Los demás edificios conservan sus muebles.

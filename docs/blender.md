@@ -66,3 +66,6 @@ Con Blender instalado: `blender -b -P tools/blender/animales.py -- --blend ~/ble
 
 ## Huerto
 `huerto.py` genera `huerto.glb` (unos 4 s): 12 cultivos × 4 fases, con nombre `<id><fase>` (`tomato2`). Un cultivo nuevo en `CROPS` necesita su función aquí; `tests/crops-models.test.js` avisa si falta.
+
+## Interiores
+`interior.py` genera `interior.glb` (unos 3 s): `int.house` e `int.kitchen`, con `.lam` (se enciende de noche) y `.fuego` (color propio, sin luces; la llama se mueve en `Inner`, `Buildings.jsx`). La cama debe coincidir con `bedSpots` y el armario con el clic de `Wardrobe`. Topes en `tests/interior.test.js`.

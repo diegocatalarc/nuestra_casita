@@ -237,3 +237,7 @@ Decidido: frecuencia semanal, informe en Notion, solo `nuestra_casita`. El flujo
 - La duración sale del reloj, no de los fotogramas: en un aparato lento se ve a saltos, pero no se alarga.
 - La interfaz se esconde con `opacity`, no con `visibility`: algunos hijos fijan la suya y se veían encima de la portada.
 - `camFocus` (centro del mapa de sombras) es ahora un punto propio; durante la portada sigue a la casita.
+
+## Interiores (v49)
+- **No se pueden ocultar con el tejado puesto:** la fachada es abierta y desde fuera se vería la casa vacía. Se probó y se quitó.
+- El detalle de cojines y piedras lo dan las normales de la superelipse; con un 25 % menos de segmentos no se nota.

@@ -50,20 +50,21 @@ function Props({ items, glass }) {
   ));
 }
 
-/** Armario del vestidor: toca para cambiarte de ropa. */
-function Wardrobe({ p }) {
+/** Armario del vestidor: toca para cambiarte de ropa. `bare` = solo la zona que se toca (el mueble va en interior.glb). */
+function Wardrobe({ p, bare }) {
   const go = (e) => { if (useGame.getState().tool !== 'interact') return; e.stopPropagation(); useGame.getState().set({ panel: 'avatar' }); };
   return (
     <group position={p} rotation={[0, Math.PI / 2, 0]}
       onClick={go}
       onPointerOver={() => { if (useGame.getState().tool === 'interact') document.body.style.cursor = 'pointer'; }}
       onPointerOut={() => { document.body.style.cursor = ''; }}>
+      {bare ? <mesh position={[0, 1, 0]}><boxGeometry args={[1.15, 2, 0.62]} /><meshBasicMaterial transparent opacity={0} depthWrite={false} /></mesh> : <>
       <Bx p={[0, 0.97, 0]} s={[1.1, 1.7, 0.5]} c="#c9a070" />
       <Bx p={[0, 1.86, 0]} s={[1.2, 0.1, 0.58]} c="#8a5e3c" />
       {[-0.27, 0.27].map((x) => <Bx key={x} p={[x, 0.95, 0.26]} s={[0.49, 1.5, 0.04]} c="#e9c9a0" />)}
       {[-0.06, 0.06].map((x) => <mesh key={x} position={[x, 0.95, 0.3]}><sphereGeometry args={[0.04, 8, 6]} /><meshStandardMaterial color="#f2c94c" /></mesh>)}
       <mesh position={[-0.27, 1.4, 0.29]}><sphereGeometry args={[0.07, 8, 6]} /><meshBasicMaterial color="#ff8aa8" toneMapped={false} /></mesh>
-      <Bx p={[0, 0.07, 0.05]} s={[1.14, 0.12, 0.54]} c="#8a5e3c" />
+      <Bx p={[0, 0.07, 0.05]} s={[1.14, 0.12, 0.54]} c="#8a5e3c" /></>}
     </group>
   );
 }
@@ -87,23 +88,29 @@ function Bookshelf({ p, s, seed, rot = 0 }) {
   );
 }
 
+const FIRE = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), FIRE_Y = 0.25;
+/** Muebles hechos en Blender (tools/blender/interior.py). La fachada es abierta: se ven también desde fuera. */
+function Inner({ b }) {
+  const ok = usePlaces('interior'), fire = useRef();
+  useFrame((s) => {
+    if (!fire.current) return;
+    const t = s.clock.elapsedTime, k = 1 + Math.sin(t * 9) * 0.07 + Math.sin(t * 14.3 + 1) * 0.05;
+    FIRE.color.setScalar(0.94 + (k - 1) * 0.6);
+    if (b.type === 'house') { fire.current.scale.y = k; fire.current.position.y = FIRE_Y * (1 - k); }
+  });
+  if (!ok) return null;
+  const g = (k) => place('int.' + b.type + k, 'interior');
+  return (
+    <group position={[b.w / 2, 0, b.d / 2]}>
+      <mesh geometry={g('')} material={SHELL} castShadow receiveShadow />
+      {g('.lam') && <mesh geometry={g('.lam')} material={LAMPMAT} />}
+      {g('.fuego') && <mesh ref={fire} geometry={g('.fuego')} material={FIRE} />}
+    </group>
+  );
+}
 function interiorFor(type, w, d) {
   switch (type) {
-    case 'house': return (<>
-      <Props items={[['bed', 0.95, 1.3, 0, 0], ['table', 3.6, 2.8, 0, 0], ['rug', 2.7, 2.3, 0, 1], ['lamp', 4.5, 0.6, 0, 0], ['plant', 4.5, 3.4, 0, 0], ['fireplace', 3.0, 0.55, 0, 0]]} />
-    </>);
     case 'bedroom': return <Props items={[['bed', 1.0, 1.4, 0, 0], ['bed', 2.95, 1.4, 0, 1], ['lamp', 1.97, 0.6, 0, 1], ['rug', 2.0, 3.0, 0, 0], ['plant', 3.5, 3.5, 0, 1]]} />;
-    case 'kitchen': return (<>
-      <Bx p={[1.6, 0.55, 0.45]} s={[2.8, 0.9, 0.6]} c="#f4efe6" />
-      <Bx p={[1.6, 1.02, 0.45]} s={[2.9, 0.06, 0.66]} c="#b98254" />
-      <Bx p={[2.35, 1.07, 0.45]} s={[0.6, 0.05, 0.45]} c="#2b2b30" />
-      <mesh position={[2.35, 1.2, 0.45]} castShadow><cylinderGeometry args={[0.14, 0.14, 0.16, 8]} /><meshStandardMaterial color="#c9ccd4" flatShading /></mesh>
-      <Bx p={[0.9, 1.05, 0.45]} s={[0.55, 0.05, 0.4]} c="#9ab8c9" />
-      <Bx p={[3.55, 0.95, 0.45]} s={[0.7, 1.7, 0.6]} c="#e9eef2" />
-      <Props items={[['table', 1.9, 2.0, 0, 0], ['plant', 0.45, 2.55, 0, 2]]} />
-      {[1.2, 2.6].map((x) => <mesh key={x} position={[x, 0.35, 2.7]} castShadow><cylinderGeometry args={[0.16, 0.16, 0.26, 8]} /><meshStandardMaterial color="#d9825b" flatShading /></mesh>)}
-      {[0.9, 1.4, 1.9].map((x, i) => <mesh key={i} position={[x, 1.8, 0.2]} castShadow><cylinderGeometry args={[0.1, 0.1, 0.12, 8]} /><meshStandardMaterial color={['#c9ccd4', '#d9825b', '#c9ccd4'][i]} flatShading /></mesh>)}
-    </>);
     case 'library': return (<>
       <Bookshelf p={[2.05, 1.12, 0.4]} s={[3.5, 2.0, 0.4]} seed="lib-n" />
       <Bookshelf p={[0.4, 1.12, 2.3]} s={[2.6, 2.0, 0.4]} rot={Math.PI / 2} seed="lib-w" />
@@ -233,8 +240,8 @@ export function Building({ b }) {
   return (
     <group ref={root} position={[b.x, 0, b.z]}>
       {ready ? <group position={[w / 2, 0, d / 2]}><Shell type={b.type} /><Roof b={b} hideRef={hideRef} /></group> : <Bx p={[w / 2, 0.06, d / 2]} s={[w, 0.12, d]} c={def.floor} />}
-      {interiorFor(b.type, w, d)}
-      {(b.type === 'house' || b.type === 'bedroom') && <Wardrobe p={[0.5, 0.12, 3.15]} />}
+      {b.type === 'house' || b.type === 'kitchen' ? <Inner b={b} /> : interiorFor(b.type, w, d)}
+      {(b.type === 'house' || b.type === 'bedroom') && <Wardrobe p={[0.5, 0.12, 3.15]} bare={b.type === 'house'} />}
       {({ house: [[0.95, 1.3]], bedroom: [[1.0, 1.4], [2.95, 1.4]] }[b.type] || []).map(([lx, lz], i) => (
         <mesh key={'bed' + i} position={[lx, 0.5, lz]}
           onClick={(e) => { if (useGame.getState().tool !== 'interact') return; e.stopPropagation(); sleepAt({ id: b.id + ':' + i, x: b.x + lx, z: b.z + lz, rot: 0 }); }}

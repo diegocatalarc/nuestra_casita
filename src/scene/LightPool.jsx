@@ -27,7 +27,7 @@ export function useLightSources() {
       const cx = b.x + b.w / 2, cz = b.z + b.d / 2;
       if (b.type === 'observatory') out.push({ x: cx, y: 1.4, z: cz, c: '#9fb4ff', base: 0.9, dayMul: 0, noHalo: true });
       else if (b.type === 'terrace' || b.type === 'garden') out.push({ x: cx, y: 1.2, z: cz, c: '#ffd98a', base: 0.8, dayMul: 0, noHalo: true });
-      else if (b.type !== 'greenhouse') out.push({ x: cx, y: 1.7, z: cz, c: '#ffcf8a', base: 1.1, dayMul: 0, noHalo: true });
+      else if (b.type !== 'greenhouse') out.push({ x: cx, y: 2.2, z: cz, c: '#ffcf8a', base: 1.2, dayMul: 0, noHalo: true });
     }
     return [...out, ...PROP_LIGHTS, ...VILLAGE_LIGHTS, ...TOWN_LIGHTS];
   }, [decor, buildings]);

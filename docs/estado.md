@@ -11,6 +11,9 @@
 - Calidad: 23 tests Vitest pasan, `npm run lint` sin errores (12 avisos de directivas eslint-disable sin uso), build OK, test de humo manual con Playwright OK en la última sesión.
 - `game/actions/` dividido por dominio; datos de exploración en `game/exploreData.js`.
 
+## En marcha (dic. 2026)
+Aprobado por la persona responsable: interiores (hecho, v49), carrera y bote de Godot con vidas y modelos de Blender, personajes con esqueleto (opción 2, más altos) y una muestra de una sierra con relieve. El relieve no se mete en el juego hasta que apruebe la muestra.
+
 ## Valle, río, huerto y entrada (v48)
 Hecho y probado en modo demo: la primera misión se puede completar en cualquier estación y las setas se recogen; paisaje de montañas y acantilados, río con puente de piedra, muelle y barca nueva (`valle.py`); cada cultivo con su planta en cuatro fases (`huerto.py`); entrada al atardecer con vuelo de cámara (`game/intro.js`). Falta verlo en el iPad y con Firebase real. Propuesto y no aprobado todavía: personajes con esqueleto de Blender e interiores.
 
