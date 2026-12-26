@@ -137,3 +137,5 @@ Cambios en `worldGen.js`, reglas de Firebase, esquema de datos, balance de econo
 
 ## La Sierra (v52, primer tramo)
 Hecho el primer tramo de la zona con alturas (aprobado por la persona responsable): `npm run sierra` lo recorre entero. Detalle en `docs/sierra.md`. **Falta:** probarlo en un iPad de verdad y con dos personas por Firebase. No hacer más tramos hasta tener su opinión: el camino principal mide unas 110 casillas, y la idea era llegar a 4–5 minutos con varios.
+
+Propuesta del segundo tramo, **sin aprobar y sin construir**: `docs/propuesta-sierra-2.md`.
