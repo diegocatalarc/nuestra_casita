@@ -53,9 +53,9 @@ function CollisionSync() {
   const world = useGame((s) => s.world);
   const nodes = useGame((s) => s.nodes);
   const buildings = useGame((s) => s.buildings);
-  const bridge = useGame((s) => !!s.couple?.sierra?.bridge);
+  const sierra = useGame((s) => (s.couple?.sierra?.bridge ? 1 : 0) + (s.couple?.sierra?.lake ? 2 : 0)); // puente y calzada: abren casillas
   const tick = useGame((s) => Math.floor(s.now / 4000));
-  useEffect(() => { rebuildCollision(world, nodes, buildings, serverNow(), useGame.getState().couple); }, [world, nodes, buildings, tick, bridge]);
+  useEffect(() => { rebuildCollision(world, nodes, buildings, serverNow(), useGame.getState().couple); }, [world, nodes, buildings, tick, sierra]);
   return null;
 }
 

@@ -9,7 +9,8 @@ try {
   const ctx = await newContext(browser, { viewport: { width: 1000, height: 700 } });
   const page = await ctx.newPage(), errors = watchErrors(page);
   await startGame(page, server.url, {});
-  const until = async (f, arg, ms = 25000) => { try { await page.waitForFunction(f, arg, { timeout: ms }); return true; } catch { return false; } };
+  // sin waitForFunction: con una función async da por buena la promesa y no comprueba nada
+  const until = async (f, arg, ms = 25000) => { for (const end = Date.now() + ms; ;) { if (await page.evaluate(f, arg)) return true; if (Date.now() > end) return false; await page.waitForTimeout(150); } };
   const act = (name, ...args) => page.evaluate(async ([A, n, a]) => { (await import(A))[n](...a); }, [A, name, args]);
   const put = (k, dx = 0, dz = 0) => page.evaluate(async ([k, dx, dz]) => { const { SPOT } = await import('/src/game/sierra.js'), m = window.__nc.runtime.me; m.x = SPOT[k].x + dx; m.z = SPOT[k].z + dz; m.path = []; m.pending = null; }, [k, dx, dz]);
   const has = (k) => until((k) => !!window.__nc.useGame.getState().couple.sierra?.[k], k);
@@ -40,6 +41,17 @@ try {
   check(await until((z) => window.__nc.runtime.me.z > z - 0.3 && !window.__nc.runtime.me.climb, lad.z[0]), 'por la escala se baja del todo'); await shot('escala', 50);
   await page.evaluate(async () => { const { EDEL } = await import('/src/game/sierra.js'), m = window.__nc.runtime.me; m.x = EDEL[0].x + 0.5; m.z = EDEL[0].z; m.path = []; });
   await act('pickEdel', 0); check(await until(() => !!window.__nc.useGame.getState().couple.sierra?.fl?.[0]), 'se coge una flor de nieve');
+  // la Laguna Espejo: túnel, orilla, calzada tapada y destapada, y vuelta
+  const put2 = (k) => page.evaluate(async (k) => { const { SPOT2 } = await import('/src/game/sierra.js'), m = window.__nc.runtime.me; m.x = SPOT2[k].x; m.z = SPOT2[k].z; m.path = []; m.pending = null; }, k);
+  const near2 = (k, d = 1.6, ms = 30000) => until(async ([k, d]) => { const { SPOT2 } = await import('/src/game/sierra.js'), m = window.__nc.runtime.me; return Math.hypot(m.x - SPOT2[k].x, m.z - SPOT2[k].z) < d; }, [k, d], ms);
+  const walk2 = (k) => page.evaluate(async (k) => { const { SPOT2 } = await import('/src/game/sierra.js'); (await import('/src/game/actions/index.js')).walkTo(Math.floor(SPOT2[k].x), Math.floor(SPOT2[k].z)); }, k);
+  await put2('tunW'); await act('enterTunnel', 'tunW'); check(await near2('tunE', 1), 'el túnel lleva a la laguna');
+  check(await until(() => !!window.__nc.useGame.getState().couple.discovered?.sie_tunnel), 'se descubre el túnel');
+  await walk2('sluice'); check(await near2('sluice', 1.6, 60000), 'se anda por la orilla hasta la compuerta'); await shot('laguna-alta', 34);
+  await walk2('hito'); await page.waitForTimeout(1500); check(!(await near2('hito', 2, 3000)), 'con el agua alta no se pasa a la isla');
+  await page.evaluate(async () => { const { useGame, backend } = window.__nc; await backend.getBackend().write(useGame.getState().coupleId, [{ op: 'patch', data: { 'sierra.lake': 1 } }]); });
+  await page.waitForTimeout(1500); await walk2('hito'); check(await near2('hito', 1.6, 60000), 'con el agua baja se llega a la isla'); await shot('laguna-baja', 34);
+  await put2('tunE'); await act('enterTunnel', 'tunE'); check(await near2('tunW', 1), 'y el túnel trae de vuelta');
   await page.evaluate(() => window.__nc.useGame.getState().set({ panel: 'map' }));
   check(await page.waitForSelector('.mapwrap.sierra canvas', { timeout: 10000 }).then(() => true, () => false), 'el mapa enseña la Sierra');
   if (SHOTS) { await page.waitForTimeout(600); await page.locator('.mapwrap.sierra').scrollIntoViewIfNeeded(); await page.screenshot({ path: `${SHOTS}/mapa.png` }); }

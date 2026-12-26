@@ -273,6 +273,7 @@ h2 { margin: 0 0 6px; } h3 { margin: 0; }
 .job { display: flex; align-items: center; gap: 10px; background: var(--cream); border-radius: 12px; padding: 8px 10px; width: 100%; } .job .grow { flex: 1; min-width: 0; } .job .npc { font-size: 28px; }
 .warn { background: #fff3c9; border: 2px solid #f2c94c; border-radius: 12px; padding: 8px 12px; font-size: 14px; }
 .mapwrap { display: flex; justify-content: center; margin-bottom: 8px; } .mapwrap canvas { width: min(100%, 480px); aspect-ratio: 1; border-radius: 16px; border: 3px solid #fff; box-shadow: var(--shadow); image-rendering: pixelated; background: #e8eef3; }
+.mapwrap.sierra canvas { width: min(100%, 720px); aspect-ratio: auto; height: auto; }
 
 /* ---- Menú: lista con descripciones, chat siempre a mano ---- */
 .tb-sep { width: 2px; align-self: stretch; margin: 4px 4px; border-radius: 2px; background: var(--line); }

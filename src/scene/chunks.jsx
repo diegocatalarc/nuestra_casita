@@ -6,11 +6,11 @@ import { useGame } from '../store/gameStore';
 // solo se vea una fracción. Con bloques de CH×CH unidades el motor descarta los que quedan fuera de la vista.
 const CH = 10;
 
-/** Plan de reparto: para cada punto [x, z] decide bloque y posición dentro del bloque. */
-export function makeChunks(points) {
+/** Plan de reparto: para cada punto [x, z] decide bloque (de `size`×`size`) y posición dentro del bloque. */
+export function makeChunks(points, size = CH) {
   const key = new Map(), chunkOf = new Int32Array(points.length), local = new Int32Array(points.length), counts = [], inv = [];
   points.forEach(([x, z], i) => {
-    const k = `${Math.floor(x / CH)},${Math.floor(z / CH)}`;
+    const k = `${Math.floor(x / size)},${Math.floor(z / size)}`;
     let c = key.get(k);
     if (c === undefined) { c = counts.length; key.set(k, c); counts.push(0); inv.push([]); }
     chunkOf[i] = c; local[i] = counts[c]++; inv[c].push(i);

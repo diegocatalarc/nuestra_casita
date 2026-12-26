@@ -1,7 +1,7 @@
 import { GRID } from '../constants';
 import { canAfford } from '../logic';
 import { serverNow } from '../time';
-import { BRIDGE_FIX, EDEL, EDEL_ALL, EDEL_COINS, LADDERS, SPOT, groundY, onSierra, progress, valleyPass } from '../sierra';
+import { BRIDGE_FIX, EDEL, EDEL_ALL, EDEL_COINS, LADDERS, SPOT, SPOT2, groundY, onSierra, progress, valleyPass } from '../sierra';
 import { me } from '../runtime';
 import { ctx } from '../movement';
 import { sfx } from '../audio';
@@ -53,6 +53,11 @@ export function takeLamp() {
 export function enterCave(k) {
   const a = SPOT[k], b = SPOT[k === 'caveE' ? 'caveW' : 'caveE'];
   goAndDo(a.x, a.z, () => (have().lamp ? jumpTo(b.x, b.z + 0.3, t("🏮 Salís al otro lado de la montaña")) : toast(t("🕯️ Está muy oscuro para entrar. Hace falta un farol."))), 1.8);
+}
+/** Túnel de la Umbría, entre el camino del refugio y la laguna: también hace falta el farol, a la ida y a la vuelta. */
+export function enterTunnel(k) {
+  const a = SPOT2[k], inn = k === 'tunW', b = SPOT2[inn ? 'tunE' : 'tunW'];
+  goAndDo(a.x, a.z, () => (have().lamp ? jumpTo(b.x, b.z + 0.3, inn ? t("🏔️ La Laguna Espejo: aquí dentro no se oye nada") : t("🌲 De vuelta en el camino del refugio")) : toast(t("🕯️ Un túnel largo y sin una luz. Con el farol del mirador se podría pasar."))), 1.8);
 }
 /** Escala de cuerda: la primera vez se echa desde arriba; después se sube y se baja andando. */
 export function useLadder(i) {

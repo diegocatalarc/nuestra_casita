@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { generateWorld, idx, tileAt } from '../src/game/worldGen';
 import { GRID, MAP, NODE_DEFS, TILE } from '../src/game/constants';
-import { BRIDGE_FIX, EDEL, LADDERS, SIERRA, SIERRA_POIS, SPOT, groundY, hitGround, inSierra, progress, slopeSpeed, valleyPass } from '../src/game/sierra';
+import { BRIDGE_FIX, EDEL, LADDERS, LAKE_X, SIERRA, SIERRA_POIS, SPOT, groundY, hitGround, inSierra, progress, slopeSpeed, valleyPass } from '../src/game/sierra';
 import { findPath, rebuildCollision, tileBlocked } from '../src/game/movement';
 import { isPlantable, validateBuilding } from '../src/game/logic';
 
@@ -27,7 +27,7 @@ describe('La Sierra', () => {
     for (const [k, p] of Object.entries(SPOT)) expect(go(SPOT.gate, p), k).toBeTruthy();
     for (const p of SIERRA_POIS) expect(go(SPOT.gate, p), p.id).toBeTruthy();
     LADDERS.forEach((l) => { for (const z of [l.z[0], l.z[3]]) expect(go(SPOT.gate, { x: l.x, z }, 0.65), `escala ${l.x} ${z}`).toBeTruthy(); });
-    const nodes = w.nodes.filter((n) => inSierra(n.x, n.z)); expect(nodes.length).toBeGreaterThan(25);
+    const nodes = w.nodes.filter((n) => inSierra(n.x, n.z) && n.x < LAKE_X); /* el segundo tramo: sierra2.test.js */ expect(nodes.length).toBeGreaterThan(25);
     for (const n of nodes) { expect(NODE_DEFS[n.type]).toBeTruthy(); expect(reach({ x: n.x + 0.5, z: n.z + 0.5 }, 1.5), n.key).toBeTruthy(); }
     expect(EDEL).toHaveLength(8);
     for (const p of EDEL) expect(reach(p, 1.3), JSON.stringify(p)).toBeTruthy();

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { mulberry32, hashStr } from '../src/game/rng';
-import { generateWorld, riverX, tileAt, idx } from '../src/game/worldGen';
+import { generateWorld, riverX, tileAt, idx, inMap } from '../src/game/worldGen';
 import { dailyOrders, eventsFor, visitorGift, digSpots, dailyQuests, canAfford, priceOf, weekIdx, weekKey, friendLevel, dayUTC } from '../src/game/logic';
 import { MAP, GRID, TILE, NEIGHBORS, POIS, EXPLORE, TOWN } from '../src/game/constants';
 
@@ -22,7 +22,7 @@ describe('worldGen', () => {
   it('tiene el tamaño del mapa', () => { expect(w1.tiles.length).toBe(GRID * GRID); });
   it('todos los POIs están sobre tierra y dentro del mapa', () => {
     for (const p of w1.pois) {
-      expect(p.x).toBeGreaterThan(0); expect(p.x).toBeLessThan(MAP);
+      expect(p.x).toBeGreaterThan(0); if (p.sierra) expect(inMap(p.x, p.z), p.id).toBe(true); else expect(p.x).toBeLessThan(MAP); // la Sierra pasa de la columna 120
       const t = tileAt(w1, Math.floor(p.x), Math.floor(p.z));
       expect([TILE.WATER, TILE.VOID]).not.toContain(t);
     }

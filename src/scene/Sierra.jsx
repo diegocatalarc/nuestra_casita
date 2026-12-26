@@ -1,14 +1,16 @@
-// La Sierra (tools/blender/sierra.py): solo se dibuja cuando estás en ella (region === 'sierra'). En el Valle este fichero solo pone el peñasco del paso.
+// La Sierra (tools/blender/sierra.py; el segundo tramo, en SierraLake.jsx): solo se dibuja cuando estás en ella (region === 'sierra'). En el Valle este fichero solo pone el peñasco del paso.
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { useGame } from '../store/gameStore';
-import { BRIDGE_FIX, CHUNKS, EDEL, LADDERS, LAMPS, SIERRA, SPOT, TREES, groundY, progress, valleyPass } from '../game/sierra';
+import { BRIDGE_FIX, CHUNKS, EDEL, LADDERS, LAKE_X, LAMPS, SIERRA, SPOT, TREES, groundY, progress, valleyPass } from '../game/sierra';
 import { enterCave, fixBridge, openTrunk, pickEdel, takeLamp, useLadder, usePass } from '../game/actions';
 import { mulberry32 } from '../game/rng';
 import { me } from '../game/runtime';
 import { place, usePlaces } from './placeGeo';
+import { M, Tag, Touch, hand, none } from './sierraBits';
+import SierraLake from './SierraLake';
 import { flora, useFlora } from './flora';
 import { makeChunks, useChunkSet, ChunkLayer } from './chunks';
 import { tintMaterial } from './plants';
@@ -20,33 +22,19 @@ import { PINE } from './Nature';
 import { SEASON_COLORS } from '../game/lighting';
 import { t } from '../i18n';
 
-const none = () => null, AT = [SIERRA.x0, 0, SIERRA.z0];
-const can = () => useGame.getState().tool === 'interact';
-const hand = (f) => ({
-  onClick: (e) => { if (!can()) return; e.stopPropagation(); f(); },
-  onPointerOver: (e) => { if (can()) { e.stopPropagation(); document.body.style.cursor = 'pointer'; } },
-  onPointerOut: () => { document.body.style.cursor = ''; },
-});
-const M = ({ k, mat = riverMat, cast = true, file = 'sierra' }) => { const g = place(k, file); return g && <mesh geometry={g} material={mat} castShadow={cast} receiveShadow raycast={none} />; };
-/** Zona invisible que se puede tocar. */
-const Touch = ({ p, s, f }) => <mesh position={p} {...hand(f)}><boxGeometry args={s} /><meshBasicMaterial transparent opacity={0} depthWrite={false} /></mesh>;
-/** Cartel que solo se ve de cerca. */
-function Tag({ p, near = 7, children }) {
-  const el = useRef();
-  useFrame(() => { if (!el.current) return; const on = Math.hypot(me.x - p[0], me.z - p[2]) < near ? '' : 'none'; if (el.current.style.display !== on) el.current.style.display = on; });
-  return <Html position={p} center style={{ pointerEvents: 'none' }} zIndexRange={[4, 0]}><div ref={el} className="boat-tag" style={{ display: 'none', whiteSpace: 'nowrap' }}>{children}</div></Html>;
-}
-
+const AT = [SIERRA.x0, 0, SIERRA.z0];
 const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), p3 = new THREE.Vector3(), s3 = new THREE.Vector3(), col = new THREE.Color();
-function Kind({ kind, list, season, mat, shadow }) {
-  const plan = useMemo(() => makeChunks(list.map((o) => [o.x, o.z])), [list]), set = useChunkSet(plan);
+/** Tonos del segundo tramo: a alerce (dorado, más verde en primavera), p pino oscuro, v pino verde, r pizarra, m mata de orilla. */
+const TONE = { a: ['#c9b545', '#d99f35', '#e2922a', '#bd8a48'], p: ['#4c7d5b', '#467358', '#41694f', '#456d5c'], r: Array(4).fill('#8793a0'), m: ['#a3b45c', '#a9ad58', '#c29a48', '#9a9464'] };
+function Kind({ kind, list, season, mat, shadow, size }) {
+  const plan = useMemo(() => makeChunks(list.map((o) => [o.x, o.z]), size), [list, size]), set = useChunkSet(plan);
   const pine = kind.startsWith('pino'), rock = kind.startsWith('roca'), geo = flora(kind, season);
   useLayoutEffect(() => {
     const r = mulberry32(7);
     list.forEach((o, i) => {
       const k = o.s * (rock ? 0.6 : kind.startsWith('mata') ? 0.42 : 1), v = r();
       set.current.setMatrixAt(i, m4.compose(p3.set(o.x, o.y, o.z), q4.setFromAxisAngle(UP, o.ry), s3.set(k, k * (0.9 + v * 0.2), k)));
-      set.current.setColorAt(i, rock ? col.set('#b3a392') : pine ? col.set(PINE[season]).offsetHSL(0, 0, (v - 0.5) * 0.06) : col.set(SEASON_COLORS.leaves[season][(v * 3) | 0]));
+      set.current.setColorAt(i, TONE[o.tone] ? col.set(TONE[o.tone][season]).offsetHSL(0, 0, (v - 0.5) * 0.07) : rock ? col.set('#b3a392') : pine ? col.set(PINE[season]).offsetHSL(0, 0, (v - 0.5) * 0.06) : col.set(SEASON_COLORS.leaves[season][(v * 3) | 0]));
     });
     set.current.instanceMatrix.needsUpdate = true; set.current.instanceColor.needsUpdate = true; set.current.refresh();
   }, [list, set, season, kind, pine, rock, geo]);
@@ -55,8 +43,8 @@ function Kind({ kind, list, season, mat, shadow }) {
 function Trees() {
   const season = useGame((s) => s.env.season); useFlora();
   const mat = useMemo(() => tintMaterial(applySnow(windMaterial(0.02, { vertexColors: true, side: THREE.DoubleSide }), { lo: 0.4, hi: 0.75 })), []);
-  const by = useMemo(() => { const o = {}; for (const q of TREES) (o[`${q.kind} ${q.out}`] ||= []).push(q); return Object.entries(o); }, []);
-  return by.map(([k, l]) => <Kind key={k} kind={k.split(' ')[0]} list={l} season={season} mat={mat} shadow={!l[0].out} />);
+  const by = useMemo(() => { const o = {}; for (const q of TREES) (o[`${q.kind} ${q.out} ${q.x > LAKE_X - 7.5}`] ||= []).push(q); return Object.entries(o); }, []);
+  return by.map(([k, l]) => <Kind key={k} kind={k.split(' ')[0]} list={l} season={season} mat={mat} shadow={!l[0].out} size={l[0].out && k.endsWith('true') ? 20 : 10} />);
 }
 
 /** Flor de nieve: seis pétalos blancos y botón dorado. */
@@ -88,9 +76,9 @@ function Pass({ x, z, turn = 0, label }) {
 }
 
 function Mountain() {
-  const ok = usePlaces('sierra'), couple = useGame((s) => s.couple), pois = useGame((s) => s.world?.pois) || [];
+  const ok = usePlaces('sierra'), ok2 = usePlaces('sierra2'), couple = useGame((s) => s.couple), pois = useGame((s) => s.world?.pois) || [];
   const pr = progress(couple), found = couple?.discovered || {};
-  if (!ok) return null;
+  if (!ok || !ok2) return null;
   const B = SPOT.bridgeE;
   return (
     <group>
@@ -102,6 +90,7 @@ function Mountain() {
         {LADDERS.map((_, i) => <group key={i}><M k={`estaca${i}`} />{pr.l[i] && <M k={`escala${i}`} />}</group>)}
       </group>
       {LAMPS.map((p, i) => <mesh key={i} position={p} material={LAMPMAT} raycast={none}><boxGeometry args={[0.18, 0.24, 0.18]} /></mesh>)}
+      <SierraLake />
       <Trees />
       {EDEL.map((_, i) => !pr.fl[i] && <Edel key={i} i={i} />)}
       <Pass x={SPOT.gate.x - 1.6} z={SPOT.gate.z} turn={Math.PI / 2} label={t("El Valle")} />
@@ -120,7 +109,7 @@ function Mountain() {
 }
 
 /** Al acercarse al paso se va descargando la montaña, para que al cruzar ya esté. */
-function Preload() { usePlaces('sierra'); return null; }
+function Preload() { usePlaces('sierra'); usePlaces('sierra2'); return null; }
 function Door({ v }) {
   const [near, set] = useState(false);
   useFrame(() => { if (!near && Math.hypot(me.x - v.x, me.z - v.z) < 14) set(true); });

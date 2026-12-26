@@ -5,7 +5,9 @@ import { loadParts } from './flora';
 
 const urls = import.meta.glob('../assets/places/*.glb', { query: '?url', import: 'default' });
 const files = {}, wait = {}; // fichero → piezas
-const load = (f) => (wait[f] ||= urls[`../assets/places/${f}.glb`]().then(loadParts).then((p) => { files[f] = p; }).catch((e) => { console.warn(f, 'no disponible', e); wait[f] = null; }));
+/** Terreno de la Laguna Espejo: sus vértices van al centímetro; al deshacer la compresión se ajustan de nuevo para que no haya rendijas entre trozos. */
+const snap = (p) => { for (const k in p) if (/^[tc]\d+x\d+$/.test(k)) { const a = p[k].attributes.position.array; for (let i = 0; i < a.length; i++) a[i] = Math.round(a[i] * 100) / 100; } return p; };
+const load = (f) => (wait[f] ||= urls[`../assets/places/${f}.glb`]().then(loadParts).then((p) => { files[f] = f === 'sierra2' ? snap(p) : p; }).catch((e) => { console.warn(f, 'no disponible', e); wait[f] = null; }));
 
 /** Pieza por nombre (`faro`, `faro.luz`…); null mientras carga. */
 export const place = (name, file = 'lugares') => files[file]?.[name.replaceAll('.', '')] || null;

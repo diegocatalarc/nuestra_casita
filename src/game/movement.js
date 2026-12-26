@@ -18,7 +18,7 @@ export function rebuildCollision(world, nodesState, buildings, now, couple = nul
   for (const b of TOWN_BUILDINGS) if (world.tiles[idx(b.x, b.z)] !== TILE.VOID) for (let dz = 0; dz < b.d; dz++) for (let dx = 0; dx < b.w; dx++) g[idx(b.x + dx, b.z + dz)] = 1;
   if (world.tiles[idx(62, 62)] !== TILE.VOID) for (let dx = -1; dx <= 1; dx++) g[idx(62 + dx, 62)] = 1;
   for (const k of BLOCKED) { const [x, z] = k.split('_'); g[idx(+x, +z)] = 1; } // construcciones de la isla
-  for (const k of closedTiles(couple)) g[k] = 1; // puente de la Sierra sin arreglar
+  for (const k of closedTiles(couple)) g[k] = 1; // en la Sierra: puente sin arreglar y calzada bajo el agua
   for (const n of world.nodes) {
     if (NODE_DEFS[n.type].blocks && nodeAlive(n, nodesState, now)) g[idx(n.x, n.z)] = 1;
   }

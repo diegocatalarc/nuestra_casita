@@ -1,7 +1,7 @@
 import { MAP, GRID, MAP_V1, MAP_BASE, TILE, HOUSE, ZONES, TOWN, TOWN_STREET, POIS } from './constants';
 import { mulberry32, hashStr } from './rng';
 import { expandAustral, inIsle, ISLE_POIS, ISLE } from './austral';
-import { expandSierra, inSierra, SIERRA, SIERRA_POIS } from './sierra';
+import { expandSierra, inSierra, LAKE_POIS, SIERRA, SIERRA_POIS } from './sierra';
 
 // Centro del río (en x) para una fila z
 export const riverX = (z) => 35 + 3 * Math.sin(z * 0.14) + 1.5 * Math.sin(z * 0.31 + 1);
@@ -141,7 +141,7 @@ export function generateWorld(seed, zonesIn = {}) {
   }
 
   if (zones.austral) { expandAustral(seed, tiles, nodes); pois.push(...ISLE_POIS.map((p) => ({ ...p, isle: true }))); }
-  expandSierra(seed, tiles, nodes); pois.push(...SIERRA_POIS.map((p) => ({ ...p, sierra: true }))); // siempre abierta: no se compra
+  expandSierra(seed, tiles, nodes); pois.push(...[...SIERRA_POIS, ...LAKE_POIS].map((p) => ({ ...p, sierra: true }))); // siempre abierta: no se compra
 
   const byTile = new Map(nodes.map((n) => [`${n.x}_${n.z}`, n]));
   const byKey = new Map(nodes.map((n) => [n.key, n]));

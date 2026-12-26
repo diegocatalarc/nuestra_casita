@@ -2,7 +2,7 @@
 // la parte con estado (cola de escenas, «ya vistas» por dispositivo) vive abajo y la pinta src/ui/StoryScene.jsx.
 // Las escenas ya vistas se guardan en localStorage por pareja y persona: cada uno ve cada escena una vez en su dispositivo
 // y no se escribe nada en la nube.
-import { onSierra, SPOT } from '../sierra';
+import { inCirque, onSierra, SPOT, SPOT2 } from '../sierra';
 import { create } from 'zustand';
 import { CHAPTERS, chapterNo } from './chapters';
 import { SCENES as STORY } from './scenes';
@@ -98,7 +98,7 @@ export function objectivePos(obj, npcPos = {}) {
 }
 /** Hacia dónde apunta la flecha: el objetivo o, si está al otro lado del mar, el transbordador ({ ferry: true }). */
 export function guidePos(obj, npcPos, world, mx, mz = 0) {
-  if (onSierra(mx, mz)) return { ...SPOT.gate, pass: true }; // desde la Sierra se vuelve por el paso
+  if (onSierra(mx, mz)) return { ...(inCirque(mx, mz) ? SPOT2.tunE : SPOT.gate), pass: true }; // desde la Sierra se vuelve por el paso; desde la laguna, primero por el túnel
   const p = obj?.place === 'dock' ? valleyDock(world) : objectivePos(obj, npcPos);
   if (!p || p.x == null || onIsle(p.x) === onIsle(mx)) return p;
   const d = dockHere(world, mx);

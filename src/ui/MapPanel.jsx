@@ -4,13 +4,13 @@ import { MAP, TILE, EXPLORE, ZONES } from '../game/constants';
 import { idx } from '../game/worldGen';
 import { me, others } from '../game/runtime';
 import { ISLE, FOOT, inIsle, redness } from '../game/austral';
-import { EDEL, LADDERS, SIERRA, groundY, inSierra, isRiver, onSierra, progress } from '../game/sierra';
+import { EDEL, LADDER3, LADDERS, LAKE_POIS, SIERRA, SIERRA_POIS, groundY, inSierra, isCauseway, isRiver, isStream, isTrack, onSierra, progress, progress2 } from '../game/sierra';
 import { allDiscoveries, claimExplorer, EXPLORER_REWARDS } from '../game/actions';
 import Modal from './Modal';
 import { t } from '../i18n';
 
 const COL = { [TILE.GRASS]: '#a8d58a', [TILE.MEADOW]: '#b4dc8a', [TILE.FOREST]: '#5f9a5a', [TILE.WATER]: '#6cc3d8', [TILE.SAND]: '#ecd9aa', [TILE.SOIL]: '#7d533a', [TILE.PATH]: '#dcc99f', [TILE.BRIDGE]: '#b98254', [TILE.VOID]: '#d8dfe6' };
-const PX = 6, SIERRA_IDS = ['sie_falls', 'sie_refuge', 'sie_bridge', 'sie_cave', 'sie_top'];
+const PX = 6, SIERRA_IDS = [...SIERRA_POIS, ...LAKE_POIS].map((p) => p.id);
 
 /** Mapa del mundo: lo descubierto en color, lo demás cubierto de niebla. */
 export default function MapPanel() {
@@ -18,7 +18,7 @@ export default function MapPanel() {
   const couple = useGame((s) => s.couple);
   const buildings = useGame((s) => s.buildings);
   const now = useGame((s) => s.now);
-  const cv = useRef(), cvIsle = useRef(), cvSierra = useRef(), seen = SIERRA_IDS.some((id) => couple.discovered?.[id]) || onSierra(me.x, me.z), pr = progress(couple);
+  const cv = useRef(), cvIsle = useRef(), cvSierra = useRef(), seen = SIERRA_IDS.some((id) => couple.discovered?.[id]) || onSierra(me.x, me.z), pr = progress(couple), pl = progress2(couple);
   const isle = !!world?.pois.some((p) => p.isle);
   const found = couple.discovered || {};
   const list = allDiscoveries();
@@ -43,10 +43,10 @@ export default function MapPanel() {
       const k = cs.getContext('2d'); k.clearRect(0, 0, cs.width, cs.height);
       for (let z = SIERRA.z0; z < SIERRA.z1; z++) for (let x = SIERRA.x0; x < SIERRA.x1; x++) {
         const y = groundY(x + 0.5, z + 0.5), tl = world.tiles[idx(x, z)], v = Math.min(1, Math.max(0, y / 15));
-        k.fillStyle = isRiver(x, z) ? COL[TILE.WATER] : tl === TILE.PATH ? '#e3c795' : tl === TILE.BRIDGE ? COL[tl] : tl === TILE.VOID ? `hsl(${100 - v * 70} ${24 - v * 8}% ${46 + v * 32}%)` : `hsl(${95 - v * 25} 42% ${58 + v * 22}%)`; k.fillRect((x - SIERRA.x0) * PX, (z - SIERRA.z0) * PX, PX, PX);
+        k.fillStyle = isRiver(x, z) || (isStream(x, z) ? pl.lake : isCauseway(x, z) && !pl.lake) ? COL[TILE.WATER] : isTrack(x, z) ? '#f1f6fb' : tl === TILE.PATH ? '#e3c795' : tl === TILE.BRIDGE ? COL[tl] : tl === TILE.VOID ? `hsl(${100 - v * 70} ${24 - v * 8}% ${46 + v * 32}%)` : `hsl(${95 - v * 25} 42% ${58 + v * 22}%)`; k.fillRect((x - SIERRA.x0) * PX, (z - SIERRA.z0) * PX, PX, PX);
       }
       k.font = '15px sans-serif'; k.textAlign = 'center'; k.textBaseline = 'middle';
-      LADDERS.forEach((l, i) => { if (pr.l[i]) k.fillText('🪜', (l.x - SIERRA.x0) * PX, ((l.z[0] + l.z[3]) / 2 - SIERRA.z0) * PX); });
+      [...LADDERS, LADDER3].forEach((l, i) => { if (i < 2 ? pr.l[i] : pl.l2) k.fillText('🪜', (l.x - SIERRA.x0) * PX, ((l.z[0] + l.z[3]) / 2 - SIERRA.z0) * PX); });
       for (const d of list) if (d.sierra) k.fillText(found[d.id] ? d.emoji : '❔', (d.x - SIERRA.x0) * PX, (d.z - SIERRA.z0) * PX);
       for (const o of Object.values(others)) if (o.online && inSierra(o.x, o.z)) dot(o.x, o.z, '#4a90e2', k, SIERRA.x0, SIERRA.z0);
       if (inSierra(me.x, me.z)) dot(me.x, me.z, '#e8527a', k, SIERRA.x0, SIERRA.z0);

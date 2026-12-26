@@ -7,10 +7,10 @@ import { me } from '../game/runtime';
 import { clamp } from '../game/rng';
 import { PROP_LIGHTS } from './Props';
 import { VILLAGE_LIGHTS } from './Village';
-import { LAMPS } from '../game/sierra';
+import { LAMPS, LAMPS2 } from '../game/sierra';
 import { TOWN_LIGHTS } from './Discover';
 
-const SIERRA_LIGHTS = LAMPS.map(([x, y, z]) => ({ x, y, z, c: '#ffcf8a', base: 0.9, dayMul: 0 }));
+const SIERRA_LIGHTS = [...LAMPS, ...LAMPS2].map(([x, y, z]) => ({ x, y, z, c: '#ffcf8a', base: 0.9, dayMul: 0 }));
 const POOL = 6; // número FIJO de luces: cambiarlo en caliente recompilaría los shaders
 
 /** Fuentes de luz del mundo (lámparas, hogueras, edificios, farolas del pueblo). La usan LightPool y Halos. */
