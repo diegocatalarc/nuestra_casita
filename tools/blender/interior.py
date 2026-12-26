@@ -250,8 +250,8 @@ def room(name, w, d, items):
 
 
 FL = 0.12
-def casa(): return room('house', 5, 4, [(cama, 0.95, 1.3, 0, FL), (mesilla, 1.88, 0.42, 0, FL), (hogar, 3.0, 0.5, 0, FL), (cesta, 3.98, 0.5, 0, FL), (alfombra, 2.6, 2.15, 0, FL), (mesa, 3.6, 2.75, 0, FL), (lampara, 4.48, 0.55, 0, FL), (planta, 4.55, 1.6, 0, FL), (armario, 0.45, 3.15, PI / 2, FL), (gato, 2.12, 1.2, 0.5, FL), (pared, 0, 0, 0, FL - 0.12)])
-def cocina(): return room('kitchen', 4, 3, [(encimera, 0, 0, 0, FL), (fogon, 2.42, 0.47, 0, FL), (nevera, 3.42, 0.47, 0, FL), (baldas, 0, 0, 0, 0.1), (isla, 1.95, 1.75, 0, FL), (planta, 0.45, 2.55, 0, FL)])
+def casa(): return room('house', 5, 4, [(cama, 0.95, 1.3, 0, FL), (mesilla, 1.88, 0.42, 0, FL), (hogar, 3.0, 0.5, 0, FL), (cesta, 3.98, 0.5, 0, FL), (alfombra, 2.6, 2.15, 0, FL), (mesa, 3.6, 2.75, 0, FL), (lampara, 4.48, 0.55, 0, FL), (planta, 4.42, 1.6, 0, FL), (armario, 0.45, 3.15, PI / 2, FL), (gato, 2.12, 1.2, 0.5, FL), (pared, 0, 0, 0, FL - 0.12)])
+def cocina(): return room('kitchen', 4, 3, [(encimera, 0, 0, 0, FL), (fogon, 2.42, 0.47, 0, FL), (nevera, 3.42, 0.47, 0, FL), (baldas, 0, 0, 0, 0.1), (isla, 1.95, 1.75, 0, FL), (planta, 0.62, 2.5, 0, FL)])
 
 
 def run(i): return (casa, cocina)[i]()
