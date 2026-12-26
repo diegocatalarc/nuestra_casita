@@ -6,7 +6,7 @@ uniform float medio = 5.2;
 varying vec3 w;
 void vertex() { w = VERTEX; VERTEX = doblar(VERTEX, CAMERA_POSITION_WORLD); }
 void fragment() {
-	float z = mod(w.z, 512.0), t = TIME;
+	float z = w.z, t = TIME;
 	float a = ruido(vec2(w.x * 0.5 + sin(t * 0.3), z * 0.16 + t * 0.5)), b = ruido(vec2(w.x * 1.5 + 4.0, z * 0.32 + t * 0.9));
 	float lejos = smoothstep(8.0, 60.0, CAMERA_POSITION_WORLD.z - w.z);
 	vec3 c = mix(vec3(0.28, 0.58, 0.68), vec3(0.42, 0.72, 0.77), smoothstep(0.35, 0.65, a));
