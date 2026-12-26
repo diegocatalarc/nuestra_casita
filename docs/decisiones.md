@@ -266,3 +266,8 @@ Decidido: frecuencia semanal, informe en Notion, solo `nuestra_casita`. El flujo
 - **Cada pantalla lleva su propio trineo:** en pareja, el otro se dibuja pegado al tuyo. Seguir su posición por la red daba tirones y dependía de su conexión.
 - **Las piedras se colocan de arriba abajo:** así con tres ya parece un hito. Al crecer, las de abajo se recolocan un poco.
 - Las piedras y el farolillo no proyectan sombra: el zoom lejano no tenía triángulos de sobra.
+
+## La Laguna Espejo: lo que corrigió la revisión (v53)
+- Al cambiar de casita o empezar otra se vuelve siempre a la puerta (`goHome` en `App.jsx`). Antes se conservaba la posición y se podía quedar alguien encerrado en el circo sin farol; por si acaso, `rescueSpot` también lo saca al túnel.
+- Un minijuego para los fotogramas del mundo: al abrirlo, quien vaya en trineo se baja en la meta y quien espere se levanta.
+- **Pendiente conocido:** si los dos pagan la compuerta, el trineo o el puente en el mismo instante, se cobra dos veces y algún material puede quedar en negativo. Haría falta una transacción en el backend (no hay ninguna hoy) y probarla con Firebase real antes de fiarse.

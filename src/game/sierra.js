@@ -183,6 +183,7 @@ export const closedTiles = (couple) => [...(couple?.sierra?.bridge ? [] : BRIDGE
 export function rescueSpot(couple, x, z) {
   if (!inSierra(x, z)) return null;
   const k = Math.floor(z) * GRID + Math.floor(x), X = Math.floor(x), Z = Math.floor(z);
+  if (!couple?.sierra?.lamp && inCirque(x, z)) return SPOT2.tunW; // sin farol no se sale del circo (p. ej. al estrenar otra casita)
   if (!couple?.sierra?.lake && LAKE_TILES.includes(k)) return SPOT2.sluice;
   if (!couple?.sierra?.bridge && BRIDGE_TILES.includes(k)) return SPOT.bridgeE;
   return isTrack(X, Z) && groundY(x, z) > 0.3 ? SPOT2.goal : null;

@@ -194,9 +194,11 @@ describe('La Laguna Espejo: compuerta, hito, termas y trineo', () => {
     for (let s = 0; s <= TRACK_LEN; s += 1.3) { const p = trackAt(s), q = trackAt(Math.min(TRACK_LEN, s + 0.3)); expect(Math.abs(trackNear(p.x, p.z) - s)).toBeLessThan(0.2); expect(Math.abs(q.yaw - p.yaw)).toBeLessThan(0.2); expect(Math.abs(p.roll)).toBeLessThanOrEqual(0.3); expect(p.pitch).toBeLessThan(0.6); expect(sledSpeed(s)).toBeGreaterThan(2); }
   });
   it('nadie se queda atrapado al pasar a una casita con la laguna cerrada', () => {
-    expect(rescueSpot({ sierra: { lake: 1, bridge: 1 } }, SPOT2.hito.x, SPOT2.hito.z)).toBeNull();
-    expect(rescueSpot({}, SPOT2.hito.x, SPOT2.hito.z)).toEqual(SPOT2.sluice); expect(rescueSpot({}, trackAt(40).x, trackAt(40).z)).toEqual(SPOT2.goal);
-    for (const p of Object.values(SPOT2)) if (p !== SPOT2.hito) expect(rescueSpot({}, p.x, p.z)).toBeNull();
-    pair(null, {}); stand(SPOT2.hito); A.sierraTick(); expect([me.x, me.z]).toEqual([SPOT2.sluice.x, SPOT2.sluice.z]); expect(ALL_LADDERS[2]).toBe(LADDER3);
+    expect(rescueSpot({ sierra: { lamp: 1, lake: 1, bridge: 1 } }, SPOT2.hito.x, SPOT2.hito.z)).toBeNull();
+    const L = { sierra: { lamp: 1 } }; expect(rescueSpot(L, SPOT2.hito.x, SPOT2.hito.z)).toEqual(SPOT2.sluice); expect(rescueSpot(L, trackAt(40).x, trackAt(40).z)).toEqual(SPOT2.goal);
+    for (const p of Object.values(SPOT2)) if (p !== SPOT2.hito) expect(rescueSpot(L, p.x, p.z)).toBeNull();
+    // sin farol no se sale del circo: a la boca de fuera
+    for (const p of Object.values(SPOT2)) expect(rescueSpot({}, p.x, p.z)).toEqual(inCirque(p.x, p.z) ? SPOT2.tunW : null);
+    pair({ lamp: 1 }, {}); stand(SPOT2.hito); A.sierraTick(); expect([me.x, me.z]).toEqual([SPOT2.sluice.x, SPOT2.sluice.z]); expect(ALL_LADDERS[2]).toBe(LADDER3);
   });
 });

@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { useGame, setQualityTier } from '../store/gameStore';
 import { rebuildCollision } from '../game/movement';
 import { serverNow } from '../game/time';
+import { landSled } from '../game/actions/laguna';
 import Lighting from './Lighting';
 import Grade from './Grade';
 import { Backdrop, CloudShadows } from './Sky';
@@ -82,6 +83,7 @@ export default memo(function GameCanvas() {
   const fx = useGame((s) => s.quality);
   const tier = useGame((s) => s.qualityTier);
   const paused = useGame((s) => !!s.miniPlaying); // con un minijuego abierto el mundo deja de dibujarse (todo el rendimiento para Godot)
+  useEffect(() => { if (paused) landSled(true); }, [paused]); // sin fotogramas el trineo no avanza: se baja ya, y la pareja no se queda esperando
   return (
     <>
     <Canvas

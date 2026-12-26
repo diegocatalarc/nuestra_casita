@@ -110,6 +110,17 @@ try {
   await put(ana, 'sled'); await ana.waitForTimeout(3500); await act(ana, 'useSled'); await until(ana, () => window.__nc.runtime.me.sled?.s > 20);
   await ana.evaluate(() => window.__nc.useGame.setState({ phase: 'setup' })); await ana.waitForTimeout(800); // lo que pasa al cambiar de casita: la escena se cierra
   check(await near(ana, 'goal', 1.6, 3000) && await ana.evaluate(() => !window.__nc.runtime.me.sled), 'si se cambia de casita a mitad, queda en la meta');
+  await ana.evaluate(() => window.__nc.useGame.setState({ phase: 'game' })); await ana.waitForTimeout(3500);
+  // un minijuego abierto para los fotogramas: el trineo no se queda a medias
+  await put(ana, 'sled'); await ana.waitForTimeout(3500); await act(ana, 'useSled'); await until(ana, () => window.__nc.runtime.me.sled?.s > 20);
+  await ana.evaluate(() => window.__nc.useGame.getState().set({ miniPlaying: true }));
+  check(await until(ana, () => !window.__nc.runtime.me.sled, null, 5000) && await near(ana, 'goal', 1.6, 3000), 'al abrir un minijuego a mitad, se baja en la meta');
+  check(await until(beto, (u) => !/^sled/.test(window.__nc.runtime.others[u]?.anim || ''), idA, 8000), 'y Beto puede usar el trineo');
+  await ana.evaluate(() => window.__nc.useGame.getState().set({ miniPlaying: false }));
+  // otra casita desde la laguna: se empieza en la puerta, no encerrado en el circo
+  await put(ana, 'bath'); await ana.waitForTimeout(500); await ana.evaluate(() => window.__nc.useGame.getState().set({ panel: 'help' }));
+  await ana.getByRole('button', { name: /Empezar una casita nueva/ }).evaluate((b) => b.click()); await ana.getByRole('button', { name: /^Sí/ }).evaluate((b) => b.click()); // sin esperar a que la ventana deje de animarse
+  check(await until(ana, async () => { const { SPAWN } = await import('/src/game/constants.js'), m = window.__nc.runtime.me; return window.__nc.useGame.getState().phase === 'setup' && Math.hypot(m.x - SPAWN.x, m.z - SPAWN.z) < 0.5; }, null, 15000), 'al empezar otra casita se vuelve a la puerta');
   const errors = [...errA, ...errB]; if (errors.length) { console.log('errores de página:', errors.slice(0, 5)); ok = false; }
 } finally { await browser.close(); await server.close(); }
 process.exit(ok ? 0 : 1);

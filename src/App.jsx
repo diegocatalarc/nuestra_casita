@@ -5,6 +5,7 @@ import { generateWorld, zoneKey } from './game/worldGen';
 import { computeEnv, serverNow } from './game/time';
 import { exploreTick, autoCollectCrafts, recipeInfo, datesTick, checkGifts, ensureHouse, dailyLogin, rainWater, checkStars, checkBirth, autoFeedAnimals, checkSleepTogether, healCoins, economyUpdate, gardenNotices, loveNotices, vitalsNotices, tickStory, syncTimezone, resetTimezoneSync, upkeepTick, sierraTick } from './game/actions';
 import { me, others, doAnim } from './game/runtime';
+import { SPAWN } from './game/constants';
 import { startAudio, updateAudio, toggleMute, isMuted, sfx } from './game/audio';
 import { notify } from './game/notify';
 import { eventsFor } from './game/logic';
@@ -56,6 +57,11 @@ async function startAuth(mode) {
   unsubAuth = getBackend().auth.onChange(handleUser);
 }
 
+/** Otra casita, otro valle: se empieza en la puerta, de pie, no donde se estaba en la anterior. */
+function goHome() {
+  Object.assign(me, { x: SPAWN.x, z: SPAWN.z, rot: 0, path: [], pending: null, moving: false, act: null, sled: null, soak: null, climb: null, mount: null, mountPassenger: null, boat: false, passenger: null, duo: null, play: null, fish: null });
+}
+
 /** Pasa a la casita de la pareja con su código y sale de la actual. */
 async function switchHouse(code) {
   const s = useGame.getState();
@@ -63,7 +69,7 @@ async function switchHouse(code) {
   const old = s.coupleId;
   const id = await be.couple.join(s.user, code);   // si falla, no se pierde nada
   if (id !== old) { try { await be.leaveHouse(s.user, old); } catch (e) { console.warn('No se pudo salir de la casita anterior', e); } }
-  unsubWorld?.();
+  unsubWorld?.(); if (id !== old) goHome();
   resetTimezoneSync();
   useGame.setState({ crops: {}, buildings: {}, decor: {}, animals: {}, memories: {}, nodes: {}, questLog: {}, children: {}, mailbox: {}, activity: {}, chat: {}, soil: {}, gifts: {}, crafts: {}, loaded: {}, couple: null, world: null, panel: null, away: null, phase: 'loading', coupleId: id });
   enterGame(id);
@@ -75,7 +81,7 @@ async function startOver() {
   const s = useGame.getState();
   if (!s.coupleId) return;
   await getBackend().leaveHouse(s.user, s.coupleId, { clearUser: true });   // si falla, no se pierde nada
-  unsubWorld?.();
+  unsubWorld?.(); goHome();
   plot.chapter = null; resetTimezoneSync();
   try { localStorage.removeItem(`nc_tut_${s.user.uid}`); } catch { /* noop */ }
   useGame.setState({ crops: {}, buildings: {}, decor: {}, animals: {}, memories: {}, nodes: {}, questLog: {}, children: {}, mailbox: {}, activity: {}, chat: {}, soil: {}, gifts: {}, crafts: {}, loaded: {}, panel: null, away: null, chatOpen: false, tool: 'interact', buildSel: null, moveBuildId: null, decorSel: null, fishState: 'idle', boating: 0, coupleId: null, inviteCode: null, phase: 'setup' }); // `couple` y `world` se dejan: la escena aún los lee un instante mientras se desmonta (si no, errores de null); se renuevan al entrar en la casita nueva
