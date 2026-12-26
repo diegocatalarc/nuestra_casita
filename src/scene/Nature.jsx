@@ -1,4 +1,5 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
+import { groundY } from '../game/sierra';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useGame } from '../store/gameStore';
@@ -52,7 +53,7 @@ function pineTint(out, season, r0, r1, dens) {
 }
 
 /** Verde de los pinos por estación; pineTint lo varía de un árbol a otro. */
-const PINE = ['#5f9f45', '#4c8f40', '#4c8f40', '#6c9c80'];
+export const PINE = ['#5f9f45', '#4c8f40', '#4c8f40', '#6c9c80'];
 const chunkHash = (n) => hashStr(`c${Math.floor(n.x / 10)},${Math.floor(n.z / 10)}`); // cada zona de 10×10 usa 3 de las 4 formas: menos llamadas de dibujo
 
 function put(mesh, i, x, y, z, sx, sy, sz, ry = 0) {
@@ -181,7 +182,7 @@ export default function Nature() {
     const simple = (list, ref, y, sx, sy, sz) => list.forEach((n, i) => {
       const alive = nodeAlive(n, nodesState, now);
       const sc = alive ? 1 : 0.001;
-      put(ref.current, i, n.x + 0.5, y * sc, n.z + 0.5, sx * sc * (0.8 + n.v * 0.5), sy * sc * (0.8 + n.v * 0.5), sz * sc * (0.8 + n.v * 0.5), n.v * 6.28);
+      put(ref.current, i, n.x + 0.5, y * sc + groundY(n.x + 0.5, n.z + 0.5), n.z + 0.5, sx * sc * (0.8 + n.v * 0.5), sy * sc * (0.8 + n.v * 0.5), sz * sc * (0.8 + n.v * 0.5), n.v * 6.28);
     });
     groups.rocks.forEach((l, j) => simple(l, r.rock[j], 0, 0.42, 0.42, 0.4));
     simple(groups.crystal, r.crystal, 0, 0.55, 0.55, 0.55);
@@ -198,7 +199,7 @@ export default function Nature() {
       const set = r['f' + k].current, C = FLOWER_COLORS[FLOWER_KINDS[k]];
       list.forEach((n, i) => {
         const sc = nodeAlive(n, nodesState, now) ? 1.2 + n.v * 0.3 : 0.001;
-        put(set, i, n.x + 0.5, 0, n.z + 0.5, sc, sc, sc, n.v * 6.28);
+        put(set, i, n.x + 0.5, groundY(n.x + 0.5, n.z + 0.5), n.z + 0.5, sc, sc, sc, n.v * 6.28);
         set.setColorAt(i, col.set(C[hashStr(n.key) % 5]));
       });
       upd(set);

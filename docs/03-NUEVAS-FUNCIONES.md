@@ -356,3 +356,6 @@ Cuerpo más alto (opción 2 de la muestra), con codos, rodillas y espalda que se
 
 ## Carrera con corazones y minijuegos nuevos (v51)
 La carrera tiene 3 corazones, obstáculos nuevos (troncos, charcos, pasos estrechos), curvas y una meta con la casita. Corre tu personaje, con su ropa. «Remar juntos» comparte modelos y luz, con los dos en la barca. Premios y récords no cambian. Reglas en `docs/godot.md`.
+
+## La Sierra (v52)
+Primer tramo de una zona de montaña con alturas de verdad, al norte de la plaza. Hay que arreglar un puente, encontrar una cuerda y un farol, y con ellos se abren dos escalas y una cueva que acortan el camino. Mirador, refugio, cascadas y ocho flores de nieve. Reglas y datos en `docs/sierra.md`.

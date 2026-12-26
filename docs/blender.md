@@ -76,3 +76,6 @@ Con Blender instalado: `blender -b -P tools/blender/animales.py -- --blend ~/ble
 - **Brazos abiertos al modelar** (`OPEN`), para que la manga no se funda con el costado. El hueso los deja caer: en reposo todos los giros son cero.
 - La cabeza, el pelo y la cara siguen siendo los del juego (`bodyGeo.js`, `hairGeo.js`, `Face.jsx`).
 - Presupuesto: menos de 8.500 triángulos por conjunto (`tests/body.test.js`).
+
+## La Sierra (`sierra.py`)
+Calcula el terreno con alturas y escribe los modelos y los datos por donde se anda (`src/game/sierraData.js`). Va aparte de los demás: ver `docs/sierra.md`.

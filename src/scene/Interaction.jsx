@@ -1,11 +1,13 @@
 import { gestureActive } from '../game/cameraControl';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
+import * as THREE from 'three';
 import { Html } from '@react-three/drei';
 import { shallow } from 'zustand/shallow';
 import { useGame } from '../store/gameStore';
 import { BUILDINGS, DECOR, MAP, TILE } from '../game/constants';
 import { tileAt, inMap } from '../game/worldGen';
 import { ISLE } from '../game/austral';
+import { SIERRA, groundY, hitGround, onSierra } from '../game/sierra';
 import { me } from '../game/runtime';
 import { isPlantable, validateBuilding, validateDecor, decorSize } from '../game/logic';
 import { walkTo, plantAt, placeBuilding, moveBuilding, placeDecor, moveDecor, removeDecor, hug, wave, tillAt, untillAt, rotateDecor, recolorDecor, deleteSelectedDecor, castLine, reelIn, cancelFish, leaveBoat } from '../game/actions';
@@ -19,6 +21,13 @@ const Tile = ({ x, z, c, o = 0.4 }) => (
     <planeGeometry args={[0.94, 0.94]} /><meshBasicMaterial color={c} transparent opacity={o} depthWrite={false} />
   </mesh>
 );
+
+/** Casilla marcada sobre la ladera: las cuatro esquinas siguen el suelo. */
+function SlopeTile({ x, z, o }) {
+  const geo = useMemo(() => { const g = new THREE.PlaneGeometry(1, 1), p = g.attributes.position; [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([a, b], i) => { const X = x + 0.04 + a * 0.92, Z = z + 0.04 + b * 0.92; p.setXYZ(i, X, groundY(X, Z) + 0.12, Z); }); return g; }, [x, z]);
+  useEffect(() => () => geo.dispose(), [geo]);
+  return <mesh geometry={geo} raycast={() => null}><meshBasicMaterial color="#ffffff" transparent opacity={o} depthWrite={false} side={THREE.DoubleSide} /></mesh>;
+}
 
 let lastDrop = 0;
 
@@ -91,9 +100,12 @@ export default function Interaction() {
     else if (g.tool === 'decor' && !g.decorSel && g.selId && performance.now() - lastDrop > 400) g.set({ selId: null });
   };
 
+  // En la ladera el punto tocado no es el del plano: se busca dónde corta el rayo al suelo
+  const slope = (f) => (e) => { const p = hitGround(e.ray); if (p) f({ point: p, clientX: e.clientX, clientY: e.clientY }); };
   const now = serverNow();
   let overlay = null;
-  if (hover) {
+  if (hover && onSierra(hover.tx, hover.tz)) overlay = tool === 'interact' && <SlopeTile x={hover.tx} z={hover.tz} o={0.3} />;
+  else if (hover) {
     if (tool === 'plant') {
       const tkey = `${hover.tx}_${hover.tz}`, ttile = tileAt(world, hover.tx, hover.tz);
       const ok = seedSel === 'till' ? (ttile === TILE.GRASS || ttile === TILE.MEADOW) && !s.soil[tkey] && !world.byTile.has(tkey)
@@ -131,6 +143,12 @@ export default function Interaction() {
       {region === 'austral' && (
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[ISLE.cx, 0, ISLE.cz]} onPointerMove={onMove} onPointerDown={onMove} onClick={onClick}>
           <planeGeometry args={[ISLE.x1 - ISLE.x0, ISLE.z1 - ISLE.z0]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      )}
+      {region === 'sierra' && (
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[(SIERRA.x0 + SIERRA.x1) / 2, -2, (SIERRA.z0 + SIERRA.z1) / 2]} onPointerMove={slope(onMove)} onPointerDown={slope(onMove)} onClick={slope(onClick)}>
+          <planeGeometry args={[190, 190]} />
           <meshBasicMaterial transparent opacity={0} depthWrite={false} />
         </mesh>
       )}

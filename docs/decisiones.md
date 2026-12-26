@@ -251,3 +251,10 @@ Decidido: frecuencia semanal, informe en Notion, solo `nuestra_casita`. El flujo
 ## Minijuegos con vuestros personajes (v51)
 - **La página manda la malla ya vestida a Godot** en vez de repetir allí pelo, sombreros y ropa: un solo sitio que mantener, y sale idéntico.
 - Los corazones de la carrera no gastan energía en la casita: perder no castiga la partida.
+
+## La Sierra: alturas sin física 3D (v52)
+- El movimiento sigue en 2D y la altura se lee de una tabla (`groundY`). Así no cambian colisiones, presencia en red ni partidas guardadas; lo demasiado empinado es casilla cerrada.
+- Zona aparte con fundido, no pegada al mapa: el Valle tiene que seguir plano e idéntico, y la montaña solo se dibuja estando en ella.
+- El terreno es fijo, no por semilla: puente, escalas y cueva necesitan sitios exactos.
+- La cuerda está en el refugio y el farol en el mirador, y las escalas solo se echan desde arriba: así ningún atajo se salta el puente.
+- `Obra.tri` solo admite 3 o 4 puntos. Con más, el resto desaparece sin avisar (las bocas de túnel salían sin fondo): usar un abanico.

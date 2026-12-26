@@ -10,6 +10,7 @@ export const me = {
   sleeping: false, sleepSpot: null, tired: false,
   boat: false, passenger: null, // en el bote (passenger = uid de quien lo lleva)
   mount: null, mountPassenger: null, // a lomos de una montura ('donkey' | 'horse'); mountPassenger = uid de quien la lleva
+  climb: null, // subiendo o bajando una escala de la Sierra: {x, z} de llegada (actions/sierra.js)
   duo: null, // animación de pareja en curso {kind, state: 'ask'|'go'|'on'|'no', role: 'a'|'b', id…} (actions/duo.js)
   play: null, // actividad para dos en directo {kind, state, role, id, arg, d} (actions/play.js)
   cam: 0, // 1 = con la cámara de fotos abierta; >1 = cuenta atrás (la pareja ve el aviso)

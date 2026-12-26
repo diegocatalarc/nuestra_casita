@@ -394,6 +394,15 @@ export const NEWS = [
       { emoji: '🚣', text: t("«Remar juntos» también estrena río, y en la barca vais los dos.") },
     ],
   },
+  {
+    v: 52, title: t("La Sierra"),
+    items: [
+      { emoji: '⛰️', text: t("Zona nueva con alturas de verdad: buscad el peñasco con túnel en el borde norte del valle, encima de la plaza. Está abierta desde el principio.") },
+      { emoji: '🌉', text: t("El puente colgante está roto: arregladlo entre los dos y seguid subiendo hasta el mirador.") },
+      { emoji: '🪢', text: t("En el refugio hay una cuerda y arriba del todo un farol: abren las escalas y la cueva, atajos para no dar toda la vuelta.") },
+      { emoji: '🤍', text: t("Ocho flores de nieve escondidas por la montaña. Cada una da monedas y encontrar todas, un premio.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 

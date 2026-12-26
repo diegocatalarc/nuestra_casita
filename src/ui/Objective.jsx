@@ -16,12 +16,12 @@ export default function Objective() {
   useEffect(() => {
     if (!obj) return;
     const id = setInterval(() => {
-      const p = guidePos(obj, npcPos, useGame.getState().world, me.x);
+      const p = guidePos(obj, npcPos, useGame.getState().world, me.x, me.z);
       if (!arrow.current || !p || p.x == null) { if (arrow.current) arrow.current.style.display = 'none'; if (dist.current) dist.current.textContent = ''; return; }
       const dx = p.x - me.x, dz = p.z - me.z, d = Math.hypot(dx, dz);
       arrow.current.style.display = d < 4 ? 'none' : 'inline-block';
       arrow.current.style.transform = `rotate(${arrowAngle(dx, dz, cam.yaw)}rad)`;
-      if (dist.current) dist.current.textContent = p.ferry ? `⛴️ ${Math.round(d)} m` : d < 4 ? t("¡Aquí!") : `${Math.round(d)} m`;
+      if (dist.current) dist.current.textContent = p.ferry || p.pass ? `${p.pass ? '⛰️' : '⛴️'} ${Math.round(d)} m` : d < 4 ? t("¡Aquí!") : `${Math.round(d)} m`;
     }, 150);
     return () => clearInterval(id);
   }, [obj?.npc, obj?.place, obj?.text]);

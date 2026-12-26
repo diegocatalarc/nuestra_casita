@@ -4,12 +4,13 @@ import { MAP, TILE, EXPLORE, ZONES } from '../game/constants';
 import { idx } from '../game/worldGen';
 import { me, others } from '../game/runtime';
 import { ISLE, FOOT, inIsle, redness } from '../game/austral';
+import { EDEL, LADDERS, SIERRA, groundY, inSierra, isRiver, onSierra, progress } from '../game/sierra';
 import { allDiscoveries, claimExplorer, EXPLORER_REWARDS } from '../game/actions';
 import Modal from './Modal';
 import { t } from '../i18n';
 
 const COL = { [TILE.GRASS]: '#a8d58a', [TILE.MEADOW]: '#b4dc8a', [TILE.FOREST]: '#5f9a5a', [TILE.WATER]: '#6cc3d8', [TILE.SAND]: '#ecd9aa', [TILE.SOIL]: '#7d533a', [TILE.PATH]: '#dcc99f', [TILE.BRIDGE]: '#b98254', [TILE.VOID]: '#d8dfe6' };
-const PX = 6;
+const PX = 6, SIERRA_IDS = ['sie_falls', 'sie_refuge', 'sie_bridge', 'sie_cave', 'sie_top'];
 
 /** Mapa del mundo: lo descubierto en color, lo demás cubierto de niebla. */
 export default function MapPanel() {
@@ -17,7 +18,7 @@ export default function MapPanel() {
   const couple = useGame((s) => s.couple);
   const buildings = useGame((s) => s.buildings);
   const now = useGame((s) => s.now);
-  const cv = useRef(), cvIsle = useRef();
+  const cv = useRef(), cvIsle = useRef(), cvSierra = useRef(), seen = SIERRA_IDS.some((id) => couple.discovered?.[id]) || onSierra(me.x, me.z), pr = progress(couple);
   const isle = !!world?.pois.some((p) => p.isle);
   const found = couple.discovered || {};
   const list = allDiscoveries();
@@ -31,11 +32,25 @@ export default function MapPanel() {
     for (const b of Object.values(buildings)) { g.fillStyle = '#c9643c'; g.fillRect(b.x * PX, b.z * PX, b.w * PX, b.d * PX); }
     // descubrimientos
     g.font = '15px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    for (const d of list) if (!d.isle) g.fillText(found[d.id] ? d.emoji : '❔', d.x * PX, d.z * PX);
+    for (const d of list) if (!d.isle && !d.sierra) g.fillText(found[d.id] ? d.emoji : '❔', d.x * PX, d.z * PX);
     // tú y tu pareja
     const dot = (x, z, col, g, x0 = 0, z0 = 0) => { x -= x0; z -= z0; g.beginPath(); g.arc(x * PX, z * PX, 5, 0, 7); g.fillStyle = '#fff'; g.fill(); g.beginPath(); g.arc(x * PX, z * PX, 3.4, 0, 7); g.fillStyle = col; g.fill(); };
-    for (const o of Object.values(others)) if (o.online && !inIsle(o.x, o.z)) dot(o.x, o.z, '#4a90e2', g);
-    if (!inIsle(me.x, me.z)) dot(me.x, me.z, '#e8527a', g);
+    for (const o of Object.values(others)) if (o.online && !inIsle(o.x, o.z) && !inSierra(o.x, o.z)) dot(o.x, o.z, '#4a90e2', g);
+    if (!inIsle(me.x, me.z) && !inSierra(me.x, me.z)) dot(me.x, me.z, '#e8527a', g);
+    // la Sierra: más clara cuanto más alta
+    const cs = cvSierra.current;
+    if (cs) {
+      const k = cs.getContext('2d'); k.clearRect(0, 0, cs.width, cs.height);
+      for (let z = SIERRA.z0; z < SIERRA.z1; z++) for (let x = SIERRA.x0; x < SIERRA.x1; x++) {
+        const y = groundY(x + 0.5, z + 0.5), tl = world.tiles[idx(x, z)], v = Math.min(1, Math.max(0, y / 15));
+        k.fillStyle = isRiver(x, z) ? COL[TILE.WATER] : tl === TILE.PATH ? '#e3c795' : tl === TILE.BRIDGE ? COL[tl] : tl === TILE.VOID ? `hsl(${100 - v * 70} ${24 - v * 8}% ${46 + v * 32}%)` : `hsl(${95 - v * 25} 42% ${58 + v * 22}%)`; k.fillRect((x - SIERRA.x0) * PX, (z - SIERRA.z0) * PX, PX, PX);
+      }
+      k.font = '15px sans-serif'; k.textAlign = 'center'; k.textBaseline = 'middle';
+      LADDERS.forEach((l, i) => { if (pr.l[i]) k.fillText('🪜', (l.x - SIERRA.x0) * PX, ((l.z[0] + l.z[3]) / 2 - SIERRA.z0) * PX); });
+      for (const d of list) if (d.sierra) k.fillText(found[d.id] ? d.emoji : '❔', (d.x - SIERRA.x0) * PX, (d.z - SIERRA.z0) * PX);
+      for (const o of Object.values(others)) if (o.online && inSierra(o.x, o.z)) dot(o.x, o.z, '#4a90e2', k, SIERRA.x0, SIERRA.z0);
+      if (inSierra(me.x, me.z)) dot(me.x, me.z, '#e8527a', k, SIERRA.x0, SIERRA.z0);
+    }
     // la isla, en su propio recuadro
     const ci = cvIsle.current; if (!ci) return;
     const h = ci.getContext('2d'); h.clearRect(0, 0, ci.width, ci.height);
@@ -51,6 +66,8 @@ export default function MapPanel() {
     <Modal title={t("🗺️ Mapa del mundo")} wide>
       <p className="sub">{t("Los ❔ son lugares por descubrir: acercaos para encontrarlos. 🔴 tú · 🔵 tu pareja.")}</p>
       <div className="mapwrap"><canvas ref={cv} width={MAP * PX} height={MAP * PX} /></div>
+      {seen && <><h3 className="fish-h">{t("⛰️ La Sierra")} <small>🤍 {pr.fl.filter(Boolean).length}/{EDEL.length}</small></h3><div className="mapwrap sierra"><canvas ref={cvSierra} width={(SIERRA.x1 - SIERRA.x0) * PX} height={(SIERRA.z1 - SIERRA.z0) * PX} /></div>
+        <p className="sub">{[pr.bridge ? t("🌉 Puente arreglado") : t("🌉 Puente roto: arregladlo con madera y tela"), pr.rope ? t("🪢 Tenéis la cuerda") : t("🪢 Falta algo con que bajar las escalas: buscad en el refugio"), pr.lamp ? t("🏮 Tenéis el farol") : t("🏮 Falta luz para las cuevas: buscad en lo más alto")].join(' · ')}</p></>}
       {isle && <><h3 className="fish-h">🦘 {ZONES.austral.label}</h3><div className="mapwrap isle"><canvas ref={cvIsle} width={(ISLE.x1 - ISLE.x0) * PX} height={(ISLE.z1 - ISLE.z0) * PX} /></div></>}
       <h3 className="fish-h">{t("🧭 Descubrimientos")} <small>{n}/{list.length}</small></h3>
       <div className="evcard">

@@ -42,9 +42,9 @@ export default function Lighting() {
     l.intensity += (L.sunI - l.intensity) * k;
     // el volumen de sombras sigue el centro de la vista (no al personaje, que puede estar fuera al arrastrar el mapa)
     // y solo cubre lo visible más un margen por la longitud de las sombras (sol bajo = sombras largas).
-    const fx = camFocus.x, fz = camFocus.z;
-    l.position.set(fx + L.dir.x * 60, Math.max(14, L.dir.y * 60), fz + L.dir.z * 60);
-    l.target.position.set(fx, 0, fz);
+    const fx = camFocus.x, fz = camFocus.z, fy = camFocus.y;
+    l.position.set(fx + L.dir.x * 60, fy + Math.max(14, L.dir.y * 60), fz + L.dir.z * 60);
+    l.target.position.set(fx, fy, fz);
     l.target.updateMatrixWorld();
     const hw = state.size.width / 2 / state.camera.zoom, hh = state.size.height / 2 / state.camera.zoom / SIN_PITCH;
     const tanEl = Math.max(0.25, Math.max(14, L.dir.y * 60) / (Math.hypot(L.dir.x, L.dir.z) * 60 || 1));

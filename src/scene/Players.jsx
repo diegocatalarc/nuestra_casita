@@ -4,7 +4,7 @@ import { useGame, partnerUid } from '../store/gameStore';
 import { me, others, occupied, cam, currentAnim } from '../game/runtime';
 import { keys } from '../game/input';
 import { blockedPoint, boatBlockedPoint } from '../game/movement';
-import { wake, updateFishing, leaveBoat, boatSpeedMult, leaveMount, updateDuo, followSlot } from '../game/actions';
+import { wake, updateFishing, leaveBoat, boatSpeedMult, leaveMount, updateDuo, updateClimb, followSlot } from '../game/actions';
 import { buildingAt } from '../game/logic';
 import { getBackend } from '../services/backend';
 import { defaultAvatar, BOAT, MOUNTS } from '../game/constants';
@@ -12,6 +12,7 @@ import { encodeDuo, parseDuo } from '../game/duo';
 import { encodePlay } from '../game/play';
 import { updatePlay } from '../game/actions';
 import { serverNow } from '../game/time';
+import { groundY, slopeSpeed } from '../game/sierra';
 import Avatar from './Avatar';
 import EmoteBubble from './EmoteBubble';
 import { BoatBody } from './Boat';
@@ -88,7 +89,7 @@ function LocalPlayer() {
         me.rot = o.rot; me.moving = false; me.mountMoving = o.anim === 'ride';
       }
       if (fwd || rgt) leaveMount();
-      if (g.current) { g.current.position.set(me.x, 0, me.z); g.current.rotation.y = me.rot; }
+      if (g.current) { g.current.position.set(me.x, groundY(me.x, me.z), me.z); g.current.rotation.y = me.rot; }
       return;
     }
     if (me.boat && me.passenger) {
@@ -100,14 +101,19 @@ function LocalPlayer() {
         me.x += (o.x - Math.sin(o.rot) * 0.5 - me.x) * k; me.z += (o.z - Math.cos(o.rot) * 0.5 - me.z) * k;
         me.rot = o.rot; me.moving = false;
       }
-      if (g.current) { g.current.position.set(me.x, 0, me.z); g.current.rotation.y = me.rot; }
+      if (g.current) { g.current.position.set(me.x, groundY(me.x, me.z), me.z); g.current.rotation.y = me.rot; }
       return;
     }
     if (me.sleeping) {
       // dormido: no hay movimiento; cualquier tecla de movimiento despierta
       me.moving = false;
       if (fwd || rgt || keys.Space || keys.Enter) wake();
-      if (g.current) { g.current.position.set(me.x, 0, me.z); g.current.rotation.y = me.rot; }
+      if (g.current) { g.current.position.set(me.x, groundY(me.x, me.z), me.z); g.current.rotation.y = me.rot; }
+      return;
+    }
+    if (updateClimb(dt, !!(fwd || rgt || me.path.length))) { // escala de cuerda
+      stepT.current += dt; if (stepT.current > 0.3) { stepT.current = 0; step(); }
+      if (g.current) { g.current.position.set(me.x, groundY(me.x, me.z), me.z); g.current.rotation.y = me.rot; }
       return;
     }
     // animación de pareja: puede llevar ella la posición (acompañar de la mano, abrazo, baile…)
@@ -118,7 +124,7 @@ function LocalPlayer() {
       if (me.insideId) occupied.add(me.insideId);
       for (const o of Object.values(others)) if (o.online && o.inside) occupied.add(o.inside);
       if (me.moving) { stepT.current += dt; if (stepT.current > 0.3) { stepT.current = 0; step(); } }
-      if (g.current) { g.current.position.set(me.x, 0, me.z); g.current.rotation.y = me.rot; }
+      if (g.current) { g.current.position.set(me.x, groundY(me.x, me.z), me.z); g.current.rotation.y = me.rot; }
       return;
     }
     // El movimiento se calcula con el tiempo real (hasta 250 ms) en pasos de ≤ 50 ms: con pocos fotogramas
@@ -141,8 +147,8 @@ function LocalPlayer() {
       if (len <= 0.01) break;
       me.moving = true;
       dx /= len; dz /= len;
-      const sp = me.boat ? BOAT.speed * boatSpeedMult(useGame.getState().couple) : me.mount ? SPEED * (MOUNTS[me.mount]?.speed || 1) : me.tired ? SPEED * 0.6 : SPEED;
-      const moved = tryMove(me.x + dx * sp * h, me.z + dz * sp * h);
+      const sp = me.boat ? BOAT.speed * boatSpeedMult(useGame.getState().couple) : me.mount ? SPEED * (MOUNTS[me.mount]?.speed || 1) : me.tired ? SPEED * 0.6 : SPEED, up = sp * slopeSpeed(me.x, me.z, dx, dz);
+      const moved = tryMove(me.x + dx * up * h, me.z + dz * up * h);
       if (!moved) { me.path = []; me.pending = null; me.moving = false; break; }
       me.rot += angDiff(me.rot, Math.atan2(dx, dz)) * Math.min(1, h * 14);
     }
@@ -160,7 +166,7 @@ function LocalPlayer() {
     if (me.insideId) occupied.add(me.insideId);
     for (const o of Object.values(others)) if (o.online && o.inside) occupied.add(o.inside);
 
-    if (g.current) { g.current.position.set(me.x, 0, me.z); g.current.rotation.y = me.rot; }
+    if (g.current) { g.current.position.set(me.x, groundY(me.x, me.z), me.z); g.current.rotation.y = me.rot; }
   });
 
   return (
@@ -187,14 +193,14 @@ function RemotePlayer({ uid }) {
       // va contigo: se coloca respecto a tu posición real, sin esperar a la red (si no, iría siempre un paso atrás)
       const s = followSlot(d, me, dt), q = d.snap >= 1 ? 1 : Math.min(1, dt * 12);
       p.x += (s.x - p.x) * q; p.z += (s.z - p.z) * q; p.rot += angDiff(p.rot, s.rot) * q;
-      g.current.visible = true; g.current.position.set(p.x, 0, p.z); g.current.rotation.y = p.rot;
+      g.current.visible = true; g.current.position.set(p.x, groundY(p.x, p.z), p.z); g.current.rotation.y = p.rot;
       return;
     }
     const k = Math.min(1, dt * 12);
     p.x += (p.tx - p.x) * k; p.z += (p.tz - p.z) * k;
     p.rot += angDiff(p.rot, p.trot) * k;
     g.current.visible = !!p.online;
-    g.current.position.set(p.x, 0, p.z);
+    g.current.position.set(p.x, groundY(p.x, p.z), p.z);
     g.current.rotation.y = p.rot;
     if (boatRef.current) boatRef.current.visible = p.boat === 1;
     if (seat.current) seat.current.position.z = p.boat === 1 ? 0.4 : 0;

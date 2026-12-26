@@ -6,6 +6,7 @@ import { keys } from '../game/input';
 import { clamp } from '../game/rng';
 import { introMix, coverPose } from '../game/intro';
 import { camTarget, gesture, MAX_OFF, PAN_MAX, clampZoom } from '../game/cameraControl';
+import { groundY } from '../game/sierra';
 import { frameRect } from '../game/photo';
 import { useGame } from '../store/gameStore';
 
@@ -97,21 +98,22 @@ export default function CameraRig() {
     if (t.photo) for (const o of Object.values(others)) if (o.online && Math.hypot(o.x - me.x, o.z - me.z) < 4) { ox = (o.x - me.x) / 2; oz = (o.z - me.z) / 2; }
     const kp = Math.min(1, dt * 4);
     photo.x += (ox - photo.x) * kp; photo.z += (oz - photo.z) * kp; photo.y += ((t.photo ? 0.65 : 0) - photo.y) * kp;
-    if (Math.hypot(me.x - focus.x, me.z - focus.z) > 60) { focus.x = me.x; focus.z = me.z; } // viaje largo (transbordador, poste): sin barrer el mapa entero
+    if (Math.hypot(me.x - focus.x, me.z - focus.z) > 60) { focus.x = me.x; focus.z = me.z; focus.y = groundY(me.x, me.z); } // viaje largo (transbordador, poste): sin barrer el mapa entero
     focus.x += (me.x + lead.x + camTarget.px - focus.x) * Math.min(1, dt * 4);
     focus.z += (me.z + lead.z + camTarget.pz - focus.z) * Math.min(1, dt * 4);
+    focus.y += (groundY(me.x, me.z) - focus.y) * Math.min(1, dt * 4); // la Sierra tiene alturas
     const c = state.camera;
     // el marco de la foto está más arriba que el centro de la pantalla: se baja la vista para que los personajes queden en medio
     const fr = t.photo ? frameRect(state.size.width, state.size.height) : null;
     const drop = ((fr ? state.size.height / 2 - (fr.y + fr.h / 2) : 0) / cam.zoom - photo.d) * kp; photo.d += drop;
-    const px = photo.x + Math.sin(cam.yaw) * Math.sin(PITCH) * photo.d, py = photo.y - Math.cos(PITCH) * photo.d, pz = photo.z + Math.cos(cam.yaw) * Math.sin(PITCH) * photo.d;
+    const px = photo.x + Math.sin(cam.yaw) * Math.sin(PITCH) * photo.d, py = focus.y + photo.y - Math.cos(PITCH) * photo.d, pz = photo.z + Math.cos(cam.yaw) * Math.sin(PITCH) * photo.d;
     c.position.set(
       focus.x + px + Math.sin(cam.yaw) * Math.cos(PITCH) * DIST,
       py + Math.sin(PITCH) * DIST,
       focus.z + pz + Math.cos(cam.yaw) * Math.cos(PITCH) * DIST,
     );
     c.zoom = cam.zoom * lead.punch;
-    camFocus.set(focus.x, 0, focus.z);
+    camFocus.set(focus.x, focus.y, focus.z);
     const kc = introMix();
     if (kc > 0) { // portada: se mezcla su encuadre con el del juego
       const q = coverPose(state.size.width, state.size.height), m = (a, b) => a + (b - a) * kc;

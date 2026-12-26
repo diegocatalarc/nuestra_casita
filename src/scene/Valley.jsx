@@ -12,9 +12,9 @@ import { riverX } from '../game/worldGen';
 const VALLEY = ['esq', ...[0, 1, 2, 3, 4, 5].flatMap((i) => [`n${i}`, `o${i}`])];
 const none = () => null;
 export const riverMat = applySnow(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), { lo: 0.5, hi: 0.9, max: 0.8 });
-const foamMat = new THREE.MeshStandardMaterial({ color: '#f4fbfb', roughness: 0.8, emissive: '#cfeef2', emissiveIntensity: 0.3, transparent: true, opacity: 0.85 });
+export const foamMat = new THREE.MeshStandardMaterial({ color: '#f4fbfb', roughness: 0.8, emissive: '#cfeef2', emissiveIntensity: 0.3, transparent: true, opacity: 0.85 });
 const uFall = { value: 0 };
-const fallMat = new THREE.MeshStandardMaterial({ color: '#8fd6dc', roughness: 0.35, emissive: '#7fd0dc', emissiveIntensity: 0.18, side: THREE.DoubleSide });
+export const fallMat = new THREE.MeshStandardMaterial({ color: '#8fd6dc', roughness: 0.35, emissive: '#7fd0dc', emissiveIntensity: 0.18, side: THREE.DoubleSide });
 fallMat.onBeforeCompile = (s) => {
   s.uniforms.uFall = uFall;
   s.vertexShader = 'varying vec3 vFall;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vFall = (modelMatrix * vec4(position, 1.0)).xyz;');
@@ -26,6 +26,11 @@ float fn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); r
   float ff = fn(vec2(vFall.x * 5., run * .55 + uFall * 2.2)) * .6 + fn(vec2(vFall.x * 11., run * 1.1 + uFall * 3.)) * .4;
   diffuseColor.rgb = mix(vec3(.22, .62, .68), vec3(.96, 1., 1.), smoothstep(.3, .8, ff) * .8 + .1);`);
 };
+
+/** La misma agua en los tramos llanos: menos espuma. */
+export const calmMat = fallMat.clone();
+calmMat.onBeforeCompile = (s) => { fallMat.onBeforeCompile(s); s.fragmentShader = s.fragmentShader.replace('smoothstep(.3, .8, ff) * .8 + .1', 'smoothstep(.45, .95, ff) * .45 + .06'); };
+calmMat.customProgramCacheKey = () => 'calma';
 
 export default function Valley() {
   const valley = usePlaces('valle'), river = usePlaces('rio');

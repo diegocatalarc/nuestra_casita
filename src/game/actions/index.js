@@ -25,3 +25,4 @@ export * from './duo';
 export * from './photos';
 export * from './play';
 export * from './austral';
+export * from './sierra';

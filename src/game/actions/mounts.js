@@ -119,7 +119,7 @@ export function jumpTo(x, z, msg, sound = 'bell') {
   useGame.setState({ travelFade: serverNow() });
   sfx(sound);
   setTimeout(() => {
-    me.x = x; me.z = z; me.path = []; me.pending = null; me.moving = false;
+    me.x = x; me.z = z; me.path = []; me.pending = null; me.climb = null; me.moving = false;
     if (me.mount) commit([{ op: 'patch', data: { [`mounts.${me.mount}`]: { x: +me.x.toFixed(2), z: +me.z.toFixed(2), rot: +me.rot.toFixed(2), at: serverNow() } } }]);
     toast(msg);
   }, 450);

@@ -1,0 +1,50 @@
+// e2e: la Sierra entera en modo demo: paso, puente, cuerda, farol, escala, cueva, flor, mapa y vuelta. SHOTS=carpeta guarda capturas.
+import { launch, newContext, watchErrors, startVite, startGame } from './harness.mjs';
+
+const SHOTS = process.env.SHOTS || '', A = '/src/game/actions/index.js';
+const server = await startVite(), browser = await launch();
+let ok = true;
+const check = (c, msg) => { console.log((c ? 'OK: ' : 'FALLO: ') + msg); if (!c) ok = false; };
+try {
+  const ctx = await newContext(browser, { viewport: { width: 1000, height: 700 } });
+  const page = await ctx.newPage(), errors = watchErrors(page);
+  await startGame(page, server.url, {});
+  const until = async (f, arg, ms = 25000) => { try { await page.waitForFunction(f, arg, { timeout: ms }); return true; } catch { return false; } };
+  const act = (name, ...args) => page.evaluate(async ([A, n, a]) => { (await import(A))[n](...a); }, [A, name, args]);
+  const put = (k, dx = 0, dz = 0) => page.evaluate(async ([k, dx, dz]) => { const { SPOT } = await import('/src/game/sierra.js'), m = window.__nc.runtime.me; m.x = SPOT[k].x + dx; m.z = SPOT[k].z + dz; m.path = []; m.pending = null; }, [k, dx, dz]);
+  const has = (k) => until((k) => !!window.__nc.useGame.getState().couple.sierra?.[k], k);
+  const shot = async (n, zoom = 50) => { if (!SHOTS) return; await page.evaluate((z) => { window.__camTarget.zoom = z; }, zoom); await page.waitForTimeout(3500); await page.screenshot({ path: `${SHOTS}/${n}.png` }); };
+  await page.evaluate(async () => { const { useGame, backend, runtime } = window.__nc, g = useGame.getState(); g.set({ tutorialSkip: true, panel: null }); const { valleyPass } = await import('/src/game/sierra.js'), v = valleyPass(g.world);
+    await backend.getBackend().write(g.coupleId, [{ op: 'inc', field: 'inventory.wood', by: 30 }, { op: 'inc', field: 'inventory.cloth', by: 5 }]); runtime.me.x = v.x; runtime.me.z = v.z + 3; runtime.me.path = []; });
+  await shot('paso');
+  await act('usePass');
+  check(await until(() => window.__nc.useGame.getState().region === 'sierra'), 'el paso lleva a la Sierra');
+  await page.waitForTimeout(3000); await shot('llegada');
+  const y = await page.evaluate(async () => { const { groundY } = await import('/src/game/sierra.js'), { runtime } = window.__nc; const { walkTo } = await import('/src/game/actions/index.js'); walkTo(84, 222); return groundY(runtime.me.x, runtime.me.z); });
+  check(await until(async (y) => { const { groundY } = await import('/src/game/sierra.js'), m = window.__nc.runtime.me; return groundY(m.x, m.z) > y + 0.5; }, y, 40000), 'andando se gana altura');
+  const box = await page.locator('canvas').first().boundingBox();
+  await page.evaluate(() => { const m = window.__nc.runtime.me; m.path = []; }); await page.waitForTimeout(1500);
+  const p0 = await page.evaluate(() => ({ x: window.__nc.runtime.me.x, z: window.__nc.runtime.me.z }));
+  await page.mouse.click(box.x + box.width / 2 - 70, box.y + box.height / 2 + 40);
+  check(await until((p) => Math.hypot(window.__nc.runtime.me.x - p.x, window.__nc.runtime.me.z - p.z) > 0.7, p0, 10000), 'un clic en la ladera mueve al personaje');
+  await put('bridgeE'); await act('fixBridge'); check(await has('bridge'), 'el puente se arregla con madera y tela'); await shot('puente', 42);
+  await page.waitForTimeout(500);
+  await page.evaluate(async () => { const { SPOT } = await import('/src/game/sierra.js'); (await import('/src/game/actions/index.js')).walkTo(Math.floor(SPOT.bridgeW.x), Math.floor(SPOT.bridgeW.z)); });
+  check(await until(async () => { const { SPOT } = await import('/src/game/sierra.js'); return window.__nc.runtime.me.x < SPOT.bridgeW.x + 1.5; }, null, 40000), 'se cruza el puente andando');
+  await put('chest'); await act('openTrunk'); check(await has('rope'), 'el baúl da la cuerda'); await shot('refugio', 42);
+  await put('lamp'); await act('takeLamp'); check(await has('lamp'), 'el mirador da el farol'); await shot('mirador', 36);
+  await put('caveW'); await act('enterCave', 'caveW'); check(await until(async () => { const { SPOT } = await import('/src/game/sierra.js'), m = window.__nc.runtime.me; return Math.hypot(m.x - SPOT.caveE.x, m.z - SPOT.caveE.z) < 1; }), 'la cueva sale al otro lado'); await shot('cueva', 42);
+  const lad = await page.evaluate(async () => { const { LADDERS } = await import('/src/game/sierra.js'), m = window.__nc.runtime.me; m.x = LADDERS[0].x; m.z = LADDERS[0].z[3] - 0.3; m.path = []; return LADDERS[0]; });
+  await page.waitForTimeout(300); await act('useLadder', 0); check(await has('l0'), 'la escala se echa desde arriba');
+  await page.waitForTimeout(1500); await act('useLadder', 0);
+  check(await until((z) => window.__nc.runtime.me.z > z - 0.3 && !window.__nc.runtime.me.climb, lad.z[0]), 'por la escala se baja del todo'); await shot('escala', 50);
+  await page.evaluate(async () => { const { EDEL } = await import('/src/game/sierra.js'), m = window.__nc.runtime.me; m.x = EDEL[0].x + 0.5; m.z = EDEL[0].z; m.path = []; });
+  await act('pickEdel', 0); check(await until(() => !!window.__nc.useGame.getState().couple.sierra?.fl?.[0]), 'se coge una flor de nieve');
+  await page.evaluate(() => window.__nc.useGame.getState().set({ panel: 'map' }));
+  check(await page.waitForSelector('.mapwrap.sierra canvas', { timeout: 10000 }).then(() => true, () => false), 'el mapa enseña la Sierra');
+  if (SHOTS) { await page.waitForTimeout(600); await page.locator('.mapwrap.sierra').scrollIntoViewIfNeeded(); await page.screenshot({ path: `${SHOTS}/mapa.png` }); }
+  await page.evaluate(() => window.__nc.useGame.getState().set({ panel: null }));
+  await put('gate'); await act('usePass'); check(await until(() => window.__nc.useGame.getState().region === 'valley' && window.__nc.runtime.me.z < 10), 'se vuelve al Valle');
+  if (errors.length) { console.log('errores de página:', errors.slice(0, 5)); ok = false; }
+} finally { await browser.close(); await server.close(); }
+process.exit(ok ? 0 : 1);

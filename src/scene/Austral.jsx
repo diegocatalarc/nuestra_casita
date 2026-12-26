@@ -9,6 +9,7 @@ import { HOUSE, TILE } from '../game/constants';
 import { BOOK1, CHAPTERS } from '../game/story/chapters';
 import { inMap, idx } from '../game/worldGen';
 import { ISLE, ISLE_DOCK, FOOT, KOALA_TREES, WILD_SLOTS, WILD, inland, onIsle, redness, seasonAt, valleyDock, wildAt } from '../game/austral';
+import { onSierra } from '../game/sierra';
 import { ISLE_CAST } from '../game/story/characters';
 import { nodeAlive } from '../game/logic';
 import { gatherNode, goAndDo, greetWild, openFerry } from '../game/actions';
@@ -244,7 +245,7 @@ function Dock({ x, z, turn, label }) {
 export function ValleyFerry() {
   const world = useGame((s) => s.world);
   const d = useMemo(() => valleyDock(world), [world]);
-  useFrame(() => { const r = onIsle(me.x) ? 'austral' : 'valley'; if (useGame.getState().region !== r) useGame.setState({ region: r, hover: null }); });
+  useFrame(() => { const r = onIsle(me.x) ? 'austral' : onSierra(me.x, me.z) ? 'sierra' : 'valley'; if (useGame.getState().region !== r) useGame.setState({ region: r, hover: null }); });
   const ch = useGame((s) => s.couple?.story?.chapter || 1);
   return (<>
     {d && <Dock x={d.x} z={d.z} turn={0} />}

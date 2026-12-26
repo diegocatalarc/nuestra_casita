@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { L, isWet } from '../game/lighting';
+import { groundY } from '../game/sierra';
 import { me } from '../game/runtime';
 
 const RAIN = 900, SNOW = 600, AREA = 46, TOP = 20;
@@ -18,7 +19,8 @@ export default function Weather() {
 
   useFrame((s, dt) => {
     dt = Math.min(dt, 0.05);
-    const t = s.clock.elapsedTime;
+    const t = s.clock.elapsedTime, gy = groundY(me.x, me.z);
+    rain.current.position.y = snow.current.position.y = gy;
     const storm = L.weather === 'storm', isRain = isWet(L.weather), isSnow = L.weather === 'snow';
     const rm = rain.current.material, sm = snow.current.material;
     rm.opacity += ((isRain ? (storm ? 0.5 : 0.35) : 0) - rm.opacity) * Math.min(1, dt * 2);

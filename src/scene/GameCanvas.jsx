@@ -36,6 +36,7 @@ import Mushrooms from './Mushrooms';
 import Discover from './Discover';
 import Plaza from './Plaza';
 import Austral from './Austral';
+import Sierra from './Sierra';
 import { TilledSoil, LockedZones } from './Land';
 import { MooredBoat, FishingGear, BiteMark } from './Boat';
 import { ParkedMounts, Waystones } from './Mount';
@@ -52,8 +53,9 @@ function CollisionSync() {
   const world = useGame((s) => s.world);
   const nodes = useGame((s) => s.nodes);
   const buildings = useGame((s) => s.buildings);
+  const bridge = useGame((s) => !!s.couple?.sierra?.bridge);
   const tick = useGame((s) => Math.floor(s.now / 4000));
-  useEffect(() => { rebuildCollision(world, nodes, buildings, serverNow()); }, [world, nodes, buildings, tick]);
+  useEffect(() => { rebuildCollision(world, nodes, buildings, serverNow(), useGame.getState().couple); }, [world, nodes, buildings, tick, bridge]);
   return null;
 }
 
@@ -122,6 +124,7 @@ export default memo(function GameCanvas() {
         <Discover />
         <Plaza />
         <Austral />
+        <Sierra />
         <MooredBoat />
         <ParkedMounts />
         <Waystones />

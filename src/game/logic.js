@@ -7,6 +7,7 @@ import { coupleLevel, FAMILY_LEVEL } from './love';
 import { t } from '../i18n';
 import { touchesVillageProp } from './villageProps';
 import { onIsle, seasonAt, inIsle, BLOCKED } from './austral';
+import { onSierra } from './sierra';
 
 // ---------- Cultivos ----------
 export function cropRate(type, season, greenhouse) {
@@ -102,6 +103,7 @@ export function validateBuilding(world, st, type, x, z, now, ignoreId = null) {
   const def = BUILDINGS[type];
   const { w, d } = def;
   if (onIsle(x)) return { ok: false, reason: t("Aquí no se construye: es un refugio de fauna") };
+  if (onSierra(x, z)) return { ok: false, reason: t("En la Sierra no se construye") };
   if (x < 2 || z < 2 || x + w > MAP - 2 || z + d > MAP - 2) return { ok: false, reason: t("Fuera del terreno") };
   for (let j = z; j < z + d; j++) {
     for (let i = x; i < x + w; i++) {
@@ -133,6 +135,7 @@ export const decorSize = (type, rot) => {
 
 export function validateDecor(world, st, type, x, z, rot, ignoreId, now) {
   const { w, d } = decorSize(type, rot);
+  if (onSierra(x, z)) return { ok: false, reason: t("En la Sierra no se construye") };
   if (onIsle(x) ? !inIsle(x - w / 2, z - d / 2) || !inIsle(x + w / 2, z + d / 2) : x - w / 2 < 1.5 || z - d / 2 < 1.5 || x + w / 2 > MAP - 1.5 || z + d / 2 > MAP - 1.5) return { ok: false, reason: t("Fuera del terreno") };
   const tl = tileAt(world, Math.floor(x), Math.floor(z));
   if (tl === TILE.VOID) return { ok: false, reason: t("🔒 Terreno sin comprar") };

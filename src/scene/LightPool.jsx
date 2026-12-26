@@ -7,15 +7,19 @@ import { me } from '../game/runtime';
 import { clamp } from '../game/rng';
 import { PROP_LIGHTS } from './Props';
 import { VILLAGE_LIGHTS } from './Village';
+import { LAMPS } from '../game/sierra';
 import { TOWN_LIGHTS } from './Discover';
 
+const SIERRA_LIGHTS = LAMPS.map(([x, y, z]) => ({ x, y, z, c: '#ffcf8a', base: 0.9, dayMul: 0 }));
 const POOL = 6; // número FIJO de luces: cambiarlo en caliente recompilaría los shaders
 
 /** Fuentes de luz del mundo (lámparas, hogueras, edificios, farolas del pueblo). La usan LightPool y Halos. */
 export function useLightSources() {
   const decor = useGame((s) => s.decor);
   const buildings = useGame((s) => s.buildings);
+  const sierra = useGame((s) => s.region === 'sierra');
   return useMemo(() => {
+    if (sierra) return SIERRA_LIGHTS;
     const out = [];
     for (const o of Object.values(decor)) {
       const def = DECOR[o.type];
@@ -30,7 +34,7 @@ export function useLightSources() {
       else if (b.type !== 'greenhouse') out.push({ x: cx, y: 2.2, z: cz, c: '#ffcf8a', base: 1.2, dayMul: 0, noHalo: true });
     }
     return [...out, ...PROP_LIGHTS, ...VILLAGE_LIGHTS, ...TOWN_LIGHTS];
-  }, [decor, buildings]);
+  }, [decor, buildings, sierra]);
 }
 
 /** Asigna las 6 PointLights a las fuentes más cercanas (lámparas, chimeneas, edificios). */

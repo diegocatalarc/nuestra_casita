@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
+import { groundY } from '../game/sierra';
 import { useGame } from '../store/gameStore';
 import { me, others } from '../game/runtime';
 import { MOUNTS } from '../game/constants';
@@ -45,7 +46,7 @@ function Parked({ kind, m }) {
   const can = () => useGame.getState().tool === 'interact';
   return (
     <group
-      ref={g} position={[m.x, 0, m.z]} rotation={[0, m.rot || 0, 0]}
+      ref={g} position={[m.x, groundY(m.x, m.z), m.z]} rotation={[0, m.rot || 0, 0]}
       onClick={(e) => { if (!can()) return; e.stopPropagation(); boardMount(kind); }}
       onPointerOver={() => { if (can()) document.body.style.cursor = 'pointer'; }}
       onPointerOut={() => { document.body.style.cursor = ''; }}

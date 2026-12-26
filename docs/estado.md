@@ -135,5 +135,5 @@ Cambios en `worldGen.js`, reglas de Firebase, esquema de datos, balance de econo
 - **Dic. 2026 · v36 Animaciones de pareja + cámara y álbum:** ver docs/03. Sin probar en iPad ni con dos dispositivos reales por Firebase (solo dos pestañas demo). Siguiente idea acordada como posible: mapa del tesoro partido en dos.
 - **Dic. 2026 · v37 Remar juntos (Godot) y cocinar a dúo:** ver docs/03. Probado con dos pestañas demo; falta con dos dispositivos reales (el margen de 0,45 s para «a la vez» puede necesitar ajuste según el retraso) y en iPad.
 
-## Propuesta pendiente: la Sierra (sin aprobar)
-Zona nueva de montaña junto al valle, con alturas de verdad. Solo hay una imagen de muestra; no se ha tocado el mapa. La maqueta (66×60 casillas) gasta unos 360 k triángulos y 71 llamadas, sin juego alrededor; su camino principal mide 112 casillas (26 s andando), así que harían falta varios tramos para llegar a 4–5 minutos. Necesita altura en el movimiento (hoy es 2D) y medir en iPad.
+## La Sierra (v52, primer tramo)
+Hecho el primer tramo de la zona con alturas (aprobado por la persona responsable): `npm run sierra` lo recorre entero. Detalle en `docs/sierra.md`. **Falta:** probarlo en un iPad de verdad y con dos personas por Firebase. No hacer más tramos hasta tener su opinión: el camino principal mide unas 110 casillas, y la idea era llegar a 4–5 minutos con varios.
