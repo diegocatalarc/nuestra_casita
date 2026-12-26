@@ -4,7 +4,6 @@ export default {
   "{0} {1} puntos: {2}": "{0} {1} points: {2}",
   "{0} {1} puntos (los premios de hoy ya están cobrados)": "{0} {1} points (today's prizes are already claimed)",
   "Carrera del burro": "Donkey race",
-  "60 segundos por el camino del valle recogiendo zanahorias. Hoy la pista es la misma para los dos: ¿quién recoge más?": "60 seconds along the valley road collecting carrots. Today the track is the same for both of you: who gets more?",
   "Minijuegos": "Minigames",
   "Carrera del burro y más (hechos con Godot)": "Donkey race and more (made with Godot)",
   "Cargando {0}…": "Loading {0}…",

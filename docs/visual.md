@@ -233,3 +233,5 @@ Capturas rápidas de personajes: `?showroom` y en la consola `__avatars([{ hair:
 
 # Valle, huerto y entrada (v48)
 Paisaje del borde y río en `docs/blender.md`; plantas del huerto y portada en `docs/03-NUEVAS-FUNCIONES.md`. La luz de la portada se ajusta en `DUSK` y `DUSK_DIR` (`game/lighting.js`); después de cambiarla, rehacer la imagen con `npm run portada`.
+
+Medido en la plaza (v50, calidad normal, 1024×768): 609 llamadas y 860 k triángulos por fotograma; con los cuerpos anteriores, 797 y 762 k. Falta medirlo en un iPad real.

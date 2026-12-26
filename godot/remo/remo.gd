@@ -55,7 +55,9 @@ var oars := {}
 var rowers := {}
 var water: MeshInstance3D
 var banks: Node3D
-var ripples: Array = []
+var hills: Node3D
+var persons := {}
+var foam: Array = []
 var cam: Camera3D
 var hud := {}
 var portrait := false
@@ -95,7 +97,7 @@ func _ready() -> void:
 	_build_hud()
 	_reset_river()
 	_place_camera(1.0)
-	Bridge.listen(_on_net)
+	Bridge.listen(_on_net, _on_look)
 	Bridge.send({"event": "ready", "game": "remo"})
 	if solo:
 		_begin()
@@ -107,65 +109,56 @@ func mate() -> String:
 # ---------------------------------------------------------------- mundo
 func _build_world() -> void:
 	build_sky()
-	var wp := PlaneMesh.new()
-	wp.size = Vector2(HALF * 2.0 + 3.4, 240)
-	water = part(self, wp, "#74bfd6", Vector3(0, 0, -80))
+	water = strip(self, HALF * 2.0 + 2.6, preload("res://agua.gdshader"), Vector3(0, 0, -80), {"medio": HALF})
 	banks = Node3D.new()
 	add_child(banks)
 	for sx in [-1.0, 1.0]:
-		part(banks, box(40, 0.7, 240), "#8cc46a", Vector3(sx * (HALF + 21.3), 0.0, -80))
-		part(banks, box(0.8, 0.45, 240), "#dcc99f", Vector3(sx * (HALF + 1.2), 0.0, -80))
-	for i in 9:
-		var hx: float = (-1.0 if i % 2 == 0 else 1.0) * (20.0 + i * 5.0)
-		var h := part(banks, ball(1.0, 12), ["#9cc27e", "#a9cf8a", "#8fb873"][i % 3], Vector3(hx, -2.0, -80.0 - (i % 4) * 12.0))
-		h.scale = Vector3(14.0 + i * 2.0, 7.0 + (i % 3) * 2.5, 10.0)
-	for i in 26: # brillos del agua: se reciclan por delante
-		var r := part(self, box(randf_range(0.5, 1.5), 0.01, 0.07), "#a9dcea", Vector3(randf_range(-HALF, HALF), 0.02, -randf_range(-6.0, 60.0)))
-		ripples.append(r)
+		strip(banks, 70, preload("res://suelo.gdshader"), Vector3(sx * (HALF + 35.9), 0.3, -80), {"ancho": HALF + 1.7})
+		var slope := strip(banks, 1.3, preload("res://suelo.gdshader"), Vector3(sx * (HALF + 0.7), 0.1, -80), {"ancho": 99.0})
+		slope.rotation.z = sx * 0.36
+	hills = build_mountains()
 	cam = Camera3D.new()
 	cam.fov = 58
+	cam.far = 320.0
 	add_child(cam)
-
-func _colors(key: String, fallback: Array) -> Array:
-	var c := str(params.get(key, "")).split(",", false)
-	return Array(c).map(func(h): return "#" + str(h)) if c.size() == 3 else fallback
 
 func _build_boat() -> void:
 	boat = Node3D.new()
 	add_child(boat)
-	blob(boat, 1.0, Vector3(0, -0.005, 0)).scale = Vector3(1.05, 1, 1.75)
-	part(boat, box(1.5, 0.3, 2.3), "#b9794a", Vector3(0, 0.2, 0))
-	part(boat, box(1.26, 0.06, 2.1), "#8a5636", Vector3(0, 0.34, 0))
-	for sx in [-1.0, 1.0]:
-		part(boat, box(0.14, 0.32, 2.4), "#d49a63", Vector3(sx * 0.75, 0.38, 0))
-		part(boat, box(0.12, 0.3, 1.0), "#d49a63", Vector3(sx * 0.4, 0.4, -1.52), Vector3(0, -sx * 0.95, 0))
-	part(boat, box(1.5, 0.34, 0.14), "#d49a63", Vector3(0, 0.4, 1.16))
-	part(boat, box(0.9, 0.26, 0.7), "#b9794a", Vector3(0, 0.2, -1.4))
-	part(boat, box(1.4, 0.1, 0.45), "#e88aa6", Vector3(0, 0.52, 0.25))
-	var looks := {"a": _colors("ca", ["#f5c39b", "#6b3f24", "#e58a8a"]), "b": _colors("cb", ["#e0a97c", "#2b1d16", "#8fb8de"])}
+	blob(boat, 1.0).scale = Vector3(0.95, 1, 1.75)
+	var body := Node3D.new()
+	body.rotation.y = PI # los modelos miran a +Z y aquí se avanza hacia −Z
+	body.position.y = 0.3
+	body.scale = Vector3(1.22, 1.1, 1.12)
+	boat.add_child(body)
+	put(body, "barca", Vector3.ZERO, {"line": true})
 	for k in ["a", "b"]:
 		var sx := -1.0 if k == "a" else 1.0
 		var p := Node3D.new()
-		p.position = Vector3(sx * 0.36, 0.56, 0.25)
+		p.position = Vector3(sx * 0.33, 0.62, 0.12)
 		boat.add_child(p)
-		var c: Array = looks[k]
-		part(p, cyl(0.17, 0.24, 0.46), c[2], Vector3(0, 0.23, 0))
-		part(p, ball(0.31, 12), c[0], Vector3(0, 0.7, -0.03))
-		var hair := part(p, ball(0.34, 12), c[1], Vector3(0, 0.76, 0.05))
-		hair.scale = Vector3(1, 0.95, 0.95)
-		part(p, box(0.12, 0.12, 0.4), c[2], Vector3(sx * 0.2, 0.32, -0.2), Vector3(-0.3, 0, 0))
-		part(p, ball(0.08, 8), c[0], Vector3(sx * 0.24, 0.26, -0.42))
 		rowers[k] = p
 		var pivot := Node3D.new()
-		pivot.position = Vector3(sx * 0.8, 0.62, -0.1)
+		pivot.position = Vector3(sx * 0.82, 0.62, -0.25)
 		boat.add_child(pivot)
-		var shaft := part(pivot, cyl(0.045, 0.045, 1.9, 6), "#e7c98f", Vector3(sx * 0.5, 0, 0), Vector3(0, 0, PI / 2))
-		shaft.name = "shaft"
-		part(pivot, box(0.5, 0.05, 0.24), "#e88aa6" if k == role else "#fff3e6", Vector3(sx * 1.55, 0, 0))
+		var oar := put(pivot, "remo", Vector3.ZERO, {"line": true, "s": 1.2})
+		oar.scale.x *= sx
 		oars[k] = pivot
 	# flecha rosa sobre tu personaje
-	var mk := part(rowers[role], cyl(0.13, 0.0, 0.22, 6), "#e88aa6", Vector3(0, 1.3, 0))
-	hud["mark"] = mk
+	hud["mark"] = part(rowers[role], cyl(0.13, 0.0, 0.22, 6), "#ff7fa6", Vector3(0, 1.05, 0))
+
+## Llegan vuestros personajes desde la casita: cada uno a su sitio en el banco.
+func _on_look(d: Dictionary) -> void:
+	for k in ["a", "b"]:
+		if persons.has(k) or not d.get(k) is Dictionary:
+			continue
+		var p = Persona.make(d[k], paint("#ffffff", 0.7, true))
+		if p == null:
+			continue
+		p.node.rotation.y = PI
+		p.node.position.y = 0.12 - p.hip_y
+		rowers[k].add_child(p.node)
+		persons[k] = p
 
 # ---------------------------------------------------------------- río: igual en las dos pantallas (misma semilla, mismo orden)
 func _reset_river() -> void:
@@ -199,54 +192,46 @@ func _add(kind: String, ix: float, z: float) -> void:
 	add_child(n)
 	match kind:
 		"lily", "gold":
-			part(n, cyl(0.62, 0.62, 0.05, 9), "#5aa64a", Vector3(0, 0.02, 0))
-			var c := "#ffd75e" if kind == "gold" else "#f7a8c4"
-			for k in 6:
-				var a := k * TAU / 6.0
-				part(n, ball(0.17, 6), c, Vector3(cos(a) * 0.23, 0.2, sin(a) * 0.23)).scale = Vector3(1, 1.3, 1)
-			part(n, ball(0.13, 6), "#fff3c4", Vector3(0, 0.27, 0))
+			put(n, "nenufar", Vector3.ZERO, {"line": true, "s": 1.2, "tint": "#ffd23a" if kind == "gold" else "#ff9cc4", "glow": 0.3 if kind == "gold" else 0.08})
 		"heart":
-			var h := Node3D.new()
-			n.add_child(h)
-			part(h, ball(0.24), "#ff6f9a", Vector3(-0.15, 0.72, 0))
-			part(h, ball(0.24), "#ff6f9a", Vector3(0.15, 0.72, 0))
-			part(h, cyl(0.35, 0.0, 0.46, 8), "#ff6f9a", Vector3(0, 0.42, 0))
-			part(n, cyl(0.4, 0.4, 0.05, 9), "#5aa64a", Vector3(0, 0.02, 0))
+			put(n, "corazon", Vector3(0, 0.75, 0), {"line": true, "s": 1.5, "glow": 0.25})
+			blob(n, 0.3)
 		"rock":
-			part(n, cyl(1.0, 1.0, 0.02, 12), "#a9dcea", Vector3.ZERO)
-			part(n, ball(0.75, 7), "#a6a29c", Vector3(0, 0.12, 0))
-			part(n, ball(0.45, 6), "#bdb9b2", Vector3(0.45, 0.1, 0.2))
+			put(n, "piedra", Vector3(0, -0.06, 0), {"line": true, "s": 1.5, "rot": z * 1.7})
+			foam.append(put(n, "espuma"))
 		"log":
-			part(n, cyl(0.26, 0.26, 2.0, 8), "#8a5f3f", Vector3(0, 0.12, 0), Vector3(0, 0.3, PI / 2))
-			part(n, cyl(0.27, 0.27, 0.05, 8), "#e2bd8b", Vector3(0.96, 0.12, -0.3), Vector3(0, 0.3, PI / 2))
+			put(n, "tronco", Vector3(0, -0.12, 0), {"line": true, "s": 1.2, "rot": 0.35})
+			foam.append(put(n, "espuma", Vector3.ZERO, {"s": 0.95}))
 	items.append({"node": n, "kind": kind, "x": ix, "z": z, "i": item_n, "taken": false})
 	item_n += 1
 
+## Orillas: juncos y piedras junto al agua y, detrás, el bosque del valle.
 func _spawn_deco() -> void:
 	for side in [-1.0, 1.0]:
-		var n := Node3D.new()
-		var near := drng.randf() < 0.4
-		n.position = Vector3(side * (HALF + (1.0 if near else drng.randf_range(2.4, 11.0))), 0.2 if near else 0.35, -next_deco - drng.randf_range(0, 1.5))
-		add_child(n)
-		if near:
-			for k in 4: # juncos
-				var h := drng.randf_range(0.7, 1.2)
-				var q := Vector3(drng.randf_range(-0.3, 0.3), h / 2.0, drng.randf_range(-0.4, 0.4))
-				part(n, box(0.05, h, 0.05), "#5f9e4f", q)
-				part(n, cyl(0.07, 0.07, 0.24, 6), "#8a5f3f", q + Vector3(0, h / 2.0, 0))
-		else:
-			var h := drng.randf_range(1.6, 2.9)
-			var pink := drng.randf() < 0.25
-			blob(n, h * 0.4)
-			part(n, cyl(0.1, 0.14, h * 0.5, 6), "#7a5236", Vector3(0, h * 0.25, 0))
-			if pink:
-				part(n, ball(h * 0.38, 8), "#f4b6c8", Vector3(0, h * 0.75, 0))
-			else:
-				var green: String = ["#5f9e4f", "#6cae55", "#4f8f4a"][drng.randi_range(0, 2)]
-				part(n, cyl(0.0, h * 0.38, h * 0.75, 7), green, Vector3(0, h * 0.7, 0))
-				part(n, cyl(0.0, h * 0.3, h * 0.6, 7), green, Vector3(0, h * 1.02, 0))
-		decos.append(n)
+		var r := drng.randf()
+		var z := -next_deco - drng.randf_range(0, 1.5)
+		if r < 0.55:
+			_deco("juncos", Vector3(side * (HALF + drng.randf_range(0.2, 0.7)), 0.0, z), {"rot": drng.randf_range(0, TAU), "s": drng.randf_range(0.85, 1.2)})
+		elif r < 0.7:
+			_deco("piedra", Vector3(side * (HALF + 0.7), 0.0, z), {"rot": drng.randf_range(0, TAU), "s": drng.randf_range(0.8, 1.3)})
+		if drng.randf() < 0.55:
+			var low: String = ["mata1", "mata2", "roca1", "flores", "tocon"][drng.randi_range(0, 4)]
+			_deco(low, Vector3(side * (HALF + drng.randf_range(2.0, 4.2)), 0.3, z), {"rot": drng.randf_range(0, TAU), "s": drng.randf_range(0.8, 1.2), "tint": "#f8b6d0", "blob": 0.6})
+		if drng.randf() < 0.7:
+			var tree: String = ["roble", "olmo", "alamo", "frutal", "pino1", "pino2", "pino3"][drng.randi_range(0, 6)]
+			_deco(tree, Vector3(side * (HALF + drng.randf_range(4.2, 13.0)), 0.3, z), {"rot": drng.randf_range(0, TAU), "s": drng.randf_range(1.35, 2.1), "blob": 1.0})
+	if int(next_deco) % 7 == 0 and drng.randf() < 0.3:
+		var q := Vector3(-16.0 if drng.randf() < 0.5 else 16.0, 0.3, -next_deco)
+		var h := _deco("molino", q, {"rot": -signf(q.x) * 0.9, "s": 1.7, "blob": 1.8})
+		put(h, "aspas", Vector3(0, 3.0, 1.4), {})
 	next_deco += drng.randf_range(1.6, 3.0)
+
+func _deco(name: String, pos: Vector3, o: Dictionary) -> MeshInstance3D:
+	var n := put(self, name, pos, o)
+	if float(o.get("blob", 0.0)) > 0.0:
+		blob(n, o["blob"])
+	decos.append(n)
+	return n
 
 # ---------------------------------------------------------------- interfaz
 func _build_hud() -> void:
@@ -521,6 +506,7 @@ func _simulate(delta: float) -> void:
 					score += add
 					o["taken"] = true
 					o["node"].visible = false
+					burst(o["node"].position + Vector3(0, 0.4, 0), {"lily": "#ffb3d1", "gold": "#ffe07a", "heart": "#ff8fb0"}[o["kind"]], 10)
 					taken.append(o["i"])
 					if add > 1:
 						_pop("+%d" % add)
@@ -529,6 +515,7 @@ func _simulate(delta: float) -> void:
 					o["taken"] = true
 					taken.append(o["i"])
 					bump = 1.0
+					burst(Vector3(o["x"], 0.2, -o["z"]), "#d9f0f7", 18, 4.5)
 					speed *= 0.3
 					streak = 0
 					var lost := mini(2, score)
@@ -538,7 +525,7 @@ func _simulate(delta: float) -> void:
 		_finish()
 
 func _place_camera(k: float) -> void:
-	var target := Vector3(x * 0.6, 5.0, -dist + 4.6) if portrait else Vector3(x * 0.6, 3.9, -dist + 5.6)
+	var target := Vector3(x * 0.6, 5.0, -dist + 4.6) if portrait else Vector3(x * 0.6, 3.7, -dist + 5.2)
 	cam.position = cam.position.lerp(target, k)
 	cam.look_at(Vector3(x * 0.7, 0.3, -dist - 4.5), Vector3.UP)
 
@@ -578,7 +565,7 @@ func _draw_scene(delta: float) -> void:
 		hud["pop"].offset_top -= delta * 40.0
 	boat.position = Vector3(x, sin(clock * 1.8) * 0.03, -dist)
 	boat.rotation = Vector3(sin(clock * 1.4) * 0.02, -yaw, sin(clock * 1.1) * 0.025 + (sin(clock * 30.0) * 0.06 if bump > 0.6 else 0.0))
-	hud["mark"].position.y = 1.3 + sin(clock * 4.0) * 0.06
+	hud["mark"].position.y = 1.12 + sin(clock * 4.0) * 0.06
 	for k in ["a", "b"]:
 		var sx := -1.0 if k == "a" else 1.0
 		swing[k] = maxf(0.0, swing[k] - delta * 2.4)
@@ -586,12 +573,17 @@ func _draw_scene(delta: float) -> void:
 		var active: bool = swing[k] > 0.0
 		# pala delante → dentro del agua → atrás → vuelve por el aire
 		oars[k].rotation = Vector3(0, sx * (cos(p * TAU) * 0.55 if active else 0.3), sx * ((-0.42 if p < 0.55 else 0.12) if active else -0.16))
-		rowers[k].rotation.x = (-sin(p * TAU) * 0.22) if active else 0.0
-	water.position.z = -dist - 80.0
-	banks.position.z = -dist
-	for r in ripples:
-		if r.position.z > -dist + 8.0:
-			r.position = Vector3(randf_range(-HALF, HALF), 0.02, -dist - randf_range(45.0, 62.0))
+		if persons.has(k): # el remo izquierdo lo lleva quien se sienta a la izquierda (mirando a proa)
+			persons[k].row(1.0 if k == "a" else -1.0, p, active)
+	bend(dist * 0.8, -0.0008)
+	water.position.z = snappedf(-dist, 3.0) - 80.0
+	banks.position.z = snappedf(-dist, 3.0)
+	hills.position = Vector3(-sin(dist * 0.8 / 60.0) * 26.0, 0, -dist)
+	for i in range(foam.size() - 1, -1, -1):
+		if is_instance_valid(foam[i]):
+			foam[i].scale = Vector3.ONE * (1.0 + 0.06 * sin(clock * 2.2 + i))
+		else:
+			foam.remove_at(i)
 	while next_row < dist + 70.0:
 		_spawn_row()
 	while next_deco < dist + 75.0:
@@ -609,6 +601,7 @@ func _draw_scene(delta: float) -> void:
 			items.remove_at(i)
 	var vs := get_viewport().get_visible_rect().size
 	portrait = vs.x < vs.y
+	hud["best"].get_parent().visible = not portrait
 	cam.keep_aspect = Camera3D.KEEP_WIDTH if portrait else Camera3D.KEEP_HEIGHT
 	cam.fov = 60.0 if portrait else 56.0
 	_place_camera(minf(1.0, delta * 6.0))

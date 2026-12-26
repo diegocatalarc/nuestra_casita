@@ -350,3 +350,9 @@ Cada cultivo tiene cuatro mallas (`cropPhase`: brote hasta el 10 %, joven hasta 
 
 ## Interiores nuevos (v49)
 Los muebles de la casita y la cocina se hacen en Blender (`src/assets/places/interior.glb`, 0,9 MB) y van en una sola malla por edificio, más la lámpara y el fuego. La cama y el armario siguen en el mismo sitio: dormir y cambiarse de ropa funcionan igual. Como antes, dentro de la casita los muebles no bloquean el paso. Los demás edificios conservan sus muebles.
+
+## Personajes con esqueleto (v50)
+Cuerpo más alto (opción 2 de la muestra), con codos, rodillas y espalda que se doblan, y toda la ropa rehecha en Blender. Lo guardado no cambia: mismas prendas, colores y peinados. Caminar y correr son pasos distintos según la velocidad; al sentarse y montar, las piernas se doblan. Los vecinos y visitantes usan el mismo cuerpo con sus objetos.
+
+## Carrera con corazones y minijuegos nuevos (v51)
+La carrera tiene 3 corazones, obstáculos nuevos (troncos, charcos, pasos estrechos), curvas y una meta con la casita. Corre tu personaje, con su ropa. «Remar juntos» comparte modelos y luz, con los dos en la barca. Premios y récords no cambian. Reglas en `docs/godot.md`.

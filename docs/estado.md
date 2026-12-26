@@ -12,7 +12,7 @@
 - `game/actions/` dividido por dominio; datos de exploración en `game/exploreData.js`.
 
 ## En marcha (dic. 2026)
-Aprobado por la persona responsable: interiores (hecho, v49), carrera y bote de Godot con vidas y modelos de Blender, personajes con esqueleto (opción 2, más altos) y una muestra de una sierra con relieve. El relieve no se mete en el juego hasta que apruebe la muestra.
+Aprobado por la persona responsable: interiores (hecho, v49), personajes con esqueleto (hecho, v50), carrera y bote de Godot con corazones y modelos de Blender (hecho, v51) y una muestra de una sierra con relieve. El relieve no se mete en el juego hasta que apruebe la muestra.
 
 ## Valle, río, huerto y entrada (v48)
 Hecho y probado en modo demo: la primera misión se puede completar en cualquier estación y las setas se recogen; paisaje de montañas y acantilados, río con puente de piedra, muelle y barca nueva (`valle.py`); cada cultivo con su planta en cuatro fases (`huerto.py`); entrada al atardecer con vuelo de cámara (`game/intro.js`). Falta verlo en el iPad y con Firebase real. Propuesto y no aprobado todavía: personajes con esqueleto de Blender e interiores.
@@ -134,3 +134,6 @@ Cambios en `worldGen.js`, reglas de Firebase, esquema de datos, balance de econo
 - **Dic. 2026 · v35 Más animaciones:** 8 emotes nuevos (16 en total), cabeza articulada, gestos en reposo, mirar a la pareja al hacer gestos cariñosos. Pendiente posible: animaciones de pareja sincronizadas (darse la mano, chocar los cinco).
 - **Dic. 2026 · v36 Animaciones de pareja + cámara y álbum:** ver docs/03. Sin probar en iPad ni con dos dispositivos reales por Firebase (solo dos pestañas demo). Siguiente idea acordada como posible: mapa del tesoro partido en dos.
 - **Dic. 2026 · v37 Remar juntos (Godot) y cocinar a dúo:** ver docs/03. Probado con dos pestañas demo; falta con dos dispositivos reales (el margen de 0,45 s para «a la vez» puede necesitar ajuste según el retraso) y en iPad.
+
+## Propuesta pendiente: la Sierra (sin aprobar)
+Zona nueva de montaña junto al valle, con alturas de verdad. Solo hay una imagen de muestra; no se ha tocado el mapa. La maqueta (66×60 casillas) gasta unos 360 k triángulos y 71 llamadas, sin juego alrededor; su camino principal mide 112 casillas (26 s andando), así que harían falta varios tramos para llegar a 4–5 minutos. Necesita altura en el movimiento (hoy es 2D) y medir en iPad.

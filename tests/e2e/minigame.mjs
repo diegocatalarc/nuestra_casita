@@ -32,6 +32,8 @@ try {
   await page.waitForSelector('.mini-overlay iframe');
   await page.waitForFunction(() => !document.querySelector('.mini-loading'), null, { timeout: 180000 });
   check(true, 'Godot carga y avisa «ready»');
+  const look = await page.evaluate(async () => { const m = await import('/src/scene/personExport.js'), p = m.exportPerson(window.__nc.useGame.getState().user.uid); return p && { huesos: p.bones.length, vertices: Math.round(p.pos.length * 0.75 / 12) }; });
+  check(look?.huesos === 18 && look.vertices > 4000, `tu personaje viaja al minijuego (${JSON.stringify(look)})`);
   await page.waitForTimeout(4500);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/mini-juego.png` });
   await page.waitForSelector('.mini-result', { timeout: 120000 });

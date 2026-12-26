@@ -36,6 +36,8 @@ python tools/blender/valle.py    # regenera el paisaje del borde y el río (puen
 python tools/blender/huerto.py   # regenera las plantas del huerto (4 fases por cultivo)
 python tools/blender/casita.py   # regenera la casita y todo lo que se construye
 python tools/blender/interior.py # regenera los muebles de la casita y la cocina
+python tools/blender/persona.py  # regenera el cuerpo y la ropa de los personajes
+python tools/blender/minis.py    # modelos de los minijuegos de Godot (después, exportar; ver docs/godot.md)
 node tools/i18n-missing.cjs      # lista textos t("…") sin traducción al inglés (vacío = OK)
 ```
 Probar sin Firebase: abrir **dos pestañas** en `npm run dev` → demo → Crear / Unirme con el código (localStorage + BroadcastChannel).

@@ -386,6 +386,14 @@ export const NEWS = [
       { emoji: '🏘️', text: t("Los vecinos también estrenan cuerpo, con sus delantales, bastones y cestas de siempre.") },
     ],
   },
+  {
+    v: 51, title: t("La carrera, de verdad"),
+    items: [
+      { emoji: '❤️', text: t("La carrera del burro tiene ahora 3 corazones: cada golpe quita uno y los del camino los devuelven. Sin corazones se acaba antes, pero lo recogido es tuyo.") },
+      { emoji: '🏇', text: t("Quien corre eres tú, con tu ropa y tu peinado, por un camino con curvas, bosque y molinos al atardecer. La pista se complica: troncos, charcos y pasos estrechos.") },
+      { emoji: '🚣', text: t("«Remar juntos» también estrena río, y en la barca vais los dos.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 

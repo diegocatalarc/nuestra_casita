@@ -241,3 +241,13 @@ Decidido: frecuencia semanal, informe en Notion, solo `nuestra_casita`. El flujo
 ## Interiores (v49)
 - **No se pueden ocultar con el tejado puesto:** la fachada es abierta y desde fuera se vería la casa vacía. Se probó y se quitó.
 - El detalle de cojines y piedras lo dan las normales de la superelipse; con un 25 % menos de segmentos no se nota.
+
+## Personajes con esqueleto (v50)
+- **Una malla por conjunto, no una por prenda:** se funden al elegir la ropa. Con prendas sueltas serían 8–10 dibujos por persona, más sus contornos.
+- **Modelar con los brazos caídos falló:** la capa de ropa unía manga y costado, y al levantar los brazos salían «alas». Por eso se modela con ellos abiertos.
+- **Animaciones por código, no grabadas:** los gestos ya existían como fórmulas y hay más de 40; así se conservan los nombres que viajan por la red.
+- R3F usa el contenedor como clave de los portales: dos portales al mismo hueso dan clave repetida. Todo lo de un hueso va en uno.
+
+## Minijuegos con vuestros personajes (v51)
+- **La página manda la malla ya vestida a Godot** en vez de repetir allí pelo, sombreros y ropa: un solo sitio que mantener, y sale idéntico.
+- Los corazones de la carrera no gastan energía en la casita: perder no castiga la partida.

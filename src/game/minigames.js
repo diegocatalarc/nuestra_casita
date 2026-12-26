@@ -1,9 +1,8 @@
 // Minijuegos hechos con Godot (carpeta godot/, exportados a public/minijuegos/). Datos y reglas puras.
-import { AVATAR_OPTS } from './constants';
 import { t } from '../i18n';
 
 export const MINIGAMES = [
-  { id: 'carrera', emoji: '🥕', label: t("Carrera del burro"), desc: t("60 segundos por el camino del valle recogiendo zanahorias. Hoy la pista es la misma para los dos: ¿quién recoge más?"), loot: { item: 'carrot', every: 5, max: 4 } },
+  { id: 'carrera', emoji: '🥕', label: t("Carrera del burro"), desc: t("60 segundos por el camino del valle recogiendo zanahorias, con 3 corazones. Hoy la pista es la misma para los dos: ¿quién recoge más?"), loot: { item: 'carrot', every: 5, max: 4 } },
   { id: 'remo', emoji: '🚣', label: t("Remar juntos"), desc: t("Un bote y un remo para cada uno. Remad a la vez para ir recto y rápido, y turnaos para girar hacia las flores."), duo: true, hearts: 3, loot: { item: 'flower', every: 8, max: 5 } },
 ];
 export const MINI = { rewardedPerDay: 3, coinsPerPoint: 2, maxCoins: 60, recordHearts: 3 };
@@ -28,8 +27,3 @@ export function miniUrl(id, { seed, day, lang, mount, best, more = {}, extra = '
   return `${base}?${q}${extra}`;
 }
 
-/** Colores de un personaje para el minijuego: piel, pelo y ropa (hex sin #). */
-export const miniLook = (avatar) => {
-  const a = avatar || {}, pick = (list, i) => (list[i || 0] || list[0]).slice(1);
-  return [pick(AVATAR_OPTS.skin, a.skin), pick(AVATAR_OPTS.hairColor, a.hairColor), pick(AVATAR_OPTS.top, a.top)].join(',');
-};

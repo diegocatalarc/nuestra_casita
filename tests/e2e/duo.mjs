@@ -47,11 +47,12 @@ try {
     await B.click('.duobar.ask .btn.primary');
     const both = await Promise.all([until(A, on), until(B, on)]);
     if (kind !== 'hands') await hold(true);
-    const near = (k) => { const { me, others } = window.__nc.runtime, o = Object.values(others)[0], d = Math.hypot(me.x - o.x, me.z - o.z); return d > 0.6 && d < 1.05 && o.anim.startsWith('duo_' + k); };
+    const near = (k) => { const { me, others } = window.__nc.runtime, o = Object.values(others)[0], d = Math.hypot(me.x - o.x, me.z - o.z); return d > 0.35 && d < 1.05 && o.anim.startsWith('duo_' + k); };
     await Promise.all([until(A, near, kind, 10_000), until(B, near, kind, 10_000)]);
+    const want = await A.evaluate((k) => import('/src/game/duo.js').then((m) => m.DUO[k].sep), kind); // la distancia pensada para cada gesto
     const [a, b] = [await state(A), await state(B)];
     const sepA = Math.hypot(a.me.x - a.o.x, a.me.z - a.o.z), sepB = Math.hypot(b.me.x - b.o.x, b.me.z - b.o.z);
-    check(both[0] && both[1] && sepA < 1.1 && sepA > 0.5 && sepB < 1.1 && sepB > 0.5 && a.o.anim.startsWith(`duo_${kind}`) && b.o.anim.startsWith(`duo_${kind}`), `${kind}: juntos en las dos pantallas (separación ${sepA.toFixed(2)} / ${sepB.toFixed(2)})`);
+    check(both[0] && both[1] && Math.abs(sepA - want) < 0.12 && Math.abs(sepB - want) < 0.12 && a.o.anim.startsWith(`duo_${kind}`) && b.o.anim.startsWith(`duo_${kind}`), `${kind}: juntos en las dos pantallas (separación ${sepA.toFixed(2)} / ${sepB.toFixed(2)})`);
     if (SHOTS) { await zoom(90); await A.waitForTimeout(1200); await A.screenshot({ path: `${SHOTS}/duo-${kind}.png`, clip: { x: 200, y: 120, width: 300, height: 300 } }); await zoom(50); }
     if (kind === 'hug' || kind === 'five') {
       await hold(false);

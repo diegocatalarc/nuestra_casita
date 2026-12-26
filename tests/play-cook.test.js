@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { encodePlay, parsePlay } from '../src/game/play';
 import { cookChart, cookScorer, cookStars, starred, nextStars, starsAfter } from '../src/game/cookDuo';
-import { miniReward, MINIGAMES, miniLook } from '../src/game/minigames';
+import { miniReward, MINIGAMES } from '../src/game/minigames';
 
 describe('actividades para dos: mensaje de presencia', () => {
   it('va y vuelve, y se rechaza lo que no es válido', () => {
@@ -47,11 +47,9 @@ describe('cocinar a dúo', () => {
 });
 
 describe('remar juntos', () => {
-  it('premia con flores y corazones, y manda los colores de cada personaje', () => {
+  it('premia con flores y corazones', () => {
     const g = MINIGAMES.find((x) => x.id === 'remo');
     expect(miniReward(20, 0, 50, g)).toMatchObject({ coins: 40, item: 'flower', items: 2, hearts: 3, record: false });
     expect(miniReward(20, 3, 50, g)).toMatchObject({ coins: 0, items: 0, hearts: 0 });
-    expect(miniLook({ skin: 1, hairColor: 2, top: 3 })).toMatch(/^[0-9a-f]{6},[0-9a-f]{6},[0-9a-f]{6}$/);
-    expect(miniLook(undefined).split(',')).toHaveLength(3);
   });
 });

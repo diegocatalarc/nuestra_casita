@@ -33,8 +33,8 @@ static func seed_of(text: String) -> int:
 	return h
 
 static var _listener = null
-## Recibe los datos en vivo de la pareja: la página manda texto JSON {type:'nc-net', d:{…}}. cb recibe el diccionario d.
-static func listen(cb: Callable) -> void:
+## Mensajes de la página, texto JSON {type, d:{…}}: 'nc-net' (datos en vivo de la pareja) → net · 'nc-look' (vuestros personajes) → look.
+static func listen(net: Callable, look := Callable()) -> void:
 	if not OS.has_feature("web"):
 		return
 	_listener = JavaScriptBridge.create_callback(func(args: Array) -> void:
@@ -43,6 +43,10 @@ static func listen(cb: Callable) -> void:
 		if typeof(args[0].data) != TYPE_STRING:
 			return
 		var msg = JSON.parse_string(args[0].data)
-		if msg is Dictionary and msg.get("type", "") == "nc-net" and msg.get("d") is Dictionary:
-			cb.call(msg["d"]))
+		if not (msg is Dictionary and msg.get("d") is Dictionary):
+			return
+		if msg.get("type", "") == "nc-net" and net.is_valid():
+			net.call(msg["d"])
+		elif msg.get("type", "") == "nc-look" and look.is_valid():
+			look.call(msg["d"]))
 	JavaScriptBridge.get_interface("window").addEventListener("message", _listener)
