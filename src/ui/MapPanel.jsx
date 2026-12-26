@@ -4,7 +4,7 @@ import { MAP, TILE, EXPLORE, ZONES } from '../game/constants';
 import { idx } from '../game/worldGen';
 import { me, others } from '../game/runtime';
 import { ISLE, FOOT, inIsle, redness } from '../game/austral';
-import { EDEL, LADDER3, LADDERS, LAKE_POIS, SIERRA, SIERRA_POIS, groundY, inSierra, isCauseway, isRiver, isStream, isTrack, onSierra, progress, progress2 } from '../game/sierra';
+import { EDEL, HITO, LADDER3, LADDERS, LAKE_POIS, SIERRA, SIERRA_POIS, groundY, hitoInfo, inSierra, isCauseway, isRiver, isStream, isTrack, onSierra, progress, progress2 } from '../game/sierra';
 import { allDiscoveries, claimExplorer, EXPLORER_REWARDS } from '../game/actions';
 import Modal from './Modal';
 import { t } from '../i18n';
@@ -19,6 +19,7 @@ export default function MapPanel() {
   const buildings = useGame((s) => s.buildings);
   const now = useGame((s) => s.now);
   const cv = useRef(), cvIsle = useRef(), cvSierra = useRef(), seen = SIERRA_IDS.some((id) => couple.discovered?.[id]) || onSierra(me.x, me.z), pr = progress(couple), pl = progress2(couple);
+  const stones = hitoInfo(couple, '').total, nextAt = [['🏮', HITO.lamp], ['🎏', HITO.flags], ['✨', HITO.glow]].find((q) => stones < q[1]);
   const isle = !!world?.pois.some((p) => p.isle);
   const found = couple.discovered || {};
   const list = allDiscoveries();
@@ -67,7 +68,8 @@ export default function MapPanel() {
       <p className="sub">{t("Los ❔ son lugares por descubrir: acercaos para encontrarlos. 🔴 tú · 🔵 tu pareja.")}</p>
       <div className="mapwrap"><canvas ref={cv} width={MAP * PX} height={MAP * PX} /></div>
       {seen && <><h3 className="fish-h">{t("⛰️ La Sierra")} <small>🤍 {pr.fl.filter(Boolean).length}/{EDEL.length}</small></h3><div className="mapwrap sierra"><canvas ref={cvSierra} width={(SIERRA.x1 - SIERRA.x0) * PX} height={(SIERRA.z1 - SIERRA.z0) * PX} /></div>
-        <p className="sub">{[pr.bridge ? t("🌉 Puente arreglado") : t("🌉 Puente roto: arregladlo con madera y tela"), pr.rope ? t("🪢 Tenéis la cuerda") : t("🪢 Falta algo con que bajar las escalas: buscad en el refugio"), pr.lamp ? t("🏮 Tenéis el farol") : t("🏮 Falta luz para las cuevas: buscad en lo más alto")].join(' · ')}</p></>}
+        <p className="sub">{[pr.bridge ? t("🌉 Puente arreglado") : t("🌉 Puente roto: arregladlo con madera y tela"), pr.rope ? t("🪢 Tenéis la cuerda") : t("🪢 Falta algo con que bajar las escalas: buscad en el refugio"), pr.lamp ? t("🏮 Tenéis el farol") : t("🏮 Falta luz para las cuevas: buscad en lo más alto")].join(' · ')}</p>
+        {pr.lamp && <p className="sub"><b>{t("Laguna Espejo")}</b>: {[pl.lake ? t("🎡 Compuerta abierta") : t("🎡 Compuerta cerrada: madera y piedra"), t("🪨 Hito: {0} piedras", [stones]) + (nextAt ? ` (${nextAt[0]} ${nextAt[1]})` : ''), pl.sled ? t("🛷 Trineo listo en el Balcón") : t("🛷 Trineo por arreglar en el Balcón"), pl.l2 ? t("🪜 Escala echada") : t("🪢 Falta echar la escala desde arriba")].join(' · ')}</p>}</>}
       {isle && <><h3 className="fish-h">🦘 {ZONES.austral.label}</h3><div className="mapwrap isle"><canvas ref={cvIsle} width={(ISLE.x1 - ISLE.x0) * PX} height={(ISLE.z1 - ISLE.z0) * PX} /></div></>}
       <h3 className="fish-h">{t("🧭 Descubrimientos")} <small>{n}/{list.length}</small></h3>
       <div className="evcard">

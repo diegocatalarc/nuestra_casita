@@ -10,7 +10,7 @@ import { t } from '../../i18n';
 import { goAndDo } from './base';
 import { commit, fx, heartOps, logActivity, st, statOp, toast } from './core';
 
-const busy = (p) => !!(p.fish || p.boat || p.mount || p.sleeping || p.anim === 'sleep' || p.anim === 'fish' || p.anim === 'reel');
+const busy = (p) => !!(p.sled || p.soak || p.anim === 'soak' || p.anim?.startsWith?.('sled') || p.fish || p.boat || p.mount || p.sleeping || p.anim === 'sleep' || p.anim === 'fish' || p.anim === 'reel');
 const partner = () => { const u = partnerUid(st()); const o = u && others[u]; return o?.online ? o : null; };
 const dist = (o) => Math.hypot(o.x - me.x, o.z - me.z);
 let answered = null; // última propuesta ya respondida (para no volver a mostrarla)

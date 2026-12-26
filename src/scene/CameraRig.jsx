@@ -6,7 +6,7 @@ import { keys } from '../game/input';
 import { clamp } from '../game/rng';
 import { introMix, coverPose } from '../game/intro';
 import { camTarget, gesture, MAX_OFF, PAN_MAX, clampZoom } from '../game/cameraControl';
-import { groundY } from '../game/sierra';
+import { groundY, trackAt } from '../game/sierra';
 import { frameRect } from '../game/photo';
 import { useGame } from '../store/gameStore';
 
@@ -20,6 +20,8 @@ export const camFocus = new THREE.Vector3(me.x, 0, me.z);
 const ACT_ZOOM = new Set(['harvest', 'water', 'dig', 'build', 'love', 'emo_hug', 'emo_heart', 'reel', 'eat']);
 const photo = { x: 0, y: 0, z: 0, d: 0 }; // cámara de fotos: sube el encuadre a la altura de la cara y, si la pareja está cerca, centra a los dos
 const lead = { x: 0, z: 0, px: me.x, pz: me.z, punch: 1 };
+
+const standY = () => (me.sled ? trackAt(me.sled.s).y : groundY(me.x, me.z));
 
 export default function CameraRig() {
   const { gl } = useThree();
@@ -98,10 +100,10 @@ export default function CameraRig() {
     if (t.photo) for (const o of Object.values(others)) if (o.online && Math.hypot(o.x - me.x, o.z - me.z) < 4) { ox = (o.x - me.x) / 2; oz = (o.z - me.z) / 2; }
     const kp = Math.min(1, dt * 4);
     photo.x += (ox - photo.x) * kp; photo.z += (oz - photo.z) * kp; photo.y += ((t.photo ? 0.65 : 0) - photo.y) * kp;
-    if (Math.hypot(me.x - focus.x, me.z - focus.z) > 60) { focus.x = me.x; focus.z = me.z; focus.y = groundY(me.x, me.z); } // viaje largo (transbordador, poste): sin barrer el mapa entero
+    if (Math.hypot(me.x - focus.x, me.z - focus.z) > 60) { focus.x = me.x; focus.z = me.z; focus.y = standY(); } // viaje largo (transbordador, poste): sin barrer el mapa entero
     focus.x += (me.x + lead.x + camTarget.px - focus.x) * Math.min(1, dt * 4);
     focus.z += (me.z + lead.z + camTarget.pz - focus.z) * Math.min(1, dt * 4);
-    focus.y += (groundY(me.x, me.z) - focus.y) * Math.min(1, dt * 4); // la Sierra tiene alturas
+    focus.y += (standY() - focus.y) * Math.min(1, dt * 4); // la Sierra tiene alturas
     const c = state.camera;
     // el marco de la foto está más arriba que el centro de la pantalla: se baja la vista para que los personajes queden en medio
     const fr = t.photo ? frameRect(state.size.width, state.size.height) : null;

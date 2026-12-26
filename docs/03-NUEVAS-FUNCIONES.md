@@ -359,3 +359,6 @@ La carrera tiene 3 corazones, obstáculos nuevos (troncos, charcos, pasos estrec
 
 ## La Sierra (v52)
 Primer tramo de una zona de montaña con alturas de verdad, al norte de la plaza. Hay que arreglar un puente, encontrar una cuerda y un farol, y con ellos se abren dos escalas y una cueva que acortan el camino. Mirador, refugio, cascadas y ocho flores de nieve. Reglas y datos en `docs/sierra.md`.
+
+## La Laguna Espejo (v53)
+Segundo tramo de la Sierra. Con el farol del mirador se cruza un túnel hasta una laguna entre montañas. Al abrir la compuerta, el agua baja y aparece un camino a la isla, donde cada uno deja una piedra al día aunque no coincidan; con 10, 30 y 60 piedras el hito va cambiando y hay un adorno para la casita. Además: termas (energía una vez al día), una escala de atajo y un trineo que baja solo desde lo más alto hasta el prado, a solas o juntos. Reglas en `docs/sierra.md`.

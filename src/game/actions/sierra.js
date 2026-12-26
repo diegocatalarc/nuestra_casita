@@ -1,7 +1,7 @@
 import { GRID } from '../constants';
 import { canAfford } from '../logic';
 import { serverNow } from '../time';
-import { BRIDGE_FIX, EDEL, EDEL_ALL, EDEL_COINS, LADDERS, SPOT, SPOT2, groundY, onSierra, progress, valleyPass } from '../sierra';
+import { BRIDGE_FIX, EDEL, EDEL_ALL, EDEL_COINS, ALL_LADDERS, SPOT, SPOT2, groundY, onSierra, progress, progress2, valleyPass } from '../sierra';
 import { me } from '../runtime';
 import { ctx } from '../movement';
 import { sfx } from '../audio';
@@ -61,7 +61,7 @@ export function enterTunnel(k) {
 }
 /** Escala de cuerda: la primera vez se echa desde arriba; después se sube y se baja andando. */
 export function useLadder(i) {
-  const L = LADDERS[i], open = have().l[i], y = groundY(me.x, me.z), near = (z) => Math.hypot(me.x - L.x, me.z - z) + 3 * Math.abs(y - groundY(L.x, z));
+  const L = ALL_LADDERS[i], open = i < 2 ? have().l[i] : progress2(st().couple).l2, y = groundY(me.x, me.z), near = (z) => Math.hypot(me.x - L.x, me.z - z) + 3 * Math.abs(y - groundY(L.x, z));
   const k = [0, 1, 2, 3].sort((a, b) => near(L.z[a]) - near(L.z[b]))[0], up = k === 0 || k === 2;
   if (!open && k !== 3) return toast(t("🪢 La escala está recogida: hay que echarla desde arriba."));
   if (!open && !have().rope) return goAndDo(L.x, L.z[3], () => toast(t("🪢 Dos estacas firmes. Con una cuerda larga se podría bajar por aquí.")), 1.3);

@@ -87,6 +87,75 @@ export const LAKE = {
 };
 /** Avance del segundo tramo (mismo campo `sierra` de la pareja): compuerta abierta, trineo hecho, escala echada. Sin campos = nada hecho. */
 export const progress2 = (couple) => { const s = couple?.sierra || {}; return { lake: !!s.lake, sled: !!s.sled, l2: !!s.l2 }; };
+/** Todas las escalas por índice: la 2 es la de la laguna (campo `l2`). */
+export const ALL_LADDERS = [...LADDERS, LADDER3];
+export const GATE_FIX = { wood: 10, stone: 8 }, SLED_FIX = { wood: 8, cloth: 2 };
+
+// ---------- El hito de los dos: una piedra al día por persona (`sierra.hito.<uid>` = {n, d}; cada cual escribe solo lo suyo) ----------
+export const HITO = { lamp: 10, flags: 30, glow: 60, max: 60 }; // premios y piedras que se dibujan como mucho
+/** Un color por persona, el mismo en las dos pantallas: el de quien fundó la casita y el de quien llegó después. */
+export const STONE = [{ c: '#e58f80', dot: '🟧' }, { c: '#7fb0d6', dot: '🟦' }, { c: '#b9b3aa', dot: '⬜' }];
+export const stoneOf = (couple, uid) => { const i = (couple?.members || []).indexOf(uid); return i === 0 || i === 1 ? i : 2; };
+/** Cuentas del hito el día `day` (UTC): total, piedras de cada color y quién ha puesto la suya hoy. */
+export function hitoInfo(couple, day) {
+  const h = couple?.sierra?.hito || {}, by = [0, 0, 0], today = {};
+  for (const [uid, q] of Object.entries(h)) { by[stoneOf(couple, uid)] += Math.max(0, q?.n | 0); today[uid] = !!q?.d && q.d >= day; }
+  return { total: by[0] + by[1] + by[2], by, today };
+}
+const ROWS = [1, 1, 2, 3, 3, 4, 5, 5, 6, 6, 7, 8, 9]; // de arriba abajo: suman 60
+/** Sitio de cada piedra, sobre la base: [x, y, z, giro, tamaño, color]. Con pocas ya es un montoncito; crece por abajo. */
+export function hitoStones(by) {
+  const all = by.reduce((a, b) => a + b, 0), n = Math.min(HITO.max, all), rows = [], out = [], left = by.map((b) => (all ? (b * n) / all : 0));
+  for (let k = n, i = 0; k > 0; i++) { rows.push(Math.min(ROWS[i], k)); k -= ROWS[i]; }
+  rows.sort((a, b) => b - a);
+  const next = left.map((v) => (v ? n / v : Infinity)), due = next.map((v) => v / 2); // reparto parejo de los colores
+  rows.forEach((c, r) => {
+    for (let i = 0; i < c; i++) {
+      const j = due.indexOf(Math.min(...due)), a = (i / c) * Math.PI * 2 + r * 2.4, R = c < 2 ? 0 : 0.07 + 0.045 * c; due[j] += next[j];
+      out.push([Math.cos(a) * R, 0.05 + r * 0.115, Math.sin(a) * R, a * 1.7 + r, c < 2 ? 0.62 : 0.56 + ((i * 7 + r * 3) % 5) * 0.03, j]);
+    }
+  });
+  return out;
+}
+export const hitoTop = (total) => { let k = Math.min(HITO.max, total), i = 0; while (k > 0) k -= ROWS[i++]; return 0.05 + i * 0.115; };
+
+// ---------- Termas ----------
+export const BATH_ENERGY = 15; // como el mejor plato, pero sin quitar el hambre
+/** Dos sitios dentro de la poza, uno por persona, mirando a la cámara. */
+export const bathSeat = (i) => { const s = i ? -1 : 1, [x, , z] = LAKE.pool; return { x: x + 0.42 * s, z: z - 0.42 * s, rot: Math.PI / 4 - 0.45 * s }; };
+export const SOAK_Y = LAKE.pool[1] - 0.22;
+
+// ---------- Trineo: recorrido por la pista (metros desde el Balcón) ----------
+const TR = (() => {
+  const P = LAKE.track, n = P.length, S = [0];
+  for (let i = 1; i < n; i++) S.push(S[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1], P[i][2] - P[i - 1][2]));
+  const at = (i) => P[Math.min(n - 1, Math.max(0, i))], dir = (i, w) => { const a = at(i - w), b = at(i + w); return [b[0] - a[0], b[1] - a[1], b[2] - a[2]]; };
+  const yaw = P.map((_, i) => { const d = dir(i, 2); return Math.atan2(d[0], d[2]); });
+  for (let i = 1; i < n; i++) yaw[i] -= Math.round((yaw[i] - yaw[i - 1]) / (2 * Math.PI)) * 2 * Math.PI; // sin saltos de vuelta entera
+  const pitch = P.map((_, i) => { const d = dir(i, 3); return -Math.atan2(d[1], Math.hypot(d[0], d[2])); });
+  const roll = P.map((_, i) => { const a = Math.max(0, i - 5), b = Math.min(n - 1, i + 5); return Math.max(-0.3, Math.min(0.3, (-1.9 * (yaw[b] - yaw[a])) / (S[b] - S[a]))); });
+  return { P, S, yaw, pitch, roll };
+})();
+export const TRACK_LEN = TR.S.at(-1);
+/** Punto de la pista a `s` metros del Balcón: posición, rumbo, cabeceo y ladeo. */
+export function trackAt(s) {
+  const { P, S, yaw, pitch, roll } = TR; let a = 0, b = S.length - 1;
+  while (b - a > 1) { const m = (a + b) >> 1; if (S[m] <= s) a = m; else b = m; }
+  const f = Math.max(0, Math.min(1, (s - S[a]) / (S[b] - S[a]))), mix = (u, v) => u + (v - u) * f;
+  return { x: mix(P[a][0], P[b][0]), y: mix(P[a][1], P[b][1]), z: mix(P[a][2], P[b][2]), yaw: mix(yaw[a], yaw[b]), pitch: mix(pitch[a], pitch[b]), roll: mix(roll[a], roll[b]) };
+}
+/** Metros del punto de la pista más cercano (para dibujar a la pareja, de la que solo llega x, z). */
+export function trackNear(x, z) {
+  const { P, S } = TR; let best = 0, d = Infinity;
+  for (let i = 0; i < P.length - 1; i++) {
+    const vx = P[i + 1][0] - P[i][0], vz = P[i + 1][2] - P[i][2], f = Math.max(0, Math.min(1, ((x - P[i][0]) * vx + (z - P[i][2]) * vz) / (vx * vx + vz * vz))), q = Math.hypot(P[i][0] + vx * f - x, P[i][2] + vz * f - z);
+    if (q < d) { d = q; best = S[i] + (S[i + 1] - S[i]) * f; }
+  }
+  return best;
+}
+/** Velocidad (m/s) en ese punto: arranca suave, coge carrerilla y frena en el prado. Unos 10 s en total. */
+export const sledSpeed = (s) => Math.min(2.5 + s * 0.9, 10.8, 2.5 + Math.max(0, TRACK_LEN - s) * 0.75);
+
 /** ¿Dentro del circo de la laguna? Desde ahí solo se sale por el túnel (o en trineo). El prado de abajo no cuenta. */
 export const inCirque = (x, z) => x >= LAKE_X && x < SIERRA.x1 && z >= SIERRA.z0 && (z < SIERRA.z0 + 43.5 || groundY(x, z) > 5);
 export const LAKE_POIS = [
@@ -109,6 +178,15 @@ const gridKey = ([x, z]) => (SIERRA.z0 + z) * GRID + SIERRA.x0 + x, LAKE_TILES =
 const CAUSEWAY = new Set(D2.causeway.map(gridKey));
 export const isCauseway = (x, z) => CAUSEWAY.has(z * GRID + x);
 export const closedTiles = (couple) => [...(couple?.sierra?.bridge ? [] : BRIDGE_TILES), ...(couple?.sierra?.lake ? [] : LAKE_TILES)];
+
+/** Si alguien se queda en una casilla que en esta casita está cerrada (calzada bajo el agua, puente roto, pista): a qué orilla sale. */
+export function rescueSpot(couple, x, z) {
+  if (!inSierra(x, z)) return null;
+  const k = Math.floor(z) * GRID + Math.floor(x), X = Math.floor(x), Z = Math.floor(z);
+  if (!couple?.sierra?.lake && LAKE_TILES.includes(k)) return SPOT2.sluice;
+  if (!couple?.sierra?.bridge && BRIDGE_TILES.includes(k)) return SPOT.bridgeE;
+  return isTrack(X, Z) && groundY(x, z) > 0.3 ? SPOT2.goal : null;
+}
 
 /** Terreno, recursos y rincones. No toca ninguna casilla fuera de la Sierra; solo el tamaño de los recursos depende de la semilla. */
 export function expandSierra(seed, tiles, nodes) {

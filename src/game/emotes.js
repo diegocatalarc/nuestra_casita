@@ -59,7 +59,7 @@ export function emojiForAnim(anim) {
 export function playEmote(id, ms) {
   const e = EMOTES.find((x) => x.id === id);
   if (!e) return false;
-  if (me.fish || me.boat || me.sleeping) return false;
+  if (me.fish || me.boat || me.sleeping || me.sled || me.soak) return false;
   if (e.face && !me.mount && !me.moving) faceNearestPartner();
   doAnim(e.anim, ms || e.ms || EMOTE_MS); // ms: la cámara de fotos mantiene la pose más tiempo
   return true;

@@ -79,3 +79,5 @@ Con Blender instalado: `blender -b -P tools/blender/animales.py -- --blend ~/ble
 
 ## La Sierra (`sierra.py`)
 Calcula el terreno con alturas y escribe los modelos y los datos por donde se anda (`src/game/sierraData.js`). Va aparte de los demás: ver `docs/sierra.md`.
+
+El segundo tramo sale de `sierra2.py` (`sierra2.glb` y `src/game/sierra2Data.js`) y no toca el primero: `sierra.py` no se vuelve a ejecutar, porque movería flores ya recogidas. En `sierra2.glb`, `piedra` es blanca para teñirla con el color de cada persona, y `trineo`, `farolillo` y `rueda` están en el origen porque los coloca el juego.

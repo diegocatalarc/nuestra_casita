@@ -258,3 +258,11 @@ Decidido: frecuencia semanal, informe en Notion, solo `nuestra_casita`. El flujo
 - El terreno es fijo, no por semilla: puente, escalas y cueva necesitan sitios exactos.
 - La cuerda está en el refugio y el farol en el mirador, y las escalas solo se echan desde arriba: así ningún atajo se salta el puente.
 - `Obra.tri` solo admite 3 o 4 puntos. Con más, el resto desaparece sin avisar (las bocas de túnel salían sin fondo): usar un abanico.
+
+## La Laguna Espejo (v53)
+- **El regalo de las 10 piedras se escribe con `patch` (= 1), no con `inc`:** si los dos llegan a la vez, escriben lo mismo y sigue siendo uno. `sierra.gift` evita que vuelva a salir.
+- **Cada persona escribe solo su `hito.<uid>` y su `bath.<uid>`:** no se pisan aunque coincidan. El total se suma al leer; si ninguno vio el 10, lo entrega el siguiente toque.
+- **El trineo viaja en `anim`,** no en un campo nuevo: la presencia ya lo lleva y una versión antigua del juego solo ve a alguien deslizarse.
+- **Cada pantalla lleva su propio trineo:** en pareja, el otro se dibuja pegado al tuyo. Seguir su posición por la red daba tirones y dependía de su conexión.
+- **Las piedras se colocan de arriba abajo:** así con tres ya parece un hito. Al crecer, las de abajo se recolocan un poco.
+- Las piedras y el farolillo no proyectan sombra: el zoom lejano no tenía triángulos de sobra.

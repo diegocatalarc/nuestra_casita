@@ -7,10 +7,11 @@ import { me } from '../game/runtime';
 import { clamp } from '../game/rng';
 import { PROP_LIGHTS } from './Props';
 import { VILLAGE_LIGHTS } from './Village';
-import { LAMPS, LAMPS2 } from '../game/sierra';
+import { HITO, LAKE, LAMPS, LAMPS2, hitoInfo, hitoTop } from '../game/sierra';
 import { TOWN_LIGHTS } from './Discover';
 
 const SIERRA_LIGHTS = [...LAMPS, ...LAMPS2].map(([x, y, z]) => ({ x, y, z, c: '#ffcf8a', base: 0.9, dayMul: 0 }));
+const [HX, HY, HZ] = LAKE.hito, HITO_LIGHTS = [...SIERRA_LIGHTS, { x: HX, y: HY + hitoTop(HITO.max) + 0.25, z: HZ, c: '#ffcf8a', base: 1.2, dayMul: 0 }];
 const POOL = 6; // número FIJO de luces: cambiarlo en caliente recompilaría los shaders
 
 /** Fuentes de luz del mundo (lámparas, hogueras, edificios, farolas del pueblo). La usan LightPool y Halos. */
@@ -18,13 +19,15 @@ export function useLightSources() {
   const decor = useGame((s) => s.decor);
   const buildings = useGame((s) => s.buildings);
   const sierra = useGame((s) => s.region === 'sierra');
+  const lit = useGame((s) => s.region === 'sierra' && hitoInfo(s.couple, '').total >= HITO.glow);
   return useMemo(() => {
-    if (sierra) return SIERRA_LIGHTS;
+    if (sierra) return lit ? HITO_LIGHTS : SIERRA_LIGHTS;
     const out = [];
     for (const o of Object.values(decor)) {
       const def = DECOR[o.type];
       if (!def.light) continue;
-      if (o.type === 'lamp') out.push({ x: o.x, y: 1.2, z: o.z, c: def.colors[(o.variant || 0) % 3], base: 1, dayMul: 0.0 });
+      if (o.type === 'd_stonelantern') out.push({ x: o.x, y: 0.7, z: o.z, c: '#ffcf8a', base: 0.8, dayMul: 0 });
+      else if (o.type === 'lamp') out.push({ x: o.x, y: 1.2, z: o.z, c: def.colors[(o.variant || 0) % 3], base: 1, dayMul: 0.0 });
       else out.push({ x: o.x, y: 0.8, z: o.z, c: '#ff9a4c', base: 1.3, dayMul: 0.45, flick: true });
     }
     for (const b of Object.values(buildings)) {
@@ -34,7 +37,7 @@ export function useLightSources() {
       else if (b.type !== 'greenhouse') out.push({ x: cx, y: 2.2, z: cz, c: '#ffcf8a', base: 1.2, dayMul: 0, noHalo: true });
     }
     return [...out, ...PROP_LIGHTS, ...VILLAGE_LIGHTS, ...TOWN_LIGHTS];
-  }, [decor, buildings, sierra]);
+  }, [decor, buildings, sierra, lit]);
 }
 
 /** Asigna las 6 PointLights a las fuentes más cercanas (lámparas, chimeneas, edificios). */

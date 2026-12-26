@@ -25,6 +25,7 @@ npm run mission1                 # e2e: capítulo 1 en invierno (pedido posible 
 npm run emotes                   # e2e con dos jugadores: presencia, emotes, chat
 npm run austral                  # e2e: transbordador, isla austral, fauna y mapa
 npm run sierra                   # e2e: la Sierra entera (paso, puente, cuerda, farol, cueva, escala, flor, mapa)
+npm run laguna                   # e2e con dos jugadores: la Laguna Espejo (compuerta, piedra diaria, baño, escala, trineo; ~5 min)
 npm run libro2                   # e2e con dos jugadores: Libro II entero, del muelle a la maleta
 npm run bench                    # medición orientativa de ms por fotograma
 npm run perf -- --label x        # arnés de rendimiento (draw calls, JS por fotograma, carga, paneles); ver docs/rendimiento.md
@@ -39,6 +40,7 @@ python tools/blender/casita.py   # regenera la casita y todo lo que se construye
 python tools/blender/interior.py # regenera los muebles de la casita y la cocina
 python tools/blender/persona.py  # regenera el cuerpo y la ropa de los personajes
 python tools/blender/sierra.py   # regenera la Sierra: modelos y alturas/casillas (src/game/sierraData.js, no editar a mano; ver docs/sierra.md)
+python tools/blender/sierra2.py  # regenera el segundo tramo, la Laguna Espejo (src/game/sierra2Data.js; el primero queda congelado)
 python tools/blender/minis.py    # modelos de los minijuegos de Godot (después, exportar; ver docs/godot.md)
 node tools/i18n-missing.cjs      # lista textos t("…") sin traducción al inglés (vacío = OK)
 ```

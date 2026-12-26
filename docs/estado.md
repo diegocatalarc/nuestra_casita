@@ -136,6 +136,7 @@ Cambios en `worldGen.js`, reglas de Firebase, esquema de datos, balance de econo
 - **Dic. 2026 · v37 Remar juntos (Godot) y cocinar a dúo:** ver docs/03. Probado con dos pestañas demo; falta con dos dispositivos reales (el margen de 0,45 s para «a la vez» puede necesitar ajuste según el retraso) y en iPad.
 
 ## La Sierra (v52, primer tramo)
-Hecho el primer tramo de la zona con alturas (aprobado por la persona responsable): `npm run sierra` lo recorre entero. Detalle en `docs/sierra.md`. **Falta:** probarlo en un iPad de verdad y con dos personas por Firebase. No hacer más tramos hasta tener su opinión: el camino principal mide unas 110 casillas, y la idea era llegar a 4–5 minutos con varios.
+Hecho el primer tramo de la zona con alturas (aprobado por la persona responsable): `npm run sierra` lo recorre entero. Detalle en `docs/sierra.md`. **Falta:** probarlo en un iPad de verdad y con dos personas por Firebase.
 
-Propuesta del segundo tramo, **sin aprobar y sin construir**: `docs/propuesta-sierra-2.md`.
+## La Laguna Espejo (v53, segundo tramo de la Sierra)
+Hecha y probada en modo demo con dos pestañas (`npm run laguna`): túnel, compuerta, hito diario, termas, trineo y escala tercera. Detalle en `docs/sierra.md`. **Falta:** verla en un iPad y con dos personas por Firebase, sobre todo cómo se ve bajar en trineo a la pareja con retraso de red. Para un tercer tramo habría que recortar triángulos antes. Si los dos pagan la compuerta o el trineo en el mismo instante se cobra dos veces, como en el puente: `commit` no tiene transacciones.

@@ -41,7 +41,8 @@ export function pose(anim, t, phase = 0, calm = false, busy = false) {
     case 'row': p.armL = -0.9 + Math.sin(t * 6) * 0.7; p.armR = -0.9 - Math.sin(t * 6) * 0.7; p.legL = -1.45; p.legR = -1.45; p.lean = 0.12 + Math.sin(t * 6) * 0.08; p.sit = 1; break;
     case 'ride': { const g = Math.abs(Math.sin(t * 9)); p.legL = -0.35; p.legR = -0.35; p.legLz = -0.55; p.legRz = 0.55; p.armL = -0.75; p.armR = -0.75; p.bob = g * 0.06; p.lean = 0.12 + g * 0.05; p.hair = 0.06; break; } // a lomos, al trote
     case 'rideStop': p.legL = -0.35; p.legR = -0.35; p.legLz = -0.55; p.legRz = 0.55; p.armL = -0.6; p.armR = -0.6; p.bob = Math.sin(t * 1.5) * 0.008; p.hair = 0.015; break;
-    case 'sit': p.legL = -1.45; p.legR = -1.45; p.armL = -0.5; p.armR = -0.5; p.bob = Math.sin(t * 1.5) * 0.01; p.sit = 1; break;
+    case 'sled': case 'sledb': p.lean = -0.1; p.hair = 0.06; p.legL = -1.45; p.legR = -1.45; p.bob = Math.abs(Math.sin(t * 13)) * 0.02; p.sit = 1; break; // cuesta abajo
+    case 'soak': case 'sledw': case 'sit': p.legL = -1.45; p.legR = -1.45; p.armL = -0.5; p.armR = -0.5; p.bob = Math.sin(t * 1.5) * 0.01; p.sit = 1; break;
     case 'wave': case 'emo_wave': p.armRz = -2.6 + Math.sin(t * 12) * 0.35; p.bob = Math.abs(Math.sin(t * 6)) * 0.02; break;
     // Emotes (src/game/emotes.js): mismos huesos que las demás poses
     case 'emo_dance': { const s = Math.sin(t * 6); p.bob = Math.abs(s) * 0.07; p.armLz = 1.1 + s * 0.5; p.armRz = -1.1 - s * 0.5; p.legL = s * 0.35; p.legR = -s * 0.35; p.lean = s * 0.08; break; }
@@ -146,7 +147,9 @@ export function limbs(o, anim, t, p, e = {}) {
     case 'reel': { const w = S(t * 16); one(o, 1, -0.7 + w * 0.18, 0.05, -0.85 + w * 0.2, -0.1); one(o, -1, -0.75, 0, -0.85 - w * 0.25, -0.5); for (const q of ['L', 'R']) { o['leg' + q][0] = -0.25; o['shin' + q][0] = 0.4; o['foot' + q][0] = -0.15; } o.legL[2] = 0.12; o.legR[2] = -0.12; break; }
     case 'row': { const w = S(t * 6); one(o, 1, -0.65 - w * 0.35, 0.1, -0.7 + w * 0.45, -0.1); one(o, -1, -0.65 + w * 0.35, 0.1, -0.7 - w * 0.45, -0.1); break; }
     case 'ride': case 'rideStop': arms(o, -0.55, 0.06, -0.75 + (p.bob || 0) * 1.5, -0.3); break;
-    case 'sit': arms(o, -0.5, 0.06, -0.7, -0.35); o.spine[0] = 0.06; break;
+    case 'sled': arms(o, -0.95, 0.12, -0.45, -0.1); o.spine[0] = -0.12; o.head[0] = 0.08; break;
+    case 'sledb': arms(o, -1.2, 0.3, -0.35, -0.75); o.spine[0] = 0.05; break;
+    case 'soak': case 'sledw': case 'sit': arms(o, -0.5, 0.06, -0.7, -0.35); o.spine[0] = 0.06; break;
     case 'wave': case 'emo_wave': { const w = S(t * 12); one(o, 1, -0.2, 1.95, -0.1, 0.45 + w * 0.32, w * 0.2); one(o, -1, 0.12, 0.42, -1.2, -1.0); set(o.hips, 0, 0, 0.06); set(o.legR, -0.05, -0.25, 0); o.shinR[0] = 0.1; o.chest[2] = -0.09; o.head[2] = -0.13; break; }
     case 'emo_dance': case 'dance': { const w = S(t * 6), u = C(t * 6);
       if (duo) { if (lead) { one(o, 1, -1.05, 0.5, -0.55, -0.1); one(o, -1, -0.75, 0.2, -0.75, -0.55); } else { one(o, -1, -1.05, 0.5, -0.55, -0.1); one(o, 1, -1.0, 0.25, -0.7, -0.35); } }
@@ -178,6 +181,7 @@ export function limbs(o, anim, t, p, e = {}) {
   if (p.sit) {
     const h = Math.max(0, (e.ground || 0) + 0.12), hang = Math.acos(clamp((h - 0.02) / (BODY.shin + BODY.foot), 0, 1)), w = S(t * 2.1) * 0.08 * (hang < 0.2 ? 1 : 0);
     for (const [q, s] of [['L', 1], ['R', -1]]) { set(o['leg' + q], -1.5, 0.1 * s, 0.05 * s); set(o['shin' + q], 1.5 - hang + w * s, 0, 0); o['foot' + q][0] = hang * 0.35; }
+    if (name === 'soak' || name.startsWith('sled')) for (const q of ['L', 'R']) { o['leg' + q][0] = -1.62; o['shin' + q][0] = 0.4; o['foot' + q][0] = -0.1; } // piernas estiradas
     o.y = 0.12 - BODY.hip;
   } else if (rides) {
     for (const [q, s] of [['L', 1], ['R', -1]]) { set(o['leg' + q], -0.95, 0.25 * s, 0.62 * s); set(o['shin' + q], 1.0, 0, -0.35 * s); o['foot' + q][0] = -0.15; }

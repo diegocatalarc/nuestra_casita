@@ -3,7 +3,7 @@ import { CROPS, NODE_DEFS, BUILDINGS, DECOR, ANIMALS, FOOD, ITEMS, PASTURE, HOUS
 import { serverNow, dateKey, daysBetween, TIME_SCALE, fmtDuration } from '../time';
 import { cropInfo, isPlantable, nodeAlive, nodeAmount, animalStats, animalPos, validateBuilding, validateDecor, canAfford, newId, dailyQuests, petTrait, doubleHarvestChance, tierOf, rareCrop, rateAt, animalCapacity, buildingAt } from '../logic';
 import { findPath } from '../movement';
-import { me, others } from '../runtime';
+import { getUp, me, others } from '../runtime';
 import { HOUSE_DOC } from '../initialState';
 import { localZone } from '../tz';
 import { t } from '../../i18n';
@@ -14,6 +14,7 @@ import { cancelFish } from './fishing';
 import { cook, wake } from './vitals';
 
 export function goAndDo(tx, tz, fn, reach = 1.5) {
+  if (!getUp()) return false;
   if (me.sleeping) wake();
   if (Math.hypot(me.x - tx, me.z - tz) <= reach) {
     me.rot = Math.atan2(tx - me.x, tz - me.z);
@@ -29,6 +30,7 @@ export function goAndDo(tx, tz, fn, reach = 1.5) {
 }
 
 export function walkTo(tx, tz) {
+  if (!getUp()) return;
   if (me.sleeping) wake();
   if (me.fish) cancelFish();
   const path = findPath(me.x, me.z, tx, tz, 0.5, me.boat);

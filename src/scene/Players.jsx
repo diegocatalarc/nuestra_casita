@@ -1,19 +1,21 @@
 import { useEffect, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { useGame, partnerUid } from '../store/gameStore';
-import { me, others, occupied, cam, currentAnim } from '../game/runtime';
+import { me, others, occupied, cam, currentAnim, getUp } from '../game/runtime';
 import { keys } from '../game/input';
 import { blockedPoint, boatBlockedPoint } from '../game/movement';
 import { wake, updateFishing, leaveBoat, boatSpeedMult, leaveMount, updateDuo, updateClimb, followSlot } from '../game/actions';
 import { buildingAt } from '../game/logic';
+import { landSled, updateSled, updateSoak } from '../game/actions';
 import { getBackend } from '../services/backend';
 import { defaultAvatar, BOAT, MOUNTS } from '../game/constants';
 import { encodeDuo, parseDuo } from '../game/duo';
 import { encodePlay } from '../game/play';
 import { updatePlay } from '../game/actions';
 import { serverNow } from '../game/time';
-import { groundY, slopeSpeed } from '../game/sierra';
+import { SOAK_Y, groundY, slopeSpeed, trackAt, trackNear } from '../game/sierra';
 import Avatar from './Avatar';
+import { SledBody } from './SierraLake';
 import EmoteBubble from './EmoteBubble';
 import { BoatBody } from './Boat';
 import { MountBody, SEAT_Y } from './Mount';
@@ -60,8 +62,27 @@ function ChatBubble({ uid, y = 2.1 }) {
   return <Html position={[0, y, 0]} center style={{ pointerEvents: 'none' }} zIndexRange={[7, 0]}><div className={`speech ${big ? 'big' : ''}`}>{txt}</div></Html>;
 }
 
+/** Coloca a alguien en el trineo o en la poza y devuelve true; si no, deja el cuerpo derecho. `s`: metros de pista; `solo`: va sin nadie detrás. */
+function rideVisuals(g, tilt, sled, seat, anim, p, s, solo, own) {
+  const on = !!anim?.startsWith('sled'), T = tilt.current;
+  if (sled.current) sled.current.visible = on && own;
+  if (!T) return false;
+  if (on) {
+    const q = trackAt(s);
+    g.position.set(q.x, q.y, q.z); g.rotation.y = q.yaw; T.rotation.set(q.pitch, 0, q.roll);
+    if (seat) { seat.position.y = 0.45; seat.position.z = anim === 'sledb' ? -0.62 : solo ? -0.15 : 0.2; }
+    return true;
+  }
+  T.rotation.set(0, 0, 0);
+  if (anim !== 'soak') return false;
+  g.position.set(p.x, SOAK_Y, p.z); g.rotation.y = p.rot; if (seat) { seat.position.y = 0; seat.position.z = 0; }
+  return true;
+}
+const sledPal = (a) => Object.values(others).some((o) => o.online && o.anim === a);
+
 function LocalPlayer() {
-  const g = useRef();
+  const g = useRef(), tilt = useRef(), sled = useRef();
+  useEffect(() => () => { landSled(true); getUp(); }, []); // cambio de casita a mitad de la bajada: queda en la meta
   const boatRef = useRef(), seat = useRef();
   const mountRefs = { donkey: useRef(), horse: useRef() };
   const stepT = useRef(0);
@@ -111,6 +132,11 @@ function LocalPlayer() {
       if (g.current) { g.current.position.set(me.x, groundY(me.x, me.z), me.z); g.current.rotation.y = me.rot; }
       return;
     }
+    if (updateSled(rawDt, !!(fwd || rgt)) || updateSoak(!!(fwd || rgt))) {
+      if (g.current) { const m = me.sled, r = m?.role; if (!rideVisuals(g.current, tilt, sled, seat.current, currentAnim(), me, m?.s || 0, !sledPal('sledb'), r === 'a' || !(sledPal('sled') || sledPal('sledw')))) g.current.position.set(me.x, groundY(me.x, me.z), me.z); }
+      return;
+    }
+    if (g.current) rideVisuals(g.current, tilt, sled, null, '', me, 0);
     if (updateClimb(dt, !!(fwd || rgt || me.path.length))) { // escala de cuerda
       stepT.current += dt; if (stepT.current > 0.3) { stepT.current = 0; step(); }
       if (g.current) { g.current.position.set(me.x, groundY(me.x, me.z), me.z); g.current.rotation.y = me.rot; }
@@ -173,7 +199,10 @@ function LocalPlayer() {
     <group ref={g}>
       <group ref={boatRef} visible={false}><BoatBody getRow={() => me.moving} /></group>
       {Object.keys(MOUNTS).map((k) => <group key={k} ref={mountRefs[k]} visible={false}><MountBody kind={k} getRun={() => me.moving} /></group>)}
-      <group ref={seat}><Avatar id={user.uid} avatar={avatar} getAnim={currentAnim} getTalk={() => isTalking(user.uid)} name={user?.name} /></group>
+      <group ref={tilt}>
+        <group ref={sled} visible={false}><SledBody /></group>
+        <group ref={seat}><Avatar id={user.uid} avatar={avatar} getAnim={currentAnim} getTalk={() => isTalking(user.uid)} name={user?.name} /></group>
+      </group>
       <ChatBubble uid={user.uid} />
       <EmoteBubble getAnim={currentAnim} />
     </group>
@@ -181,7 +210,7 @@ function LocalPlayer() {
 }
 
 function RemotePlayer({ uid }) {
-  const g = useRef(), boatRef = useRef(), seat = useRef();
+  const g = useRef(), boatRef = useRef(), seat = useRef(), tilt = useRef(), sled = useRef();
   const mountRefs = { donkey: useRef(), horse: useRef() };
   const avatar = useGame((s) => s.couple?.players?.[uid]?.avatar) || defaultAvatar(3);
   const name = useGame((s) => s.couple?.players?.[uid]?.name) || t("Tu pareja");
@@ -205,12 +234,18 @@ function RemotePlayer({ uid }) {
     if (boatRef.current) boatRef.current.visible = p.boat === 1;
     if (seat.current) seat.current.position.z = p.boat === 1 ? 0.4 : 0;
     mountVisuals(mountRefs, seat.current, p.mount, p.mountRole || 0);
+    // en el trineo solo llega x, z: la altura y la inclinación salen de la pista. Si vais juntos, va con el tuyo, sin esperar a la red
+    const m = me.sled, mate = m && (m.role === 'a' ? p.anim === 'sledb' : p.anim === 'sled' || p.anim === 'sledw');
+    rideVisuals(g.current, tilt, sled, seat.current, p.anim, p, p.anim?.startsWith('sled') ? (mate ? m.s : trackNear(p.x, p.z)) : 0, !(mate && m.role === 'b'), p.anim !== 'sledb' || !mate);
   });
   return (
     <group ref={g}>
       <group ref={boatRef} visible={false}><BoatBody getRow={() => others[uid]?.anim === 'row'} /></group>
       {Object.keys(MOUNTS).map((k) => <group key={k} ref={mountRefs[k]} visible={false}><MountBody kind={k} getRun={() => others[uid]?.anim === 'ride'} /></group>)}
-      <group ref={seat}><Avatar id={uid} avatar={avatar} getAnim={() => others[uid]?.anim || 'idle'} getTalk={() => isTalking(uid)} name={name} showName /></group>
+      <group ref={tilt}>
+        <group ref={sled} visible={false}><SledBody /></group>
+        <group ref={seat}><Avatar id={uid} avatar={avatar} getAnim={() => others[uid]?.anim || 'idle'} getTalk={() => isTalking(uid)} name={name} showName /></group>
+      </group>
       <ChatBubble uid={uid} y={2.4} />
       <EmoteBubble getAnim={() => others[uid]?.anim} />
     </group>

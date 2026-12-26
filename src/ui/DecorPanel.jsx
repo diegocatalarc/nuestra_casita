@@ -17,7 +17,7 @@ export default function DecorPanel() {
             <div key={id} className="item">
               <div className="emoji">{d.emoji}</div>
               <h3>{d.label}{d.craft ? <small> ×{inv?.[id]}</small> : null}</h3>
-              {d.craft ? <small className="hint">{t("Fabricado en 🛠️ Taller")}</small> : d.coinCost ? <small className={`hint ${ok ? '' : 'bad'}`}>🪙 {d.coinCost}</small> : <Cost cost={d.cost} inv={inv} />}
+              {d.gift ? <small className="hint">{t("Regalo de la Sierra")}</small> : d.craft ? <small className="hint">{t("Fabricado en 🛠️ Taller")}</small> : d.coinCost ? <small className={`hint ${ok ? '' : 'bad'}`}>🪙 {d.coinCost}</small> : <Cost cost={d.cost} inv={inv} />}
               <button className="btn primary" disabled={!ok}
                 onClick={() => useGame.getState().setTool('decor', { decorSel: id, decorRot: 0, decorVariant: 0, panel: null })}>
                 {ok ? t("Colocar") : d.coinCost && coins < d.coinCost ? t("Faltan monedas 🪙") : t("Faltan recursos")}

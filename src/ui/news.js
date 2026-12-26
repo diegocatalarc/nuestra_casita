@@ -403,6 +403,16 @@ export const NEWS = [
       { emoji: '🤍', text: t("Ocho flores de nieve escondidas por la montaña. Cada una da monedas y encontrar todas, un premio.") },
     ],
   },
+  {
+    v: 53, title: t("La Laguna Espejo"),
+    items: [
+      { emoji: '🏔️', text: t("La Sierra sigue: junto al camino del refugio hay un túnel. Con el farol del mirador se llega a una laguna escondida entre montañas.") },
+      { emoji: '🎡', text: t("Abrid la compuerta y la laguna baja de verdad: aparece un camino de piedra hasta una islita.") },
+      { emoji: '🪨', text: t("El hito de los dos: una piedra al día cada uno, de vuestro color, aunque no coincidáis. Al llegar a 10, 30 y 60 pasan cosas.") },
+      { emoji: '♨️', text: t("Termas para descansar: un baño al día da energía.") },
+      { emoji: '🛷', text: t("Arriba del todo hay un trineo. Arregladlo y bajad hasta el prado; si estáis los dos, cabéis juntos.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 

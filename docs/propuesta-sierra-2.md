@@ -1,6 +1,15 @@
-# La Sierra, segundo tramo: «La Laguna Espejo» (propuesta SIN APROBAR)
+# La Sierra, segundo tramo: «La Laguna Espejo» (CONSTRUIDA, v53)
 
-Solo es una idea: no se ha tocado nada del juego. **[C]** = comprobado en el código o con un prototipo de cálculo (no guardado). **[S]** = supuesto o por decidir.
+Aprobada por la persona dueña y hecha. Este texto es el diseño original; cómo funciona de verdad está en `docs/sierra.md`. **[C]** = comprobado antes de construir. **[S]** = supuesto de entonces.
+
+**Diferencias con lo construido**
+- Los colores de las piedras son fijos por persona (coral para quien creó la casita, azul para quien se unió), no los de la ropa: la ropa cambia.
+- El baño da 15 de energía, lo mismo que el mejor plato, y no quita el hambre.
+- El trineo espera hasta 7 s si la pareja está al lado, para bajar juntos en el mismo.
+- El farolillo para la casita es un objeto nuevo de Decorar (`d_stonelantern`), uno para los dos.
+- La compuerta y la cascada van unas 3 casillas más al este (ver el final).
+- Si se recarga en plena bajada se aparece en la casita, no en la meta: el juego nunca guarda la posición. Al cambiar de casita sí se queda en la meta.
+- Medido: 498 llamadas y 327 k triángulos como máximo, dentro del tope.
 
 ## La idea en cuatro frases
 El primer tramo es **subir**: terrazas verdes, puente y mirador. El segundo es **rodear y bajar**: al otro lado de un túnel hay un circo de montaña cerrado, silencioso, con una laguna grande en medio.

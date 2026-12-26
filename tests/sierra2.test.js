@@ -1,10 +1,11 @@
 // La Laguna Espejo (segundo tramo de la Sierra): se llega a todo por donde toca, el primer tramo y el Valle no cambian y nadie queda atrapado.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { describe, it, expect } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
+vi.mock('../src/services/backend', async (f) => ({ ...(await f()), getBackend: vi.fn() }));
 import { generateWorld } from '../src/game/worldGen';
 import { GRID, NODE_DEFS } from '../src/game/constants';
-import { CHUNKS, EDEL, LADDER3, LAKE, LAKE_POIS, LAKE_X, LAMPS2, SIERRA, SPOT, SPOT2, TREES, closedTiles, groundY, hitGround, inCirque, inSierra, isCauseway, onSierra, progress2 } from '../src/game/sierra';
+import { ALL_LADDERS, BATH_ENERGY, CHUNKS, EDEL, GATE_FIX, HITO, SLED_FIX, TRACK_LEN, bathSeat, hitoInfo, hitoStones, hitoTop, rescueSpot, sledSpeed, stoneOf, trackAt, trackNear, LADDER3, LAKE, LAKE_POIS, LAKE_X, LAMPS2, SIERRA, SPOT, SPOT2, TREES, closedTiles, groundY, hitGround, inCirque, inSierra, isCauseway, onSierra, progress2 } from '../src/game/sierra';
 import { findPath, rebuildCollision, tileBlocked } from '../src/game/movement';
 import { guidePos } from '../src/game/story/director';
 import D from '../src/game/sierraData';
@@ -108,5 +109,94 @@ describe('La Laguna Espejo', () => {
     for (const c of [undefined, null, {}, { sierra: { bridge: 1, lamp: 1 } }]) { expect(progress2(c)).toEqual({ lake: false, sled: false, l2: false }); expect(closedTiles(c).length).toBeGreaterThan(20); }
     expect(closedTiles({ sierra: { bridge: 1, lake: 1 } })).toEqual([]);
     expect(LAMPS2.length).toBe(D2.lamps.length); expect(TREES.every((q) => q.x > 0 && Number.isFinite(q.y))).toBe(true);
+  });
+});
+
+// ---------- Lo que se hace allí: acciones de verdad contra un guardado de mentira ----------
+const { useGame } = await import('../src/store/gameStore');
+const back = await import('../src/services/backend');
+const A = await import('../src/game/actions');
+const { me, others, currentAnim, getUp } = await import('../src/game/runtime');
+const setDot = (o, k, f) => { const p = k.split('.'); let q = o; for (const x of p.slice(0, -1)) q = q[x] ||= {}; q[p.at(-1)] = f(q[p.at(-1)]); };
+const day = new Date().toISOString().slice(0, 10);
+/** Una pareja con ese avance y esa mochila; `snap` permite que cada persona actúe sin haber visto aún lo del otro. */
+function pair(sierra, inventory, uid = 'ana') {
+  const db = { members: ['ana', 'beto'], players: { ana: { name: 'Ana' }, beto: { name: 'Beto' } }, inventory: { ...inventory }, coins: 0, ...(sierra ? { sierra } : {}) };
+  back.getBackend.mockReturnValue({ write: async (_, ops) => { for (const o of ops) { if (o.op === 'inc') setDot(db, o.field, (v) => (v || 0) + o.by); if (o.op === 'patch') for (const [k, v] of Object.entries(o.data)) setDot(db, k, () => structuredClone(v)); } } });
+  const as = (u) => useGame.setState({ user: { uid: u }, coupleId: 'c', couple: structuredClone(db), world: w, toast: (m) => says.push(m), partner: { uid: u === 'ana' ? 'beto' : 'ana', name: u === 'ana' ? 'Beto' : 'Ana' } });
+  as(uid); return { db, as };
+}
+const says = [], stand = (p) => { Object.assign(me, { x: p.x, z: p.z, path: [], pending: null, soak: null, sled: null, climb: null, mount: null, moving: false }); };
+let clock = 1e6;
+describe('La Laguna Espejo: compuerta, hito, termas y trineo', () => {
+  beforeEach(() => { vi.spyOn(performance, 'now').mockImplementation(() => clock); clock += 60000; says.length = 0; for (const k in others) delete others[k]; world({ lake: 1 }); });
+  afterEach(() => vi.restoreAllMocks());
+
+  it('la compuerta: sin materiales avisa de lo que falta y no cobra; con ellos, una sola vez', () => {
+    const { db, as } = pair(null, { wood: 4, stone: 8 }); stand(SPOT2.sluice);
+    A.openSluice(); expect(says.at(-1)).toContain('🪵 6'); expect(says.at(-1)).not.toContain('🪨 0'); expect(db.sierra).toBeUndefined(); expect(db.inventory.wood).toBe(4);
+    db.inventory.wood = 30; as('ana'); A.openSluice(); A.openSluice(); // doble toque, sin haber visto lo guardado
+    expect(db.sierra.lake).toBeGreaterThan(0); expect(db.inventory).toMatchObject({ wood: 30 - GATE_FIX.wood, stone: 0 });
+    as('beto'); clock += 9000; A.openSluice(); expect(db.inventory.wood).toBe(20);
+  });
+  it('una piedra al día por persona; al día siguiente, otra', () => {
+    const { db, as } = pair({ lake: 1 }, { stone: 5 }); stand(SPOT2.hito);
+    A.putStone(); as('ana'); clock += 9000; A.putStone();
+    expect(db.sierra.hito.ana).toEqual({ n: 1, d: day }); expect(db.inventory.stone).toBe(4);
+    as('beto'); clock += 9000; A.putStone(); expect(db.sierra.hito.beto.n).toBe(1); expect(says.at(-1)).toContain('subía una piedra');
+    db.sierra.hito.ana.d = '2020-01-01'; as('ana'); clock += 9000; A.putStone(); expect(db.sierra.hito.ana).toEqual({ n: 2, d: day }); expect(says.at(-1)).toContain('Beto también ha pasado hoy');
+    db.sierra.hito.ana.d = '2020-01-01'; db.inventory.stone = 0; as('ana'); clock += 9000; A.putStone(); expect(db.sierra.hito.ana.n).toBe(2); expect(db.inventory.stone).toBe(0);
+  });
+  it('el farolillo llega a las 10, una vez, aunque los dos pulsen a la vez o la cuenta se cruce', () => {
+    const old = { n: 0, d: '2020-01-01' };
+    let { db, as } = pair({ lake: 1, hito: { ana: { ...old, n: 5 }, beto: { ...old, n: 4 } } }, { stone: 9 }); stand(SPOT2.hito);
+    const snap = structuredClone(db); A.putStone();
+    useGame.setState({ user: { uid: 'beto' }, couple: snap }); clock += 9000; A.putStone(); // Beto no había visto la de Ana
+    expect(hitoInfo(db, day).total).toBe(11); expect(db.inventory.d_stonelantern).toBe(1);
+    db.inventory.d_stonelantern = 0; as('ana'); clock += 9000; A.putStone(); expect(db.inventory.d_stonelantern).toBe(0); // ya colocado: no vuelve
+    // con 8, cada uno cree ser el noveno: nadie lo recibe, pero el siguiente toque lo entrega
+    ({ db, as } = pair({ lake: 1, hito: { ana: { ...old, n: 4 }, beto: { ...old, n: 4 } } }, { stone: 9 })); const s8 = structuredClone(db); clock += 9000; A.putStone();
+    useGame.setState({ user: { uid: 'beto' }, couple: s8 }); clock += 9000; A.putStone(); expect(db.inventory.d_stonelantern).toBeUndefined();
+    as('ana'); clock += 9000; A.putStone(); expect(db.inventory.d_stonelantern).toBe(1); expect(hitoInfo(db, day).total).toBe(10);
+  });
+  it('el montón: de 1 a 60 piedras, cada color en su cuenta, y no se dibujan más de 60', () => {
+    expect(hitoStones([0, 0, 0])).toEqual([]);
+    for (const by of [[1, 0, 0], [2, 1, 0], [5, 7, 0], [30, 30, 0], [59, 1, 0]]) { const l = hitoStones(by); expect(l.length).toBe(by[0] + by[1]); expect(l.filter((q) => q[5] === 0).length).toBe(by[0]); expect(Math.max(...l.map((q) => q[1]))).toBeLessThan(hitoTop(l.length)); }
+    const big = hitoStones([400, 200, 0]); expect(big.length).toBe(HITO.max); expect(big.filter((q) => q[5] === 0).length).toBe(40); expect(big.flat().every(Number.isFinite)).toBe(true);
+    expect([stoneOf({ members: ['a', 'b'] }, 'a'), stoneOf({ members: ['a', 'b'] }, 'b'), stoneOf({ members: ['a', 'b'] }, 'z')]).toEqual([0, 1, 2]);
+    expect(hitoInfo({ members: ['a'] }, day)).toEqual({ total: 0, by: [0, 0, 0], today: {} });
+  });
+  it('el baño: energía una vez al día y sin pasar de 100; se sale a la orilla', () => {
+    const { db, as } = pair({}, {}), now = Date.now(); Object.assign(db.players.ana, { energy: 50, energyAt: now, full: 50, fullAt: now }); as('ana'); stand(SPOT2.bath);
+    A.takeBath(); expect(me.soak).toBeTruthy(); expect(currentAnim()).toBe('soak'); expect(db.players.ana.energy).toBeCloseTo(50 + BATH_ENERGY, 0); expect(db.players.ana.full).toBeCloseTo(50, 0); expect(db.sierra.bath.ana).toBe(day);
+    getUp(); expect([me.x, me.z]).toEqual([SPOT2.bath.x, SPOT2.bath.z]); as('ana'); clock += 9000; A.takeBath(); expect(db.players.ana.energy).toBeCloseTo(50 + BATH_ENERGY, 0);
+    getUp(); db.sierra.bath.ana = '2020-01-01'; db.players.ana.energy = 95; as('ana'); clock += 9000; A.takeBath(); expect(db.players.ana.energy).toBe(100); getUp();
+    expect(Math.hypot(bathSeat(0).x - bathSeat(1).x, bathSeat(0).z - bathSeat(1).z)).toBeGreaterThan(0.9);
+  });
+  it('el trineo: se arregla una vez, baja en unos 10 s y termina siempre en el prado', () => {
+    const { db, as } = pair({ lake: 1 }, { wood: 8, cloth: 1 }); stand(SPOT2.sled); A.useSled(); expect(says.at(-1)).toContain('🧶 1'); expect(db.sierra.sled).toBeUndefined();
+    db.inventory.cloth = 2; as('ana'); clock += 9000; A.useSled(); expect(db.sierra.sled).toBeGreaterThan(0); expect(db.inventory).toMatchObject({ wood: 8 - SLED_FIX.wood, cloth: 0 });
+    as('ana'); clock += 9000; A.useSled(); expect(me.sled.go).toBe(false); let t = 0;
+    for (; me.sled && t < 40; t += 1 / 30) { clock += 33; A.updateSled(1 / 30, false); if (me.sled?.s > 40) { expect(getUp()).toBe(false); A.walkTo(146, 185); expect(me.sled).toBeTruthy(); } }
+    expect(t).toBeGreaterThan(8); expect(t).toBeLessThan(13); expect(tileBlocked(Math.floor(me.x), Math.floor(me.z))).toBe(false); expect(go(SPOT.gate, me, 1.2)).toBeTruthy();
+    stand(SPOT2.sled); A.useSled(); clock += 5000; A.updateSled(0.1, false); expect(me.sled.go).toBe(true); A.landSled(true); expect(me.sled).toBeNull(); expect(Math.hypot(me.x - SPOT2.goal.x, me.z - SPOT2.goal.z)).toBeLessThan(1);
+    stand(SPOT2.sled); A.useSled(); A.updateSled(0.1, true); expect(me.sled).toBeNull(); expect(tileBlocked(Math.floor(me.x), Math.floor(me.z))).toBe(false); // antes de salir, moverse lo cancela
+  });
+  it('juntos en el trineo: quien llega después va detrás; si el otro se va, baja igual', () => {
+    pair({ lake: 1, sled: 1 }, {}); stand(SPOT2.sled); others.beto = { online: true, x: SPOT2.sled.x, z: SPOT2.sled.z, anim: 'idle' };
+    A.useSled(); expect(me.sled.role).toBe('a'); A.updateSled(0.05, false); expect(me.sled.go).toBe(false); expect(currentAnim()).toBe('sledw');
+    others.beto.anim = 'sledb'; A.updateSled(0.05, false); expect(me.sled.go).toBe(true); A.landSled(true);
+    stand(SPOT2.sled); others.beto.anim = 'sledw'; A.useSled(); expect(me.sled.role).toBe('b'); expect(currentAnim()).toBe('sledb');
+    delete others.beto; clock += 5000; A.updateSled(0.05, false); expect(me.sled).toMatchObject({ role: 'a', go: true }); A.landSled(true);
+    others.beto = { online: true, x: 0, z: 0, anim: 'sled' }; stand(SPOT2.sled); A.useSled(); expect(me.sled).toBeNull(); // está ocupado
+  });
+  it('la pista: punto más cercano, rumbo continuo y ladeo suave', () => {
+    for (let s = 0; s <= TRACK_LEN; s += 1.3) { const p = trackAt(s), q = trackAt(Math.min(TRACK_LEN, s + 0.3)); expect(Math.abs(trackNear(p.x, p.z) - s)).toBeLessThan(0.2); expect(Math.abs(q.yaw - p.yaw)).toBeLessThan(0.2); expect(Math.abs(p.roll)).toBeLessThanOrEqual(0.3); expect(p.pitch).toBeLessThan(0.6); expect(sledSpeed(s)).toBeGreaterThan(2); }
+  });
+  it('nadie se queda atrapado al pasar a una casita con la laguna cerrada', () => {
+    expect(rescueSpot({ sierra: { lake: 1, bridge: 1 } }, SPOT2.hito.x, SPOT2.hito.z)).toBeNull();
+    expect(rescueSpot({}, SPOT2.hito.x, SPOT2.hito.z)).toEqual(SPOT2.sluice); expect(rescueSpot({}, trackAt(40).x, trackAt(40).z)).toEqual(SPOT2.goal);
+    for (const p of Object.values(SPOT2)) if (p !== SPOT2.hito) expect(rescueSpot({}, p.x, p.z)).toBeNull();
+    pair(null, {}); stand(SPOT2.hito); A.sierraTick(); expect([me.x, me.z]).toEqual([SPOT2.sluice.x, SPOT2.sluice.z]); expect(ALL_LADDERS[2]).toBe(LADDER3);
   });
 });

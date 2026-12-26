@@ -26,3 +26,4 @@ export * from './photos';
 export * from './play';
 export * from './austral';
 export * from './sierra';
+export * from './laguna';

@@ -17,8 +17,22 @@ Zona de montaña con alturas, aparte del Valle (casillas x 40–106, z 180–240
 - Las casillas pisables son `SAND` a propósito: ni se aran ni admiten edificios. El río es `VOID`: no se pesca allí.
 - `scene/Sierra.jsx` solo dibuja la montaña cuando `region === 'sierra'`. Fuera hay un borde de 30 casillas para que nunca se vea cortada.
 
+## Segundo tramo: la Laguna Espejo (v53)
+Casillas x 106–158, pegado al este. Se entra por el túnel junto al camino del refugio, con el farol del mirador. Diseño y motivos en `docs/propuesta-sierra-2.md`.
+- **Compuerta** (10 de madera, 8 de piedra, una vez): baja el agua y se abre la calzada a la isla. Nunca se vuelve a cerrar.
+- **Hito:** una piedra (1 de piedra) al día por persona, día UTC. Color según el orden en `members`. A las 10 del total, farolillo en el hito y otro para la casita; a las 30, banderines; a las 60, se enciende de noche. Se dibujan 60 como mucho; la cuenta sigue.
+- **Termas:** 15 de energía una vez al día por persona; meterse, siempre que se quiera. Con los dos dentro salen corazones que solo se ven: no suman cariño.
+- **Trineo** (8 de madera, 2 de tela, una vez): baja solo por `LAKE.track`, unos 10 s, gratis. Con la pareja a menos de 7 casillas espera hasta 7 s por si se sube detrás; otro toque sale ya. Si está bajando alguien, hay que esperar a que vuelva.
+- **Escala tercera:** como las otras dos, con la cuerda y desde arriba.
+
+Avance, también en `sierra`: `lake`, `sled`, `l2`, `gift` (adorno entregado), `hito.<uid>` {n, d} y `bath.<uid>`. Acciones en `game/actions/laguna.js`; cuentas y pista en `game/sierra.js`; dibujo en `scene/SierraLake.jsx`.
+
+**Trineo y poza en red:** viajan en el campo `anim` de la presencia (`sledw` esperando, `sled` bajando, `sledb` detrás, `soak` en el agua). Altura e inclinación las calcula cada pantalla con la pista. Cada una mueve a su persona, así que nadie depende de la conexión del otro.
+
+**Que nadie se quede atrapado:** `getUp()` saca de la poza o del trineo parado antes de cualquier otra acción; `landSled()` deja en el prado si se cierra la escena; `sierraTick()` saca a la orilla a quien pise una casilla cerrada (p. ej. al cambiar de casita). Al recargar se aparece en la casita, como siempre: el juego no guarda la posición.
+
 ## Coste
-Calidad normal, 1024×768, contando instancias: plaza 757 llamadas y 1.126 k triángulos; Sierra 219–243 y unos 200 k; con el zoom más alejado, 524 y 328 k. Sin medir en iPad.
+Calidad normal, 1024×768, contando instancias, con todo abierto y 60 piedras. Plaza: 776 llamadas y 1.129 k triángulos. Sierra con zoom normal: 87–207 y 116–201 k. Con el más alejado, 121–498 y 157–327 k. El tope es 524 y 328 k: **no queda margen de triángulos** en el zoom lejano para un tercer tramo sin recortar antes. Sin medir en iPad.
 
 ## Para añadir otro tramo
-Ampliar el terreno en `sierra.py` (o un fichero hermano con su propio rectángulo), volver a generar y pasar `tests/sierra.test.js`: comprueba que se llega a todo, que no hay escalones imposibles y que el Valle no cambia. `--datos --mapa` imprime las casillas sin exportar los modelos.
+Hacer un fichero hermano con su propio rectángulo (como `sierra2.py`), sin volver a ejecutar `sierra.py`: sus flores ya están guardadas por número. Después, pasar `tests/sierra.test.js` y `tests/sierra2.test.js`: comprueban que se llega a todo, que no hay escalones imposibles y que el Valle no cambia. `--datos --mapa` imprime las casillas sin exportar los modelos.

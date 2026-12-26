@@ -199,6 +199,8 @@ h2 { margin: 0 0 6px; } h3 { margin: 0; }
 .actionbar { position: absolute; bottom: 188px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; z-index: 15; }
 .btn.pulse { animation: pulse 0.5s ease-in-out infinite alternate; } @keyframes pulse { to { transform: scale(1.1); } }
 .bite-mark { font-size: 34px; animation: pulse 0.3s ease-in-out infinite alternate; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .3)); }
+.hito-tag { display: inline-flex; flex-direction: column; gap: 2px; font-size: 15px; line-height: 1.25; padding: 4px 6px; }
+.boat-tag:has(.hito-tag) { border-radius: 14px; }
 .boat-tag { white-space: nowrap; font-size: 20px; background: var(--paper); border-radius: 999px; padding: 0 6px; box-shadow: var(--shadow); opacity: .9; }
 .fish-top { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } @media (max-width: 640px) { .fish-top { grid-template-columns: 1fr; } }
 .fish-top .box { background: #fff; border: 2px solid var(--line); border-radius: var(--r); padding: 12px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; } .fish-top h3 { margin: 0; } .fish-top p { margin: 0; font-size: 14px; }
