@@ -1,6 +1,7 @@
 // Backend DEMO: misma interfaz que firebaseBackend, con localStorage + BroadcastChannel.
 // Dos pestañas del navegador = dos jugadores (cada pestaña tiene su uid en sessionStorage).
 import { initialCouple, genCode, COLLECTIONS, clean } from '../../game/initialState';
+import { onceStatus } from './once';
 import { t } from '../../i18n';
 
 const KEY = 'nuestra-casita:demo:v1';
@@ -132,6 +133,16 @@ const backend = {
     applyOps(ops);
     save();
     bc?.postMessage({ t: 'ops', ops });
+  },
+
+  /** Pago único: el cerrojo evita que dos pestañas cobren a la vez; se mira lo guardado, no la copia de esta pestaña. */
+  payOnce(coupleId, { key, cost, data }) {
+    const run = async () => {
+      const seen = [db, load()].map((d) => onceStatus(d?.couple, key, cost)), r = seen.find((x) => x === 'done') || seen.find((x) => x === 'poor') || 'ok';
+      if (r === 'ok') await backend.write(coupleId, [...Object.entries(cost).map(([k, n]) => ({ op: 'inc', field: `inventory.${k}`, by: -n })), { op: 'patch', data }]);
+      return r;
+    };
+    return navigator.locks ? navigator.locks.request('nc-pay', run) : run();
   },
 
   presence: {

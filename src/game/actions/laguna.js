@@ -7,7 +7,7 @@ import { getUp, me, others } from '../runtime';
 import { sfx } from '../audio';
 import { t } from '../../i18n';
 import { goAndDo } from './base';
-import { commit, doAnim, fx, gain, logActivity, myVitals, spend, st, toast, vitalsPatch } from './core';
+import { commit, doAnim, fx, gain, logActivity, myVitals, payOnce, st, toast, vitalsPatch } from './core';
 import { endDuo } from './duo';
 import { cancelFish } from './fishing';
 import { leaveMount } from './mounts';
@@ -15,7 +15,6 @@ import { leaveMount } from './mounts';
 // =====================================================================
 //  LA LAGUNA ESPEJO: compuerta, hito de los dos, termas y trineo (la escala, en sierra.js)
 // =====================================================================
-const mark = (k) => ({ op: 'patch', data: { [`sierra.${k}`]: serverNow() } });
 const have = () => progress2(st().couple);
 const partner = () => { const u = partnerUid(st()), o = u && others[u]; return o?.online ? o : null; };
 /** Un segundo toque mientras se guarda el primero no cobra dos veces. */
@@ -25,11 +24,10 @@ const missing = (cost) => { const inv = st().couple.inventory || {}, E = { wood:
 
 /** Abrir la compuerta entre los dos, una vez: la laguna baja y asoma la calzada. No se vuelve a cerrar (nadie se queda en la isla). */
 export function openSluice() {
-  goAndDo(SPOT2.sluice.x, SPOT2.sluice.z, () => {
+  goAndDo(SPOT2.sluice.x, SPOT2.sluice.z, async () => {
     if (have().lake) return toast(t("🎡 La compuerta ya está abierta: la calzada lleva a la isla."));
     if (!canAfford(st().couple.inventory, GATE_FIX)) return toast(t("🎡 Para mover la rueda hacen falta 🪵 {0} y 🪨 {1}. Os falta: {2}", [GATE_FIX.wood, GATE_FIX.stone, missing(GATE_FIX)]));
-    if (again('lake')) return;
-    commit([...spend(GATE_FIX), mark('lake')]);
+    if (!await payOnce('sierra.lake', GATE_FIX, { 'sierra.lake': serverNow() })) return;
     doAnim('build', 2200); sfx('build'); logActivity('discover', t("🎡 Compuerta de la laguna abierta"));
     toast(t("🎡 ¡La rueda gira! La laguna baja y asoma un camino de piedra hasta la isla."));
   }, 1.8);
@@ -90,11 +88,10 @@ export function updateSoak(input) {
 /** Trineo: la primera vez se arregla; después, baja solo hasta el prado. Con la pareja al lado, espera un poco por si se sube. */
 export function useSled() {
   if (me.sled) { if (!me.sled.go && me.sled.role === 'a') me.sled.until = 0; return; }
-  goAndDo(SPOT2.sled.x, SPOT2.sled.z, () => {
+  goAndDo(SPOT2.sled.x, SPOT2.sled.z, async () => {
     if (!have().sled) {
       if (!canAfford(st().couple.inventory, SLED_FIX)) return toast(t("🛷 Para arreglar el trineo hacen falta 🪵 {0} y 🧶 {1}. Os falta: {2}", [SLED_FIX.wood, SLED_FIX.cloth, missing(SLED_FIX)]));
-      if (again('sled')) return;
-      commit([...spend(SLED_FIX), mark('sled')]);
+      if (!await payOnce('sierra.sled', SLED_FIX, { 'sierra.sled': serverNow() })) return;
       doAnim('build', 1800); sfx('build'); logActivity('discover', t("🛷 Trineo del Balcón arreglado"));
       return toast(t("🛷 ¡Trineo listo! Tócalo y baja hasta el prado: es gratis y se puede repetir."));
     }

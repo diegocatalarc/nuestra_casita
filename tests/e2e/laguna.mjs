@@ -117,6 +117,10 @@ try {
   check(await until(ana, () => !window.__nc.runtime.me.sled, null, 5000) && await near(ana, 'goal', 1.6, 3000), 'al abrir un minijuego a mitad, se baja en la meta');
   check(await until(beto, (u) => !/^sled/.test(window.__nc.runtime.others[u]?.anim || ''), idA, 8000), 'y Beto puede usar el trineo');
   await ana.evaluate(() => window.__nc.useGame.getState().set({ miniPlaying: false }));
+  // los dos pagan el puente en el mismo instante: se cobra una vez
+  await give(ana, { wood: 40, cloth: 9 }); await ana.waitForTimeout(600); const w0 = await inv(ana, 'wood'); for (const p of [ana, beto]) await p.evaluate(async () => { const { SPOT } = await import('/src/game/sierra.js'); Object.assign(window.__nc.runtime.me, { x: SPOT.bridgeE.x, z: SPOT.bridgeE.z, path: [] }); });
+  await ana.waitForTimeout(500); await Promise.all([act(ana, 'fixBridge'), act(beto, 'fixBridge')]); await ana.waitForTimeout(1500);
+  check(await inv(ana, 'wood') === w0 - 12 && await inv(beto, 'wood') === w0 - 12, 'los dos arreglan el puente a la vez y se cobra una sola vez');
   // otra casita desde la laguna: se empieza en la puerta, no encerrado en el circo
   await put(ana, 'bath'); await ana.waitForTimeout(500); await ana.evaluate(() => window.__nc.useGame.getState().set({ panel: 'help' }));
   await ana.getByRole('button', { name: /Empezar una casita nueva/ }).evaluate((b) => b.click()); await ana.getByRole('button', { name: /^Sí/ }).evaluate((b) => b.click()); // sin esperar a que la ventana deje de animarse

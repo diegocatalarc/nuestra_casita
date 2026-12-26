@@ -1,5 +1,7 @@
 // La Laguna Espejo (segundo tramo de la Sierra)
 export default {
+  "🤝 Esto ya está pagado: no se os cobra otra vez.": "🤝 This is already paid for: you won't be charged twice.",
+  "Ya no os alcanzan los materiales: puede que tu pareja los acabe de usar.": "You no longer have enough materials: your partner may have just used them.",
   "Túnel de la Umbría": "Shady Side Tunnel",
   "Se entra con sol y se sale con frío. Al otro lado no se oye nada.": "You go in with sunshine and come out to the cold. On the other side, not a sound.",
   "Compuerta de la Laguna": "Lake Sluice Gate",

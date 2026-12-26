@@ -8,7 +8,7 @@ import { me, others } from '../runtime';
 import { sfx } from '../audio';
 import { t } from '../../i18n';
 import { goAndDo } from './base';
-import { coinOp, commit, logActivity, spend, st, toast } from './core';
+import { coinOp, commit, logActivity, payOnce, st, toast } from './core';
 import { wake } from './vitals';
 import { cancelFish, leaveBoat } from './fishing';
 
@@ -88,10 +88,10 @@ export function useWaystone(id) {
   const s = st();
   const ws = waystonesFor(s.world, s.couple).find((w) => w.id === id);
   if (!ws) return;
-  goAndDo(ws.x, ws.z, () => {
+  goAndDo(ws.x, ws.z, async () => {
     if (!ws.active) {
       if (!canAfford(s.couple.inventory, WAYSTONE_COST)) return toast(t("Para activar el poste hacen falta 🪨 {0}, 🪵 {1} y 💎 {2}", [WAYSTONE_COST.stone, WAYSTONE_COST.wood, WAYSTONE_COST.crystal]));
-      commit([...spend(WAYSTONE_COST), { op: 'patch', data: { [`waystones.${id}`]: serverNow() } }]);
+      if (!await payOnce(`waystones.${id}`, WAYSTONE_COST, { [`waystones.${id}`]: serverNow() })) return;
       logActivity('discover', t("🪧 Poste de viaje activado: {0}", [ws.label]));
       toast(t("🪧 ¡Poste activado! Ya podéis viajar desde aquí."));
       sfx('build');

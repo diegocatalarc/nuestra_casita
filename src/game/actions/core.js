@@ -68,6 +68,24 @@ export function commit(ops) {
   });
 }
 
+const paying = new Set();
+/** Obra que se paga una sola vez entre los dos (`key`: la marca de «hecho» en la pareja). Si los dos pagan a la vez, solo cobra a uno.
+ *  Resuelve true si se ha cobrado ahora; si no, ya ha avisado del motivo. Necesita conexión. */
+export async function payOnce(key, cost, data) {
+  if (paying.has(key)) return false;
+  paying.add(key);
+  try {
+    const r = await getBackend().payOnce(st().coupleId, { key, cost, data });
+    if (r === 'done') toast(t("🤝 Esto ya está pagado: no se os cobra otra vez."));
+    if (r === 'poor') toast(t("Ya no os alcanzan los materiales: puede que tu pareja los acabe de usar."));
+    return r === 'ok';
+  } catch (e) {
+    console.error(e);
+    toast(t("No se pudo guardar: ") + explainError(e));
+    return false;
+  } finally { paying.delete(key); }
+}
+
 export const spend = (cost, mult = 1) => Object.entries(cost).map(([k, v]) => ({ op: 'inc', field: `inventory.${k}`, by: -v * mult }));
 export const gain = (item, n) => ({ op: 'inc', field: `inventory.${item}`, by: n });
 export const xpOp = (skill, n) => ({ op: 'inc', field: `skills.${skill}`, by: n });

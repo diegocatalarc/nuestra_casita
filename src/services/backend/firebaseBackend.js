@@ -7,6 +7,7 @@ import {
 } from 'firebase/firestore';
 import { getDatabase, ref, onValue, update, onDisconnect, serverTimestamp as rtdbTs } from 'firebase/database';
 import { initialCouple, genCode, COLLECTIONS, clean } from '../../game/initialState';
+import { payOnce } from './payOnce';
 import { setServerOffset, serverNow } from '../../game/time';
 import { t } from '../../i18n';
 
@@ -125,6 +126,9 @@ const backend = {
     if (Object.keys(root).length) b.update(doc(fs, 'couples', coupleId), root);
     await b.commit();
   },
+
+  /** Pago único entre los dos (transacción): 'ok' | 'done' | 'poor'. */
+  payOnce(coupleId, pay) { return payOnce(fs, coupleId, { ...pay, data: clean(pay.data) }); },
 
   /** Prueba de conexión: escritura y lectura en el servidor + estado de Realtime Database. */
   async diagnose(coupleId) {

@@ -8,7 +8,7 @@ import { me, others, doAnim as rawAnim } from '../runtime';
 import { sfx } from '../audio';
 import { t } from '../../i18n';
 import { goAndDo } from './base';
-import { coinOp, commit, doAnim, fx, gain, logActivity, spend, st, statOp, toast, xpOp } from './core';
+import { coinOp, commit, doAnim, fx, gain, logActivity, payOnce, st, statOp, toast, xpOp } from './core';
 import { wake } from './vitals';
 
 // =====================================================================
@@ -95,12 +95,12 @@ export function catchFish(f) {
 // =====================================================================
 //  BOTE
 // =====================================================================
-export function buyBoat() {
+export async function buyBoat() {
   const s = st();
   if (s.couple.boat) return;
   if (!canAfford(s.couple.inventory, BOAT.cost)) return toast(t("Faltan recursos"));
   const z = 20.5;
-  commit([...spend(BOAT.cost), { op: 'patch', data: { boat: { x: riverX(z), z, rot: 0, at: serverNow() } } }]);
+  if (!await payOnce('boat', BOAT.cost, { boat: { x: riverX(z), z, rot: 0, at: serverNow() } })) return;
   logActivity('boat');
   toast(t("⛵ ¡Tenéis un bote! Está amarrado en el río, junto al puente."));
   sfx('build');

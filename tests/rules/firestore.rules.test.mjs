@@ -1,8 +1,10 @@
 // Pruebas de firestore.rules contra el emulador. Ejecutar con `npm run test:rules`
 // (arranca el emulador con `firebase emulators:exec`). NO usa Firebase real.
 import { test, before, after, beforeEach, describe } from 'node:test';
+import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
+import { payOnce } from '../../src/services/backend/payOnce.js';
 import { doc, setDoc, getDoc, updateDoc, deleteDoc, writeBatch, increment, arrayUnion, arrayRemove, deleteField, collection, getDocs } from 'firebase/firestore';
 
 const A = 'uidA', B = 'uidB', C = 'uidC', CID = 'casa1';
@@ -182,5 +184,22 @@ describe('DENEGADO: trampas y accesos ajenos', () => {
   test('crear con by de otra persona (cultivo, decoración, actividad)', async () => {
     await assertFails(setDoc(sub(fsOf(A), 'crops', '9_9'), { type: 'tomato', by: B }, { merge: true }));
     await assertFails(setDoc(sub(fsOf(A), 'activity', 'e1'), { by: B, kind: 'x', at: 1 }));
+  });
+});
+
+describe('Pago único entre los dos (src/services/backend/payOnce.js)', () => {
+  const pay = (uid, wood = 3) => payOnce(fsOf(uid), CID, { key: 'sierra.lake', cost: { wood }, data: { 'sierra.lake': 7 } });
+  const now = async () => (await getDoc(root(fsOf(A)))).data();
+  test('los dos a la vez: se cobra a uno, con reglas reales', async () => {
+    assert.deepEqual((await Promise.all([pay(A), pay(B)])).sort(), ['done', 'ok']);
+    const d = await now(); assert.equal(d.inventory.wood, 2); assert.equal(d.inventory.tomato, 10); assert.equal(d.sierra.lake, 7);
+  });
+  test('diez toques cruzados: uno', async () => {
+    const r = await Promise.all(Array.from({ length: 10 }, (_, i) => pay(i % 2 ? A : B, 1)));
+    assert.equal(r.filter((x) => x === 'ok').length, 1); assert.equal((await now()).inventory.wood, 4);
+  });
+  test('si no alcanza no toca nada; alguien de fuera no puede', async () => {
+    assert.equal(await pay(A, 6), 'poor'); const d = await now(); assert.equal(d.inventory.wood, 5); assert.equal(d.sierra, undefined);
+    await assertFails(pay(C));
   });
 });

@@ -270,4 +270,5 @@ Decidido: frecuencia semanal, informe en Notion, solo `nuestra_casita`. El flujo
 ## La Laguna Espejo: lo que corrigió la revisión (v53)
 - Al cambiar de casita o empezar otra se vuelve siempre a la puerta (`goHome` en `App.jsx`). Antes se conservaba la posición y se podía quedar alguien encerrado en el circo sin farol; por si acaso, `rescueSpot` también lo saca al túnel.
 - Un minijuego para los fotogramas del mundo: al abrirlo, quien vaya en trineo se baja en la meta y quien espere se levanta.
-- **Pendiente conocido:** si los dos pagan la compuerta, el trineo o el puente en el mismo instante, se cobra dos veces y algún material puede quedar en negativo. Haría falta una transacción en el backend (no hay ninguna hoy) y probarla con Firebase real antes de fiarse.
+- **Pagos que se hacen una sola vez entre los dos** (puente, compuerta, trineo, postes de viaje y bote): con `payOnce` (`actions/core.js`), no con `commit`. En Firebase es una transacción que mira la marca y los materiales del servidor antes de cobrar (`services/backend/payOnce.js`, probada en `npm run test:rules`); en la demo, un cerrojo entre pestañas. A diferencia de `commit`, necesita conexión: sin ella avisa y no cobra.
+- Siguen con `commit`, y por tanto con cobro doble posible si coinciden en el mismo instante: los terrenos (`buyZone`) y las monturas (monedas).

@@ -7,7 +7,7 @@ import { ctx } from '../movement';
 import { sfx } from '../audio';
 import { t } from '../../i18n';
 import { goAndDo } from './base';
-import { coinOp, commit, doAnim, fx, logActivity, spend, st, toast } from './core';
+import { coinOp, commit, doAnim, fx, logActivity, payOnce, st, toast } from './core';
 import { jumpTo, leaveMount } from './mounts';
 
 // =====================================================================
@@ -23,10 +23,10 @@ export function usePass() {
 }
 /** Arreglar el puente colgante entre los dos: madera y tela, una vez. */
 export function fixBridge() {
-  goAndDo(SPOT.bridgeE.x, SPOT.bridgeE.z, () => {
+  goAndDo(SPOT.bridgeE.x, SPOT.bridgeE.z, async () => {
     if (have().bridge) return;
     if (!canAfford(st().couple.inventory, BRIDGE_FIX)) return toast(t("🌉 Para arreglar el puente hacen falta 🪵 {0} y 🧶 {1}", [BRIDGE_FIX.wood, BRIDGE_FIX.cloth]));
-    commit([...spend(BRIDGE_FIX), mark('bridge')]);
+    if (!await payOnce('sierra.bridge', BRIDGE_FIX, { 'sierra.bridge': serverNow() })) return;
     doAnim('build', 1800); sfx('build'); logActivity('discover', t("🌉 Puente de la Sierra arreglado"));
     toast(t("🌉 ¡Puente arreglado! Ya se puede cruzar al otro lado."));
   }, 2);

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 vi.mock('../src/services/backend', async (f) => ({ ...(await f()), getBackend: vi.fn() }));
 import { generateWorld } from '../src/game/worldGen';
 import { GRID, NODE_DEFS } from '../src/game/constants';
-import { ALL_LADDERS, BATH_ENERGY, CHUNKS, EDEL, GATE_FIX, HITO, SLED_FIX, TRACK_LEN, bathSeat, hitoInfo, hitoStones, hitoTop, rescueSpot, sledSpeed, stoneOf, trackAt, trackNear, LADDER3, LAKE, LAKE_POIS, LAKE_X, LAMPS2, SIERRA, SPOT, SPOT2, TREES, closedTiles, groundY, hitGround, inCirque, inSierra, isCauseway, onSierra, progress2 } from '../src/game/sierra';
+import { ALL_LADDERS, BATH_ENERGY, BRIDGE_FIX, CHUNKS, EDEL, GATE_FIX, HITO, SLED_FIX, TRACK_LEN, bathSeat, hitoInfo, hitoStones, hitoTop, rescueSpot, sledSpeed, stoneOf, trackAt, trackNear, LADDER3, LAKE, LAKE_POIS, LAKE_X, LAMPS2, SIERRA, SPOT, SPOT2, TREES, closedTiles, groundY, hitGround, inCirque, inSierra, isCauseway, onSierra, progress2 } from '../src/game/sierra';
 import { findPath, rebuildCollision, tileBlocked } from '../src/game/movement';
 import { guidePos } from '../src/game/story/director';
 import D from '../src/game/sierraData';
@@ -113,6 +113,8 @@ describe('La Laguna Espejo', () => {
 });
 
 // ---------- Lo que se hace allí: acciones de verdad contra un guardado de mentira ----------
+const { onceStatus } = await import('../src/services/backend/once');
+const settle = () => new Promise((r) => { setTimeout(r, 0); });
 const { useGame } = await import('../src/store/gameStore');
 const back = await import('../src/services/backend');
 const A = await import('../src/game/actions');
@@ -122,7 +124,8 @@ const day = new Date().toISOString().slice(0, 10);
 /** Una pareja con ese avance y esa mochila; `snap` permite que cada persona actúe sin haber visto aún lo del otro. */
 function pair(sierra, inventory, uid = 'ana') {
   const db = { members: ['ana', 'beto'], players: { ana: { name: 'Ana' }, beto: { name: 'Beto' } }, inventory: { ...inventory }, coins: 0, ...(sierra ? { sierra } : {}) };
-  back.getBackend.mockReturnValue({ write: async (_, ops) => { for (const o of ops) { if (o.op === 'inc') setDot(db, o.field, (v) => (v || 0) + o.by); if (o.op === 'patch') for (const [k, v] of Object.entries(o.data)) setDot(db, k, () => structuredClone(v)); } } });
+  back.getBackend.mockReturnValue({ write: async (_, ops) => { for (const o of ops) { if (o.op === 'inc') setDot(db, o.field, (v) => (v || 0) + o.by); if (o.op === 'patch') for (const [k, v] of Object.entries(o.data)) setDot(db, k, () => structuredClone(v)); } },
+    payOnce: async (_, { key, cost, data }) => { const r = onceStatus(db, key, cost); if (r === 'ok') { for (const [k, n] of Object.entries(cost)) db.inventory[k] -= n; for (const [k, v] of Object.entries(data)) setDot(db, k, () => v); } return r; } });
   const as = (u) => useGame.setState({ user: { uid: u }, coupleId: 'c', couple: structuredClone(db), world: w, toast: (m) => says.push(m), partner: { uid: u === 'ana' ? 'beto' : 'ana', name: u === 'ana' ? 'Beto' : 'Ana' } });
   as(uid); return { db, as };
 }
@@ -132,12 +135,23 @@ describe('La Laguna Espejo: compuerta, hito, termas y trineo', () => {
   beforeEach(() => { vi.spyOn(performance, 'now').mockImplementation(() => clock); clock += 60000; says.length = 0; for (const k in others) delete others[k]; world({ lake: 1 }); });
   afterEach(() => vi.restoreAllMocks());
 
-  it('la compuerta: sin materiales avisa de lo que falta y no cobra; con ellos, una sola vez', () => {
+  it('la compuerta: sin materiales avisa de lo que falta y no cobra; con ellos, una sola vez', async () => {
     const { db, as } = pair(null, { wood: 4, stone: 8 }); stand(SPOT2.sluice);
     A.openSluice(); expect(says.at(-1)).toContain('🪵 6'); expect(says.at(-1)).not.toContain('🪨 0'); expect(db.sierra).toBeUndefined(); expect(db.inventory.wood).toBe(4);
-    db.inventory.wood = 30; as('ana'); A.openSluice(); A.openSluice(); // doble toque, sin haber visto lo guardado
+    db.inventory.wood = 30; as('ana'); A.openSluice(); A.openSluice(); await settle(); // doble toque, sin haber visto lo guardado
     expect(db.sierra.lake).toBeGreaterThan(0); expect(db.inventory).toMatchObject({ wood: 30 - GATE_FIX.wood, stone: 0 });
-    as('beto'); clock += 9000; A.openSluice(); expect(db.inventory.wood).toBe(20);
+    as('beto'); clock += 9000; A.openSluice(); await settle(); expect(db.inventory.wood).toBe(20);
+  });
+  it('si los dos pagan a la vez, sin haberse visto, se cobra una vez (compuerta, trineo y puente)', async () => {
+    for (const [fn, key, cost, spot] of [['openSluice', 'lake', GATE_FIX, SPOT2.sluice], ['useSled', 'sled', SLED_FIX, SPOT2.sled], ['fixBridge', 'bridge', BRIDGE_FIX, SPOT.bridgeE]]) {
+      const { db } = pair(null, { wood: 15, stone: 10, cloth: 4 }), snap = structuredClone(db); stand(spot); says.length = 0;
+      A[fn](); await settle(); const left = { ...db.inventory }; expect(db.sierra[key]).toBeGreaterThan(0); for (const k in cost) expect(left[k]).toBe(snap.inventory[k] - cost[k]);
+      useGame.setState({ user: { uid: 'beto' }, couple: snap }); clock += 9000; stand(spot); A[fn](); await settle();
+      expect(db.inventory).toEqual(left); expect(says.at(-1)).toContain('no se os cobra otra vez'); expect(me.sled).toBeNull();
+    }
+    // el inventario que ve esta pantalla está anticuado: ni cobra ni queda en negativo
+    const { db } = pair(null, { wood: 15, stone: 10 }); db.inventory.wood = 3; stand(SPOT2.sluice); clock += 9000; A.openSluice(); await settle();
+    expect(db.inventory).toEqual({ wood: 3, stone: 10 }); expect(db.sierra).toBeUndefined();
   });
   it('una piedra al día por persona; al día siguiente, otra', () => {
     const { db, as } = pair({ lake: 1 }, { stone: 5 }); stand(SPOT2.hito);
@@ -173,9 +187,9 @@ describe('La Laguna Espejo: compuerta, hito, termas y trineo', () => {
     getUp(); db.sierra.bath.ana = '2020-01-01'; db.players.ana.energy = 95; as('ana'); clock += 9000; A.takeBath(); expect(db.players.ana.energy).toBe(100); getUp();
     expect(Math.hypot(bathSeat(0).x - bathSeat(1).x, bathSeat(0).z - bathSeat(1).z)).toBeGreaterThan(0.9);
   });
-  it('el trineo: se arregla una vez, baja en unos 10 s y termina siempre en el prado', () => {
+  it('el trineo: se arregla una vez, baja en unos 10 s y termina siempre en el prado', async () => {
     const { db, as } = pair({ lake: 1 }, { wood: 8, cloth: 1 }); stand(SPOT2.sled); A.useSled(); expect(says.at(-1)).toContain('🧶 1'); expect(db.sierra.sled).toBeUndefined();
-    db.inventory.cloth = 2; as('ana'); clock += 9000; A.useSled(); expect(db.sierra.sled).toBeGreaterThan(0); expect(db.inventory).toMatchObject({ wood: 8 - SLED_FIX.wood, cloth: 0 });
+    db.inventory.cloth = 2; as('ana'); clock += 9000; A.useSled(); await settle(); expect(db.sierra.sled).toBeGreaterThan(0); expect(db.inventory).toMatchObject({ wood: 8 - SLED_FIX.wood, cloth: 0 });
     as('ana'); clock += 9000; A.useSled(); expect(me.sled.go).toBe(false); let t = 0;
     for (; me.sled && t < 40; t += 1 / 30) { clock += 33; A.updateSled(1 / 30, false); if (me.sled?.s > 40) { expect(getUp()).toBe(false); A.walkTo(146, 185); expect(me.sled).toBeTruthy(); } }
     expect(t).toBeGreaterThan(8); expect(t).toBeLessThan(13); expect(tileBlocked(Math.floor(me.x), Math.floor(me.z))).toBe(false); expect(go(SPOT.gate, me, 1.2)).toBeTruthy();
