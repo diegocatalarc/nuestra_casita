@@ -144,12 +144,13 @@ const KITS = {
     },
     armR: (m) => { stick(m, [0, -0.31, -0.04], [0, -0.29, 0.1], 0.036, '#7a4526', { n: 12 }); stick(m, [0, -0.29, 0.1], [0, -0.275, 0.21], 0.029, GOLD, { n: 12 }); stick(m, [0, -0.275, 0.21], [0, -0.273, 0.23], 0.035, '#5a3520', { n: 12 }); } },
 };
+const BAGGY = ['remedios', 'marta', 'tomas']; // objetos modelados sobre el torso holgado (los ajusta personGeo.js)
 const NONE = { build: { h: 1, w: 1, head: 1 } };
 const cache = new Map();
 export const KIT_IDS = Object.keys(KITS);
 /** Complexión y mallas de un vecino (se modelan una vez). Sin id conocido: el cuerpo de siempre. */
 export function kitOf(id) {
   if (!KITS[id]) return NONE;
-  if (!cache.has(id)) { const k = KITS[id], o = { build: k.build }; for (const p of ['body', 'skirt', 'armL', 'armR', 'head']) if (k[p]) { const m = new Mesher(); k[p](m); o[p] = m.build(); } cache.set(id, o); }
+  if (!cache.has(id)) { const k = KITS[id], o = { build: k.build, prof: BAGGY.includes(id) ? TORSO.baggy : TORSO.slim }; for (const p of ['body', 'skirt', 'armL', 'armR', 'head']) if (k[p]) { const m = new Mesher(); k[p](m); o[p] = m.build(); } cache.set(id, o); }
   return cache.get(id);
 }

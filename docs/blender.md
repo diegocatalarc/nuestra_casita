@@ -69,3 +69,10 @@ Con Blender instalado: `blender -b -P tools/blender/animales.py -- --blend ~/ble
 
 ## Interiores
 `interior.py` genera `interior.glb` (unos 3 s): `int.house` e `int.kitchen`, con `.lam` (se enciende de noche) y `.fuego` (color propio, sin luces; la llama se mueve en `Inner`, `Buildings.jsx`). La cama debe coincidir con `bedSpots` y el armario con el clic de `Wardrobe`. Topes en `tests/interior.test.js`.
+
+## Personajes
+`persona.py` genera `src/assets/animals/persona.glb` (unos 5 s): un esqueleto de 18 huesos y 15 prendas sueltas.
+- **Color:** cada vértice lleva su tono y, en el alfa, la zona que se tiñe (0 color propio, 1 piel, 2 arriba, 3 abajo, 4 zapato, 5 suela, 6 camiseta interior; se guarda dividida entre 10).
+- **Brazos abiertos al modelar** (`OPEN`), para que la manga no se funda con el costado. El hueso los deja caer: en reposo todos los giros son cero.
+- La cabeza, el pelo y la cara siguen siendo los del juego (`bodyGeo.js`, `hairGeo.js`, `Face.jsx`).
+- Presupuesto: menos de 8.500 triángulos por conjunto (`tests/body.test.js`).

@@ -197,11 +197,13 @@ Capturas rápidas de personajes: `?showroom` y en la consola `__avatars([{ hair:
 - Vista desde arriba, la curva de la cara levanta lo que queda hacia fuera: una pestaña recta parece ceño. Las exteriores van más bajas a propósito.
 - La cabeza mira un poco hacia arriba (−0,11 rad) para que la cara se lea desde la cámara.
 
-## 3. Cuerpo y ropa (`scene/bodyGeo.js`)
-- Cada parte móvil (torso, falda, brazo, pierna, cabeza) es una sola malla con sus colores horneados: `bodyPart(parte, opciones)`, con caché por combinación.
-- `turn` hace cuerpos ovalados a partir de un perfil; `on` da puntos sobre el torso y `patch`/`strip` pegan bolsillos, pecheras y tirantes. Las rejillas que miran hacia fuera llevan `flip: true`; si una pieza sale marrón liso, es que está del revés (se ve el contorno).
-- La falda nace dentro del torso (`skirt` en `Avatar.jsx`): se balancea, se abre con el paso y al montar, y se recoge al sentarse. Con falda el paso es más corto para que los pies no la atraviesen.
-- La caché tiene tope (220 mallas): probar colores en el Vestidor no acumula memoria.
+## 3. Cuerpo y ropa (`scene/personGeo.js`, `scene/personPose.js`; v50)
+- El cuerpo y la ropa vienen de Blender (`persona.glb`, ver `docs/blender.md`). `outfit(ts, bs)` elige las prendas y `personGeometry` las tiñe y funde en UNA malla con huesos: dos dibujos por personaje (malla y contorno), con tope de 60 en memoria.
+- Las poses van en dos pasos: `pose()` da el gesto en grueso y `limbs()` lo reparte entre codos, rodillas y espalda, y calcula la altura del cuerpo para que pise el suelo. Un gesto nuevo necesita los dos.
+- **Lados:** en `pose()` «R» es el lado +x del modelo; en los huesos ese lado se llama «L» (es su izquierda).
+- Paseo o carrera se decide por la velocidad real (`run.v`).
+- Las distancias de pareja (`DUO[*].sep`, `game/duo.js`) están ajustadas a estos brazos: si cambia el cuerpo, hay que volver a mirarlas.
+- Los objetos de los vecinos siguen modelados sobre el torso antiguo (`TORSO`, `bodyGeo.js`); `refit` los ajusta al nuevo y los cuelga de los huesos.
 
 ## 4. Vecinos (`scene/kitGeo.js`)
 - `kitOf(id)` da la complexión (alto, ancho, cabeza) y las piezas propias de cada vecino o visitante, agrupadas por la parte del cuerpo que las mueve (torso, falda, brazos, cabeza): como mucho una malla más por parte.

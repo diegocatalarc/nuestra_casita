@@ -52,7 +52,7 @@ export default function Showroom() {
           {st.beasts && <><OutlineSync />{st.beasts.map((b, i) => { const n = st.cols || 6, c = i % n - (Math.min(n, st.beasts.length) - 1) / 2, r = Math.floor(i / n), w = st.gap || 0.95; return ( // [especie, animación, fase 0–1, giro]
             <group key={i + b.join()} position={[c * w + (r - (st.back || 0)) * 1.35, 0, -c * w + (r - (st.back || 0)) * 1.35]} rotation={[0, b[3] ?? st.turn ?? 0.3, 0]}><ContactShadow w={0.4} d={0.6} /><Beast kind={b[0]} getState={() => ({ clip: b[1], phase: b[2] })} /></group>); })}</>}
           {st.list && <><OutlineSync />{st.list.map((a, i) => { const n = st.cols || 5, c = i % n - (n - 1) / 2, r = Math.floor(i / n); return ( // fila = diagonal de la pantalla
-            <group key={i} position={[c * 0.85 + (r - 0.35) * 1.5, 0, -c * 0.85 + (r - 0.35) * 1.5]} rotation={[0, (st.turn ?? 0.78) + (a.turn || 0), 0]}><Avatar avatar={a} kit={a.kit} mood={a.mood} getAnim={() => a.anim || st.anim} /></group>); })}</>}
+            <group key={i} position={a.at || [c * 0.85 + (r - 0.35) * 1.5, 0, -c * 0.85 + (r - 0.35) * 1.5]} rotation={[0, (st.turn ?? 0.78) + (a.turn || 0), 0]}><Avatar avatar={a} kit={a.kit} mood={a.mood} getAnim={() => a.anim || st.anim} /></group>); })}</>}
         </Suspense>
       </Canvas>
     </div>

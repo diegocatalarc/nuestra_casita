@@ -1,12 +1,15 @@
-import { useRef, useState } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal, useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import { AVATAR_OPTS, normAvatar } from '../game/constants';
 import * as THREE from 'three';
-import { P, geo, toonVC } from './toon';
+import { P, geo, skinOutline, toonSkin, toonVC } from './toon';
 import { hairModel, hairTint, hatFlattens } from './hairGeo';
 import Face, { faceOf } from './Face';
 import { bodyPart } from './bodyGeo';
+import { limbs, newLimbs, pose } from './personPose';
+import { setPerson3D } from './personExport';
+import { loadPerson, newSkeleton, personGeometry, personReady } from './personGeo';
 import { kitOf } from './kitGeo';
 import { STRAW_HAT, STRAW_BAND } from '../game/sculptModels';
 
@@ -188,100 +191,23 @@ function BackWear({ kind, z, long }) {
   }
 }
 
-// Gestos sueltos cuando el personaje lleva un rato quieto (solo visuales: cada pantalla los ve a su ritmo)
-const IDLE_CYCLE = 11, IDLE_START = 8.4; // cada 11 s, un gesto de ~2.6 s
-const idleKind = (k) => (((Math.imul(k | 0, 2654435761) >>> 0) % 997) % 5);
-/** busy: lleva algo en la mano derecha → no se rasca la cabeza con ella. */
-function idleFidget(p, t, phase, busy) {
-  const tt = t + phase * 7, u = tt % IDLE_CYCLE;
-  if (u < IDLE_START) return;
-  const e = u - IDLE_START, w = Math.sin(Math.PI * Math.min(1, e / (IDLE_CYCLE - IDLE_START)));
-  const kind = idleKind(Math.floor(tt / IDLE_CYCLE));
-  switch (busy && kind === 3 ? 0 : kind) {
-    case 0: p.headY = Math.sin(e * 2.4) * 0.65 * w; break; // mira a un lado y a otro
-    case 1: p.armLz = -1.4 * w; p.armRz = 1.4 * w; p.headX = -0.3 * w; p.squash += 0.03 * w; p.yawn = w; break; // bosteza y se estira
-    case 2: p.legR = -Math.max(0, Math.sin(e * 14)) * 0.3 * w; p.headZ = 0.08 * w; break; // golpea el suelo con el pie
-    case 3: p.armR = -2.5 * w; p.armRz = -0.35 * w; p.headZ = 0.16 * w; break; // se rasca la cabeza
-    default: p.headX = 0.25 * w; p.lean = 0.08 * w; p.headY = Math.sin(e * 1.3) * 0.2 * w; // mira al suelo, curiosa/o
-  }
-}
-
-// Poses por animación. head*: cabeza (asentir, mirar a los lados, ladear); turn: giro del cuerpo entero.
-function pose(anim, t, phase = 0, calm = false, busy = false) {
-  const p = { armL: 0, armR: 0, armLz: 0, armRz: 0, legL: 0, legR: 0, legLz: 0, legRz: 0, bob: 0, lean: 0, jump: 0, squash: 0, hair: 0, lie: 0, sit: 0, headX: 0, headY: 0, headZ: 0, turn: 0, yawn: 0 };
-  switch (anim) {
-    case 'walk': {
-      const s = Math.sin(t * 11);
-      p.legL = s * 0.8; p.legR = -s * 0.8; p.armL = -s * 0.7; p.armR = s * 0.7;
-      p.bob = Math.abs(Math.cos(t * 11)) * 0.06; p.squash = Math.cos(t * 22) * 0.035; p.hair = 0.05; p.lean = 0.06;
-      break;
-    }
-    case 'water': p.armR = -1.3; p.armL = -0.2; p.lean = 0.2 + Math.sin(t * 8) * 0.06; break;
-    case 'harvest': case 'dig': p.lean = 0.5 + Math.sin(t * 9) * 0.15; p.armL = -1.0; p.armR = -1.0; break;
-    case 'build': p.armR = -1.7 + Math.sin(t * 14) * 0.9; p.armL = -0.4; p.squash = Math.sin(t * 14) * 0.03; break;
-    case 'emo_sleep': case 'sleep': p.lie = 1; p.armL = 0.15; p.armR = -0.15; p.bob = Math.sin(t * 1.4) * 0.012; break;
-    case 'eat': p.armR = -2.0 + Math.sin(t * 9) * 0.3; p.armL = -0.5; p.lean = 0.1; p.bob = Math.abs(Math.sin(t * 9)) * 0.015; break;
-    case 'fish': p.armR = -1.35; p.armL = -1.15; p.lean = -0.05 + Math.sin(t * 2) * 0.02; p.bob = Math.sin(t * 1.6) * 0.01; break;
-    case 'reel': p.armR = -1.5 + Math.sin(t * 16) * 0.4; p.armL = -1.2; p.lean = -0.18; p.squash = Math.sin(t * 16) * 0.025; break;
-    case 'row': p.armL = -0.9 + Math.sin(t * 6) * 0.7; p.armR = -0.9 - Math.sin(t * 6) * 0.7; p.legL = -1.45; p.legR = -1.45; p.lean = 0.12 + Math.sin(t * 6) * 0.08; p.sit = 1; break;
-    case 'ride': { const g = Math.abs(Math.sin(t * 9)); p.legL = -0.35; p.legR = -0.35; p.legLz = -0.55; p.legRz = 0.55; p.armL = -0.75; p.armR = -0.75; p.bob = g * 0.06; p.lean = 0.12 + g * 0.05; p.hair = 0.06; break; } // a lomos, al trote
-    case 'rideStop': p.legL = -0.35; p.legR = -0.35; p.legLz = -0.55; p.legRz = 0.55; p.armL = -0.6; p.armR = -0.6; p.bob = Math.sin(t * 1.5) * 0.008; p.hair = 0.015; break;
-    case 'sit': p.legL = -1.45; p.legR = -1.45; p.armL = -0.5; p.armR = -0.5; p.bob = Math.sin(t * 1.5) * 0.01; p.sit = 1; break;
-    case 'wave': case 'emo_wave': p.armRz = -2.6 + Math.sin(t * 12) * 0.35; p.bob = Math.abs(Math.sin(t * 6)) * 0.02; break;
-    // Emotes (src/game/emotes.js): mismos huesos que las demás poses
-    case 'emo_dance': { const s = Math.sin(t * 6); p.bob = Math.abs(s) * 0.07; p.armLz = 1.1 + s * 0.5; p.armRz = -1.1 - s * 0.5; p.legL = s * 0.35; p.legR = -s * 0.35; p.lean = s * 0.08; break; }
-    case 'emo_clap': { const c = Math.abs(Math.sin(t * 12)); p.armL = -1.25; p.armR = -1.25; p.armLz = -(0.3 + c * 0.5); p.armRz = 0.3 + c * 0.5; p.bob = c * 0.015; break; }
-    case 'emo_hug': p.armL = -0.9; p.armR = -0.9; p.armLz = -0.5; p.armRz = 0.5; p.lean = 0.12; p.squash = Math.sin(t * 2) * 0.012; break;
-    case 'emo_laugh': { const s = Math.sin(t * 10); p.bob = Math.abs(s) * 0.05; p.squash = Math.sin(t * 20) * 0.03; p.lean = 0.1; p.armL = -0.9 + s * 0.2; p.armR = -0.9 - s * 0.2; break; }
-    case 'emo_surprise': p.jump = Math.abs(Math.sin(t * 5)) * 0.12; p.armL = -2.8; p.armR = -2.8; p.lean = -0.04; break;
-    case 'emo_heart': case 'love': p.jump = Math.abs(Math.sin(t * 6)) * 0.25; p.armLz = 2.4; p.armRz = -2.4; p.squash = Math.cos(t * 12) * 0.05; break;
-    // Animaciones de pareja (src/game/duo.js): 'a' lleva y 'b' acompaña. De lado, 'b' va a la derecha de la pantalla de 'a' (brazo R);
-    // cara a cara, el brazo R de 'a' queda frente al L de 'b'.
-    case 'duo_hands_a': case 'duo_hands_b': { const s = Math.sin(t * 2.2) * 0.1; if (anim.endsWith('a')) { p.armRz = 0.68; p.armR = s; p.headY = 0.22; } else { p.armLz = -0.68; p.armL = s; p.headY = -0.22; } p.bob = Math.sin(t * 2) * 0.012; p.hair = 0.015; break; }
-    case 'duo_handsw_a': case 'duo_handsw_b': {
-      const s = Math.sin(t * 11), sw = Math.sin(t * 5.5) * 0.35;
-      p.legL = s * 0.8; p.legR = -s * 0.8; p.bob = Math.abs(Math.cos(t * 11)) * 0.06; p.hair = 0.05; p.lean = 0.04;
-      if (anim.endsWith('a')) { p.armRz = 0.68; p.armR = sw; p.armL = -s * 0.6; } else { p.armLz = -0.68; p.armL = sw; p.armR = s * 0.6; }
-      break;
-    }
-    case 'duo_hug_a': case 'duo_hug_b': { const lo = anim.endsWith('b') ? 0.3 : 0; p.armL = -1.45 + lo; p.armR = -1.45 + lo; p.armLz = 0.22; p.armRz = -0.22; p.lean = 0.1; p.headZ = 0.16; p.turn = Math.sin(t * 1.8) * 0.05; p.squash = Math.sin(t * 2.4) * 0.015; break; }
-    case 'duo_kiss_a': case 'duo_kiss_b': { const k = 0.5 + 0.5 * Math.sin(t * 2.6); p.lean = 0.04 + k * 0.08; p.headZ = 0.15; p.armL = -0.95; p.armR = -0.95; if (anim.endsWith('b')) { p.legL = 0.9 * k; p.jump = 0.03 * k; } p.hair = 0.02; break; }
-    case 'duo_five_a': case 'duo_five_b': { /* con las dos manos: así se ve desde cualquier lado */ const k = Math.abs(Math.sin(t * 4.2)); const x = -1.25 - k * 0.75; p.armL = x; p.armR = x; p.jump = k * 0.13; p.squash = Math.cos(t * 8.4) * 0.03; p.headX = -0.1; break; }
-    case 'duo_dance_a': case 'duo_dance_b': {
-      const s = Math.sin(t * 4.5);
-      if (anim.endsWith('a')) { p.armR = -1.35; p.armRz = 0.55; p.armL = -1.0; p.armLz = 0.2; } else { p.armL = -1.35; p.armLz = -0.55; p.armR = -1.0; p.armRz = -0.2; }
-      p.legL = s * 0.4; p.legR = -s * 0.4; p.bob = Math.abs(s) * 0.05; p.headZ = s * 0.09; p.lean = 0.03; p.hair = 0.04; break;
-    }
-    case 'duo_spin_a': case 'duo_spin_b': { const s = Math.sin(t * 9); p.armL = -1.5; p.armR = -1.5; p.armLz = 0.1; p.armRz = -0.1; p.lean = -0.14; p.legL = s * 0.5; p.legR = -s * 0.5; p.bob = Math.abs(s) * 0.05; p.headX = -0.12; p.hair = 0.1; break; }
-    case 'duo_brow_a': case 'duo_brow_b': { p.lean = 0.13 + Math.sin(t * 1.4) * 0.012; p.headX = 0.14; p.armL = -0.95; p.armR = -0.95; p.armLz = -0.25; p.armRz = 0.25; p.bob = Math.sin(t * 1.4) * 0.008; p.hair = 0.012; break; }
-    case 'emo_kiss': { // mano a la boca y lanza el beso
-      const c = (t * 1.1) % 1;
-      if (c < 0.45) { p.armR = -2.35; p.armRz = -0.45; p.headX = 0.08; }
-      else { const k = Math.min(1, (c - 0.45) / 0.2); p.armR = -2.35 + k * 0.95; p.armRz = -0.45 + k * 0.9; p.lean = -0.05 * k; p.jump = Math.sin(k * Math.PI) * 0.05; }
-      p.headZ = 0.14; p.armL = -0.3; break;
-    }
-    case 'emo_cheer': { const j = Math.abs(Math.sin(t * 7)); p.jump = j * 0.3; p.armLz = -2.15 - Math.sin(t * 14) * 0.25; p.armRz = 2.15 + Math.sin(t * 14) * 0.25; p.armL = -0.3; p.armR = -0.3; p.turn = (t * 4.5) % (Math.PI * 2); p.legL = -j * 0.4; p.legR = -j * 0.4; p.squash = Math.cos(t * 14) * 0.04; p.hair = 0.08; break; }
-    case 'emo_sad': p.headX = 0.3; p.lean = 0.16; p.armL = 0.12; p.armR = 0.12; p.armLz = -0.08; p.armRz = 0.08; p.squash = -0.035; p.bob = Math.sin(t * 1.2) * 0.01; p.headY = Math.sin(t * 0.9) * 0.08; break;
-    case 'emo_think': p.armR = -2.15; p.armRz = -0.55; p.armL = -0.6; p.armLz = 0.45; p.headZ = 0.2 + Math.sin(t * 1.5) * 0.05; p.headX = -0.1; p.headY = Math.sin(t * 0.8) * 0.15; p.legL = -Math.max(0, Math.sin(t * 7)) * 0.22; break;
-    case 'emo_stretch': { const s = Math.sin(t * 2.2); p.armLz = -2.2 - s * 0.15; p.armRz = 2.2 - s * 0.15; p.armL = -0.35; p.armR = -0.35; p.lean = s * 0.12; p.squash = 0.05 + s * 0.01; p.headX = -0.25; p.turn = s * 0.1; p.jump = 0.02; break; }
-    case 'emo_bow': { const b = 0.5 - 0.5 * Math.cos(t * 2.6); p.lean = 0.7 * b; p.headX = 0.25 * b; p.armR = -0.9; p.armRz = -0.65; p.armL = 0.35; p.armLz = -0.15; break; }
-    case 'emo_point': p.armR = -1.65; p.armRz = -0.1; p.armL = -0.2; p.headY = 0.12 + Math.sin(t * 3) * 0.05; p.headX = -0.08; p.lean = -0.04; p.jump = Math.max(0, Math.sin(t * 6)) * 0.05; break;
-    case 'emo_angry': { const s = Math.sin(t * 10); p.legL = -Math.max(0, s) * 0.55; p.legR = -Math.max(0, -s) * 0.55; p.armL = 0.35; p.armR = 0.35; p.armLz = -0.55; p.armRz = 0.55; p.bob = Math.abs(s) * 0.03; p.turn = Math.sin(t * 22) * 0.06; p.headX = 0.12; p.squash = Math.abs(s) * 0.025; break; }
-    default: p.bob = Math.sin(t * 2) * 0.012; p.armL = Math.sin(t * 2) * 0.05; p.armR = -Math.sin(t * 2) * 0.05; p.squash = Math.sin(t * 2) * 0.012; p.hair = 0.015;
-      if (!calm && (anim === 'idle' || anim == null)) idleFidget(p, t, phase, busy);
-  }
-  if (anim === 'walk') p.headX = Math.abs(Math.sin(t * 11)) * 0.05;
-  return p;
-}
-
 function Zzz({ getAnim }) {
   const [on, setOn] = useState(false);
   useFrame(() => { const a = getAnim ? getAnim() : null; const s = a === 'sleep' || a === 'emo_sleep'; if (s !== on) setOn(s); });
   return on ? <Html position={[0, 1.25, -0.8]} center style={{ pointerEvents: 'none' }} zIndexRange={[4, 0]}><div className="zzz"><span>z</span><span>z</span><span>Z</span></div></Html> : null;
 }
 
-export default function Avatar({ avatar, getAnim, getTalk, calm, mood, kit, name, showName, status, spin }) {
-  const root = useRef(), head = useRef(), body = useRef(), aL = useRef(), aR = useRef(), lL = useRef(), lR = useRef(), face = useRef(), tails = useRef([]), skirt = useRef(), rod = useRef(), apronRef = useRef(), phase = useRef(Math.random() * 5);
+const HS = 0.8; // la cabeza de siempre, algo más pequeña: cuerpo más alto
+const ORDER = 'YXZ';
+export default function Avatar({ id, avatar, getAnim, getTalk, calm, mood, kit, name, showName, status, spin }) {
+  const root = useRef(), face = useRef(), tails = useRef([]), rod = useRef(), phase = useRef(Math.random() * 5);
+  const run = useRef({ x: 0, z: 0, v: 0, ph: 0 }).current, L = useMemo(newLimbs, []);
+  const [ok, setOk] = useState(personReady());
+  useEffect(() => { // si la descarga falla, se reintenta: sin el modelo no hay cuerpo
+    if (ok) return undefined;
+    let on = true, id; const go = () => loadPerson().then((r) => { if (!on) return; if (r) setOk(true); else id = setTimeout(go, 3000); });
+    go(); return () => { on = false; clearTimeout(id); };
+  }, [ok]);
   const a = normAvatar(avatar);
   const K = kitOf(kit), B = K.build; // vecinos: complexión y objetos propios
   const O = AVATAR_OPTS;
@@ -290,51 +216,65 @@ export default function Avatar({ avatar, getAnim, getTalk, calm, mood, kit, name
   const top = O.top[a.top ?? 0] || O.top[0];
   const bottom = O.bottom[a.bottom ?? 0] || O.bottom[0];
   const shoe = O.shoes[a.shoes ?? 0] || O.shoes[0];
-  const tStyle = a.topStyle ?? 0, bStyle = a.bottomStyle ?? 0;
-  const dress = tStyle === 1;
+  const ts = O.topStyles[a.topStyle] ? a.topStyle : 0, bs = O.bottomStyles[a.bottomStyle] ? a.bottomStyle : 0;
   const FLAT = hatFlattens(a.hat ?? 0, a.hair ?? 0);
-  const bareLegs = dress || bStyle === 1;
+  const skirted = ts === 1 || bs === 1;
+
+  const rig = useMemo(() => {
+    if (!ok) return null;
+    const k = newSkeleton(), g = new THREE.Group(), body = new THREE.SkinnedMesh(undefined, toonSkin()), line = new THREE.SkinnedMesh(undefined, skinOutline(0.07));
+    g.add(k.root, body, line); body.castShadow = true;
+    for (const m of [body, line]) { m.bind(k.skeleton, new THREE.Matrix4()); m.raycast = () => null; }
+    for (const b of Object.values(k.bone)) b.rotation.order = ORDER;
+    return { ...k, g, body, line, hipY: k.bone.hips.position.y };
+  }, [ok]);
+  useEffect(() => () => rig?.skeleton.dispose(), [rig]);
+  useEffect(() => { // vuestros personajes también salen en los minijuegos de Godot
+    if (!id || !rig) return undefined;
+    setPerson3D(id, { ...rig, skin, smile: () => face.current?.(faceOf('wave', 0), false, 0) });
+    return () => setPerson3D(id, null);
+  }, [id, rig, skin]);
+  const geom = useMemo(() => ok && personGeometry({ ts, bs, skin, top, bottom, shoe }, K, kit), [ok, ts, bs, skin, top, bottom, shoe, K, kit]);
+  if (rig && rig.body.geometry !== geom) for (const m of [rig.body, rig.line]) { m.geometry = geom; m.boundingSphere = geom.boundingSphere; }
 
   useFrame((s, dt) => {
-    const t = s.clock.elapsedTime;
-    const anim = getAnim ? getAnim() : 'idle';
-    const talk = !!getTalk && !!getTalk();
+    const r = root.current;
+    if (!r || !rig) return;
+    const t = s.clock.elapsedTime, anim = getAnim ? getAnim() : 'idle', talk = !!getTalk && !!getTalk();
     const p = pose(anim, t, phase.current, calm || talk, !!K.armR);
     if (/dance|laugh|cheer|clap/.test(anim)) p.hair = Math.max(p.hair, 0.045);
     if (talk && (!anim || anim === 'idle')) { p.armR = -0.45 + Math.sin(t * 3.1) * 0.35; p.armRz = 0.25; p.headX = Math.sin(t * 4.3) * 0.06; p.headZ = Math.sin(t * 1.7) * 0.06; } // gesticula al hablar
-    if (bareLegs && anim === 'walk') { p.legL *= 0.68; p.legR *= 0.68; } // paso corto: los pies no asoman por la tela
     if (K.armR || K.armL) { // con algo en la mano no se la lleva a la cabeza
       if (K.armR && anim === 'build') { p.armR = -0.95 + Math.sin(t * 6) * 0.35; p.armRz = -0.12 + Math.sin(t * 3) * 0.12; p.squash = Math.sin(t * 6) * 0.015; p.lean = 0.1; } // amasa, pinta, repasa
       if (K.armR) p.armR = Math.max(p.armR, -1.45); if (K.armL) p.armL = Math.max(p.armL, -1.45);
     }
-    if (apronRef.current) apronRef.current.visible = !p.sit; // sentados, el bajo del delantal quedaría atravesado por las piernas
-    const r = root.current;
-    if (r) {
-      r.rotation.x = (-Math.PI / 2) * p.lie;
-      r.position.y = p.bob + p.jump + 0.74 * p.lie - 0.14 * p.sit;
-      r.scale.set((1 - p.squash * 0.6) * B.w, (1 + p.squash) * B.h, (1 - p.squash * 0.6) * B.w);
-      r.rotation.y = spin ? t * 0.8 : p.turn;
-    }
-    if (body.current) body.current.rotation.x = p.lean;
-    if (head.current) head.current.rotation.set(p.headX - 0.11 * (1 - p.lie), p.headY, p.headZ);
-    if (aL.current) { aL.current.rotation.x = p.armL; aL.current.rotation.z = p.armLz; }
-    if (aR.current) { aR.current.rotation.x = p.armR; aR.current.rotation.z = p.armRz; }
-    if (lL.current) { lL.current.rotation.x = p.legL; lL.current.rotation.z = p.legLz; }
-    if (lR.current) { lR.current.rotation.x = p.legR; lR.current.rotation.z = p.legRz; }
+    // paso: despacio se pasea, deprisa se corre (según lo que avanza de verdad)
+    const m = r.matrixWorld.elements, d = Math.min(0.1, dt) || 0.016, v = Math.hypot(m[12] - run.x, m[14] - run.z) / d;
+    run.x = m[12]; run.z = m[14]; if (v < 12) run.v += (v - run.v) * Math.min(1, d * 8);
+    const fast = Math.min(1, Math.max(0, (run.v - 1.7) / 2.2)); run.ph += d * (7.4 + fast * 4.2);
+    limbs(L, anim, t, p, { ph: run.ph, run: fast, ground: m[13] - r.position.y * (r.parent ? 1 : 0), holdR: !!K.armR });
+    r.rotation.x = (-Math.PI / 2) * p.lie;
+    const steps = anim === 'walk' || /^duo_handsw/.test(anim || '');
+    r.position.y = (steps ? Math.abs(Math.sin(run.ph)) * 0.045 * fast : p.bob * 0.6) + p.jump + (anim === 'emo_sleep' ? 0.13 : 0.74) * p.lie + L.y * B.h * (p.lie ? 0 : 1);
+    const q = steps ? Math.cos(run.ph * 2) * 0.02 : p.squash;
+    r.scale.set((1 - q * 0.6) * B.w, (1 + q) * B.h, (1 - q * 0.6) * B.w);
+    r.rotation.y = spin ? t * 0.8 : p.turn;
+    // huesos: se suavizan para que un gesto enlace con el siguiente
+    const e = 1 - Math.exp(-d * (steps ? 26 : 18));
+    for (const n in rig.bone) { if (n === 'skirt') continue; const o = rig.bone[n].rotation, w = L[n]; o.x += (w[0] - o.x) * e; o.y += (w[1] - o.y) * e; o.z += (w[2] - o.z) * e; }
     // melena, coletas y trenza: siguen al cuerpo con retraso (al andar quedan atrás y rebotan)
-    const sw = p.hair * 3, tilt = 1 - p.lie, q = 1 - Math.exp(-Math.min(0.1, dt) * 14);
+    const sw = p.hair * 3, tilt = 1 - p.lie, f = 1 - Math.exp(-Math.min(0.1, dt) * 14);
     for (const c of tails.current) if (c) {
       const beat = anim === 'walk' || p.hair > 0.03 ? 11 : 2;
       const rx = (sw * 0.9 + Math.sin(t * beat * 2 + phase.current) * sw * 1.05 - p.headX * 0.5) * c.k * tilt;
       const rz = (Math.sin(t * beat + phase.current) * sw * 0.5 - p.headZ * 0.6 + c.s * sw * 0.5) * c.k * tilt;
-      c.o.rotation.x += (rx - c.o.rotation.x) * q; c.o.rotation.z += (rz - c.o.rotation.z) * q;
+      c.o.rotation.x += (rx - c.o.rotation.x) * f; c.o.rotation.z += (rz - c.o.rotation.z) * f;
     }
-    if (skirt.current) { // la falda acompaña el paso y se abre un poco con el movimiento
-      const o = skirt.current, w = p.hair * 2.2, beat = p.hair > 0.03 ? 11 : 2, sit = Math.min(1, Math.max(0, -(p.legL + p.legR) / 2.4)); // sit: muslos hacia delante
-      const step = Math.abs(p.legL - p.legR) * 0.14, wide = Math.min(0.34, (Math.abs(p.legLz) + Math.abs(p.legRz)) * 0.32);
-      o.rotation.x += ((-p.lean * 0.6 + Math.sin(t * beat * 2 + phase.current) * w * 0.3) * tilt - sit * 0.5 - o.rotation.x) * q;
-      o.rotation.z += (Math.sin(t * beat + phase.current) * w * 0.55 * tilt - o.rotation.z) * q;
-      o.scale.x += (1 + w * 0.2 + wide - o.scale.x) * q; o.scale.y += (1 - sit * 0.12 - o.scale.y) * q; o.scale.z += (1 + w * 0.2 + step - sit * 0.3 - o.scale.z) * q;
+    if (skirted || K.skirt) { // la falda se abre con el movimiento (los muslos ya la empujan: tiene parte de su peso)
+      const o = rig.bone.skirt, w = p.hair * 2.2, beat = p.hair > 0.03 ? 11 : 2, step = steps ? 0.06 + fast * 0.05 : 0, wide = Math.min(0.3, Math.abs(p.legLz) * 0.45);
+      o.rotation.x += (Math.sin(t * beat * 2 + phase.current) * w * 0.25 * tilt - (p.sit ? 0.45 : 0) - o.rotation.x) * f;
+      o.rotation.z += (Math.sin(t * beat + phase.current) * w * 0.4 * tilt - o.rotation.z) * f;
+      o.scale.x += (1 + w * 0.15 + wide + step - o.scale.x) * f; o.scale.z += (1 + w * 0.15 + step * 1.6 - o.scale.z) * f;
     }
     if (rod.current) rod.current.visible = anim === 'fish' || anim === 'reel';
     // parpadeo cada ~3.5 s
@@ -342,41 +282,12 @@ export default function Avatar({ avatar, getAnim, getTalk, calm, mood, kit, name
   });
 
   const VC = toonVC('#ffffff');
-  const arm = (side, ref) => (
-    <group ref={ref} position={[side * 0.235, 0.29, 0]}>
-      <P g={bodyPart('arm', { ts: tStyle, top, skin, side })} material={VC} />
-      {(side === 1 ? K.armR : K.armL) && <P g={side === 1 ? K.armR : K.armL} material={VC} />}
-      {side === 1 && (
-        <group ref={rod} visible={false} position={[0, -0.79, 0.54]} rotation={[2.33, 0, 0]}>
-          <P g={geo('Cylinder', 0.012, 0.022, 1.5, 6)} color="#8a5e3c" out={0.15} />
-          <P g={SPH(0.03, 6, 5)} color="#e0524a" p={[0, 0.75, 0]} out={0} />
-        </group>
-      )}
-    </group>
-  );
-  const leg = (side, ref) => (
-    <group ref={ref} position={[side * 0.1, 0.26, 0]}>
-      <P g={bodyPart('leg', { bare: bareLegs, shorts: !bareLegs && bStyle === 2, bottom: bareLegs ? '' : bottom, skin, shoe, side })} material={VC} />
-    </group>
-  );
-
   return (
     <>
     <group ref={root}>
-      {leg(-1, lL)}{leg(1, lR)}
-      <group ref={body} position={[0, 0.26, 0]}>
-        <P g={bodyPart('torso', { ts: tStyle, top, bottom: dress ? '' : bottom, skin })} material={VC} />
-        {(bareLegs || K.skirt) && (
-          <group ref={skirt} position={[0, 0.03, 0]}>
-            {bareLegs && <P g={bodyPart('skirt', { long: dress, color: dress ? top : bottom })} material={VC} />}
-            {K.skirt && <group ref={apronRef}><P g={K.skirt} material={VC} /></group>}
-          </group>
-        )}
-        {K.body && <P g={K.body} material={VC} />}
-        {a.back > 0 && <BackWear kind={a.back} z={tStyle === 2 ? -0.235 : -0.2} long={bareLegs} />}
-        {arm(-1, aL)}{arm(1, aR)}
-        {/* cabeza grande (chibi) */}
-        <group ref={head} position={[0, 0.6, 0]} scale={[B.head / B.w, B.head / B.h, B.head / B.w]}>
+      {rig && <primitive object={rig.g} />}
+      {rig && createPortal(
+        <group position={[0, 0.212, 0.012]} scale={[(HS * B.head) / B.w, (HS * B.head) / B.h, (HS * B.head) / B.w]}>
           <P g={bodyPart('head', { skin })} material={VC} />
           {K.head && <P g={K.head} material={VC} />}
           <Face ref={face} a={a} skin={skin} />
@@ -384,11 +295,19 @@ export default function Avatar({ avatar, getAnim, getTalk, calm, mood, kit, name
           {/* sobre un afro, los complementos suben a la superficie del pelo */}
           <group {...hatFit(a.hat ?? 0, a.hair ?? 0, FLAT)}><HatWear kind={a.hat ?? 0} hairC={hairC} /></group>
           <GlassesWear kind={a.glasses ?? 0} />
-          <NeckWear kind={a.neck ?? 0} />
-        </group>
-      </group>
+        </group>, rig.bone.head)}
+      {/* un solo portal por hueso: R3F usa el hueso como clave */}
+      {rig && (a.neck > 0 || a.back > 0) && createPortal(<>
+        {a.neck > 0 && <group position={[0, 0.27, ts === 2 ? 0.02 : 0.004]} scale={ts === 2 ? 0.76 : 0.66}><NeckWear kind={a.neck} /></group>}
+        {a.back > 0 && <group position={[0, -0.16, ts === 2 ? 0.035 : 0.05]} scale={0.9}><BackWear kind={a.back} z={ts === 2 ? -0.235 : -0.2} long={skirted} /></group>}
+      </>, rig.bone.chest)}
+      {rig && createPortal(
+        <group ref={rod} visible={false} position={[0, -0.565, 0.55]} rotation={[2.33, 0, 0]}>
+          <P g={geo('Cylinder', 0.012, 0.022, 1.5, 6)} color="#8a5e3c" out={0.15} />
+          <P g={SPH(0.03, 6, 5)} color="#e0524a" p={[0, 0.75, 0]} out={0} />
+        </group>, rig.bone.handL)}
       {showName && (
-        <Html position={[0, 1.55, 0]} center style={{ pointerEvents: 'none' }} zIndexRange={[5, 0]}>
+        <Html position={[0, 1.62, 0]} center style={{ pointerEvents: 'none' }} zIndexRange={[5, 0]}>
           <div className="nametag">{name}{status ? <span className="nt-status">{status}</span> : null}</div>
         </Html>
       )}

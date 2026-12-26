@@ -378,6 +378,14 @@ export const NEWS = [
       { emoji: '🍳', text: t("Cocina nueva: muebles verdes, fogón rojo con campana de cobre, nevera menta e isla con taburetes.") },
     ],
   },
+  {
+    v: 50, title: t("Os habéis estirado"),
+    items: [
+      { emoji: '🧍', text: t("Personajes nuevos, más altos y con codos y rodillas: caminan, corren, se sientan y se abrazan de verdad. Vuestra ropa y peinado son los mismos.") },
+      { emoji: '👕', text: t("Toda la ropa se ha vuelto a coser: sudadera con capucha, peto con hebillas, vestido con lazo y chaqueta con solapas.") },
+      { emoji: '🏘️', text: t("Los vecinos también estrenan cuerpo, con sus delantales, bastones y cestas de siempre.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 
