@@ -27,6 +27,7 @@ npm run austral                  # e2e: transbordador, isla austral, fauna y map
 npm run sierra                   # e2e: la Sierra entera (paso, puente, cuerda, farol, cueva, escala, flor, mapa)
 npm run laguna                   # e2e con dos jugadores: la Laguna Espejo (compuerta, piedra diaria, baño, escala, trineo; ~5 min)
 npm run monte                    # e2e con dos jugadores: materiales de la Sierra y muebles de montaña (~7 min)
+npm run juntos                   # e2e: menú Juntos a solas y con partida antigua, todos los paneles sin textos de pareja
 npm run libro2                   # e2e con dos jugadores: Libro II entero, del muelle a la maleta
 npm run bench                    # medición orientativa de ms por fotograma
 npm run perf -- --label x        # arnés de rendimiento (draw calls, JS por fotograma, carga, paneles); ver docs/rendimiento.md
@@ -99,7 +100,7 @@ Lectura obligada antes de tocar nada grande: `docs/plan-fases.md` (qué toca aho
 - **`.env.local` y credenciales:** nunca leer en voz alta, copiar ni commitear (ver `.gitignore`).
 - **Orden de definición en `constants.js`:** hay bloques que dependen de `PRICES` y otros; ya hubo errores de "no definido" por orden (ver `docs/decisiones.md`).
 - **`tools/i18n-*.cjs` (codemod histórico)** requieren `@babel/*` (solo dependencia transitiva): no ejecutar sobre `src` sin revisar; modificaron muchos ficheros en su día.
-- **Economía/balance** (`HEART_RULES`, precios, probabilidades): son estimaciones sin telemetría; cambios grandes alteran la partida de personas reales.
+- **Economía/balance** (`RENOWN`, precios, probabilidades): son estimaciones sin telemetría; cambios grandes alteran la partida de personas reales.
 
 ## Flujo de trabajo
 1. Trabajar siempre en una rama `feature/<tema>`. **Nunca push directo a `main`.** Commits pequeños y descriptivos.

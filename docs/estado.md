@@ -13,6 +13,11 @@
 - Calidad: 23 tests Vitest pasan, `npm run lint` sin errores (12 avisos de directivas eslint-disable sin uso), build OK, test de humo manual con Playwright OK en la última sesión.
 - `game/actions/` dividido por dominio; datos de exploración en `game/exploreData.js`.
 
+## La casita ya no es «de una pareja» (27-12-2026)
+Renombre del Valle en lugar de corazones, menú «Juntos», sin buzón, citas, misiones de pareja, besos ni ir de la mano (cifras en `docs/decisiones.md`). Probado en modo demo (`npm run juntos`).
+
+**Queda:** textos de `App.jsx`, `HelpPanel.jsx` y `services/`; las ventajas de los niveles 2 y 6 solo sirven con alguien cerca.
+
 ## Materiales y muebles de montaña (v56)
 Alerce, pizarra y brezo, y con ellos la estufa de pizarra, el banco de alerce para dos y la mesita del té (`docs/sierra.md`). Probado en modo demo con dos jugadores (`npm run monte`). Falta verlo en el iPad y con Firebase real.
 
