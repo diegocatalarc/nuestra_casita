@@ -25,11 +25,11 @@ function Photo({ m, list, go }) {
       <figure className="polaroid big"><img src={m.image} alt={m.title || t("Foto")} />
         <input maxLength={CAPTION_MAX} placeholder={t("Escribe una frase (opcional)")} value={text} onChange={(e) => setText(e.target.value)} onBlur={save} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
       </figure>
-      <p className="hint">{SEASONS[m.season]?.emoji} {t("Día")} {m.day} · {fmt(m.at)} · 📷 {players?.[m.by]?.name || '…'}{m.both ? ` · ${t("💞 los dos")}` : ''}</p>
+      <p className="hint">{SEASONS[m.season]?.emoji} {t("Día")} {m.day} · {fmt(m.at)} · 📷 {players?.[m.by]?.name || '…'}{m.both ? ` · ${t("👥 en compañía")}` : ''}</p>
       <div className="row">
         <button className="btn" onClick={() => { hangPhoto(m.id, !m.hung); useGame.getState().toast(m.hung ? t("Foto descolgada: sigue en el álbum") : hasRoom ? t("🖼️ Enmarcada en la Sala de recuerdos") : t("🖼️ Enmarcada junto a la casita (con la Sala de recuerdos irá allí)")); }}>{m.hung ? t("🖼️ Descolgar") : t("🖼️ Enmarcar en casa")}</button>
         <a className="btn ghost" href={m.image} download={`nuestra-casita-${new Date(m.at || 0).toISOString().slice(0, 10)}.jpg`}>{t("⬇️ Descargar")}</a>
-        {ask ? <button className="btn danger" onClick={() => { deleteMemory(m.id); go(null); }}>{t("Sí, borrarla para los dos")}</button> : <button className="btn ghost" onClick={() => setAsk(true)}>{t("🗑 Quitar")}</button>}
+        {ask ? <button className="btn danger" onClick={() => { deleteMemory(m.id); go(null); }}>{t("Sí, borrarla para toda la casita")}</button> : <button className="btn ghost" onClick={() => setAsk(true)}>{t("🗑 Quitar")}</button>}
       </div>
     </div>
   );

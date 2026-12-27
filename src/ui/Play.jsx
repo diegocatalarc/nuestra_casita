@@ -18,9 +18,9 @@ export default function Play() {
   const name = useGame((s) => s.partner.name);
   if (play?.state === 'on') return <Suspense fallback={null}>{play.kind === 'cook' ? (DISHES[play.arg] && <CookDuo key={play.id} play={play} />) : <RowDuo key={play.id} play={play} />}</Suspense>;
   if (ask) return (
-    <div className="duobar ask play" role="alertdialog" aria-label={t("Con tu pareja")}>
+    <div className="duobar ask play" role="alertdialog" aria-label={t("Con {0}", [name])}>
       <span>{what(ask, name)}</span>
-      <div><button className="btn primary" onClick={acceptPlay}>{t("💗 Vale")}</button><button className="btn ghost" onClick={declinePlay}>{t("Ahora no")}</button></div>
+      <div><button className="btn primary" onClick={acceptPlay}>{t("¡Vale!")}</button><button className="btn ghost" onClick={declinePlay}>{t("Ahora no")}</button></div>
     </div>
   );
   if (play?.state === 'ask') return <div className="duobar play"><span>{play.kind === 'cook' ? DISHES[play.arg]?.emoji : '🚣'} {t("Esperando a {0}…", [name])}</span><button className="btn ghost" onClick={endPlay}>{t("Cancelar")}</button></div>;

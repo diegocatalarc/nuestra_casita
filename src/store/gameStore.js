@@ -47,7 +47,7 @@ export const useGame = create((set, get) => ({
   loaded: {}, // col → true tras el primer snapshot
   world: null, // generado de la semilla
   region: 'valley', // 'valley' | 'austral' | 'sierra': dónde estás (lo escribe scene/Austral.jsx)
-  partner: { uid: null, name: t("Tu pareja"), online: false, lastSeen: 0 },
+  partner: { uid: null, name: t("La otra persona"), online: false, lastSeen: 0 },
   env: computeEnv(serverNow(), serverNow(), 1),
   now: serverNow(),
 

@@ -73,7 +73,7 @@ export default function CraftPanel() {
         {st.ok ? (
           <div className="row">
             <button className="btn primary" disabled={!ok} onClick={() => startCraft(id)}>{t("Fabricar")}</button>
-            {pu && <button className="btn ghost" title={t("Pedírselo a tu pareja")} onClick={() => requestCraft(id)}>🙏</button>}
+            {pu && <button className="btn ghost" title={t("Pedírselo a la otra persona")} onClick={() => requestCraft(id)}>🙏</button>}
           </div>
         ) : <div className="hint">🔒 {st.why}</div>}
       </div>
@@ -107,9 +107,9 @@ export default function CraftPanel() {
             return (
               <div className="job" key={q.id}>
                 <span className="npc">🙏</span>
-                <div className="grow"><b>{mine ? t("Pediste: {0}", [info.label]) : t("{0} te pide: {1}", [players[q.by]?.name || t("Tu pareja"), info.label])}</b><small>{needChips(r.in, inv)}</small></div>
+                <div className="grow"><b>{mine ? t("Pediste: {0}", [info.label]) : t("{0} te pide: {1}", [players[q.by]?.name || t("La otra persona"), info.label])}</b><small>{needChips(r.in, inv)}</small></div>
                 {mine ? <button className="btn ghost" onClick={() => cancelRequest(q.id)}>{t("Cancelar")}</button>
-                  : <button className="btn primary" disabled={!stationPlaced(decor, r.station) || !canAfford(inv, r.in)} onClick={() => startCraft(q.recipe, q.id)}>{t("Fabricar para tu pareja")}</button>}
+                  : <button className="btn primary" disabled={!stationPlaced(decor, r.station) || !canAfford(inv, r.in)} onClick={() => startCraft(q.recipe, q.id)}>{t("Fabricárselo")}</button>}
               </div>
             );
           })}
@@ -126,7 +126,7 @@ export default function CraftPanel() {
       </label>
       {adv && (
         <div style={{ marginTop: 8 }}>
-          <p className="hint">{t("Estaciones, materiales intermedios, nivel de Artesanía y ayuda de tu pareja.")}</p>
+          <p className="hint">{t("Estaciones, materiales intermedios, nivel de Artesanía y ayuda de quien viva contigo.")}</p>
       <div className="tabs">
         {Object.entries(STATIONS).map(([id, s]) => <button key={id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>{s.emoji} {s.label}</button>)}
       </div>

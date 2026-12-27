@@ -82,7 +82,7 @@ export default function DialogueModal() {
             {cond?.type === 'deliver' && <button className="btn primary" style={{ ...big, marginTop: 8, width: '100%' }} disabled={!canDeliver} onClick={deliver}>{t("Entregar")} {ITEMS[cond.item]?.emoji} {cond.n || 1}{canDeliver ? '' : ' · ' + t("os falta")}</button>}
           </div>
         )}
-        {claim && <button className="btn primary" style={big} onClick={() => { closeDialogue(); enqueueScenes([`${obj.chapter.id}.outro`]); }}>{t("💌 Recibir recompensa")}</button>}
+        {claim && <button className="btn primary" style={big} onClick={() => { closeDialogue(); enqueueScenes([`${obj.chapter.id}.outro`]); }}>{t("🎁 Recibir recompensa")}</button>}
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <button className="btn primary" style={big} onClick={again}>{t("💬 Hablar de nuevo")}</button>
           {canGift && <button className="btn" style={big} onClick={gift}>{t("🎁 Regalar")}</button>}

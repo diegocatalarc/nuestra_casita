@@ -1,7 +1,6 @@
-import { useGame, partnerUid } from '../store/gameStore';
-import { dailyQuests, weeklyGoals, weekKey, eventsFor, dayUTC } from '../game/logic';
-import { dateKey } from '../game/time';
-import { questsStatus, currentGoal, ordersStatus, todayEvent, craftSuggestion, recipeName } from '../game/today';
+import { useGame } from '../store/gameStore';
+import { weeklyGoals, weekKey, eventsFor, dayUTC } from '../game/logic';
+import { currentGoal, ordersStatus, todayEvent, craftSuggestion, recipeName } from '../game/today';
 import { ITEMS } from '../game/constants';
 import { ordersFor } from '../game/actions';
 import { currentChapter, nextStep, chapterStatus, canClaim } from '../game/story/engine';
@@ -23,21 +22,15 @@ function Card({ icon, title, doText, state, to, label, cls = '', go }) {
   );
 }
 
-/** "¿Qué hago hoy?": un único sitio con misiones, meta semanal, pedidos y evento del día. */
+/** "¿Qué hago hoy?": un único sitio con historia, meta semanal, pedidos y evento del día. */
 export default function TodayPanel() {
   const couple = useGame((s) => s.couple);
   const uid = useGame((s) => s.user.uid);
-  const other = useGame((s) => partnerUid(s));
-  const questLog = useGame((s) => s.questLog);
   const now = useGame((s) => s.now);
   const env = useGame((s) => s.env);
   const decor = useGame((s) => s.decor);
-  const players = couple.players || {};
-  const partner = (other && players[other]?.name) || t("Tu pareja");
   const day = dayUTC(now);
 
-  // 1) Misiones de pareja
-  const q = questsStatus(dailyQuests(dateKey(now)), questLog, dateKey(now), uid, other);
   // 0) Historia del Valle: capítulo actual y siguiente paso
   const gs = useGame.getState();
   const chapter = currentChapter(gs);
@@ -47,14 +40,6 @@ export default function TodayPanel() {
       label={canClaim(gs, chapter) ? t("Reclamar capítulo") : t("Abrir el diario")}
       doText={canClaim(gs, chapter) ? t("¡Capítulo completado! Reclama tu recompensa.") : (nstep ? nstep.step.text : chapter.title)}
       state={chapter.title} />
-  );
-
-  const quests = (
-    <Card icon="💌" title={t("Misiones de pareja")} to="quests"
-      cls={q.done ? 'ok' : ''}
-      label={q.done ? t("Ver respuestas") : t("Responder")}
-      doText={q.done ? t("¡Hoy ya habéis respondido!") : t("Responde las preguntas de hoy y compártelas con tu pareja.")}
-      state={`${t("Tú: {0}/{1}", [q.mine, q.total])} · ${t("{0}: {1}/{2}", [partner, q.theirs, q.total])}`} />
   );
 
   // 2) Meta semanal
@@ -73,7 +58,7 @@ export default function TodayPanel() {
     <Card icon="📋" title={t("Pedidos del tablón")} to="orders"
       cls={o.all ? 'ok' : ''}
       label={o.all ? t("Ver tablón") : t("Ir al tablón")}
-      doText={o.all ? t("¡Todos los pedidos de hoy entregados!") : t("Entrega cosecha, pescado o platos a los vecinos para ganar 🪙.")}
+      doText={o.all ? t("¡Todos los pedidos de hoy entregados!") : t("Entrega cosecha, pescado o platos a los vecinos para ganar 🪙 y 🌟.")}
       state={t("{0}/{1} entregados", [o.done, o.total])} />
   );
 
@@ -106,7 +91,6 @@ export default function TodayPanel() {
       <div className="today">
         <p className="sub">{t("Lo que podéis hacer hoy, en un solo sitio.")}</p>
         {storyCard}
-        {quests}
         {goal}
         {orders}
         {workshop}

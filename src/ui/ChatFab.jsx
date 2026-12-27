@@ -35,7 +35,7 @@ export default function ChatFab() {
         </button>
       )}
       <button className={`chatfab ${open ? 'on' : ''} ${unread.length && !open ? 'ring' : ''}`} onClick={toggle}
-        title={t("Chat con tu pareja (Enter)")} aria-label={t("Chat con tu pareja")}>
+        title={t("Chat de la casita (Enter)")} aria-label={t("Chat de la casita")}>
         <span className="emo">{open ? '✕' : '💬'}</span>
         {hasPartner && <i className={`dot ${online ? 'on' : 'off'}`} />}
         {!open && unread.length > 0 && <em className="badge">{unread.length > 9 ? '9+' : unread.length}</em>}

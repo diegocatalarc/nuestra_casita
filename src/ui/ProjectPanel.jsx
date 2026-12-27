@@ -24,7 +24,7 @@ export default function ProjectPanel() {
       <div className="bar" style={{ height: 18, margin: '8px 0 4px' }} aria-label={t("Progreso")}>
         <div style={{ width: `${Math.round(pr.pct * 100)}%`, height: '100%', background: pr.done ? '#4f9a4a' : 'var(--rose)', borderRadius: 'inherit', transition: 'width .4s' }} />
       </div>
-      <small>{pr.done ? t("¡Terminado!") : t("{0} de {1} materiales entre los dos", [pr.have, pr.total])}</small>
+      <small>{pr.done ? t("¡Terminado!") : t("{0} de {1} materiales aportados", [pr.have, pr.total])}</small>
       {!ready.ok && <p className="sub" style={{ color: '#b0493a', fontWeight: 700 }}>{ready.reason === 'pieces' ? t("🕰️ Faltan piezas del reloj: {0}/{1}", [ready.have, ready.need]) : t("🏮 Antes hay que arreglar la torre del reloj")}</p>}
       <div style={{ display: 'grid', gap: 10, margin: '12px 0' }}>
         {pr.items.map((r) => {

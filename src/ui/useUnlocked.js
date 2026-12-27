@@ -1,5 +1,5 @@
 // Gancho del descubrimiento progresivo: devuelve una función `unlocked('funcion')` (con `.ids()`) que se actualiza cuando cambia
-// el capítulo, lo que la pareja ya usa o el ajuste «Pantalla limpia» (uiTick). Ver game/unlocks.js.
+// el capítulo, lo que la casita ya usa o el ajuste «Pantalla limpia» (uiTick). Ver game/unlocks.js.
 import { useMemo } from 'react';
 import { useGame } from '../store/gameStore';
 import { isUnlocked, unlockedIds, evidenceFeatures } from '../game/unlocks';
@@ -7,7 +7,7 @@ import { isUnlocked, unlockedIds, evidenceFeatures } from '../game/unlocks';
 const sum = (o) => Object.values(o || {}).reduce((n, w) => n + (+w || 0), 0);
 const totalStat = (couple, metric) => Object.values(couple?.stats || {}).reduce((n, w) => n + ((w && w[metric]) || 0), 0);
 
-/** Firma numérica de lo que ya usa la pareja (cambia solo cuando hay algo nuevo, evita renders de más). */
+/** Firma numérica de lo que ya usa la casita (cambia solo cuando hay algo nuevo, evita renders de más). */
 function evidenceKey(s) {
   const c = s.couple || {};
   return [
@@ -15,7 +15,7 @@ function evidenceKey(s) {
     Object.values(s.buildings || {}).filter((b) => b.type !== 'house').length, Object.keys(s.decor || {}).length,
     Object.keys(s.memories || {}).length, Object.keys(s.questLog || {}).length, Object.keys(s.mailbox || {}).length,
     Object.keys(c.fishLog || {}).length, Object.keys(c.zones || {}).length, Object.keys(c.discovered || {}).length,
-    totalStat(c, 'craft'), totalStat(c, 'sell'), totalStat(c, 'hug'), totalStat(c, 'date'), c.family?.plan || c.family?.babyDue ? 1 : 0,
+    totalStat(c, 'craft'), totalStat(c, 'sell'), totalStat(c, 'hug'), totalStat(c, 'date'), c.family?.plan || c.family?.due ? 1 : 0,
   ].join(',');
 }
 

@@ -10,7 +10,7 @@ import { t } from '../i18n';
 
 export const rewardChips = (rw = {}) => [
   rw.coins && `+${rw.coins} 🪙`,
-  rw.hearts && `+${rw.hearts} 💗`,
+  rw.hearts && `+${rw.hearts} 🌟`,
   ...Object.entries(rw.items || {}).map(([k, n]) => `${ITEMS[k]?.emoji || '🎁'} ×${n}`),
   rw.piece && t("🕰️ Pieza del reloj"),
   rw.zone && '⛴️ ' + t("Transbordador a la isla"),
@@ -20,8 +20,8 @@ export const rewardChips = (rw = {}) => [
 function hintFor(cond) {
   switch (cond?.type) {
     case 'talk': return t("Habla con el vecino en el pueblo");
-    case 'together': return t("Tenéis que estar las dos personas conectadas y juntas");
-    case 'dusk': return t("Al atardecer (18-21 h del juego), con las dos personas conectadas");
+    case 'together': return t("Ve hasta allí (si jugáis varias personas, juntas)");
+    case 'dusk': return t("Al atardecer (18-21 h del juego)");
     default: return '';
   }
 }
@@ -61,7 +61,7 @@ export default function StoryPanel() {
         {!CHAPTERS.length && <p className="sub">{t("Las primeras cartas del valle están por llegar…")}</p>}
         {CHAPTERS.length > 0 && !started && (
           <>
-            <p className="sub">{t("Un valle dormido espera a dos personas lejanas. ¿Empezamos?")}</p>
+            <p className="sub">{t("Un valle dormido espera a que alguien encienda una luz. ¿Empezamos?")}</p>
             <button className="btn primary big" onClick={startStory}>{t("Abrir el diario")}</button>
           </>
         )}
@@ -70,7 +70,7 @@ export default function StoryPanel() {
         {started && cur && (
           <div className="quest">
             <div className="q-head">
-              <h3>💌 {cur.title}<br /><small>{chapterLabel(cur)}</small></h3>
+              <h3>📜 {cur.title}<br /><small>{chapterLabel(cur)}</small></h3>
               <span className="chip">{status.doneCount}/{status.total}</span>
             </div>
             {sceneExists(`${cur.id}.intro`) && <button className="btn ghost" onClick={() => { useGame.getState().set({ panel: null }); replayScene(`${cur.id}.intro`); }}>{t("▶ Ver la escena otra vez")}</button>}

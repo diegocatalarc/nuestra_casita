@@ -4,7 +4,8 @@ import { WORKS, WORK_RECIPES, workStatus } from '../game/story/works';
 import { CHAPTERS } from '../game/story/chapters';
 import { castById } from '../game/story/characters';
 import { canAfford } from '../game/logic';
-import { startCraft, assembleWork, WORK_TOGETHER_HEARTS } from '../game/actions';
+import { startCraft, assembleWork } from '../game/actions';
+import { workRenown } from '../game/love';
 import { t } from '../i18n';
 
 const chips = (need, inv) => Object.entries(need).map(([k, n]) => (
@@ -24,12 +25,12 @@ export default function WorksSection() {
   return (
     <div className="works">
       <h3>{t("📜 Obras del Valle")}</h3>
-      <p className="sub">{t("Cada capítulo tiene una obra que se monta con piezas del Taller. Algunas piezas llevan otras piezas. Al montarla cuenta como un paso del capítulo, y si las piezas las hicisteis entre los dos, también da corazones.")}</p>
+      <p className="sub">{t("Cada capítulo tiene una obra que se monta con piezas del Taller. Algunas piezas llevan otras piezas. Al montarla cuenta como un paso del capítulo, y da renombre en el Valle.")}</p>
       {open.map(({ w, st }) => (
         <div key={w.id} className="work-card">
           <div className="work-head"><span className="emoji">{w.emoji}</span>
             <div className="grow"><b>{w.label}</b><small>{t("Capítulo {0}", [chapterNo(w.chapter)])}{npcName(w.npc) ? ` · ${npcName(w.npc)}` : ''}</small></div>
-            <span className="chip">🪙 {w.reward.coins} · 👫 💗 {w.reward.hearts + WORK_TOGETHER_HEARTS}</span>
+            <span className="chip">🪙 {w.reward.coins} · 🌟 {workRenown(w)}</span>
           </div>
           <p className="hint">{w.blurb}</p>
           <div className="work-parts">
@@ -46,7 +47,7 @@ export default function WorksSection() {
           </div>
           <div className="work-foot">
             <span>{t("Para montarla:")} {Object.entries(w.need).map(([k, n]) => <span key={k} className={`chip ${(inv[k] || 0) >= n ? '' : 'lack'}`}>{ITEMS[k]?.label} {Math.min(inv[k] || 0, n)}/{n}</span>)}</span>
-            <span className="hint">{st.together ? t("👫 A cuatro manos") : st.makers.length === 1 ? t("Falta que tu pareja haga alguna pieza para el extra 👫") : ''}</span>
+            <span className="hint">{st.together ? t("👫 A cuatro manos") : ''}</span>
             <button className="btn primary" disabled={!st.ready} onClick={() => assembleWork(w.id)}>{t("Montar la obra")}</button>
           </div>
         </div>

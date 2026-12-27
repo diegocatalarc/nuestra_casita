@@ -1,7 +1,7 @@
 {
   "name": "Nuestra Casita",
   "short_name": "Casita",
-  "description": "Un juego cozy para parejas a distancia",
+  "description": "Un valle tranquilo para jugar a solas o en compañía",
   "lang": "es",
   "start_url": "./",
   "scope": "./",

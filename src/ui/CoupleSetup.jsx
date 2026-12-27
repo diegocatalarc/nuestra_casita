@@ -20,7 +20,7 @@ export default function CoupleSetup({ user, onCreate, onJoin, onSignOut, code, o
         <div className="card center">
           <div className="logo">💌</div>
           <h2>{t("¡Vuestra casita está lista!")}</h2>
-          <p className="sub">{t("Compartid este código con vuestra pareja para que se una:")}</p>
+          <p className="sub">{t("Ya puedes entrar. Si quieres jugar con alguien, este es el código para que se una:")}</p>
           <div className="code">{code}</div>
           <button className="btn ghost" onClick={() => navigator.clipboard?.writeText(code)}>{t("Copiar código")}</button>
           <button className="btn primary big" onClick={onContinue}>{t("Entrar a la casita")}</button>
@@ -34,11 +34,11 @@ export default function CoupleSetup({ user, onCreate, onJoin, onSignOut, code, o
       <LangSwitch className="corner" />
       <div className="card">
         <h2>{t("Hola,")} {user.name} 👋</h2>
-        <p className="sub">{t("Una casita es de dos personas. ¿Empezáis una nueva o ya te están esperando?")}</p>
+        <p className="sub">{t("¿Empiezas una casita nueva o te unes a una que ya existe?")}</p>
         <div className="two">
           <div className="box">
             <h3>{t("🏡 Crear nuestra casita")}</h3>
-            <p>{t("Genera un código de invitación para tu pareja.")}</p>
+            <p>{t("Para jugar a tu aire o con quien quieras: tendrás un código para invitar.")}</p>
             <button className="btn primary" disabled={busy} onClick={() => run(onCreate)}>{t("Crear")}</button>
           </div>
           <div className="box">

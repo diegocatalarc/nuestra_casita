@@ -128,7 +128,7 @@ function Game() {
       const pu = partnerUid(s);
       const p = pu && others[pu];
       if (p) p.online = !!p.flag && now - p.t < 20000;
-      const partner = { uid: pu, name: c?.players?.[pu]?.name || t("Tu pareja"), online: !!p?.online, lastSeen: p?.lastSeen || p?.t || 0 };
+      const partner = { uid: pu, name: c?.players?.[pu]?.name || t("La otra persona"), online: !!p?.online, lastSeen: p?.lastSeen || p?.t || 0 };
       const old = s.partner;
       const changed = old.uid !== partner.uid || old.name !== partner.name || old.online !== partner.online || old.lastSeen !== partner.lastSeen;
       useGame.setState({ env, now, ...(changed ? { partner } : {}) });
@@ -257,7 +257,7 @@ function Game() {
   const pName = useGame((s) => s.partner.name);
   const wasOnline = useRef(null);
   useEffect(() => {
-    if (wasOnline.current === false && pOnline) { useGame.getState().toast(t("💗 {0} está en la casita", [pName])); notify(t("💗 Tu pareja está en línea"), `${pName} acaba de entrar a la casita`); }
+    if (wasOnline.current === false && pOnline) { useGame.getState().toast(t("👋 {0} está en la casita", [pName])); notify(t("👋 Hay alguien en casa"), `${pName} acaba de entrar a la casita`); }
     wasOnline.current = pOnline;
   }, [pOnline]);
 

@@ -2,6 +2,7 @@ import { useGame } from '../store/gameStore';
 import { ITEMS, AVATAR_OPTS } from '../game/constants';
 import { dayUTC, msToNextDay, canAfford, weeklyStatus, sourceHint, DAILY_BONUS } from '../game/logic';
 import { completeOrder, contributeWeekly, ordersFor } from '../game/actions';
+import { RENOWN } from '../game/love';
 import { fmtDuration } from '../game/time';
 import Modal from './Modal';
 import { t } from '../i18n';
@@ -13,7 +14,7 @@ const LINES = [
 ];
 const cosLabel = (k) => { const [cat, i] = k.split(':'); const map = { hat: 'hats', glasses: 'glasses', neck: 'neck', back: 'back', topStyle: 'topStyles' }; return AVATAR_OPTS[map[cat]]?.[+i] || k; };
 
-/** Tablón de pedidos: 4 encargos diarios iguales para las dos personas. */
+/** Tablón de pedidos: 4 encargos diarios iguales para toda la casita. */
 export default function OrdersPanel() {
   const couple = useGame((s) => s.couple);
   const now = useGame((s) => s.now);
@@ -30,9 +31,9 @@ export default function OrdersPanel() {
 
   return (
     <Modal title={t("📋 Tablón de pedidos")} wide>
-      <p className="sub">{t("Cada día hay 4 pedidos nuevos, de temporada e iguales para los dos. Entregad con la mochila compartida.")} <b>{t("Nuevos en {0}", [fmtDuration(msToNextDay(now))])}</b></p>
+      <p className="sub">{t("Cada día hay 4 pedidos nuevos, de temporada e iguales para toda la casita. Entregad con la mochila compartida.")} <b>{t("Nuevos en {0}", [fmtDuration(msToNextDay(now))])}</b></p>
       <div className="order big" style={{ marginBottom: 12, borderColor: '#e8788f' }}>
-        <div className="o-head"><span className="npc">📦</span><div><b>{t("Pedido grande de la semana")}</b><small>{t("Entre los dos · pagan más")}</small></div></div>
+        <div className="o-head"><span className="npc">📦</span><div><b>{t("Pedido grande de la semana")}</b><small>{t("Se aporta poco a poco · paga más")}</small></div></div>
         <div className="costs">
           {Object.entries(week.need).map(([k, n]) => {
             const left = n - week.given[k], have = inv[k] || 0, hint = left > 0 && have < left ? sourceHint(k, season) : null;
@@ -46,12 +47,12 @@ export default function OrdersPanel() {
             );
           })}
         </div>
-        <div className="rewards"><span className="chip">🪙 {week.coins}</span><span className="chip" title={t("Si los dos aportáis algo")}>👫 💗 {week.hearts}</span></div>
-        {week.claimed && <div className="done-tag">{t("✅ ¡Completado entre los dos!")}</div>}
+        <div className="rewards"><span className="chip">🪙 {week.coins}</span><span className="chip" title={t("Renombre del Valle")}>🌟 {week.hearts}</span></div>
+        {week.claimed && <div className="done-tag">{t("✅ ¡Pedido grande completado!")}</div>}
       </div>
       <div className="order-bar" style={{ margin: '4px 0 12px' }}>
         <div className="bar"><div style={{ width: `${(nDone / orders.length) * 100}%`, background: '#e8788f' }} /></div>
-        <small>{done.bonus ? t("✅ Bonus del día cobrado") : t("Completad los 4 y ganad +{0} 🪙", [DAILY_BONUS.coins])} · <b>{nDone}/{orders.length}</b></small>
+        <small>{done.bonus ? t("✅ Bonus del día cobrado") : t("Completad los 4 y ganad +{0} 🪙 +{1} 🌟", [DAILY_BONUS.coins, RENOWN.ordersDay])} · <b>{nDone}/{orders.length}</b></small>
       </div>
       <div className="orders">
         {orders.map((o) => {
@@ -68,11 +69,11 @@ export default function OrdersPanel() {
                 })}
               </div>
               <div className="rewards">
-                <span className="chip">🪙 {o.coins}</span>
+                <span className="chip">🪙 {o.coins}</span><span className="chip" title={t("Renombre del Valle")}>🌟 {RENOWN.order}</span>
                 {o.cos && <span className="chip rare" title={t("Prenda exclusiva")}>👗 {cosLabel(o.cos)}</span>}
               </div>
               {o.kitchen && !kitchen && !by && <small className="hint">{t("Necesitáis la Cocina para prepararlo")}</small>}
-              {by ? <div className="done-tag">{t("✅ Entregado por {0}", [players[by]?.name || t("tu pareja")])}</div>
+              {by ? <div className="done-tag">{t("✅ Entregado por {0}", [players[by]?.name || t("otra persona")])}</div>
                 : <button className="btn primary" disabled={!ok} onClick={() => completeOrder(o.slot)}>{ok ? t("Entregar") : t("Faltan cosas")}</button>}
             </div>
           );

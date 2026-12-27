@@ -48,13 +48,13 @@ export default function EventsPanel() {
             {FESTIVAL_TIERS.map((tr, i) => (
               <div key={i} className={`tier ${total >= tr.score ? 'on' : ''}`}>
                 <b>{tr.score} {t("pts")}</b>
-                <span>🪙 {tr.coins} · 👫 💗 {tr.hearts}</span>
+                <span>🪙 {tr.coins} · 🌟 {tr.hearts}</span>
                 {tr.prize && <span className="chip rare">👗 {cosName(ev.festival.prize)}</span>}
               </div>
             ))}
           </div>
           <div className="vbar wide"><div><i style={{ width: `${Math.min(100, (total / FESTIVAL_TIERS[2].score) * 100)}%`, background: ev.festival.color }} /></div></div>
-          <p className="hint">{t("Entre los dos: {0} pts", [total])} · {Object.entries(data.score || {}).map(([u, s]) => `${players[u]?.name || '?'}: ${s}`).join(' · ') || t("nadie ha jugado aún")}</p>
+          <p className="hint">{t("Entre todos: {0} pts", [total])} · {Object.entries(data.score || {}).map(([u, s]) => `${players[u]?.name || '?'}: ${s}`).join(' · ') || t("nadie ha jugado aún")}</p>
           <div className="row">
             <button className="btn primary" disabled={myTries >= FESTIVAL.tries} onClick={() => setPlaying(true)}>{t("🎮 Jugar")} ({FESTIVAL.tries - myTries}/{FESTIVAL.tries})</button>
             <button className="btn ghost" disabled={reached <= got} onClick={claimFestival}>{t("🎁 Reclamar premios")}</button>
@@ -73,7 +73,7 @@ export default function EventsPanel() {
         <div className="evcard">
           <div className="ev-head"><span className="npc">{ev.visitor.emoji}</span><div><b>{ev.visitor.name}</b><small>{t("Visita la plaza de 7:00 a 21:00")}</small></div></div>
           <p className="say">“{t("¡Qué casita tan bonita! Os he traído un detalle.")}”</p>
-          {data.gift ? <div className="done-tag">{t("✅ Regalo recogido por {0}", [players[data.gift]?.name || t("tu pareja")])}</div>
+          {data.gift ? <div className="done-tag">{t("✅ Regalo recogido por {0}", [players[data.gift]?.name || t("otra persona")])}</div>
             : <button className="btn primary" onClick={claimVisitorGift}>{t("🎁 Aceptar el regalo")}</button>}
         </div>
       ) : null}
@@ -82,10 +82,10 @@ export default function EventsPanel() {
       {ev.meteor && (
         <div className="evcard">
           <div className="ev-head"><span className="npc">🌠</span><div><b>{t("Lluvia de estrellas")}</b><small>{t("De 21:00 a 5:00")}</small></div></div>
-          <p>{t("Pedid un deseo a la vez (con menos de 10 min de diferencia) y ganaréis un bonus de {0} 💗.", [WISH.bonus])}</p>
+          <p>{t("Pedir un deseo trae +{0} 🪙. Si dos personas lo piden con menos de 10 min de diferencia, +{1} 🪙 más.", [WISH.coins, WISH.bonus])}</p>
           {data.wish?.[uid] ? <div className="done-tag">{t("✨ Ya has pedido tu deseo")}</div>
             : <button className="btn primary" disabled={!night} onClick={makeWish}>{night ? t("🌠 Pedir un deseo") : t("Disponible por la noche")}</button>}
-          {data.wishBonus && <div className="done-tag">{t("💞 ¡Pedisteis el deseo juntos!")}</div>}
+          {data.wishBonus && <div className="done-tag">{t("🌠 ¡Dos deseos casi a la vez!")}</div>}
         </div>
       )}
 
@@ -100,7 +100,7 @@ export default function EventsPanel() {
           </div>
         ))}
       </div>
-      <p className="hint">{t("🎪 festival · visitante · 🌠 estrellas fugaces. Los eventos son iguales para los dos.")}</p>
+      <p className="hint">{t("🎪 festival · visitante · 🌠 estrellas fugaces. Los eventos son iguales para toda la casita.")}</p>
     </Modal>
   );
 }

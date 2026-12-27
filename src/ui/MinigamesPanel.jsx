@@ -78,7 +78,7 @@ export default function MinigamesPanel() {
   const mount = couple.mounts?.horse ? 'horse' : 'donkey';
   return (
     <Modal title={t("🎮 Minijuegos")} wide>
-      <p className="sub">{t("Minijuegos hechos con Godot. Cada día la pista cambia y es la misma para los dos: comparad vuestro récord.")}</p>
+      <p className="sub">{t("Minijuegos hechos con Godot. Cada día la pista cambia, y es la misma para toda la casita.")}</p>
       <p className="hint">{left > 0 ? t("Partidas con premio hoy: {0} de {1}", [left, MINI.rewardedPerDay]) : t("Hoy ya cobraste los premios: puedes seguir jugando por el récord.")}</p>
       <div className="grid">
         {MINIGAMES.map((g) => {
@@ -91,7 +91,7 @@ export default function MinigamesPanel() {
               <div className="costs"><span className="chip">🏆 {best ? t("Récord: {0} ({1})", [best.score, best.name || '—']) : t("Sin récord aún")}</span></div>
               {g.duo ? (<>
                 <p className="hint">{duoLeft > 0 ? t("Con premio hoy: {0} de {1}, juntos", [duoLeft, MINI.rewardedPerDay]) : t("Hoy ya cobrasteis los premios: podéis seguir por el récord.")}</p>
-                <button className="btn primary" disabled={!online} onClick={() => proposePlay(g.id, String(dayUTC(now)))}>{online ? t("💞 Invitar a tu pareja") : t("Hace falta que tu pareja esté conectada")}</button>
+                <button className="btn primary" disabled={!online} onClick={() => proposePlay(g.id, String(dayUTC(now)))}>{online ? t("👥 Invitar") : t("Para dos personas conectadas")}</button>
               </>) : <button className="btn primary" onClick={() => setPlaying({ game: g, who: { a: uid }, url: miniUrl(g.id, { seed: couple.seed, day: dayUTC(now), lang, mount, best: best?.score, extra: TEST }) })}>{t("▶ Jugar")}</button>}
             </div>
           );

@@ -65,7 +65,7 @@ export default function MapPanel() {
 
   return (
     <Modal title={t("🗺️ Mapa del mundo")} wide>
-      <p className="sub">{t("Los ❔ son lugares por descubrir: acercaos para encontrarlos. 🔴 tú · 🔵 tu pareja.")}</p>
+      <p className="sub">{t("Los ❔ son lugares por descubrir: acércate para encontrarlos. 🔴 tú · 🔵 otras personas.")}</p>
       <div className="mapwrap"><canvas ref={cv} width={MAP * PX} height={MAP * PX} /></div>
       {seen && <><h3 className="fish-h">{t("⛰️ La Sierra")} <small>🤍 {pr.fl.filter(Boolean).length}/{EDEL.length}</small></h3><div className="mapwrap sierra"><canvas ref={cvSierra} width={(SIERRA.x1 - SIERRA.x0) * PX} height={(SIERRA.z1 - SIERRA.z0) * PX} /></div>
         <p className="sub">{[pr.bridge ? t("🌉 Puente arreglado") : t("🌉 Puente roto: arregladlo con madera y tela"), pr.rope ? t("🪢 Tenéis la cuerda") : t("🪢 Falta algo con que bajar las escalas: buscad en el refugio"), pr.lamp ? t("🏮 Tenéis el farol") : t("🏮 Falta luz para las cuevas: buscad en lo más alto")].join(' · ')}</p>

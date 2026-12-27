@@ -9,8 +9,7 @@ import { t } from '../i18n';
 const METRIC = {
   harvest: ['🌾', t("Cosechas")], fish: ['🐟', t("Peces")], gather: ['🪓', t("Recursos recogidos")], craft: ['🔨', t("Objetos fabricados")],
   build: ['🏡', t("Construcciones")], order: ['📋', t("Pedidos entregados")], sell: ['🏪', t("Ventas")], feed: ['🐔', t("Animales alimentados")],
-  cook: ['🍳', t("Platos cocinados")], gift: ['🎁', t("Regalos")], hug: ['🤗', t("Abrazos")], letter: ['💌', t("Cartas")], memory: ['📸', t("Recuerdos")],
-  date: ['💞', t("Citas")], quest: ['✅', t("Misiones de pareja")], sleepTogether: ['😴', t("Noches juntos")],
+  cook: ['🍳', t("Platos cocinados")], gift: ['🎁', t("Regalos")], hug: ['🤗', t("Abrazos")], talk: ['💬', t("Charlas con vecinos")], memory: ['📸', t("Recuerdos")],
 };
 const MOOD = [t("Un día tranquilo. Mañana más."), t("¡Buen día en la casita!"), t("¡Qué día tan completo!"), t("¡Un día redondo! El valle os lo agradece.")];
 
@@ -20,7 +19,7 @@ const save = (s, snap) => { try { localStorage.setItem(keyOf(s), JSON.stringify(
 
 /**
  * Pantalla de fin de día: sale al dormir o, si no se duerme, al llegar la medianoche del juego (cada 24 min reales).
- * Resume lo que hizo la pareja ese día (contadores, monedas, corazones y momentos destacados).
+ * Resume lo que se hizo en la casita ese día (contadores, monedas, renombre y momentos destacados).
  */
 export default function DaySummaryModal() {
   const ready = useGame((s) => !!s.couple && !!s.coupleId && !!s.user?.uid);
@@ -66,16 +65,16 @@ export default function DaySummaryModal() {
   const close = () => { save(s, daySnapshot(s.couple, s.env.day, serverNow())); setShow(null); };
   const { sum } = show;
   const pu = partnerUid(s);
-  const name = (uid) => (uid === s.user.uid ? t("Tú") : s.couple?.players?.[uid]?.name || t("Tu pareja"));
+  const name = (uid) => (uid === s.user.uid ? t("Tú") : s.couple?.players?.[uid]?.name || t("La otra persona"));
   return (
     <Modal title={t("🌙 Fin del día {0}", [show.day])} onClose={close}>
       <div className="daysum">
         <div className="daysum-stars" aria-label={t("{0} de 3 estrellas", [sum.rating])}>{'⭐'.repeat(sum.rating)}{'☆'.repeat(3 - sum.rating)}</div>
         <p className="daysum-mood">{MOOD[sum.rating]}</p>
         <div className="daysum-totals">
-          <span className="chip">💗 +{sum.hearts}</span>
+          <span className="chip">🌟 +{sum.hearts}</span>
           <span className="chip">🪙 {sum.coins >= 0 ? '+' : ''}{sum.coins}</span>
-          {pu && <span className="chip">👫 {t("Tú {0} · Pareja {1}", [sum.mine, sum.theirs])}</span>}
+          {pu && <span className="chip">👥 {t("Tú {0} · {1} {2}", [sum.mine, name(pu), sum.theirs])}</span>}
         </div>
         {sum.counts.length > 0 && (
           <ul className="daysum-grid">

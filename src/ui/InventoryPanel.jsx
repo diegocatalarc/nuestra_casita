@@ -11,7 +11,7 @@ export default function InventoryPanel() {
   const keys = Object.keys(ITEMS);
   return (
     <Modal title={t("🎒 Mochila compartida")}>
-      <p className="sub">{t("Todo lo que recojáis es de los dos.")}</p>
+      <p className="sub">{t("Todo lo que recojáis es de toda la casita.")}</p>
       {seeds.length > 0 && <div className="costs">{t("🌱 Semillas")} {seeds.map((k) => <span className="chip" key={k}>{CROPS[k].emoji} ×{seedCount(couple, k)}</span>)}</div>}
       <div className="inv">
         {keys.map((k) => (

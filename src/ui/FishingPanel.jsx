@@ -26,12 +26,12 @@ export default function FishingPanel() {
         <div className="box">
           <h3>{t("⛵ Bote")}</h3>
           {!boat && (<>
-            <p>{t("Navegad por el río juntos: uno rema y la otra persona se sube de pasajera 💗. También se puede pescar desde el bote.")}</p>
+            <p>{t("Navega por el río: caben dos personas, una rema y la otra va de pasajera. También se puede pescar desde el bote.")}</p>
             <Cost cost={BOAT.cost} inv={inv} />
             <button className="btn primary" disabled={!canAfford(inv, BOAT.cost)} onClick={buyBoat}>{canAfford(inv, BOAT.cost) ? t("Construir bote") : t("Faltan recursos")}</button>
           </>)}
           {boat && !boating && (<>
-            <p>{t("Vuestro bote está amarrado en el río. Si tu pareja ya navega, te subirás de pasajera/o.")}</p>
+            <p>{t("Vuestro bote está amarrado en el río. Si alguien ya lo lleva, te subirás de pasajera/o.")}</p>
             <button className="btn primary" onClick={() => { close(); boardBoat(); }}>{t("⛵ Subir al bote")}</button>
           </>)}
           {boat && boating > 0 && (<>
