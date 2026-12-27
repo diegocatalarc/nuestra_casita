@@ -33,8 +33,8 @@ try {
   const A = '/src/game/actions/index.js';
   await page.evaluate(async (A) => { const a = await import(A); a.buyMount('donkey'); }, A);
   await page.waitForTimeout(400);
-  await page.evaluate(async (A) => { const a = await import(A); a.buyMount('horse'); }, A);
-  await page.waitForTimeout(800);
+  await page.evaluate(async (A) => { const a = await import(A); await a.buyMount('horse'); }, A);
+  await page.waitForFunction(() => window.__nc.useGame.getState().couple.mounts?.horse, null, { timeout: 10000 }).catch(() => {}); // la compra se confirma antes de cobrar
   const owned = await page.evaluate(() => Object.keys(window.__nc.useGame.getState().couple.mounts || {}).sort().join(','));
   check(owned === 'donkey,horse', 'comprar burro y caballo (' + owned + ')');
   await page.evaluate(async (A) => { const a = await import(A); a.boardMount('horse'); }, A);

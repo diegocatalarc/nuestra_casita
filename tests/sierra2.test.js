@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 vi.mock('../src/services/backend', async (f) => ({ ...(await f()), getBackend: vi.fn() }));
 import { generateWorld } from '../src/game/worldGen';
-import { GRID, NODE_DEFS } from '../src/game/constants';
+import { GRID, MOUNTS, NODE_DEFS, ZONES } from '../src/game/constants';
 import { ALL_LADDERS, BATH_ENERGY, BRIDGE_FIX, CHUNKS, EDEL, GATE_FIX, HITO, SLED_FIX, TRACK_LEN, bathSeat, hitoInfo, hitoStones, hitoTop, rescueSpot, sledSpeed, stoneOf, trackAt, trackNear, LADDER3, LAKE, LAKE_POIS, LAKE_X, LAMPS2, SIERRA, SPOT, SPOT2, TREES, closedTiles, groundY, hitGround, inCirque, inSierra, isCauseway, onSierra, progress2 } from '../src/game/sierra';
 import { findPath, rebuildCollision, tileBlocked } from '../src/game/movement';
 import { guidePos } from '../src/game/story/director';
@@ -125,7 +125,7 @@ const day = new Date().toISOString().slice(0, 10);
 function pair(sierra, inventory, uid = 'ana') {
   const db = { members: ['ana', 'beto'], players: { ana: { name: 'Ana' }, beto: { name: 'Beto' } }, inventory: { ...inventory }, coins: 0, ...(sierra ? { sierra } : {}) };
   back.getBackend.mockReturnValue({ write: async (_, ops) => { for (const o of ops) { if (o.op === 'inc') setDot(db, o.field, (v) => (v || 0) + o.by); if (o.op === 'patch') for (const [k, v] of Object.entries(o.data)) setDot(db, k, () => structuredClone(v)); } },
-    payOnce: async (_, { key, cost, data }) => { const r = onceStatus(db, key, cost); if (r === 'ok') { for (const [k, n] of Object.entries(cost)) db.inventory[k] -= n; for (const [k, v] of Object.entries(data)) setDot(db, k, () => v); } return r; } });
+    payOnce: async (_, { key, cost, coins = 0, data }) => { const r = onceStatus(db, key, cost, coins); if (r === 'ok') { db.coins -= coins; for (const [k, n] of Object.entries(cost)) db.inventory[k] -= n; for (const [k, v] of Object.entries(data)) setDot(db, k, () => v); } return r; } });
   const as = (u) => useGame.setState({ user: { uid: u }, coupleId: 'c', couple: structuredClone(db), world: w, toast: (m) => says.push(m), partner: { uid: u === 'ana' ? 'beto' : 'ana', name: u === 'ana' ? 'Beto' : 'Ana' } });
   as(uid); return { db, as };
 }
@@ -152,6 +152,15 @@ describe('La Laguna Espejo: compuerta, hito, termas y trineo', () => {
     // el inventario que ve esta pantalla está anticuado: ni cobra ni queda en negativo
     const { db } = pair(null, { wood: 15, stone: 10 }); db.inventory.wood = 3; stand(SPOT2.sluice); clock += 9000; A.openSluice(); await settle();
     expect(db.inventory).toEqual({ wood: 3, stone: 10 }); expect(db.sierra).toBeUndefined();
+  });
+  it('terrenos y monturas: si los dos compran a la vez, se cobra una vez; sin monedas, nada', async () => {
+    const zone = Object.keys(ZONES).find((k) => !ZONES[k].free && !ZONES[k].needs), z = ZONES[zone], m = MOUNTS.donkey;
+    for (const [fn, id, col, price] of [['buyZone', zone, 'zones', z.coins], ['buyMount', 'donkey', 'mounts', m.coins]]) {
+      const { db, as } = pair(null, Object.fromEntries(Object.entries(z.items).map(([k, n]) => [k, n * 2]))); db.coins = price * 2; const snap = structuredClone(db); as('ana');
+      A[fn](id); await settle(); expect(db[col][id]).toBeTruthy(); expect(db.coins).toBe(price); const inv = { ...db.inventory };
+      useGame.setState({ user: { uid: 'beto' }, couple: snap }); A[fn](id); await settle(); expect(db.coins).toBe(price); expect(db.inventory).toEqual(inv); expect(says.at(-1)).toContain('no se os cobra otra vez');
+      const p = pair(null, snap.inventory); p.db.coins = price; p.as('ana'); p.db.coins = price - 1; A[fn](id); await settle(); expect(p.db.coins).toBe(price - 1); expect(p.db[col]).toBeUndefined();
+    }
   });
   it('una piedra al día por persona; al día siguiente, otra', () => {
     const { db, as } = pair({ lake: 1 }, { stone: 5 }); stand(SPOT2.hito);

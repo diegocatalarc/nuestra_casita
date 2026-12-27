@@ -8,21 +8,21 @@ import { me, others } from '../runtime';
 import { sfx } from '../audio';
 import { t } from '../../i18n';
 import { goAndDo } from './base';
-import { coinOp, commit, logActivity, payOnce, st, toast } from './core';
+import { commit, logActivity, payOnce, st, toast } from './core';
 import { wake } from './vitals';
 import { cancelFish, leaveBoat } from './fishing';
 
 // =====================================================================
 //  MONTURAS (burro, caballo) · como el bote: quien la lleva y, si quiere, su pareja detrás
 // =====================================================================
-export function buyMount(kind) {
+export async function buyMount(kind) {
   const s = st(), d = MOUNTS[kind];
   if (!d) return;
   const why = mountBlock(d, s.couple);
   if (why === 'owned') return;
   if (why === 'coins') return toast(t("Faltan monedas"));
   const x = +(me.x + 1).toFixed(2), z = +(me.z + 0.5).toFixed(2);
-  commit([coinOp(-d.coins), { op: 'patch', data: { [`mounts.${kind}`]: { x, z, rot: 0, at: serverNow() } } }]);
+  if (!await payOnce(`mounts.${kind}`, {}, { [`mounts.${kind}`]: { x, z, rot: 0, at: serverNow() } }, d.coins)) return;
   logActivity('adopt', t("{0} {1} se une a la familia", [d.emoji, d.label]));
   toast(t("{0} ¡Ya tenéis {1}! Tócalo para montar.", [d.emoji, d.label.toLowerCase()]));
   sfx('build');

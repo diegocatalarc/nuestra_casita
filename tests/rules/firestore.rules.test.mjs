@@ -198,6 +198,12 @@ describe('Pago único entre los dos (src/services/backend/payOnce.js)', () => {
     const r = await Promise.all(Array.from({ length: 10 }, (_, i) => pay(i % 2 ? A : B, 1)));
     assert.equal(r.filter((x) => x === 'ok').length, 1); assert.equal((await now()).inventory.wood, 4);
   });
+  test('terreno con monedas y materiales, los dos a la vez: uno; sin monedas, nada', async () => {
+    const buy = (uid, id, coins) => payOnce(fsOf(uid), CID, { key: `zones.${id}`, cost: { wood: 2 }, coins, data: { [`zones.${id}`]: true } });
+    assert.deepEqual((await Promise.all([buy(A, 'n', 120), buy(B, 'n', 120)])).sort(), ['done', 'ok']);
+    let d = await now(); assert.equal(d.coins, 180); assert.equal(d.inventory.wood, 3); assert.equal(d.zones.n, true);
+    assert.equal(await buy(A, 's', 181), 'poor'); d = await now(); assert.equal(d.coins, 180); assert.equal(d.zones.s, undefined);
+  });
   test('si no alcanza no toca nada; alguien de fuera no puede', async () => {
     assert.equal(await pay(A, 6), 'poor'); const d = await now(); assert.equal(d.inventory.wood, 5); assert.equal(d.sierra, undefined);
     await assertFails(pay(C));

@@ -136,10 +136,10 @@ const backend = {
   },
 
   /** Pago único: el cerrojo evita que dos pestañas cobren a la vez; se mira lo guardado, no la copia de esta pestaña. */
-  payOnce(coupleId, { key, cost, data }) {
+  payOnce(coupleId, { key, cost = {}, coins = 0, data }) {
     const run = async () => {
-      const seen = [db, load()].map((d) => onceStatus(d?.couple, key, cost)), r = seen.find((x) => x === 'done') || seen.find((x) => x === 'poor') || 'ok';
-      if (r === 'ok') await backend.write(coupleId, [...Object.entries(cost).map(([k, n]) => ({ op: 'inc', field: `inventory.${k}`, by: -n })), { op: 'patch', data }]);
+      const seen = [db, load()].map((d) => onceStatus(d?.couple, key, cost, coins)), r = seen.find((x) => x === 'done') || seen.find((x) => x === 'poor') || 'ok';
+      if (r === 'ok') await backend.write(coupleId, [...Object.entries(cost).map(([k, n]) => ({ op: 'inc', field: `inventory.${k}`, by: -n })), ...(coins ? [{ op: 'inc', field: 'coins', by: -coins }] : []), { op: 'patch', data }]);
       return r;
     };
     return navigator.locks ? navigator.locks.request('nc-pay', run) : run();

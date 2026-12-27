@@ -6,7 +6,7 @@ import { BLOCKED } from '../austral';
 import { sfx } from '../audio';
 import { t } from '../../i18n';
 import { goAndDo } from './base';
-import { commit, doAnim, fx, logActivity, spend, st, toast } from './core';
+import { commit, doAnim, fx, logActivity, payOnce, st, toast } from './core';
 
 // =====================================================================
 //  TERRENO: arar tierra y comprar ampliaciones
@@ -39,13 +39,13 @@ export function untillAt(tx, tz) {
 export const zoneOwned = (couple, id) => !!ZONES[id]?.free || !!couple?.zones?.[id];
 export const zoneAvailable = (couple, id) => { const z = ZONES[id]; return !z.needs || z.needs.some((k) => zoneOwned(couple, k)); };
 
-export function buyZone(id) {
+export async function buyZone(id) {
   const s = st(), z = ZONES[id];
   if (!z || zoneOwned(s.couple, id)) return;
   if (!zoneAvailable(s.couple, id)) return toast(t("Primero necesitáis una ampliación vecina"));
   if ((s.couple.coins || 0) < z.coins) return toast(t("Faltan monedas 🪙"));
   if (!canAfford(s.couple.inventory, z.items)) return toast(t("Faltan materiales"));
-  commit([{ op: 'inc', field: 'coins', by: -z.coins }, ...spend(z.items), { op: 'patch', data: { [`zones.${id}`]: true } }]);
+  if (!await payOnce(`zones.${id}`, z.items, { [`zones.${id}`]: true }, z.coins)) return;
   logActivity('zone', z.label);
   sfx('build');
   toast(t("🗺️ ¡Nuevo terreno: {0}!", [z.label]));
