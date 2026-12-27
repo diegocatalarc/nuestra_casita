@@ -14,6 +14,8 @@
 ## Materiales y muebles de montaña (v56)
 Alerce, pizarra y brezo, y con ellos la estufa de pizarra, el banco de alerce para dos y la mesita del té (`docs/sierra.md`). Probado en modo demo con dos jugadores (`npm run monte`). Falta verlo en el iPad y con Firebase real.
 
+**Propuesto, sin aprobar:** tercer tramo de la Sierra, Las Galerías y la Cumbre de las Dos Horas (`docs/propuesta-sierra-3.md`).
+
 ## La Sierra, alta montaña (v55)
 Aspecto propio aprobado con una muestra y metido en el juego: prado con brezo, granito, grava, florecillas y cuatro estaciones, en los dos tramos (`scene/alpine.js`, `docs/sierra.md`). Solo cambia el dibujo: ni casillas ni modelos. Falta verlo en el iPad.
 
