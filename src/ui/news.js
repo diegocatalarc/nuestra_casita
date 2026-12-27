@@ -413,6 +413,12 @@ export const NEWS = [
       { emoji: '🛷', text: t("Arriba del todo hay un trineo. Arregladlo y bajad hasta el prado; si estáis los dos, cabéis juntos.") },
     ],
   },
+  {
+    v: 54, title: t("La Sierra se trabaja"),
+    items: [
+      { emoji: '🪓', text: t("En la Sierra ya se pueden talar los árboles y picar las piedras, como en el Valle. Queda el tocón y vuelven a crecer.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 

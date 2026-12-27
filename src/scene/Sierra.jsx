@@ -4,8 +4,9 @@ import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { useGame } from '../store/gameStore';
-import { BRIDGE_FIX, CHUNKS, EDEL, LADDERS, LAKE_X, LAMPS, SIERRA, SPOT, TREES, groundY, progress, valleyPass } from '../game/sierra';
-import { enterCave, fixBridge, openTrunk, pickEdel, takeLamp, useLadder, usePass } from '../game/actions';
+import { BRIDGE_FIX, CHUNKS, EDEL, LADDERS, LAKE_X, LAMPS, SIERRA, SPOT, TREES, groundY, progress, sierraWoods, valleyPass } from '../game/sierra';
+import { nodeAlive } from '../game/logic';
+import { enterCave, fixBridge, gatherNode, openTrunk, pickEdel, takeLamp, useLadder, usePass } from '../game/actions';
 import { mulberry32 } from '../game/rng';
 import { me } from '../game/runtime';
 import { place, usePlaces } from './placeGeo';
@@ -26,25 +27,32 @@ const AT = [SIERRA.x0, 0, SIERRA.z0];
 const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), p3 = new THREE.Vector3(), s3 = new THREE.Vector3(), col = new THREE.Color();
 /** Tonos del segundo tramo: a alerce (dorado, más verde en primavera), p pino oscuro, v pino verde, r pizarra, m mata de orilla. */
 const TONE = { a: ['#c9b545', '#d99f35', '#e2922a', '#bd8a48'], p: ['#4c7d5b', '#467358', '#41694f', '#456d5c'], r: Array(4).fill('#8793a0'), m: ['#a3b45c', '#a9ad58', '#c29a48', '#9a9464'] };
-function Kind({ kind, list, season, mat, shadow, size }) {
+const NONE = new Set();
+function Kind({ kind, list, season, mat, shadow, size, gone = NONE, stumps = false }) {
   const plan = useMemo(() => makeChunks(list.map((o) => [o.x, o.z]), size), [list, size]), set = useChunkSet(plan);
   const pine = kind.startsWith('pino'), rock = kind.startsWith('roca'), geo = flora(kind, season);
+  const cut = list.filter((o) => gone.has(o.n?.key) !== stumps).map((o) => o.n?.key).join(); // solo se rehace si cambia lo recogido de esta capa
   useLayoutEffect(() => {
     const r = mulberry32(7);
     list.forEach((o, i) => {
-      const k = o.s * (rock ? 0.6 : kind.startsWith('mata') ? 0.42 : 1), v = r();
-      set.current.setMatrixAt(i, m4.compose(p3.set(o.x, o.y, o.z), q4.setFromAxisAngle(UP, o.ry), s3.set(k, k * (0.9 + v * 0.2), k)));
+      const k = o.s * (rock ? 0.6 : kind.startsWith('mata') ? 0.42 : 1), v = r(), hide = gone.has(o.n?.key) !== stumps; // recogido: escala casi cero hasta que vuelve
+      set.current.setMatrixAt(i, m4.compose(p3.set(o.x, o.y, o.z), q4.setFromAxisAngle(UP, o.ry), hide ? s3.setScalar(0.001) : s3.set(k, k * (0.9 + v * 0.2), k)));
       set.current.setColorAt(i, TONE[o.tone] ? col.set(TONE[o.tone][season]).offsetHSL(0, 0, (v - 0.5) * 0.07) : rock ? col.set('#b3a392') : pine ? col.set(PINE[season]).offsetHSL(0, 0, (v - 0.5) * 0.06) : col.set(SEASON_COLORS.leaves[season][(v * 3) | 0]));
     });
     set.current.instanceMatrix.needsUpdate = true; set.current.instanceColor.needsUpdate = true; set.current.refresh();
-  }, [list, set, season, kind, pine, rock, geo]);
-  return <ChunkLayer set={set} list={list} geo={geo} mat={mat} castShadow={shadow} receiveShadow />;
+    if (stumps) set.current.meshes.forEach((m, c) => { if (m) m.visible = plan.inv[c].some((i) => gone.has(list[i].n.key)); }); // un tocón que no se ve no se dibuja
+  }, [list, set, season, kind, pine, rock, geo, cut]);
+  return <ChunkLayer set={set} list={list} geo={geo} mat={mat} castShadow={shadow} receiveShadow onPick={!stumps && list.some((o) => o.n) ? (o) => { if (o.n) gatherNode(o.n); } : undefined} />;
 }
 function Trees() {
   const season = useGame((s) => s.env.season); useFlora();
   const mat = useMemo(() => tintMaterial(applySnow(windMaterial(0.02, { vertexColors: true, side: THREE.DoubleSide }), { lo: 0.4, hi: 0.75 })), []);
-  const by = useMemo(() => { const o = {}; for (const q of TREES) (o[`${q.kind} ${q.out} ${q.x > LAKE_X - 7.5}`] ||= []).push(q); return Object.entries(o); }, []);
-  return by.map(([k, l]) => <Kind key={k} kind={k.split(' ')[0]} list={l} season={season} mat={mat} shadow={!l[0].out} size={l[0].out && k.endsWith('true') ? 20 : 10} />);
+  const tiles = useGame((s) => s.world.tiles), nodes = useGame((s) => s.nodes), tick = useGame((s) => Math.floor(s.now / 5000));
+  const all = useMemo(() => { const w = sierraWoods(tiles); return TREES.map((o, i) => ({ ...o, n: w.get(i) })); }, [tiles]);
+  const by = useMemo(() => { const o = {}; for (const q of all) (o[`${q.kind} ${q.out} ${q.x > LAKE_X - 7.5}`] ||= []).push(q); return Object.entries(o); }, [all]);
+  const felled = useMemo(() => all.filter((o) => o.n?.type === 'tree'), [all]);
+  const gone = useMemo(() => { const now = useGame.getState().now; return new Set(all.filter((o) => o.n && nodes[o.n.key] && !nodeAlive(o.n, nodes, now)).map((o) => o.n.key)); }, [all, nodes, tick]);
+  return [<Kind key="tocones" kind="tocon" list={felled} season={season} mat={mat} gone={gone} stumps />, ...by.map(([k, l]) => <Kind key={k} kind={k.split(' ')[0]} list={l} season={season} mat={mat} shadow={!l[0].out} size={l[0].out && k.endsWith('true') ? 20 : 10} gone={gone} />)];
 }
 
 /** Flor de nieve: seis pétalos blancos y botón dorado. */

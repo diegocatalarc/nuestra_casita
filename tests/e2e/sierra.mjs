@@ -41,6 +41,23 @@ try {
   check(await until((z) => window.__nc.runtime.me.z > z - 0.3 && !window.__nc.runtime.me.climb, lad.z[0]), 'por la escala se baja del todo'); await shot('escala', 50);
   await page.evaluate(async () => { const { EDEL } = await import('/src/game/sierra.js'), m = window.__nc.runtime.me; m.x = EDEL[0].x + 0.5; m.z = EDEL[0].z; m.path = []; });
   await act('pickEdel', 0); check(await until(() => !!window.__nc.useGame.getState().couple.sierra?.fl?.[0]), 'se coge una flor de nieve');
+  // talar y picar: clics de verdad en un árbol y una piedra cerca de la entrada
+  const clean = await page.addStyleTag({ content: '.tutorial,.objective,.hud,.toast,.boat-tag{display:none!important}' });
+  for (const [type, res] of [['tree', 'wood'], ['rock', 'stone']]) {
+    const inv = () => page.evaluate((r) => window.__nc.useGame.getState().couple.inventory[r] || 0, res), before = await inv();
+    const list = await page.evaluate(async (type) => { const { TREES, SPOT, sierraWoods } = await import('/src/game/sierra.js'), g = SPOT.gate; return [...sierraWoods(window.__nc.useGame.getState().world.tiles)].filter(([, n]) => n.type === type).map(([i, n]) => ({ n, o: TREES[i], d: Math.hypot(n.x - g.x, n.z - g.z) })).sort((a, b) => a.d - b.d).slice(0, 4); }, type);
+    let hit = null;
+    for (const { n, o } of list) {
+      await page.evaluate(async (n) => { const { blockedPoint } = await import('/src/game/movement.js'), m = window.__nc.runtime.me; for (const [a, b] of [[1.5, 0.5], [0.5, 1.5], [-0.5, 0.5], [0.5, -0.5]]) if (!blockedPoint(n.x + a, n.z + b)) { m.x = n.x + a; m.z = n.z + b; } m.path = []; m.pending = null; window.__camTarget.zoom = 60; }, n);
+      await page.waitForTimeout(2500);
+      const [x, y] = await page.evaluate(([x, y, z]) => { const c = window.__cam, v = c.position.clone().set(x, y, z).project(c); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; }, [o.x, o.y + (type === 'tree' ? 1.1 : 0.2) * o.s, o.z]);
+      await page.mouse.click(x, y); hit = n.key;
+      if (await until((k) => !!window.__nc.useGame.getState().nodes[k], n.key, 4000)) break; hit = null;
+    }
+    check(!!hit && (await inv()) >= before + 2, `con un clic se recoge ${type} (${res}: ${before} → ${await inv()})`); await shot(`recogido-${type}`, 60);
+    if (hit) { const mid = await inv(); await page.evaluate(async ([k, type]) => { const { sierraWoods } = await import('/src/game/sierra.js'), n = [...sierraWoods(window.__nc.useGame.getState().world.tiles).values()].find((q) => q.key === k); (await import('/src/game/actions/index.js')).gatherNode(n); }, [hit, type]); await page.waitForTimeout(400); check((await inv()) === mid, 'y no se cobra otra vez hasta que vuelve'); }
+  }
+  await clean.evaluate((e) => e.remove());
   // la Laguna Espejo: túnel, orilla, calzada tapada y destapada, y vuelta
   const put2 = (k) => page.evaluate(async (k) => { const { SPOT2 } = await import('/src/game/sierra.js'), m = window.__nc.runtime.me; m.x = SPOT2[k].x; m.z = SPOT2[k].z; m.path = []; m.pending = null; }, k);
   const near2 = (k, d = 1.6, ms = 30000) => until(async ([k, d]) => { const { SPOT2 } = await import('/src/game/sierra.js'), m = window.__nc.runtime.me; return Math.hypot(m.x - SPOT2[k].x, m.z - SPOT2[k].z) < d; }, [k, d], ms);

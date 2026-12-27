@@ -198,6 +198,23 @@ export function expandSierra(seed, tiles, nodes) {
   for (const [type, a, b] of [...D.nodes, ...D2.nodes]) { const x = SIERRA.x0 + a, z = SIERRA.z0 + b; nodes.push({ key: `${type}_${x}_${z}`, type, x, z, v: r() }); }
 }
 
+/**
+ * Árboles y piedras que se talan y se pican, como nodos de recolección (`gatherNode`): los de TREES a los que se llega desde una
+ * casilla pisable cercana y a su misma altura. No van en `world.nodes` (los dibuja Sierra.jsx) y su casilla sigue cerrada
+ * aunque se recojan, para que talar no abra atajos. Devuelve un Map: posición en TREES → nodo.
+ */
+export function sierraWoods(tiles) {
+  const out = new Map(), open = (x, z) => [TILE.SAND, TILE.PATH, TILE.BRIDGE].includes(tiles[z * GRID + x]), seen = new Set();
+  TREES.forEach((o, i) => {
+    const type = o.kind.startsWith('roca') ? 'rock' : /^(mata|tocon)/.test(o.kind) ? null : 'tree', x = Math.floor(o.x), z = Math.floor(o.z), key = `${type}_${x}_${z}`;
+    if (!type || o.out || seen.has(key)) return;
+    for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (open(x + a, z + b) && Math.abs(groundY(x + a + 0.5, z + b + 0.5) - o.y) < 1.5) {
+      seen.add(key); out.set(i, { key, type, x, z, v: (x * 0.37 + z * 0.61) % 1 }); return;
+    }
+  });
+  return out;
+}
+
 /** El paso en el borde norte del Valle: la columna más despejada de árboles (la misma para los dos; solo mira el terreno). */
 export function valleyPass(world) {
   if (!world) return null;

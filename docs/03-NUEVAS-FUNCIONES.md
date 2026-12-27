@@ -362,3 +362,6 @@ Primer tramo de una zona de montaña con alturas de verdad, al norte de la plaza
 
 ## La Laguna Espejo (v53)
 Segundo tramo de la Sierra. Con el farol del mirador se cruza un túnel hasta una laguna entre montañas. Al abrir la compuerta, el agua baja y aparece un camino a la isla, donde cada uno deja una piedra al día aunque no coincidan; con 10, 30 y 60 piedras el hito va cambiando y hay un adorno para la casita. Además: termas (energía una vez al día), una escala de atajo y un trineo que baja solo desde lo más alto hasta el prado, a solas o juntos. Reglas en `docs/sierra.md`.
+
+## Talar y picar en la Sierra (v54)
+Los árboles y las piedras de la Sierra que quedan a mano dan madera y piedra, con las mismas cantidades y el mismo tiempo de espera que en el Valle. Los del borde lejano, los arbustos y los tocones son decorado.

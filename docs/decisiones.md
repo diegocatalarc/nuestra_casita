@@ -278,3 +278,8 @@ Decidido: frecuencia semanal, informe en Notion, solo `nuestra_casita`. El flujo
   - **Siguen con `commit` a propósito:** cosechar, recolectar y los productos de los animales. Son lo más frecuente: con transacciones se harían lentas, fallarían sin conexión y chocarían entre sí sobre el mismo documento. Lo peor que pasa si coincidís en la misma planta es una unidad de más.
   - **Decidir con lo guardado puede ir por detrás de la pantalla.** En Firebase la transacción no ve las escrituras propias aún en camino: antes se espera a `waitForPendingWrites` (4 s como mucho). En la demo, cada pestaña guarda su copia entera y puede pisar la de la otra: se espera a que llegue el último `transact` (número de orden en localStorage) y se decide con la copia propia; mirar lo guardado hacía fallar el cobro de un capítulo.
   - Prueba: `tests/once.test.js` hace cada acción con las dos personas a la vez. Una recompensa nueva se añade ahí.
+
+## Recursos de la Sierra: nodos fuera de `world.nodes` (v54)
+- **Elegimos:** `sierraWoods(tiles)` saca los nodos de la lista `TREES` ya congelada y los dibuja `Sierra.jsx`; se guardan en `nodes` como cualquier otro (`tree_x_z`, `rock_x_z`).
+- **Descartado:** añadirlos en `expandSierra`: cambiaría la lista del mundo que comprueban las pruebas, y `Nature.jsx` los dibujaría por segunda vez.
+- **Cuidado:** al talar, la casilla sigue cerrada. Abrirla crearía atajos por donde hoy hay que usar puente, escala o cueva.

@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { generateWorld, idx, tileAt } from '../src/game/worldGen';
 import { GRID, MAP, NODE_DEFS, TILE } from '../src/game/constants';
-import { BRIDGE_FIX, EDEL, LADDERS, LAKE_X, SIERRA, SIERRA_POIS, SPOT, groundY, hitGround, inSierra, progress, slopeSpeed, valleyPass } from '../src/game/sierra';
+import { BRIDGE_FIX, EDEL, LADDERS, LAKE_X, SIERRA, SIERRA_POIS, SPOT, SPOT2, groundY, hitGround, inSierra, progress, sierraWoods, slopeSpeed, valleyPass } from '../src/game/sierra';
 import { findPath, rebuildCollision, tileBlocked } from '../src/game/movement';
 import { isPlantable, validateBuilding } from '../src/game/logic';
 
@@ -31,6 +31,15 @@ describe('La Sierra', () => {
     for (const n of nodes) { expect(NODE_DEFS[n.type]).toBeTruthy(); expect(reach({ x: n.x + 0.5, z: n.z + 0.5 }, 1.5), n.key).toBeTruthy(); }
     expect(EDEL).toHaveLength(8);
     for (const p of EDEL) expect(reach(p, 1.3), JSON.stringify(p)).toBeTruthy();
+  });
+  it('los árboles y las piedras que se recogen: se llega a todos y ninguna clave choca', () => {
+    const list = [...sierraWoods(w.tiles).values()], keys = new Set(w.nodes.map((n) => n.key));
+    for (const q of ['tree', 'rock']) expect(list.filter((n) => n.type === q).length, q).toBeGreaterThan(100);
+    expect(new Set(list.map((n) => n.key)).size).toBe(list.length);
+    rebuildCollision(w, {}, {}, 0, { sierra: { bridge: 1, lake: 1 } });
+    const bad = list.filter((n) => { const p = { x: n.x + 0.5, z: n.z + 0.5 }; return keys.has(n.key) || !(reach(p, 1.5) || go(SPOT2.tunE, p, 1.5)); });
+    expect(bad.map((n) => n.key)).toEqual([]);
+    expect(sierraWoods(generateWorld('zz', {}).tiles)).toEqual(sierraWoods(w.tiles)); // igual en todas las partidas
   });
   it('se sube andando: ningún escalón imposible entre casillas vecinas', () => {
     rebuildCollision(w, {}, {}, 0, open);
