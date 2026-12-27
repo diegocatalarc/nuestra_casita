@@ -25,9 +25,10 @@ vi.mock('../src/game/actions/core', () => {
   };
 });
 vi.mock('../src/game/audio', () => ({ sfx: () => {} }));
-vi.mock('../src/game/runtime', () => ({ me: { x: 60, z: 19.5 }, others: {} }));
+vi.mock('../src/game/runtime', () => ({ me: { x: 60, z: 19.5 }, others: {}, npcPos: {}, company: { host: null, back: null } }));
 
-import { evalCondition, totalStat, totalsSnapshot, presenceMet } from '../src/game/story/conditions';
+import { evalCondition, totalStat, totalsSnapshot, presenceMet, presenceWho } from '../src/game/story/conditions';
+import { others } from '../src/game/runtime';
 import { currentChapter, chapterStatus, canClaim, nextStep } from '../src/game/story/engine';
 import { startStory, completeStep, claimStoryChapter, tickStory, storyTalk, resetStoryInflight } from '../src/game/actions/story';
 
@@ -70,13 +71,16 @@ describe('condiciones', () => {
     expect(evalCondition({ type: 'flag', id: 'x' }, mk({ story: { flags: { x: true } } }), {}).done).toBe(true);
     expect(evalCondition({ type: 'flag', id: 'x' }, mk(), {}).done).toBe(false);
   });
-  it('presencia: plaza, atardecer y pareja desconectada', () => {
-    const obs = { partner: { online: true, x: 60, z: 20 }, me: { x: 59, z: 19 }, hour: 19, chatOpen: false };
+  it('presencia: plaza y atardecer, con otra persona o a solas si no hay nadie más conectado', () => {
+    const obs = { others: [{ x: 60, z: 20 }], me: { x: 59, z: 19 }, hour: 19, chatOpen: false };
     expect(presenceMet({ type: 'together', what: 'plaza' }, obs)).toBe(true);
     expect(presenceMet({ type: 'together', what: 'clock' }, obs)).toBe(false);
     expect(presenceMet({ type: 'dusk' }, obs)).toBe(true);
     expect(presenceMet({ type: 'dusk' }, { ...obs, hour: 12 })).toBe(false);
-    expect(presenceMet({ type: 'dusk' }, { ...obs, partner: { online: false } })).toBe(false);
+    expect(presenceMet({ type: 'dusk' }, { ...obs, me: { x: 16, z: 22 } })).toBe(false); // hay que estar en la plaza o la torre
+    expect(presenceMet({ type: 'dusk' }, { ...obs, others: [{ x: 16, z: 22 }] })).toBe(false); // conectada, pero en otro sitio
+    expect(presenceWho({ type: 'dusk' }, { ...obs, others: [{ x: 16, z: 22 }, { x: 65, z: 16 }] })).toBe('duo'); // basta con una más
+    expect(presenceWho({ type: 'dusk' }, { ...obs, others: [] })).toBe('solo');
   });
 });
 
@@ -145,9 +149,9 @@ describe('acciones', () => {
   it('together: tickStory marca el paso una sola vez', () => {
     const CH = FIX[1]; CH.steps.push({ id: 'dusk', text: 'x', cond: { type: 'dusk' } });
     h.state.couple.story = { chapter: 2, base: {}, steps: {}, claimed: {} };
-    h.state.partner.online = true; h.state.env.hour = 19;
+    others.u2 = { online: true, x: 61, z: 20 }; h.state.env.hour = 19;
     tickStory(); tickStory();
     expect(h.ops.filter((o) => o.op === 'patch' && 'story.steps.c2.dusk' in o.data).length).toBe(1);
-    CH.steps.pop();
+    delete others.u2; CH.steps.pop();
   });
 });

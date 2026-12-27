@@ -64,7 +64,7 @@ async function main() {
     await nc(async () => { const m = await import('/src/ui/DialogueModal.jsx'); m.closeDialogue(); });
     await page.waitForSelector('.story-scene', { timeout: 15_000 }).catch(() => {});
     await page.waitForTimeout(2500); // el texto se escribe solo
-    check((await page.locator('.ss-say').innerText({ timeout: 1000 }).catch(() => '')).includes('forasteros en prácticas'), 'cumplir el paso dispara su escena de reacción');
+    check((await page.locator('.ss-say').innerText({ timeout: 1000 }).catch(() => '')).includes('personal en prácticas'), 'cumplir el paso dispara su escena de reacción');
     await nc(() => window.__nc.useGame.getState().set({}));
     for (let i = 0; i < 6 && await page.locator('.story-scene').count(); i++) { await tap(); }
 
