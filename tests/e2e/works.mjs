@@ -29,8 +29,10 @@ try {
     await backend.getBackend().write(g.coupleId, [{ op: 'inc', field: 'inventory.stone', by: 20 }, { op: 'inc', field: 'inventory.clay', by: 20 }, { op: 'inc', field: 'inventory.flower', by: 20 }, { op: 'inc', field: 'inventory.cloth', by: 20 }]);
   });
   await page.waitForTimeout(500);
-  await page.evaluate(() => window.__nc.useGame.getState().set({ panel: 'craft' }));
-  await page.waitForSelector('text=Obras del Valle', { timeout: 10000 });
+  await page.waitForFunction(() => !!window.__nc.useGame.getState().couple?.mesa, null, { timeout: 30000 });
+  await page.evaluate(async () => (await import('/src/game/actions/index.js')).openMesa({ tab: 'works' })); // va andando hasta la mesa de trabajo
+  await page.waitForSelector('.mesa-page [data-recipe="r_wp_pipe"]', { timeout: 60000 });
+  await page.waitForTimeout(1500);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/obras.png` });
   // fabricar las 3 piezas y adelantar el reloj de los trabajos
   for (const r of ['r_wp_pipe', 'r_wp_seal', 'r_wp_garland']) {

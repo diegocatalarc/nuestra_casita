@@ -41,6 +41,9 @@ import Sierra from './Sierra';
 import { TilledSoil, LockedZones } from './Land';
 import { MooredBoat, FishingGear, BiteMark } from './Boat';
 import { ParkedMounts, Waystones } from './Mount';
+import Mesa from './Mesa';
+import ThumbBaker from './ThumbBaker';
+import { useMesa } from '../store/mesaStore';
 import CameraRig from './CameraRig';
 import PhotoCapture from './PhotoCapture';
 import Interaction from './Interaction';
@@ -56,7 +59,8 @@ function CollisionSync() {
   const buildings = useGame((s) => s.buildings);
   const sierra = useGame((s) => (s.couple?.sierra?.bridge ? 1 : 0) + (s.couple?.sierra?.lake ? 2 : 0)); // puente y calzada: abren casillas
   const tick = useGame((s) => Math.floor(s.now / 4000));
-  useEffect(() => { rebuildCollision(world, nodes, buildings, serverNow(), useGame.getState().couple); }, [world, nodes, buildings, tick, sierra]);
+  const mesa = useGame((s) => (s.couple?.mesa ? `${s.couple.mesa.x},${s.couple.mesa.z}` : ''));
+  useEffect(() => { rebuildCollision(world, nodes, buildings, serverNow(), useGame.getState().couple); }, [world, nodes, buildings, tick, sierra, mesa]);
   return null;
 }
 
@@ -81,6 +85,7 @@ function Prewarm() {
 // memo: App se vuelve a renderizar cada segundo (reloj); sin memo se reconciliaba toda la escena 3D cada vez.
 export default memo(function GameCanvas() {
   const fx = useGame((s) => s.quality);
+  const free = useMesa((s) => !s.open); // en la mesa: sin gente, mariposas, pétalos ni lluvia tapando el tablero
   const tier = useGame((s) => s.qualityTier);
   const paused = useGame((s) => !!s.miniPlaying); // con un minijuego abierto el mundo deja de dibujarse (todo el rendimiento para Godot)
   useEffect(() => { if (paused) landSled(true); }, [paused]); // sin fotogramas el trineo no avanza: se baja ya, y la pareja no se queda esperando
@@ -111,6 +116,7 @@ export default memo(function GameCanvas() {
         <Details />
         <Props />
         <Buildings />
+        <Mesa />
         <TilledSoil />
         <LockedZones />
         <Crops />
@@ -130,17 +136,17 @@ export default memo(function GameCanvas() {
         <MooredBoat />
         <ParkedMounts />
         <Waystones />
-        <Players />
+        <group visible={free}><Players /></group>
         <FishingGear />
         <BiteMark />
         <Interaction />
         <FloatingFx />
-        <Life />
+        <group visible={free}><Life /></group>
       </Suspense>
       <Halos />
       <OutlineSync />
-      <Weather />
-      <Ambient />
+      <group visible={free}><Weather /><Ambient /></group>
+      <ThumbBaker />
       <CameraRig />
       <PhotoCapture />
       {fx && <Suspense fallback={null}><Effects /></Suspense>}

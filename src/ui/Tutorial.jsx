@@ -18,8 +18,8 @@ const STEPS = [
   { id: 'order', hl: 'orders', title: t("Completa un pedido"), text: t("Entrega lo que piden los vecinos en 📋 Pedidos (Comercio): pagan más que el Mercado y dan 🌟 renombre a la casita. El renombre no se gasta: sube de nivel y abre ventajas (tócalo arriba a la derecha)."), done: (s) => Object.values(s.couple?.orders || {}).some((day) => Object.values(day || {}).includes(s.user.uid)) },
   { id: 'fish', hl: 'fish', title: t("Pesca un pez"), text: t("En 🎣 Pescar (Mundo) pesca en el agua. Cada especie queda anotada en el diario."), done: (s) => Object.keys(s.couple?.fishLog || {}).length > 0 },
   { id: 'eat', hl: 'food', title: t("Come algo"), text: t("Come en 🍽️ Comer (Hogar). Con hambre, la ⚡ energía se gasta el doble; con poca, andas más lento."), done: (s) => !!s.couple?.players?.[s.user.uid]?.lastEatAt },
-  // Paso final opcional: el Taller (crafteo) no se explicaba en ningún sitio. Se completa al fabricar (o empezar a fabricar) algo.
-  { id: 'craft', hl: 'craft', title: t("Fabrica algo"), text: t("Abre 🏡 Hogar → 🛠️ Taller y toca «Fabricar» en algo sencillo, como un taburete. Llega solo a tu mochila."), done: (s) => Object.values(s.couple?.stats || {}).some((w) => (w?.craft || 0) > 0) || Object.values(s.crafts || {}).some((j) => j.by === s.user.uid) },
+  // Paso final opcional: la mesa de trabajo. Se completa al fabricar (o empezar a fabricar) algo.
+  { id: 'craft', hl: 'mesa', title: t("Fabrica algo"), text: t("Toca la 🛠️ mesa de trabajo, junto a la casita. Elige una receta del libro (se coloca sola) y pulsa «Fabricar». Lo que hagas llega solo a la mochila."), done: (s) => Object.values(s.couple?.stats || {}).some((w) => (w?.craft || 0) > 0) || Object.values(s.crafts || {}).some((j) => j.by === s.user.uid) },
 ];
 // Función del juego que exige cada paso: en el modo progresivo (game/unlocks.js) solo se enseña lo ya desbloqueado.
 const STEP_FEATURE = { plant: 'plant', water: 'hand', gather: 'hand', build: 'build', sell: 'market', order: 'orders', fish: 'fish', eat: 'food', craft: 'craft' };

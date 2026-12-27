@@ -8,7 +8,7 @@ import { useKGeo } from '../game/models';
 import { rbGeo } from './rb';
 import { applySnow, ROOF_SNOW } from './snow';
 import { shape } from './shapes';
-import { DECOR_USE, sleepAt } from '../game/actions';
+import { DECOR_USE, openMesa, sleepAt } from '../game/actions';
 import ContactShadow from './shadow';
 import Monte from './Monte';
 import { usePlaces } from './placeGeo';
@@ -334,7 +334,7 @@ function DecorItem({ o }) {
   return (
     <group
       position={[o.x, 0.0, o.z]} rotation={[0, (o.rot || 0) * Math.PI / 2, 0]}
-      onClick={(e) => { if (editing) { e.stopPropagation(); return; } const st = DECOR[o.type].station; if (useGame.getState().tool !== 'interact') return; if (st) { e.stopPropagation(); useGame.getState().set({ panel: 'craft', craftTab: st }); } else if (o.type === 'bed') { e.stopPropagation(); sleepAt({ id: o.id, x: o.x, z: o.z, rot: o.rot || 0 }); } else if (DECOR_USE[o.type]) { e.stopPropagation(); DECOR_USE[o.type](o); } }}
+      onClick={(e) => { if (editing) { e.stopPropagation(); return; } const st = DECOR[o.type].station; if (useGame.getState().tool !== 'interact') return; if (st) { e.stopPropagation(); openMesa({ station: st }); } else if (o.type === 'bed') { e.stopPropagation(); sleepAt({ id: o.id, x: o.x, z: o.z, rot: o.rot || 0 }); } else if (DECOR_USE[o.type]) { e.stopPropagation(); DECOR_USE[o.type](o); } }}
       onPointerDown={(e) => { if (editing) { e.stopPropagation(); useGame.getState().set({ selId: o.id, dragId: o.id, moveMode: false, dragStart: { x: e.nativeEvent.clientX, y: e.nativeEvent.clientY }, decorRot: o.rot || 0, decorVariant: o.variant || 0 }); } }}
       onPointerOver={() => { if (editing) document.body.style.cursor = 'grab'; else if ((DECOR[o.type].station || o.type === 'bed' || DECOR_USE[o.type]) && useGame.getState().tool === 'interact') document.body.style.cursor = 'pointer'; }}
       onPointerOut={() => { document.body.style.cursor = ''; }}

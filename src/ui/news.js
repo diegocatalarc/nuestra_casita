@@ -450,7 +450,7 @@ export const newsSeen = () => { try { return +localStorage.getItem(KEY) || 0; } 
 export const markNewsSeen = () => { try { localStorage.setItem(KEY, String(NEWS_VERSION)); } catch { /* noop */ } };
 
 /** Botones de la barra marcados con 🆕 hasta que se abren por primera vez. */
-const NEW_TABS = ['photo', 'album', 'minigames', 'orders', 'market', 'events', 'land', 'gifts', 'explore', 'craft', 'map'];
+const NEW_TABS = ['photo', 'album', 'minigames', 'orders', 'market', 'events', 'land', 'gifts', 'explore', 'map'];
 const seenTabs = () => { try { return JSON.parse(localStorage.getItem(TABS) || '[]'); } catch { return []; } };
 /** ¿Se abrió ya esta función (botón/entrada de menú)? Para el 🆕 de las funciones que se van desbloqueando. */
 export const tabSeen = (id) => seenTabs().includes(id);

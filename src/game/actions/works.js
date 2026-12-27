@@ -18,7 +18,7 @@ export async function assembleWork(id) {
   const ws = workStatus(s.couple, w, CHAPTERS);
   if (!ws.open) return toast(t("🔒 Esta obra se abre más adelante en la historia"));
   if (ws.done) return;
-  if (!ws.ready) return toast(t("Faltan piezas: fabricadlas en el Taller"));
+  if (!ws.ready) return toast(t("Faltan piezas: se hacen en la mesa de trabajo"));
   const uid = s.user.uid, now = serverNow();
   const renown = workRenown(w);
   let together, stepMsg;
@@ -36,7 +36,7 @@ export async function assembleWork(id) {
       if (step) { ops.push({ op: 'patch', data: { [`story.steps.${ch.id}.${step.step.id}`]: { done: true, at: now, by: uid, work: id } } }); stepMsg = t(" 📜 ¡Cuenta como un paso del capítulo!"); }
     }
     return ops;
-  }, { ...taken(), poor: t("Faltan piezas: fabricadlas en el Taller") });
+  }, { ...taken(), poor: t("Faltan piezas: se hacen en la mesa de trabajo") });
   if (!ok) return;
   logActivity('story', t("{0} Obra terminada: {1}", [w.emoji, w.label]));
   sfx('love'); doAnim('build', 1400);

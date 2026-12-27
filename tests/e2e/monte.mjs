@@ -54,13 +54,14 @@ try {
   check(await said(ana, 'Matas de brezo de la Sierra') && await said(ana, 'Pinos dorados de la Laguna Espejo'), 'la mochila dice de dónde salen'); await shot(ana, 'mochila');
   check(!/NaN|undefined/.test(await ana.locator('.modal').innerText()), 'sin textos rotos en la mochila');
   await set(ana, { panel: 'market' }); check(await said(ana, 'Vended lo que os sobre') && !/Alerce|Pizarra|Brezo|NaN|undefined/.test(await ana.locator('.modal').innerText()), 'el mercado no los compra');
-  if (SHOTS) { await ana.setViewportSize({ width: 390, height: 760 }); await set(ana, { panel: 'inventory' }); await shot(ana, 'mochila-390'); await set(ana, { panel: 'craft' }); await said(ana, 'Banco de alerce'); await see(); await shot(ana, 'fabricar-390'); await ana.setViewportSize({ width: 900, height: 660 }); }
+  if (SHOTS) { await ana.setViewportSize({ width: 390, height: 760 }); await set(ana, { panel: 'inventory' }); await shot(ana, 'mochila-390'); await ana.setViewportSize({ width: 900, height: 660 }); }
 
   // --- fabricar los tres
-  await write(ana, { 'inventory.larch': 16, 'inventory.slate': 11, 'inventory.heather': 7, 'inventory.cloth': 2 }); await put(ana, 24, 24); await set(ana, { panel: 'craft' }); await said(ana, 'Banco de alerce');
-  await see(); await shot(ana, 'fabricar');
-  for (const [n, id] of [['Estufa de pizarra', 'd_slatestove'], ['Banco de alerce para dos', 'd_larchbench'], ['Mesita del té de montaña', 'd_teatable']]) {
-    await ana.locator('.item', { hasText: n }).getByRole('button', { name: 'Fabricar' }).evaluate((b) => b.click());
+  await write(ana, { 'inventory.larch': 16, 'inventory.slate': 11, 'inventory.heather': 7, 'inventory.cloth': 2 }); await put(ana, 24, 24); await set(ana, { panel: null });
+  const bench3 = (recipe) => ana.evaluate(async (r) => (await import('/src/game/actions/index.js')).openMesa({ recipe: r }), recipe); // va a la mesa de trabajo y la deja puesta
+  for (const [n, id, r] of [['Estufa de pizarra', 'd_slatestove', 's_slatestove'], ['Banco de alerce para dos', 'd_larchbench', 's_larchbench'], ['Mesita del té de montaña', 'd_teatable', 's_teatable']]) {
+    await bench3(r); await ana.waitForSelector('.mesa-fab.go', { timeout: 30000 }); await ana.waitForTimeout(600); if (id === 'd_slatestove') await shot(ana, 'fabricar');
+    await ana.locator('.mesa-fab').evaluate((b) => b.click());
     await ana.waitForTimeout(500); // el tiempo de fabricación se adelanta escribiendo la hora de fin
     const dur = await ana.evaluate(async () => { const { useGame, backend } = window.__nc, s = useGame.getState(), j = Object.values(s.crafts).find((q) => q.state === 'work'); if (!j) return 0; await backend.getBackend().write(s.coupleId, [{ op: 'set', col: 'crafts', id: j.id, data: { end: Date.now() } }]); return j.dur; });
     check(dur >= 45 && dur <= 60 && await until(ana, (k) => window.__nc.useGame.getState().couple.inventory?.[k] === 1, id, 9000), `se fabrica y llega solo: ${n} (${dur} s)`);
@@ -68,7 +69,7 @@ try {
   check((await Promise.all(['larch', 'slate', 'heather', 'cloth'].map((k) => inv(ana, k)))).every((v) => v === 0), 'gastan justo lo que dicen sus recetas');
 
   // --- colocarlos, con el modo de decorar y clics
-  await set(ana, { panel: null });
+  await ana.locator('.mesa-pill.exit').evaluate((b) => b.click()); await set(ana, { panel: null });
   const base = await ana.evaluate(async () => { const { validateDecor } = await import('/src/game/logic.js'), s = window.__nc.useGame.getState(), fits = (t, x, z) => validateDecor(s.world, s, t, x, z, 0, null, Date.now()).ok;
     for (let r = 1; r < 14; r++) for (let z = 24 - r; z <= 24 + r; z++) for (let x = 24 - r; x <= 24 + r; x++) if (fits('d_slatestove', x, z) && fits('d_larchbench', x + 2, z) && fits('d_teatable', x + 1, z + 2) && [0, 1, 2, 3].every((i) => fits('d_teatable', x + i - 0.5, z + 1) && fits('d_teatable', x + i - 0.5, z + 2) && fits('d_teatable', x + i - 0.5, z + 3))) return { x, z }; return null; });
   const at = { d_slatestove: [base.x, base.z], d_larchbench: [base.x + 2, base.z], d_teatable: [base.x + 1, base.z + 2] };

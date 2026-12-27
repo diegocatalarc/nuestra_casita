@@ -5,6 +5,7 @@ import { BLOCKED } from './austral';
 import { closedTiles } from './sierra';
 import { nodeAlive } from './logic';
 import { propFree } from './villageProps';
+import { MESA_D, MESA_W } from './mesaSite';
 
 export const ctx = { blocked: new Uint8Array(GRID * GRID), tiles: null, walls: [], ready: false };
 
@@ -19,6 +20,7 @@ export function rebuildCollision(world, nodesState, buildings, now, couple = nul
   if (world.tiles[idx(62, 62)] !== TILE.VOID) for (let dx = -1; dx <= 1; dx++) g[idx(62 + dx, 62)] = 1;
   for (const k of BLOCKED) { const [x, z] = k.split('_'); g[idx(+x, +z)] = 1; } // construcciones de la isla
   for (const k of closedTiles(couple)) g[k] = 1; // en la Sierra: puente sin arreglar y calzada bajo el agua
+  if (couple?.mesa) for (let dz = 0; dz < MESA_D; dz++) for (let dx = 0; dx < MESA_W; dx++) g[idx(couple.mesa.x + dx, couple.mesa.z + dz)] = 1; // mesa de trabajo
   for (const n of world.nodes) {
     if (NODE_DEFS[n.type].blocks && nodeAlive(n, nodesState, now)) g[idx(n.x, n.z)] = 1;
   }

@@ -34,7 +34,7 @@ import { FEATURE_CHAPTER, progressiveMode } from '../game/unlocks';
 import Tutorial from './Tutorial';
 import AwayModal from './AwayModal';
 import { hasFamily } from '../game/logic';
-import { hug, wave, openCamera, goSleep, wake, reelIn, cancelFish, leaveBoat, leaveMount, rotateDecor, recolorDecor, startMoveDecor, deleteSelectedDecor } from '../game/actions';
+import { openMesa, hug, wave, openCamera, goSleep, wake, reelIn, cancelFish, leaveBoat, leaveMount, rotateDecor, recolorDecor, startMoveDecor, deleteSelectedDecor } from '../game/actions';
 import { vitals } from '../game/logic';
 import { localEnv, seasonAt, ISLE } from '../game/austral';
 import FerryModal from './FerryModal';
@@ -61,7 +61,6 @@ const panelLoaders = {
   GiftsPanel: () => import('./GiftsPanel'),
   ExplorePanel: () => import('./ExplorePanel'),
   MinePanel: () => import('./MinePanel'),
-  CraftPanel: () => import('./CraftPanel'),
   MapPanel: () => import('./MapPanel'),
   TodayPanel: () => import('./TodayPanel'),
   ProjectPanel: () => import('./ProjectPanel'),
@@ -69,7 +68,7 @@ const panelLoaders = {
   AvatarPanel: () => import('./AvatarPanel'),
 };
 const L = Object.fromEntries(Object.entries(panelLoaders).map(([k, f]) => [k, lazy(() => retryImport(f))]));
-const { AlbumPanel, BuildPanel, DecorPanel, AnimalsPanel, QuestsPanel, InventoryPanel, FoodPanel, FamilyPanel, MailboxPanel, HelpPanel, FishingPanel, OrdersPanel, MarketPanel, EventsPanel, LandPanel, MinigamesPanel, GiftsPanel, ExplorePanel, MinePanel, CraftPanel, MapPanel, TodayPanel, ProjectPanel, AvatarPanel } = L;
+const { AlbumPanel, BuildPanel, DecorPanel, AnimalsPanel, QuestsPanel, InventoryPanel, FoodPanel, FamilyPanel, MailboxPanel, HelpPanel, FishingPanel, OrdersPanel, MarketPanel, EventsPanel, LandPanel, MinigamesPanel, GiftsPanel, ExplorePanel, MinePanel, MapPanel, TodayPanel, ProjectPanel, AvatarPanel } = L;
 let prefetched = false;
 function prefetchPanels() {
   if (prefetched) return; prefetched = true;
@@ -246,7 +245,7 @@ function GiftFoundModal() {
   );
 }
 
-/** Aviso de trabajos del taller terminados */
+/** Aviso de trabajos terminados y peticiones: lleva a la pizarra de la mesa de trabajo */
 function CraftChip() {
   const crafts = useGame((s) => s.crafts);
   const now = useGame((s) => s.now);
@@ -254,7 +253,7 @@ function CraftChip() {
   const ready = jobList(crafts).filter((j) => now >= j.end).length;
   const asks = Object.values(crafts).filter((j) => j.state === 'request' && j.by !== uid).length;
   if (!ready && !asks) return null;
-  return <button className="chip-top" onClick={() => useGame.getState().set({ panel: 'craft', craftTab: 'bench' })}>🛠️ {ready ? t("{0} listo(s) para recoger", [ready]) : ''}{ready && asks ? ' · ' : ''}{asks ? t("🙏 {0} petición(es)", [asks]) : ''}</button>;
+  return <button className="chip-top" onClick={() => openMesa({ jobs: true })}>🛠️ {ready ? t("{0} listo(s) para recoger", [ready]) : ''}{ready && asks ? ' · ' : ''}{asks ? t("🙏 {0} petición(es)", [asks]) : ''}</button>;
 }
 
 export default function HUD({ onSignOut, onSwitchHouse, onStartOver }) {
@@ -293,7 +292,6 @@ export default function HUD({ onSignOut, onSwitchHouse, onStartOver }) {
       ['sleep', '😴', t("Dormir"), goSleep, false, t("Recupera energía en una cama")],
       ['food', '🍽️', t("Comer"), open('food'), panel === 'food', t("Cocina y come para no tener hambre")],
       ['inv', '🎒', t("Mochila"), open('inventory'), panel === 'inventory', t("Todo lo que lleváis")],
-      ['craft', '🛠️', t("Taller"), () => G().set({ panel: panel === 'craft' ? null : 'craft', craftTab: 'bench' }), panel === 'craft', t("Fabrica muebles, ropa y mejoras")],
       ['animals', '🐾', t("Animales"), open('animals'), panel === 'animals', t("Cuida y recoge sus productos")],
       ['family', '👶', t("Familia"), open('family'), panel === 'family', t("Vuestros peques")],
       ['avatar', '👗', t("Vestidor"), open('avatar'), panel === 'avatar', t("Cambia tu aspecto")],
@@ -417,7 +415,6 @@ export default function HUD({ onSignOut, onSwitchHouse, onStartOver }) {
       {panel === 'gifts' && <GiftsPanel />}
       {panel === 'explore' && <ExplorePanel />}
       {panel === 'mine' && <MinePanel />}
-      {panel === 'craft' && <CraftPanel />}
       {panel === 'map' && <MapPanel />}
       {panel === 'today' && <TodayPanel />}
       {panel === 'story' && <StoryPanel />}

@@ -3,6 +3,7 @@ import { serverNow } from '../time';
 import { nodeBlocksTile, nodeAlive, canAfford, buildingAt } from '../logic';
 import { idx } from '../worldGen';
 import { BLOCKED } from '../austral';
+import { touchesMesa } from '../mesaSite';
 import { sfx } from '../audio';
 import { t } from '../../i18n';
 import { goAndDo } from './base';
@@ -19,6 +20,7 @@ export function tillAt(tx, tz) {
     if (tl === TILE.VOID) return toast(t("🔒 Terreno sin comprar"));
     if (tl !== TILE.GRASS && tl !== TILE.MEADOW) return toast(t("Solo se ara la hierba o la pradera"));
     if (tl === TILE.SOIL || s.soil[key]) return toast(t("Ya es tierra de cultivo"));
+    if (touchesMesa(s.couple, tx, tz, 1, 1)) return toast(t("Aquí está la mesa de trabajo"));
     if (buildingAt(s.buildings, tx, tz) || BLOCKED.has(key)) return toast(t("Hay un edificio encima"));
     if (nodeBlocksTile(s.world, tx, tz, s.nodes, serverNow()) || s.world.byTile.has(key) && nodeAlive(s.world.byTile.get(key), s.nodes, serverNow())) return toast(t("Hay algo en medio: recógelo primero"));
     doAnim('dig');
