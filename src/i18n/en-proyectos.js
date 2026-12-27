@@ -7,7 +7,7 @@ export default {
   "El horno está frío y las persianas bajadas. Rosa solo necesita arreglarlo todo y huevos para empezar.": "The oven is cold and the shutters are down. Rosa just needs everything fixed, and some eggs to start.",
   "La panadería abre: vende pan y da un extra de energía.": "The bakery opens: it sells bread and gives an energy boost.",
   "Tienda de Tomás": "Tomás's store",
-  "Tomás siempre está «a punto de cerrar». Ayudadle a levantar la persiana de verdad.": "Tomás is always \"about to close\". Help him raise the shutter for real.",
+  "Tomás siempre está «a punto de cerrar». Hace falta ayudarle a levantar la persiana de verdad.": "Tomás is always \"about to close\". Help him raise the shutter for real.",
   "La tienda reabre con las semillas del día.": "The store reopens with the day's seeds.",
   "Huerto de la escuela": "School garden",
   "A los tres alumnos de Celia les encantaría plantar cosas que crezcan rápido y tener unos columpios.": "Celia's three pupils would love to plant fast-growing things and have some swings.",

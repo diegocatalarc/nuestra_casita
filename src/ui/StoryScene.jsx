@@ -7,7 +7,7 @@ import { NARRATOR } from '../game/story/scenes';
 import { coupleLevel, LOVE_LEVELS } from '../game/love';
 import { BOOK_TITLES, CHAPTERS, chapterLabel } from '../game/story/chapters';
 import { speakerById } from '../game/story/speakers';
-import { SCENES, dueLoveScene, dueScenes, loadSeen, addSeen, enqueueScenes, nextScene, useScene, objectiveFor } from '../game/story/director';
+import { SCENES, sceneCast, scenePages, dueLoveScene, dueScenes, loadSeen, addSeen, enqueueScenes, nextScene, useScene, objectiveFor } from '../game/story/director';
 import { claimStoryChapter } from '../game/actions';
 import { dialogueNpc } from './DialogueModal';
 import { rewardChips } from './StoryPanel';
@@ -26,7 +26,7 @@ const DARK = new Set(['dusk', 'night']);
 const noScenes = () => { try { return localStorage.getItem('nc_noscenes') === '1'; } catch { return false; } };
 
 /** Páginas que se muestran de una escena: tarjeta de título, diálogos y, en un cierre, la tarjeta de recompensa. */
-export function buildPages(id, replay = false) {
+export function buildPages(id, replay = false, cast = {}) {
   const sc = SCENES[id];
   if (!sc) return [];
   const [chId, part] = id.split('.');
@@ -35,10 +35,10 @@ export function buildPages(id, replay = false) {
   if (id === 'prologue') pages.push({ kind: 'card', kicker: t("Libro I"), title: t("El Valle Atrasado") });
   if (id === 'd1.intro') pages.push({ kind: 'card', kicker: t("Libro II"), title: BOOK_TITLES[2] });
   if (part === 'intro' && ch) pages.push({ kind: 'card', kicker: chapterLabel(ch), title: ch.title });
-  if (chId === 'love') pages.push({ kind: 'card', kicker: t("Nivel de pareja {0}", [+part]), title: LOVE_LEVELS[part - 1].name });
-  sc.pages.forEach((p, k) => {
+  if (chId === 'love') pages.push({ kind: 'card', kicker: t("Renombre del Valle · nivel {0}", [+part]), title: LOVE_LEVELS[part - 1].name });
+  scenePages(id, cast).forEach((p) => {
     pages.push({ kind: 'say', ...p });
-    if (id === 'c6.outro' && k === 0) pages.push({ kind: 'clocks' }); // las dos horas, lado a lado
+    if (id === 'c6.outro' && p.many) pages.push({ kind: 'clocks' }); // las dos horas, lado a lado
   });
   if (id === 'c7.outro') pages.push({ kind: 'card', kicker: t("Fin del Libro I"), title: t("El Valle Atrasado") });
   if (id === 'd6.outro') pages.push({ kind: 'card', kicker: t("Fin del Libro II"), title: BOOK_TITLES[2] });
@@ -48,6 +48,7 @@ export function buildPages(id, replay = false) {
 
 /** Dos relojes con la hora de cada ciudad y la diferencia entre ellas (se actualizan cada segundo). */
 function TwoClocks({ zones }) {
+  const other = useGame((s) => s.partner?.name);
   const [now, setNow] = useState(() => new Date());
   useEffect(() => { const id = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(id); }, []);
   const known = zones.me && zones.partner;
@@ -57,8 +58,8 @@ function TwoClocks({ zones }) {
   return (
     <div className="ss-card clocks" onClick={(e) => e.stopPropagation()}>
       <small>{t("La torre marca dos horas a la vez")}</small>
-      <div className="ss-clocks">{col(zones.me, t("Tú"))}<span>🕰️</span>{col(zones.partner, t("Tu pareja"))}</div>
-      <p>{known ? t("Entre las dos hay {0} de diferencia.", [diffText(minutesApart(zones.me, zones.partner, now))]) : t("Cuando tu pareja entre, verás aquí su hora.")}</p>
+      <div className="ss-clocks">{col(zones.me, t("Tú"))}<span>🕰️</span>{col(zones.partner, other)}</div>
+      <p>{known ? t("Entre las dos hay {0} de diferencia.", [diffText(minutesApart(zones.me, zones.partner, now))]) : t("Cuando entre la otra persona, aquí saldrá su hora.")}</p>
       <p>{t("Toca para continuar")}</p>
     </div>
   );
@@ -69,7 +70,7 @@ function Typewriter({ text, shown }) {
 }
 
 function Scene({ id, replay }) {
-  const pages = useMemo(() => buildPages(id, replay), [id, replay]);
+  const pages = useMemo(() => buildPages(id, replay, sceneCast(id, useGame.getState().couple)), [id, replay]);
   const sc = SCENES[id];
   const [i, setI] = useState(0);
   const [shown, setShown] = useState(0);

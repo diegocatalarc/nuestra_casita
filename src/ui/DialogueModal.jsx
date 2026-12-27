@@ -12,6 +12,7 @@ import { serverNow } from '../game/time';
 import { talkNeighbor, doAnim, storyTalk, completeStep } from '../game/actions';
 import { objectiveFor, enqueueScenes } from '../game/story/director';
 import { ITEMS } from '../game/constants';
+import { playEmote } from '../game/emotes';
 import { sfx } from '../game/audio';
 import { t } from '../i18n';
 
@@ -32,7 +33,7 @@ export const speech = { until: 0 };
 function text(npc, n) {
   const s = useGame.getState();
   let r;
-  try { r = lineSource(npc, { day: dayUTC(serverNow()), n, hour: s.env.hour, weather: s.env.weather, friendLevel: friendLevel(friendPts(s.couple, npc)), chapter: s.couple?.story?.chapter || 1, partner: s.partner?.name, couple: s.couple }); } catch { r = stubLine(npc, { n }); }
+  try { r = lineSource(npc, { day: dayUTC(serverNow()), n, hour: s.env.hour, weather: s.env.weather, friendLevel: friendLevel(friendPts(s.couple, npc)), chapter: s.couple?.story?.chapter || 1, partner: s.partner?.uid ? s.partner.name : null, couple: s.couple }); } catch { r = stubLine(npc, { n }); }
   return typeof r === 'string' ? r : r?.text || r?.line || stubLine(npc, { n });
 }
 
@@ -80,6 +81,16 @@ export default function DialogueModal() {
           <div style={{ background: '#fff3c9', border: '2px dashed #e0b84a', borderRadius: 14, padding: '8px 12px', fontSize: 15 }}>
             🎯 <b>{t("Ahora")}:</b> {mission.text}
             {cond?.type === 'deliver' && <button className="btn primary" style={{ ...big, marginTop: 8, width: '100%' }} disabled={!canDeliver} onClick={deliver}>{t("Entregar")} {ITEMS[cond.item]?.emoji} {cond.n || 1}{canDeliver ? '' : ' · ' + t("os falta")}</button>}
+          </div>
+        )}
+        {obj?.step?.cond?.type === 'gesture' && (
+          <div style={{ background: '#fff3c9', border: '2px dashed #e0b84a', borderRadius: 14, padding: '8px 12px', fontSize: 15 }}>
+            🎯 <b>{t("Un gesto de cariño")}</b> · {obj.progress}/{obj.target}
+            <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+              {[['wave', '👋', t("Saludar")], ['hug', '🤗', t("Abrazo")], ['dance', '💃', t("Bailar")], ['clap', '👏', t("Aplaudir")]].map(([id, e, label]) => (
+                <button key={id} className="btn" style={{ flex: 1, minHeight: 52, fontSize: 22 }} aria-label={label} title={label} onClick={() => playEmote(id)}>{e}</button>
+              ))}
+            </div>
           </div>
         )}
         {claim && <button className="btn primary" style={big} onClick={() => { closeDialogue(); enqueueScenes([`${obj.chapter.id}.outro`]); }}>{t("💌 Recibir recompensa")}</button>}

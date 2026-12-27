@@ -6,5 +6,5 @@ export const speakerById = {
   ...castById,
   funcionario: { id: 'funcionario', name: t("El Funcionario"), emoji: '🗂️', role: t("Negociado de Estaciones") },
   theo: { id: 'theo', name: 'Theo', emoji: '🧽', role: t("Pareja de Wes, desde el fregadero") },
-  valle: { id: 'valle', name: t("El Valle"), emoji: '🌦️', role: t("en funciones de ustedes") },
+  valle: { id: 'valle', name: t("El Valle"), emoji: '🌦️', role: t("en funciones de quien lee") },
 };

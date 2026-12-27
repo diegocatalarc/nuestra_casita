@@ -1,18 +1,14 @@
 // Traducciones del motor de la historia (Diario del Valle).
 export default {
-  'Todavía no tenéis lo que hace falta': "You don't have what's needed yet",
   '📜 Paso cumplido: {0}': '📜 Step done: {0}',
   '📖 ¡Capítulo completado! {0}': '📖 Chapter complete! {0}',
   '🕰️ Pieza del reloj': '🕰️ Clock piece',
   'Desbloqueo': 'Unlock',
   'Habla con el vecino en el pueblo': 'Talk to the neighbor in the village',
-  'Tenéis que estar las dos personas conectadas y juntas': 'You both need to be online and together',
-  'Al atardecer (18-21 h del juego), con las dos personas conectadas': 'At dusk (18-21 in-game), with both of you online',
   '¡Hecho!': 'Done!',
   'Entregar': 'Deliver',
   '📖 Diario del Valle': '📖 Valley Journal',
   'Las primeras cartas del valle están por llegar…': 'The first letters of the valley are on their way…',
-  'Un valle dormido espera a dos personas lejanas. ¿Empezamos?': 'A sleeping valley is waiting for two faraway people. Shall we begin?',
   'Abrir el diario': 'Open the journal',
   'Piezas del reloj': 'Clock pieces',
   'De': 'From',
