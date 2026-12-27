@@ -7,7 +7,7 @@ const SHOTS = process.env.SHOTS, failures = [];
 const check = (ok, msg) => { if (!ok) failures.push(msg); console.log(`${ok ? 'OK  ' : 'FAIL'} ${msg}`); };
 const vite = await startVite(), browser = await launch();
 try {
-  const page = await (await newContext(browser, { viewport: { width: 1180, height: 800 } })).newPage(), errors = watchErrors(page);
+  const page = await (await newContext(browser, { viewport: { width: 860, height: 600 } })).newPage(), errors = watchErrors(page);
   const shot = (n) => SHOTS && page.screenshot({ path: `${SHOTS}/${n}.png` });
   const open = (id) => page.evaluate((x) => window.__nc.useGame.getState().set({ panel: x }), id);
   const group = page.locator('.toolbar button:has-text("Juntos")').first();
@@ -28,10 +28,11 @@ try {
   check(old, 'partida de antes: conserva los 1250 puntos y cierra la cita que quedó a medias');
   m = await menu(); check(m.includes('Cartas guardadas') && m.includes('Abrazar') && m.includes('Regalos'), `con más gente y cartas, salen (${m})`); await shot('juntos'); await page.click('.menu-catch', { position: { x: 5, y: 5 } });
 
+  // «project» necesita un edificio elegido (lo prueba story.mjs)
   // HelpPanel queda fuera a propósito: lo lleva otra tarea
-  const ids = [...new Set([...fs.readFileSync(`${ROOT}/src/ui/HUD.jsx`, 'utf8').matchAll(/\{panel === '(\w+)' && </g)].map((x) => x[1]))], bad = [], empty = [];
+  const ids = [...new Set([...fs.readFileSync(`${ROOT}/src/ui/HUD.jsx`, 'utf8').matchAll(/\{panel === '(\w+)' && </g)].map((x) => x[1]))].filter((x) => x !== 'project'), bad = [], empty = [];
   for (const id of ids) {
-    await open(null); await page.waitForFunction(() => !document.querySelector('.modal'), null, { timeout: 5000 }).catch(() => {});
+    await open(null); await page.waitForFunction(() => !document.querySelector('.modal'), null, { timeout: 5000, polling: 50 }).catch(() => {});
     await open(id); await page.waitForSelector('.modal, .drawer, .panel', { timeout: 6000 }).catch(() => empty.push(id));
     const text = await page.evaluate(() => [...document.querySelectorAll('.modal, .drawer, .panel')].map((e) => e.innerText).join('\n'));
     if (id !== 'help' && /pareja|💗|Citas|Misiones/i.test(text)) bad.push(id);
