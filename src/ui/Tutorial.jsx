@@ -4,7 +4,6 @@ import { me } from '../game/runtime';
 import { SPAWN } from '../game/constants';
 import { isTouchDevice } from './TouchControls';
 import { isUnlocked } from '../game/unlocks';
-import { coupleLevel } from '../game/love';
 import { t } from '../i18n';
 
 /** Pasos del tutorial. `done` se calcula del estado del mundo: no escribe nada. */
@@ -14,18 +13,16 @@ const STEPS = [
   { id: 'water', hl: 'hand', title: t("Riega tu cultivo"), text: t("Vuelve a ✋ Mano y haz clic en la planta para regarla. Si la riegas también mientras crece, saldrá más cosecha ⭐."), done: (s) => Object.values(s.crops).some((c) => c.wateredAt) },
   { id: 'gather', hl: 'hand', title: t("Recoge recursos"), text: t("Haz clic en un árbol o una roca: tu personaje irá solo y los recogerá."), done: (s) => Object.keys(s.nodes).length > 0 },
   { id: 'build', hl: 'build', title: t("Construye"), text: t("Pulsa 🔨 Construir y levanta tu primera habitación (la Terraza es barata)."), done: (s) => Object.values(s.buildings).some((b) => b.type !== 'house') },
-  { id: 'quest', hl: 'quests', title: t("Primera misión de pareja"), text: t("Abre 💞 Pareja → 💌 Misiones y responde una. Vuestra pareja verá tu respuesta."), done: (s) => Object.values(s.questLog).some((q) => q.answers?.[s.user.uid]) },
   // Pasos de economía: se completan con los datos que ya guarda el juego (couple.orders, couple.fishLog, couple.stats…).
   { id: 'sell', hl: 'market', title: t("Vende tu cosecha"), text: t("En 🏪 Mercado (Comercio) vende tu cosecha. Las 🪙 monedas compran semillas, mejoras y terreno."), done: (s) => Object.values(s.couple?.stats || {}).some((w) => (w?.sell || 0) > 0) },
-  { id: 'order', hl: 'orders', title: t("Completa un pedido"), text: t("Entrega lo que piden los vecinos en 📋 Pedidos (Comercio): pagan más que el Mercado."), done: (s) => Object.values(s.couple?.orders || {}).some((day) => Object.values(day || {}).includes(s.user.uid)) },
+  { id: 'order', hl: 'orders', title: t("Completa un pedido"), text: t("Entrega lo que piden los vecinos en 📋 Pedidos (Comercio): pagan más que el Mercado y dan 🌟 renombre a la casita. El renombre no se gasta: sube de nivel y abre ventajas (tócalo arriba a la derecha)."), done: (s) => Object.values(s.couple?.orders || {}).some((day) => Object.values(day || {}).includes(s.user.uid)) },
   { id: 'fish', hl: 'fish', title: t("Pesca un pez"), text: t("En 🎣 Pescar (Mundo) pesca en el agua. Cada especie queda anotada en el diario."), done: (s) => Object.keys(s.couple?.fishLog || {}).length > 0 },
   { id: 'eat', hl: 'food', title: t("Come algo"), text: t("Come en 🍽️ Comer (Hogar). Con hambre, la ⚡ energía se gasta el doble; con poca, andas más lento."), done: (s) => !!s.couple?.players?.[s.user.uid]?.lastEatAt },
-  { id: 'hearts', hl: null, title: t("Vuestro vínculo 💗"), text: t("Los corazones se ganan con cosas de los dos (abrazos, citas, cocinar juntos…) y no se gastan: suben vuestro nivel de pareja. Tócalo arriba a la derecha."), done: (s) => coupleLevel(s.couple) >= 2 },
   // Paso final opcional: el Taller (crafteo) no se explicaba en ningún sitio. Se completa al fabricar (o empezar a fabricar) algo.
   { id: 'craft', hl: 'craft', title: t("Fabrica algo"), text: t("Abre 🏡 Hogar → 🛠️ Taller y toca «Fabricar» en algo sencillo, como un taburete. Llega solo a tu mochila."), done: (s) => Object.values(s.couple?.stats || {}).some((w) => (w?.craft || 0) > 0) || Object.values(s.crafts || {}).some((j) => j.by === s.user.uid) },
 ];
 // Función del juego que exige cada paso: en el modo progresivo (game/unlocks.js) solo se enseña lo ya desbloqueado.
-const STEP_FEATURE = { plant: 'plant', water: 'hand', gather: 'hand', build: 'build', quest: 'quests', sell: 'market', order: 'orders', fish: 'fish', eat: 'food', craft: 'craft' };
+const STEP_FEATURE = { plant: 'plant', water: 'hand', gather: 'hand', build: 'build', sell: 'market', order: 'orders', fish: 'fish', eat: 'food', craft: 'craft' };
 export const tutorialSteps = (s) => STEPS.filter((st) => !STEP_FEATURE[st.id] || isUnlocked(s.couple, STEP_FEATURE[st.id]));
 export const currentTutorialStep = (s, moved) => tutorialSteps(s).find((st) => !st.done(s, { moved }));
 
@@ -42,7 +39,7 @@ export default function Tutorial() {
   }, []);
   useEffect(() => { if (!s.tutorialSkip) return; setSkip(false); }, [s.tutorialSkip]);
 
-  const step = useMemo(() => currentTutorialStep(s, moved), [s.crops, s.nodes, s.buildings, s.questLog, s.couple, s.crafts, moved, s.uiTick]);
+  const step = useMemo(() => currentTutorialStep(s, moved), [s.crops, s.nodes, s.buildings, s.couple, s.crafts, moved, s.uiTick]);
   const list = tutorialSteps(s);
   const idx = step ? list.indexOf(step) : list.length;
   useEffect(() => { useGame.setState({ tutorialHl: skip ? null : step?.hl || null }); }, [step, skip]);
@@ -53,7 +50,7 @@ export default function Tutorial() {
   return (
     <div className="tutorial">
       <div className="t-dots">{list.map((st, i) => <i key={st.id} className={i < idx ? 'done' : i === idx ? 'cur' : ''} />)}</div>
-      {step ? (<><h4>{idx + 1}/{list.length} · {step.title}</h4><p>{step.text}</p></>) : (<><h4>{t("🎉 ¡Ya sabes lo básico!")}</h4><p>{t("Mira las metas de la semana en 💌 Misiones y dejad cartas en el 📬 buzón.")}</p></>)}
+      {step ? (<><h4>{idx + 1}/{list.length} · {step.title}</h4><p>{step.text}</p></>) : (<><h4>{t("🎉 ¡Ya sabes lo básico!")}</h4><p>{t("En ☀️ Hoy tienes lo pendiente del día, y en 🎯 Metas, las de la semana.")}</p></>)}
       <button className="link" onClick={close}>{step ? t("Saltar tutorial") : t("Cerrar")}</button>
     </div>
   );

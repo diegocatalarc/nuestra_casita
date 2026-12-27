@@ -68,12 +68,12 @@ describe('gestos nuevos (v35)', () => {
     expect(emoteMs('emo_wave')).toBe(EMOTE_MS);
     expect(emoteMs('emo_sad')).toBeGreaterThan(EMOTE_MS);
   });
-  it('los gestos cariñosos se hacen mirando a la pareja si está cerca', async () => {
+  it('saludar, abrazar o aplaudir se hace mirando a quien esté cerca', async () => {
     const { faceNearestPartner } = await import('../src/game/emotes');
     const { others } = await import('../src/game/runtime');
     me.x = 10; me.z = 10; me.rot = 0; me.mount = null; me.moving = false;
     others.p1 = { online: true, x: 12, z: 10 };
-    expect(playEmote('kiss')).toBe(true);
+    expect(playEmote('hug')).toBe(true);
     expect(me.rot).toBeCloseTo(Math.PI / 2, 5);
     others.p1 = { online: true, x: 30, z: 10 }; // lejos: no gira
     me.rot = 0;

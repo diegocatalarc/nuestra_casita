@@ -34,7 +34,7 @@ export default function AnimalsPanel() {
         })}
       </div>
       <h3 className="sec">{t("🐴 Monturas")}</h3>
-      <p className="sub">{t("Os llevan más rápido por el valle, y caben los dos: si tu pareja ya va montada, toca la montura para subirte detrás.")}</p>
+      <p className="sub">{t("Os llevan más rápido por el valle y caben dos personas: si alguien ya va montado, toca la montura para subirte detrás.")}</p>
       <div className="grid">
         {Object.values(MOUNTS).map((d) => {
           const why = mountBlock(d, couple);

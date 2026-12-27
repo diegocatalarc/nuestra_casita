@@ -1,4 +1,4 @@
-// e2e con dos jugadores: animaciones de pareja (proponer, aceptar, colocarse, ir de la mano, rechazar) y cámara + álbum.
+// e2e con dos jugadores: gestos de dos (proponer, aceptar, colocarse, rechazar) y cámara + álbum.
 // Uso: npm run duo   (SHOTS=carpeta guarda capturas)
 import { startVite, launch, startPair } from './harness.mjs';
 
@@ -24,19 +24,19 @@ try {
   await place();
 
   if (PART !== 'fotos') {
-  if (['nivel', 'vinculo', 'todo'].includes(PART)) { // los gestos nuevos se abren con el nivel de pareja
+  if (['nivel', 'vinculo', 'todo'].includes(PART)) { // los gestos nuevos se abren con el renombre
     check(await A.evaluate(() => window.__nc.actions.proposeDuo('spin')) === false, 'sin nivel, el gesto está cerrado');
     await A.evaluate(async () => { const { useGame, backend } = window.__nc; await backend.getBackend().write(useGame.getState().coupleId, [{ op: 'inc', field: 'heartsTotal', by: 1300 }]); });
-    check(await until(A, () => document.body.innerText.includes('Nivel de pareja 7')), 'se celebra el nivel de pareja nuevo');
+    check(await until(A, () => document.body.innerText.includes('Renombre del Valle 7')), 'se celebra el nivel de renombre nuevo');
     if (PART !== 'nivel') {
-    await A.evaluate(() => window.__nc.useGame.getState().set({ panel: 'love' })); await A.waitForSelector('.love-level.open'); check(await A.locator('.love-level.open').count() === 7, 'panel del vínculo: 7 niveles abiertos');
+    await A.evaluate(() => window.__nc.useGame.getState().set({ panel: 'love' })); await A.waitForSelector('.love-level.open'); check(await A.locator('.love-level.open').count() === 7, 'panel del renombre: 7 niveles abiertos');
     if (SHOTS) await A.screenshot({ path: `${SHOTS}/vinculo.png` });
-    await A.click('.love-level button'); check(await until(A, () => document.querySelector('.story-scene')?.innerText.includes('Cómplices')), '«Ver escena» abre la escena del nivel');
+    await A.click('.love-level button'); check(await until(A, () => document.querySelector('.story-scene')?.innerText.includes('Caras conocidas')), '«Ver escena» abre la escena del nivel');
     if (SHOTS) { await A.click('.story-scene'); await A.waitForTimeout(3000); await A.screenshot({ path: `${SHOTS}/escena.png` }); }
     await A.click('.ss-skip');
     }
   }
-  const KINDS = { corta: ['hug', 'five', 'kiss'], larga: ['dance', 'hands'], nivel: ['spin', 'brow'], vinculo: [], todo: ['hug', 'kiss', 'five', 'dance', 'hands', 'spin', 'brow'] }[PART];
+  const KINDS = { corta: ['hug', 'five'], larga: ['dance'], nivel: ['spin', 'brow'], vinculo: [], todo: ['hug', 'five', 'dance', 'spin', 'brow'] }[PART];
   const hold = (v) => Promise.all([A, B].map((p) => p.evaluate((x) => { const d = window.__nc.runtime.me.duo; if (d?.t0) d.t0 = x ? performance.now() + 1e7 : -1e7; }, v))); // congela / agota el reloj: aquí se dibuja a pocos fotogramas por segundo
   for (const kind of KINDS) {
     if (kind === 'hug') {
@@ -46,7 +46,7 @@ try {
     const h0 = await A.evaluate(() => window.__nc.useGame.getState().couple.heartsTotal);
     await B.click('.duobar.ask .btn.primary');
     const both = await Promise.all([until(A, on), until(B, on)]);
-    if (kind !== 'hands') await hold(true);
+    await hold(true);
     const near = (k) => { const { me, others } = window.__nc.runtime, o = Object.values(others)[0], d = Math.hypot(me.x - o.x, me.z - o.z); return d > 0.35 && d < 1.05 && o.anim.startsWith('duo_' + k); };
     await Promise.all([until(A, near, kind, 10_000), until(B, near, kind, 10_000)]);
     const want = await A.evaluate((k) => import('/src/game/duo.js').then((m) => m.DUO[k].sep), kind); // la distancia pensada para cada gesto
@@ -58,21 +58,12 @@ try {
       await hold(false);
       check(await until(A, () => !window.__nc.runtime.me.duo) && await until(B, () => !window.__nc.runtime.me.duo), `${kind}: termina solo en los dos`);
       const h1 = await A.evaluate(() => window.__nc.useGame.getState().couple.heartsTotal);
-      check(h1 - h0 === (kind === 'hug' ? 3 : 2), `${kind}: premio de corazones (+${h1 - h0})`);
-    } else if (kind === 'hands') {
-      await A.evaluate(() => { const m = window.__nc.runtime.me; window.__x0 = [m.x, m.z]; });
-      await A.bringToFront(); await A.keyboard.down('KeyA'); await A.waitForTimeout(1500);
-      if (SHOTS) await A.screenshot({ path: `${SHOTS}/duo-andando.png`, clip: { x: 200, y: 120, width: 300, height: 300 } });
-      await A.keyboard.up('KeyA'); await A.waitForTimeout(900);
-      await until(B, () => { const { me, others } = window.__nc.runtime, o = Object.values(others)[0]; return Math.hypot(me.x - o.tx, me.z - o.tz) < 1.3; }, null, 8000); // a 2 fotogramas por segundo tarda un poco en alcanzarla
-      const s = await state(A), s2 = await state(B), moved = await A.evaluate(() => { const m = window.__nc.runtime.me; return Math.hypot(m.x - window.__x0[0], m.z - window.__x0[1]); });
-      check(moved > 1 && Math.hypot(s.me.x - s2.me.x, s.me.z - s2.me.z) < 1.3, `de la mano: Ana anda ${moved.toFixed(1)} casillas y Beto va con ella (a ${Math.hypot(s.me.x - s2.me.x, s.me.z - s2.me.z).toFixed(2)}; Ana ${s.me.x.toFixed(1)},${s.me.z.toFixed(1)} ${s.me.duo}; Beto ${s2.me.x.toFixed(1)},${s2.me.z.toFixed(1)} ${s2.me.duo}; Beto ve a Ana en ${s2.o.x.toFixed(1)},${s2.o.z.toFixed(1)})`);
-      await B.click('.duobar .btn'); check(await until(A, () => !window.__nc.runtime.me.duo), 'Beto se suelta y Ana queda libre');
+      check(h1 === h0, `${kind}: no da puntos (+${h1 - h0})`);
     } else { await A.evaluate(() => window.__nc.actions.endDuo()); check(await until(B, () => !window.__nc.runtime.me.duo), `${kind}: si uno para, el otro también`); }
     await place();
   }
   const reject = PART === 'larga' || PART === 'todo';
-  if (reject) await A.evaluate(() => window.__nc.actions.proposeDuo('kiss'));
+  if (reject) await A.evaluate(() => window.__nc.actions.proposeDuo('five'));
   if (reject) { await until(B, () => !!window.__nc.useGame.getState().duoAsk); await B.click('.duobar.ask .btn.ghost');
   check(await until(A, () => !window.__nc.runtime.me.duo) && !(await state(B)).me.duo?.includes('on'), 'rechazar cancela la propuesta'); }
 

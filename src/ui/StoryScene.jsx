@@ -5,6 +5,7 @@ import { useGame, partnerUid } from '../store/gameStore';
 import { fillTokens, localZone, cityOf, clockText, minutesApart, diffText } from '../game/tz';
 import { NARRATOR } from '../game/story/scenes';
 import { coupleLevel, LOVE_LEVELS } from '../game/love';
+import { RENOWN_SCENES } from '../game/renownScenes';
 import { BOOK_TITLES, CHAPTERS, chapterLabel } from '../game/story/chapters';
 import { speakerById } from '../game/story/speakers';
 import { SCENES, sceneCast, scenePages, dueLoveScene, dueScenes, loadSeen, addSeen, enqueueScenes, nextScene, useScene, objectiveFor } from '../game/story/director';
@@ -25,9 +26,12 @@ const DARK = new Set(['dusk', 'night']);
 
 const noScenes = () => { try { return localStorage.getItem('nc_noscenes') === '1'; } catch { return false; } };
 
+/** El guion de una escena: las de los niveles de renombre tienen texto propio. */
+export const sceneOf = (id) => RENOWN_SCENES[id] || SCENES[id];
+
 /** Páginas que se muestran de una escena: tarjeta de título, diálogos y, en un cierre, la tarjeta de recompensa. */
 export function buildPages(id, replay = false, cast = {}) {
-  const sc = SCENES[id];
+  const sc = sceneOf(id);
   if (!sc) return [];
   const [chId, part] = id.split('.');
   const ch = CHAPTERS.find((c) => c.id === chId);
@@ -36,7 +40,7 @@ export function buildPages(id, replay = false, cast = {}) {
   if (id === 'd1.intro') pages.push({ kind: 'card', kicker: t("Libro II"), title: BOOK_TITLES[2] });
   if (part === 'intro' && ch) pages.push({ kind: 'card', kicker: chapterLabel(ch), title: ch.title });
   if (chId === 'love') pages.push({ kind: 'card', kicker: t("Renombre del Valle · nivel {0}", [+part]), title: LOVE_LEVELS[part - 1].name });
-  scenePages(id, cast).forEach((p) => {
+  (RENOWN_SCENES[id]?.pages || scenePages(id, cast)).forEach((p) => {
     pages.push({ kind: 'say', ...p });
     if (id === 'c6.outro' && p.many) pages.push({ kind: 'clocks' }); // las dos horas, lado a lado
   });
@@ -71,7 +75,7 @@ function Typewriter({ text, shown }) {
 
 function Scene({ id, replay }) {
   const pages = useMemo(() => buildPages(id, replay, sceneCast(id, useGame.getState().couple)), [id, replay]);
-  const sc = SCENES[id];
+  const sc = sceneOf(id);
   const [i, setI] = useState(0);
   const [shown, setShown] = useState(0);
   const page = pages[i];
@@ -147,9 +151,9 @@ function Scene({ id, replay }) {
         {page.kind === 'reward' && (
           <div className="ss-card reward" onClick={(e) => e.stopPropagation()}>
             <small>{t("Capítulo completado")}</small>
-            <h1>💌 {page.ch.title}</h1>
+            <h1>📜 {page.ch.title}</h1>
             <div className="costs">{rewardChips(page.ch.reward).map((x) => <span key={x} className="chip">{x}</span>)}</div>
-            <button className="btn primary big" onClick={() => { claimStoryChapter(page.ch.id); finish(); }}>{t("💌 Recibir")}</button>
+            <button className="btn primary big" onClick={() => { claimStoryChapter(page.ch.id); finish(); }}>{t("🎁 Recibir")}</button>
           </div>
         )}
       </div>
@@ -173,7 +177,7 @@ export default function StoryScene() {
       const s = useGame.getState(), sc = useScene.getState();
       if (noScenes() || !useBoot.getState().entered || s.chatOpen || s.panel || dialogueNpc() || sc.cur || sc.queue.length) return;
       const seen = loadSeen(coupleId, uid), { play, mark } = dueScenes(s, seen);
-      // una escena del vínculo por visita, y nunca antes de que haya empezado la historia
+      // una escena de renombre por visita, y nunca antes de que haya empezado la historia
       const love = !play.length && !loveShown.has(coupleId) && seen.size > 0 && dueLoveScene(coupleLevel(s.couple), seen);
       if (love) { loveShown.add(coupleId); play.push(love); }
       if (!play.length && !mark.length) return;

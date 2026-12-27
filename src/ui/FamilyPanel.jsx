@@ -43,22 +43,22 @@ export default function FamilyPanel() {
 
   return (
     <Modal title={t("👶 Familia")} wide>
-      <p className="sub">{t("Un bebé llega solo cuando las dos personas lo deseáis. Cuidarlo da corazones, y crece en tiempo real.")}</p>
+      <p className="sub">{t("Vuestros peques crecen en tiempo real. Cuidarlos da unas monedas cada día.")}</p>
 
       {children.length > 0 && <div className="children">{children.map((c) => <ChildCard key={c.id} c={c} />)}</div>}
 
       {due && (
         <div className="box due">
           <h3>{t("🍼 ¡Esperáis un bebé!")}</h3>
-          <p>{t("Llegará en")} <b>{fmtDuration(due.dueAt - serverNow())}</b>{t(". Preparad la cuna y dormid juntos 💤.")}</p>
+          <p>{t("Llegará en")} <b>{fmtDuration(due.dueAt - serverNow())}</b>{t(". Preparad la cuna.")}</p>
           <Bar v={Math.min(1, 1 - (due.dueAt - serverNow()) / (due.dueAt - due.startedAt))} color="#f48aa8" />
         </div>
       )}
 
       {!due && plan && (
         <div className="box due">
-          <h3>💌 {mine ? t("Propuesta enviada") : t("{0} quiere un bebé", [names[plan.by]?.name || t("Tu pareja")])}</h3>
-          <p>{mine ? t("Esperando la respuesta de vuestra pareja.") : t("¿Os apetece daros esta alegría? Costará ") + FAMILY.cost + ' 🪙.'}</p>
+          <h3>💌 {mine ? t("Propuesta enviada") : t("{0} quiere un bebé", [names[plan.by]?.name || t("La otra persona")])}</h3>
+          <p>{mine ? t("Esperando la respuesta de la otra persona.") : t("¿Os apetece daros esta alegría? Costará ") + FAMILY.cost + ' 🪙.'}</p>
           <div className="row">
             {!mine && <button className="btn primary" onClick={() => respondBaby(true)}>{t("¡Sí, queremos!")}</button>}
             <button className="btn ghost" onClick={() => respondBaby(false)}>{mine ? t("Cancelar") : t("Ahora no")}</button>
@@ -66,18 +66,18 @@ export default function FamilyPanel() {
         </div>
       )}
 
-      {!due && !plan && (
+      {!due && !plan && children.length > 0 && (
         <div className="box">
-          <h3>{t("Tener un bebé")}</h3>
+          <h3>{t("Tener otro bebé")}</h3>
           <ul className="checks">
             <Check ok={st.hasBedroom}>{t("Construir un Dormitorio")}</Check>
             <Check ok={st.hasCrib}>{t("Colocar una Cuna 🍼 (Decorar)")}</Check>
-            <Check ok={st.hearts}>{t("Nivel de pareja {0}", [FAMILY_LEVEL])}</Check>
+            <Check ok={st.hearts}>{t("Renombre del Valle: nivel {0}", [FAMILY_LEVEL])}</Check>
             <Check ok={st.money}>{FAMILY.cost} 🪙 ({s.couple.coins || 0})</Check>
             <Check ok={st.space}>{t("Hasta")} {FAMILY.maxChildren} {t("peques (")}{st.kids})</Check>
           </ul>
-          <button className="btn primary" disabled={!st.ok || !other} onClick={proposeBaby}>{t("Proponer a")} {names[other]?.name || t("mi pareja")}</button>
-          {!other && <p className="hint">{t("Primero tiene que unirse vuestra pareja.")}</p>}
+          <button className="btn primary" disabled={!st.ok || !other} onClick={proposeBaby}>{t("Proponer a")} {names[other]?.name || t("la otra persona")}</button>
+          {!other && <p className="hint">{t("Hace falta que viva alguien más en la casita.")}</p>}
         </div>
       )}
     </Modal>

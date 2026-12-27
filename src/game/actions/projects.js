@@ -1,5 +1,6 @@
 // Acciones de los proyectos del pueblo: aportar materiales y marcar terminado.
-import { commit, st, toast, spend } from './core';
+import { commit, heartOps, once, st, toast, spend } from './core';
+import { RENOWN } from '../love';
 import { serverNow } from '../time';
 import { PROJECTS, projectProgress, projectReady, contributable } from '../story/projects';
 import { ITEMS } from '../constants';
@@ -7,13 +8,12 @@ import { t } from '../../i18n';
 
 const inflight = new Set(); // evita dobles clics mientras se guarda (clave proyecto:item)
 
-/** Ops que marcan el proyecto como terminado y conceden sus flags (todas idempotentes: sobrescriben con el mismo valor) */
-function finishOps(id) {
-  const p = PROJECTS[id];
-  return [
-    { op: 'patch', data: { [`projects.${id}.done`]: true, [`projects.${id}.doneAt`]: serverNow(), ...Object.fromEntries(p.unlocks.map((f) => [`story.flags.${f}`, true])) } },
-  ];
-}
+/** Desbloqueos que concede un proyecto terminado (idempotentes: sobrescriben con el mismo valor) */
+const flagData = (id) => Object.fromEntries(PROJECTS[id].unlocks.map((f) => [`story.flags.${f}`, true]));
+/** Marca el proyecto como terminado y da su renombre, una sola vez aunque dos personas pongan lo último a la vez. */
+const finish = (id) => once(`project.${id}`, (c) => (c.projects?.[id]?.done ? 'done' : [
+  { op: 'patch', data: { [`projects.${id}.done`]: true, [`projects.${id}.doneAt`]: serverNow(), ...flagData(id) } }, ...heartOps(RENOWN.project),
+]), {}, { keep: true });
 
 /**
  * Aporta `n` unidades de `item` al proyecto. Descuenta de la mochila y suma a `have` con `inc`
@@ -37,9 +37,8 @@ export async function contribute(projectId, item, n = 1) {
     // ¿esta aportación completa el proyecto? (vista local; si la otra persona completa a la vez, `syncProjects` lo remata)
     const after = { ...c, projects: { ...c.projects, [projectId]: { ...c.projects?.[projectId], have: { ...c.projects?.[projectId]?.have, [item]: (c.projects?.[projectId]?.have?.[item] || 0) + amount } } } };
     const finishing = projectProgress(after, projectId).complete && !c.projects?.[projectId]?.done;
-    if (finishing) ops.push(...finishOps(projectId));
     await commit(ops);
-    if (finishing) { toast(t("¡{0} terminado!", [p.label])); st().addFx?.('🎉', 60, 19.5); }
+    if (finishing && await finish(projectId)) { toast(t("¡{0} terminado! +{1} 🌟", [p.label, RENOWN.project])); st().addFx?.('🎉', 60, 19.5); }
     return true;
   } finally {
     setTimeout(() => inflight.delete(key), 350);
@@ -51,12 +50,9 @@ export function syncProjects() {
   const s = st();
   const c = s.couple;
   if (!c || !s.user) return;
-  const ops = [];
   for (const id of Object.keys(PROJECTS)) {
     const pr = projectProgress(c, id);
-    const flagsMissing = pr.done && PROJECTS[id].unlocks.some((f) => !c.story?.flags?.[f]);
-    if ((pr.complete && !c.projects?.[id]?.done) || (c.projects?.[id]?.done && flagsMissing)) ops.push(...finishOps(id));
+    if (pr.complete && !c.projects?.[id]?.done) finish(id);
+    else if (c.projects?.[id]?.done && PROJECTS[id].unlocks.some((f) => !c.story?.flags?.[f])) commit([{ op: 'patch', data: flagData(id) }]);
   }
-  if (ops.length) commit(ops);
 }
-

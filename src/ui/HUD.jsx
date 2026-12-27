@@ -17,9 +17,8 @@ import Play from './Play';
 import PhotoMode from './PhotoMode';
 import DialogueModal from './DialogueModal';
 import { jobList } from '../game/logic';
-import { respondDate, dateCondition } from '../game/actions';
 import { warmth } from '../game/logic';
-import { DATES, ITEMS, MOUNTS } from '../game/constants';
+import { ITEMS, MOUNTS } from '../game/constants';
 import Modal from './Modal';
 import { me as meRt } from '../game/runtime';
 import { eventsFor, meteorActive, dayUTC } from '../game/logic';
@@ -34,8 +33,7 @@ import { seedCount, seedPrice } from '../game/garden';
 import { FEATURE_CHAPTER, progressiveMode } from '../game/unlocks';
 import Tutorial from './Tutorial';
 import AwayModal from './AwayModal';
-import { weeklyGoals, weekKey } from '../game/logic';
-import { goalProgress } from '../game/actions';
+import { hasFamily } from '../game/logic';
 import { hug, wave, openCamera, goSleep, wake, reelIn, cancelFish, leaveBoat, leaveMount, rotateDecor, recolorDecor, startMoveDecor, deleteSelectedDecor } from '../game/actions';
 import { vitals } from '../game/logic';
 import { localEnv, seasonAt, ISLE } from '../game/austral';
@@ -60,7 +58,7 @@ const panelLoaders = {
   EventsPanel: () => import('./EventsPanel'),
   LandPanel: () => import('./LandPanel'),
   MinigamesPanel: () => import('./MinigamesPanel'),
-  DatesPanel: () => import('./DatesPanel'),
+  GiftsPanel: () => import('./GiftsPanel'),
   ExplorePanel: () => import('./ExplorePanel'),
   MinePanel: () => import('./MinePanel'),
   CraftPanel: () => import('./CraftPanel'),
@@ -71,7 +69,7 @@ const panelLoaders = {
   AvatarPanel: () => import('./AvatarPanel'),
 };
 const L = Object.fromEntries(Object.entries(panelLoaders).map(([k, f]) => [k, lazy(() => retryImport(f))]));
-const { AlbumPanel, BuildPanel, DecorPanel, AnimalsPanel, QuestsPanel, InventoryPanel, FoodPanel, FamilyPanel, MailboxPanel, HelpPanel, FishingPanel, OrdersPanel, MarketPanel, EventsPanel, LandPanel, MinigamesPanel, DatesPanel, ExplorePanel, MinePanel, CraftPanel, MapPanel, TodayPanel, ProjectPanel, AvatarPanel } = L;
+const { AlbumPanel, BuildPanel, DecorPanel, AnimalsPanel, QuestsPanel, InventoryPanel, FoodPanel, FamilyPanel, MailboxPanel, HelpPanel, FishingPanel, OrdersPanel, MarketPanel, EventsPanel, LandPanel, MinigamesPanel, GiftsPanel, ExplorePanel, MinePanel, CraftPanel, MapPanel, TodayPanel, ProjectPanel, AvatarPanel } = L;
 let prefetched = false;
 function prefetchPanels() {
   if (prefetched) return; prefetched = true;
@@ -98,8 +96,8 @@ function PartnerChip() {
   const now = useGame((s) => s.now);
   if (members < 2) return (
     <div className="chip-top col">
-      <span><span className="dot off" /> {t("Esperando a tu pareja · código")} <b>{code}</b></span>
-      <button className="link" onClick={() => useGame.getState().set({ panel: 'help' })}>{t("¿Tu pareja ya creó una casita? Únete con su código")}</button>
+      <span>🏡 {t("Código para invitar a alguien")} <b>{code}</b></span>
+      <button className="link" onClick={() => useGame.getState().set({ panel: 'help' })}>{t("Unirme a otra casita con su código")}</button>
     </div>
   );
   return (
@@ -179,7 +177,6 @@ function Vitals() {
 function SleepOverlay() {
   const sleeping = useGame((s) => s.sleeping);
   const me = useGame((s) => s.couple?.players?.[s.user.uid]);
-  const partner = useGame((s) => s.partner);
   const now = useGame((s) => s.now);
   if (!sleeping) return null;
   const v = vitals(me, now);
@@ -188,7 +185,6 @@ function SleepOverlay() {
       <div className="moon">🌙</div>
       <div className="zs"><span>z</span><span>z</span><span>Z</span></div>
       <p>{t("Durmiendo… ⚡")} {Math.round(v.energy)} %</p>
-      {partner.online && <p className="hint">{t("Si")} {partner.name} {t("también duerme, ganaréis corazones 💤")}</p>}
       <button className="btn primary big" onClick={wake}>{t("☀️ Despertar")}</button>
     </div>
   );
@@ -223,21 +219,6 @@ function EventChip() {
   return <button className="chip-top goal-chip evt" onClick={() => useGame.getState().set({ panel: 'events' })}>{label}</button>;
 }
 
-/** Cita en marcha / invitación */
-function DateChip() {
-  const date = useGame((s) => s.couple?.date);
-  const uid = useGame((s) => s.user.uid);
-  useGame((s) => s.now);
-  if (!date) return null;
-  const k = DATES[date.kind];
-  if (date.state === 'invited' && date.by !== uid) return (
-    <div className="chip-top col evt"><span>{k.emoji} {t("Tu pareja te invita a: {0}", [k.label])}</span><div className="row"><button className="btn primary" onClick={() => respondDate(true)}>{t("💞 Aceptar")}</button><button className="btn ghost" onClick={() => respondDate(false)}>{t("Ahora no")}</button></div></div>
-  );
-  if (date.state === 'invited') return <button className="chip-top" onClick={() => useGame.getState().set({ panel: 'dates' })}>{k.emoji} {t("Esperando respuesta…")}</button>;
-  const c = date.by === uid ? dateCondition(date) : { ok: true };
-  return <button className="chip-top" onClick={() => useGame.getState().set({ panel: 'dates' })}>{k.emoji} {k.label} · {Math.round(date.progress || 0)}/{k.goal} s {date.by === uid && !c.ok ? `· ${c.why}` : ''}</button>;
-}
-
 /** Pista «frío / caliente» del regalo escondido más cercano */
 function GiftChip() {
   const uid = useGame((s) => s.user.uid);
@@ -247,7 +228,7 @@ function GiftChip() {
   if (!list.length) return null;
   const near = list.reduce((a, g) => (Math.hypot(meRt.x - g.x, meRt.z - g.z) < Math.hypot(meRt.x - a.x, meRt.z - a.z) ? g : a));
   const w = warmth(Math.hypot(meRt.x - near.x, meRt.z - near.z));
-  return <button className="chip-top" onClick={() => useGame.getState().set({ panel: 'dates' })}>🎁 {t("Regalo escondido")}: {w.icon} {w.text}</button>;
+  return <button className="chip-top" onClick={() => useGame.getState().set({ panel: 'gifts' })}>🎁 {t("Regalo escondido")}: {w.icon} {w.text}</button>;
 }
 
 /** Aviso al encontrar un regalo, con la nota */
@@ -258,9 +239,9 @@ function GiftFoundModal() {
   const close = () => useGame.getState().set({ giftFound: null });
   return (
     <Modal title={t("🎁 ¡Has encontrado un regalo!")} onClose={close}>
-      <p className="sub">{t("{0} lo escondió para ti:", [players[g.from]?.name || t("Tu pareja")])}</p>
-      <div className="evcard"><b>{g.kind === 'coins' ? `🪙 ${g.n}` : `${ITEMS[g.item].emoji} ×${g.n}`} · +6 💗</b>{g.note && <p className="say">“{g.note}”</p>}</div>
-      <button className="btn primary big" onClick={close}>{t("💗 Qué bonito")}</button>
+      <p className="sub">{t("{0} lo escondió para ti:", [players[g.from]?.name || t("Otra persona")])}</p>
+      <div className="evcard"><b>{g.kind === 'coins' ? `🪙 ${g.n}` : `${ITEMS[g.item].emoji} ×${g.n}`}</b>{g.note && <p className="say">“{g.note}”</p>}</div>
+      <button className="btn primary big" onClick={close}>{t("🎁 ¡Gracias!")}</button>
     </Modal>
   );
 }
@@ -297,6 +278,7 @@ export default function HUD({ onSignOut, onSwitchHouse, onStartOver }) {
   const isNew = (id) => isNewTab(id) || (prog && (FEATURE_CHAPTER[id] || 0) > 1 && !tabSeen(id));
   const photoMode = useGame((s) => s.photoMode);
   const chatOpen = useGame((s) => s.chatOpen);
+  const family = useGame(hasFamily), letters = useGame((s) => Object.keys(s.mailbox).length > 0), company = useGame((s) => (s.couple?.members?.length || 1) > 1);
   const unread = useGame((s) => Object.values(s.mailbox).filter((m) => m.to === s.user.uid && !m.readAt).length);
   const tb = (id, icon, label, on, active) => (
     <button key={id} className={`tb ${active ? 'on' : ''} ${hl === id ? 'hl' : ''}`} onClick={() => { if (isNew(id)) { markTab(id); } on(); }} title={label}><span>{icon}{isNew(id) ? <em className="badge new">🆕</em> : null}{id === 'mail' && unread > 0 ? <em className="badge">{unread}</em> : null}</span><small>{label}</small></button>
@@ -316,15 +298,15 @@ export default function HUD({ onSignOut, onSwitchHouse, onStartOver }) {
       ['family', '👶', t("Familia"), open('family'), panel === 'family', t("Vuestros peques")],
       ['avatar', '👗', t("Vestidor"), open('avatar'), panel === 'avatar', t("Cambia tu aspecto")],
     ] },
-    { id: 'love', icon: '💞', short: t("Pareja"), label: t("💞 Pareja"), items: [
-      ['hug', '🤗', t("Abrazar"), hug, false, t("Se lo propones y os abrazáis: +3 💗 (cada 30 min)")],
-      ['wave', '👋', t("Saludar"), wave, false, t("Dile hola a tu pareja")],
-      ['quests', '💌', t("Misiones"), open('quests'), panel === 'quests', t("Preguntas y retos del día")],
-      ['mail', '📬', t("Buzón"), open('mailbox'), panel === 'mailbox', t("Cartas para vuestra pareja")],
-      ['dates', '💞', t("Citas"), open('dates'), panel === 'dates', t("Planes para hacer juntos")],
+    { id: 'love', icon: '🫶', short: t("Juntos"), label: t("🫶 Juntos"), items: [
+      ['hug', '🤗', t("Abrazar"), hug, false, t("Se lo propones y os abrazáis")],
+      ['wave', '👋', t("Saludar"), wave, false, t("Di hola con la mano")],
+      ['quests', '🎯', t("Metas"), open('quests'), panel === 'quests', t("Las metas de esta semana y su premio")],
+      ['gifts', '🎁', t("Regalos"), open('gifts'), panel === 'gifts', t("Esconde algo para que lo encuentren")],
       ['photo', '📷', t("Cámara"), openCamera, false, t("Posad y haceos una foto")],
       ['album', '📸', t("Álbum"), open('album'), panel === 'album', t("Vuestras fotos, con fecha y frase")],
       ['mem', '🖼️', t("Recuerdos"), open('memories'), panel === 'memories', t("Vuestra sala de fotos y notas")],
+      ['mail', '📬', t("Cartas guardadas"), open('mailbox'), panel === 'mailbox', t("Las que ya os escribisteis, para releerlas")],
     ] },
     { id: 'world', icon: '🌍', short: t("Mundo"), label: t("🌍 Mundo"), items: [
       ['story', '📖', t("Diario del Valle"), open('story'), panel === 'story', t("La historia del pueblo y sus misiones")],
@@ -339,17 +321,20 @@ export default function HUD({ onSignOut, onSwitchHouse, onStartOver }) {
       ['market', '🏪', t("Mercado"), open('market'), panel === 'market', t("Vende cosecha y compra semillas")],
     ] },
   ];
-  const VISIBLE = GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => unlocked(i[0])) })).filter((g) => g.items.length);
+  // lo que solo tiene sentido si ya existe (familia, cartas) o si vive alguien más en la casita
+  const RELEVANT = { family, mail: letters, hug: company, gifts: company };
+  const shown = (id) => unlocked(id) && RELEVANT[id] !== false;
+  const VISIBLE = GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => shown(i[0])) })).filter((g) => g.items.length);
   // aviso cuando se desbloquea algo nuevo (no al cargar)
   const dataReady = useGame((s) => ['animals', 'children', 'buildings', 'decor', 'memories', 'questLog', 'mailbox'].every((k) => s.loaded[k]));
   const known = useRef(null);
   const unlockKey = unlocked.ids().join(',');
   useEffect(() => {
-    if (!dataReady) return; // las colecciones llegan después de la pareja: no avisar por lo que ya se tenía al cargar
+    if (!dataReady) return; // las colecciones llegan después de la casita: no avisar por lo que ya se tenía al cargar
     const now = unlockKey ? unlockKey.split(',') : [];
     if (known.current && prog) {
       const added = now.filter((id) => !known.current.includes(id));
-      const names = GROUPS.flatMap((g) => g.items).filter((it) => added.includes(it[0])).map((it) => `${it[1]} ${it[2]}`);
+      const names = GROUPS.flatMap((g) => g.items).filter((it) => added.includes(it[0]) && shown(it[0])).map((it) => `${it[1]} ${it[2]}`);
       if (names.length) useGame.getState().toast(t("🆕 Desbloqueado: {0}", [names.join(', ')]));
     }
     known.current = now;
@@ -365,13 +350,12 @@ export default function HUD({ onSignOut, onSwitchHouse, onStartOver }) {
         </div>
         <PartnerChip />
         {unlocked('events') && <EventChip />}
-        {unlocked('dates') && <DateChip />}
-        {unlocked('mail') && <GiftChip />}
+        {unlocked('gifts') && <GiftChip />}
         {unlocked('craft') && <CraftChip />}
       </div>
 
       <div className="top-right">
-        <div className="hearts"><button className="love" onClick={() => useGame.getState().set({ panel: panel === 'love' ? null : 'love' })} title={t("Vuestro vínculo: se gana con cosas de los dos y no se gasta")} aria-label={t("Nivel de pareja {0}", [love.level])}>💗 <b>{love.level}</b><i><u style={{ width: `${Math.round(love.p * 100)}%` }} /></i></button><span className="coins" title={t("Monedas")}>🪙 <b>{Math.max(0, couple?.coins ?? 0)}</b></span></div>
+        <div className="hearts"><button className="love" onClick={() => useGame.getState().set({ panel: panel === 'love' ? null : 'love' })} title={t("Renombre del Valle: lo que el pueblo aprecia a la casita. No se gasta")} aria-label={t("Renombre del Valle: nivel {0}", [love.level])}>🌟 <b>{love.level}</b><i><u style={{ width: `${Math.round(love.p * 100)}%` }} /></i></button><span className="coins" title={t("Monedas")}>🪙 <b>{Math.max(0, couple?.coins ?? 0)}</b></span></div>
         {unlocked('vitals') && <Vitals />}
         <div className="res">
           {Object.entries(RESOURCES).filter(([k]) => !prog || (unlocked('build') && (inv[k] || 0) > 0)).map(([k, r]) => <span key={k} title={r.label}>{r.emoji} {inv[k] || 0}</span>)}
@@ -430,7 +414,7 @@ export default function HUD({ onSignOut, onSwitchHouse, onStartOver }) {
       {panel === 'events' && <EventsPanel />}
       {panel === 'land' && <LandPanel />}
       {panel === 'minigames' && <MinigamesPanel />}
-      {panel === 'dates' && <DatesPanel />}
+      {panel === 'gifts' && <GiftsPanel />}
       {panel === 'explore' && <ExplorePanel />}
       {panel === 'mine' && <MinePanel />}
       {panel === 'craft' && <CraftPanel />}

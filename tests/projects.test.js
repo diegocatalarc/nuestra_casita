@@ -88,6 +88,7 @@ vi.mock('../src/services/backend', () => ({
       }
       useStore.setState({ couple: structuredClone(db.couple) });
     },
+    async transact(id, plan) { const r = plan(structuredClone(db.couple), null); if (typeof r === 'string') return r; await this.write(id, r); return 'ok'; },
   }),
 }));
 import { useGame as useStore } from '../src/store/gameStore';

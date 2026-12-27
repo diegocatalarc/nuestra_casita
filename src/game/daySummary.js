@@ -1,12 +1,12 @@
 // Resumen del día (funciones puras, sin React ni red). El «día» es el del juego (24 min reales, ver time.js).
-// No guarda nada nuevo en la partida: compara los contadores semanales (`stats`), monedas y corazones con una
+// No guarda nada nuevo en la partida: compara los contadores semanales (`stats`), monedas y renombre con una
 // foto tomada al empezar el día (en localStorage de cada persona) y usa el registro `activity` para los momentos.
 import { weekKey } from './logic';
 
 /** Contadores que salen en el resumen, en este orden (claves de `stats.<semana>`). */
-export const DAY_METRICS = ['harvest', 'fish', 'gather', 'craft', 'build', 'order', 'sell', 'feed', 'cook', 'gift', 'hug', 'letter', 'memory', 'date', 'quest', 'sleepTogether'];
+export const DAY_METRICS = ['harvest', 'fish', 'gather', 'craft', 'build', 'order', 'sell', 'feed', 'cook', 'talk', 'gift', 'hug', 'memory'];
 /** Tipos de `activity` que cuentan como momento destacado del día. */
-export const HIGHLIGHT_KINDS = ['story', 'zone', 'discover', 'chest', 'festival', 'baby', 'adopt', 'visitor', 'contest', 'date', 'boat', 'build', 'memory', 'letter', 'gift', 'sleepTogether'];
+export const HIGHLIGHT_KINDS = ['story', 'zone', 'discover', 'chest', 'festival', 'baby', 'adopt', 'visitor', 'contest', 'boat', 'build', 'memory', 'gift'];
 
 export function daySnapshot(couple, day, now) {
   const wk = weekKey(now);

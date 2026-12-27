@@ -93,7 +93,7 @@ export default function DialogueModal() {
             </div>
           </div>
         )}
-        {claim && <button className="btn primary" style={big} onClick={() => { closeDialogue(); enqueueScenes([`${obj.chapter.id}.outro`]); }}>{t("💌 Recibir recompensa")}</button>}
+        {claim && <button className="btn primary" style={big} onClick={() => { closeDialogue(); enqueueScenes([`${obj.chapter.id}.outro`]); }}>{t("🎁 Recibir recompensa")}</button>}
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <button className="btn primary" style={big} onClick={again}>{t("💬 Hablar de nuevo")}</button>
           {canGift && <button className="btn" style={big} onClick={gift}>{t("🎁 Regalar")}</button>}

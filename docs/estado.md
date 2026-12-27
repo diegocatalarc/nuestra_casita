@@ -13,6 +13,11 @@
 - Calidad: 23 tests Vitest pasan, `npm run lint` sin errores (12 avisos de directivas eslint-disable sin uso), build OK, test de humo manual con Playwright OK en la última sesión.
 - `game/actions/` dividido por dominio; datos de exploración en `game/exploreData.js`.
 
+## La casita ya no es «de una pareja» (27-12-2026)
+Renombre del Valle en lugar de corazones, menú «Juntos», sin buzón, citas, misiones de pareja, besos ni ir de la mano (cifras en `docs/decisiones.md`). Probado en modo demo (`npm run juntos`).
+
+**Queda:** textos de `App.jsx`, `HelpPanel.jsx` y `services/`; las ventajas de los niveles 2 y 6 solo sirven con alguien cerca.
+
 ## Materiales y muebles de montaña (v56)
 Alerce, pizarra y brezo, y con ellos la estufa de pizarra, el banco de alerce para dos y la mesita del té (`docs/sierra.md`). Probado en modo demo con dos jugadores (`npm run monte`). Falta verlo en el iPad y con Firebase real.
 
@@ -158,3 +163,6 @@ Hecho el primer tramo de la zona con alturas (aprobado por la persona responsabl
 
 ## La Laguna Espejo (v53, segundo tramo de la Sierra)
 Hecha y probada en modo demo con dos pestañas (`npm run laguna`): túnel, compuerta, hito diario, termas, trineo y escala tercera. Detalle en `docs/sierra.md`. **Falta:** verla en un iPad y con dos personas por Firebase, sobre todo cómo se ve bajar en trineo a la pareja con retraso de red. Para un tercer tramo habría que recortar triángulos antes. Si los dos pagan la compuerta o el trineo en el mismo instante se cobra dos veces, como en el puente: `commit` no tiene transacciones.
+
+## El Valle es para cualquiera (v57, fase 1 del plan)
+Hecho: Renombre en lugar de corazones, menú «Juntos», historia en solitario, copia de seguridad y partida de prueba (ver docs/03). **Sin probar:** iPad y Firebase real. **Queda:** las historias de Marta, Pablo y Luna y las novedades antiguas (v1–v56) no se han reescrito; la cuna sigue en Decorar; los premios del festival se calcularon para dos personas; «Para Bri 💗» del aviso de instalación se deja hasta que decida la persona dueña. Lo siguiente es la mesa de 3×3, con imagen de muestra antes de construirla.

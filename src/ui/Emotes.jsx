@@ -16,7 +16,6 @@ export function emoteLabels() {
     heart: t("Corazón"),
     surprise: t("¡Sorpresa!"),
     sleep: t("Dormir"),
-    kiss: t("Beso"),
     cheer: t("¡Celebrar!"),
     sad: t("Triste"),
     think: t("Pensar"),

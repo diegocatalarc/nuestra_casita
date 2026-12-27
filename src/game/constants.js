@@ -113,9 +113,9 @@ export const FISHING = { waitMin: 3.5, waitMax: 9, biteWindow: 2.4, junkChance: 
 export const BOAT = { cost: { wood: 25, cloth: 6 }, speed: 3.7 };
 
 // ---------- Monturas y viaje rápido ----------
-/** Monturas de la pareja (una de cada tipo). speed = multiplicador sobre caminar. Pueden llevar pasajera/o. */
+/** Monturas de la casita (una de cada tipo). speed = multiplicador sobre caminar. Pueden llevar pasajera/o. */
 export const MOUNTS = {
-  donkey: { id: 'donkey', emoji: '🫏', label: t("Burro"), coins: 150, speed: 1.45, desc: t("Tranquilo y cabezota, pero os lleva a los dos.") },
+  donkey: { id: 'donkey', emoji: '🫏', label: t("Burro"), coins: 150, speed: 1.45, desc: t("Tranquilo y cabezota, pero puede con dos.") },
   horse: { id: 'horse', emoji: '🐴', label: t("Caballo"), coins: 450, speed: 1.95, desc: t("El más rápido del valle. Ideal para viajes largos.") },
 };
 /** Postes de viaje rápido: uno por zona; se activan una vez (para los dos) y luego se viaja entre ellos. anchor = casilla aproximada. */
@@ -309,7 +309,7 @@ export const STORIES = {
   luna: [
     { title: t("Un lienzo en blanco"), text: t("«Llegué aquí buscando inspiración y encontré demasiada. Cada mañana pinto la misma colina y cada mañana es distinta. ¿Os pasa lo mismo con vuestra casita?»"), reward: { coins: 80 } },
     { title: t("Los colores del atardecer"), text: t("«Mezclo rosa, naranja y un poquito de lila… pero nunca me sale igual que el cielo. Dicen que el secreto es no terminarlo del todo. Como una buena historia.»"), reward: { coins: 100, hearts: 10 } },
-    { title: t("El retrato"), text: t("«He pintado a la pareja de la casita junto al río: dos figuras pequeñas mirando juntas el agua. Me lo he quedado, perdonad. Tomad mis gafas de sol: dicen que sin ellas el sol me gana.»"), reward: { prize: true, hearts: 10 } },
+    { title: t("El retrato"), text: t("«He pintado la casita junto al río, con la ventana encendida y vuestras huellas hasta el agua. Me lo he quedado, perdonad. Tomad mis gafas de sol: dicen que sin ellas el sol me gana.»"), reward: { prize: true, hearts: 10 } },
     { title: t("Exposición en la plaza"), text: t("«¡Voy a exponer en la plaza! Y el cuadro principal es el vuestro. Ya no me importa si lo ven mil personas: solo importa que vosotros lo veáis.»"), reward: { coins: 300, hearts: 25 } },
   ],
 };
@@ -391,8 +391,8 @@ export const NODE_DEFS = {
 // ---------- Edificios ----------
 export const BUILDINGS = {
   house: { label: t("Casita"), emoji: '🏠', w: 5, d: 4, cost: {}, H: 2.3, wall: '#f6e3c8', floor: '#d9a36b', roof: '#d4705a', roofType: 'pyramid', fixed: true, desc: t("Vuestro hogar.") },
-  bedroom: { label: t("Dormitorio"), emoji: '🛏️', w: 4, d: 4, cost: { wood: 20, cloth: 8, stone: 4 }, H: 2.2, wall: '#f3c9d0', floor: '#c98f6b', roof: '#b86a7c', roofType: 'pyramid', desc: t("Dos camas, armario y alfombra. Un lugar para soñar juntos.") },
-  kitchen: { label: t("Cocina"), emoji: '🍳', w: 4, d: 3, cost: { wood: 15, stone: 12, clay: 8 }, H: 2.2, wall: '#fbe6a8', floor: '#c7b08b', roof: '#c9893f', roofType: 'pyramid', desc: t("Desbloquea la Cena romántica.") },
+  bedroom: { label: t("Dormitorio"), emoji: '🛏️', w: 4, d: 4, cost: { wood: 20, cloth: 8, stone: 4 }, H: 2.2, wall: '#f3c9d0', floor: '#c98f6b', roof: '#b86a7c', roofType: 'pyramid', desc: t("Dos camas, armario y alfombra. Un lugar para soñar a gusto.") },
+  kitchen: { label: t("Cocina"), emoji: '🍳', w: 4, d: 3, cost: { wood: 15, stone: 12, clay: 8 }, H: 2.2, wall: '#fbe6a8', floor: '#c7b08b', roof: '#c9893f', roofType: 'pyramid', desc: t("Para cocinar platos con lo que da el huerto.") },
   library: { label: t("Biblioteca"), emoji: '📚', w: 4, d: 4, cost: { wood: 25, cloth: 6, crystal: 2 }, H: 2.5, wall: '#c9b79c', floor: '#8a6446', roof: '#6c4a3a', roofType: 'pyramid', desc: t("Estanterías hasta el techo y un sillón de lectura.") },
   terrace: { label: t("Terraza"), emoji: '🌿', w: 4, d: 3, cost: { wood: 14, stone: 6, flower: 4 }, H: 1.0, wall: '#e8d3a2', floor: '#caa06a', roof: null, open: true, desc: t("Una cubierta abierta con luces de fiesta.") },
   garden: { label: t("Jardín"), emoji: '🌷', w: 5, d: 5, cost: { flower: 12, stone: 6, wood: 6 }, H: 0.8, wall: '#7fb36a', floor: '#9ccf7e', roof: null, open: true, desc: t("Fuente, setos y parterres floridos.") },
@@ -400,7 +400,7 @@ export const BUILDINGS = {
   memory: { label: t("Sala de recuerdos"), emoji: '🖼️', w: 4, d: 4, cost: { wood: 20, cloth: 10, crystal: 4, flower: 5 }, H: 2.3, wall: '#f9e4cf', floor: '#d6a574', roof: '#a8706a', roofType: 'pyramid', desc: t("Fotos, mensajes, fechas y notas como objetos físicos.") },
   barn: { label: t("Granero"), emoji: '🛖', w: 6, d: 5, cost: { wood: 40, stone: 10, cloth: 4 }, H: 2.6, wall: '#c75a4a', floor: '#c9a96a', roof: '#8c3b32', roofType: 'pyramid', desc: t("Cobija a vacas y ovejas, +6 plazas para animales y da de comer solo a los animales hambrientos.") },
   shroomhouse: { label: t("Cobertizo de hongos"), emoji: '🍄', w: 4, d: 3, cost: { wood: 18, clay: 6, stone: 8 }, H: 1.9, wall: '#6f5d4d', floor: '#4a3a30', roof: '#d9453f', roofType: 'cap', desc: t("Oscuro y húmedo: los hongos crecen ×1.6 más rápido. Se pueden plantar por dentro.") },
-  observatory: { label: t("Observatorio"), emoji: '🔭', w: 3, d: 3, cost: { stone: 25, wood: 15, crystal: 12 }, H: 2.2, wall: '#b8b4c8', floor: '#8c88a0', roof: '#c9a46a', roofType: 'dome', desc: t("Mirad las estrellas juntos de noche.") },
+  observatory: { label: t("Observatorio"), emoji: '🔭', w: 3, d: 3, cost: { stone: 25, wood: 15, crystal: 12 }, H: 2.2, wall: '#b8b4c8', floor: '#8c88a0', roof: '#c9a46a', roofType: 'dome', desc: t("Entrad de noche a mirar las estrellas: una vez al día trae unas monedas.") },
 };
 
 // ---------- Decoración ----------
@@ -443,7 +443,7 @@ Object.assign(DECOR, {
   // telar
   d_rug2: CR(t("Alfombra bordada"), '🧿', 2.2, 1.6, [['b', [0, 0.02, 0], [2.1, 0.03, 1.5], 'v'], ['b', [0, 0.04, 0], [1.7, 0.02, 1.1], '#fffaf0'], ['b', [0, 0.05, 0], [1.2, 0.02, 0.7], 'v'], ['o', [0, 0.07, 0], [0.18, 0.4, 1], '#ffd98a']], ['#e9a3ad', '#a6c8e0', '#e8cf8c'], { flat: true }),
   d_curtain: CR(t("Cortina"), '🪟', 1.2, 0.3, [['b', [0, 1.6, 0], [1.2, 0.05, 0.05], W2], ['b', [-0.35, 0.85, 0], [0.4, 1.5, 0.06], 'v'], ['b', [0.35, 0.85, 0], [0.4, 1.5, 0.06], 'v'], ['b', [-0.35, 0.9, 0.04], [0.06, 1.4, 0.03], WH], ['b', [0.35, 0.9, 0.04], [0.06, 1.4, 0.03], WH]], ['#f4a6c0', '#8fb8de', '#f6e3a8']),
-  d_banner2: CR(t("Estandarte de pareja"), '💞', 0.9, 0.3, [['b', [0, 1.1, 0], [0.06, 2.2, 0.06], W2], ['b', [0.3, 1.85, 0], [0.55, 0.9, 0.04], 'v'], ['o', [0.3, 1.9, 0.04], [0.16, 1, 1, 0.3], '#ff6f9c']], ['#e58a8a', '#8fb8de', '#c9a6e0']),
+  d_banner2: CR(t("Estandarte de corazón"), '💞', 0.9, 0.3, [['b', [0, 1.1, 0], [0.06, 2.2, 0.06], W2], ['b', [0.3, 1.85, 0], [0.55, 0.9, 0.04], 'v'], ['o', [0.3, 1.9, 0.04], [0.16, 1, 1, 0.3], '#ff6f9c']], ['#e58a8a', '#8fb8de', '#c9a6e0']),
   d_hammock: CR(t("Hamaca"), '🏖️', 2.4, 1.0, [['b', [-1.1, 0.8, 0], [0.1, 1.6, 0.1], W2], ['b', [1.1, 0.8, 0], [0.1, 1.6, 0.1], W2], ['b', [-0.6, 0.85, 0], [0.9, 0.06, 0.6], 'v'], ['b', [0.6, 0.85, 0], [0.9, 0.06, 0.6], 'v'], ['b', [0, 0.72, 0], [0.9, 0.06, 0.6], 'v'], ['b', [-0.95, 1.3, 0], [0.02, 0.9, 0.02], WH], ['b', [0.95, 1.3, 0], [0.02, 0.9, 0.02], WH]], ['#e58a8a', '#8fb8de', '#9ec58a']),
   d_plush: CR(t("Peluche"), '🧸', 0.6, 0.6, [['o', [0, 0.25, 0], [0.22, 1, 1.1, 1], 'v'], ['o', [0, 0.55, 0.02], [0.17], 'v'], ['o', [-0.12, 0.7, 0], [0.06], 'v'], ['o', [0.12, 0.7, 0], [0.06], 'v'], ['o', [0, 0.52, 0.15], [0.06], '#f6e3d0'], ['o', [-0.06, 0.58, 0.16], [0.02], '#2a1f24'], ['o', [0.06, 0.58, 0.16], [0.02], '#2a1f24']], ['#c9a070', '#f4c9d4', '#bcd7ee']),
   // herrería
@@ -485,7 +485,7 @@ export const SIMPLE_RECIPES = {
   s_heartglasses: SR({ unlock: 'glasses:3' }, { crystal: 2, cloth: 2 }, 50, { label: t("Gafas de corazón"), emoji: '🕶️', desc: t("Prenda para el Vestidor (gafas).") }),
   // muebles de montaña: con materiales de la Sierra (`note` se lee en la tarjeta)
   s_slatestove: SR({ d_slatestove: 1 }, { slate: 8, larch: 4 }, 60, { note: t("Alumbra de noche. Tócala para encenderla o apagarla.") }),
-  s_larchbench: SR({ d_larchbench: 1 }, { larch: 8, heather: 4, cloth: 2 }, 60, { note: t("Tócalo para sentarte: cabéis los dos.") }),
+  s_larchbench: SR({ d_larchbench: 1 }, { larch: 8, heather: 4, cloth: 2 }, 60, { note: t("Tócalo para sentarte: caben dos.") }),
   s_teatable: SR({ d_teatable: 1 }, { larch: 4, slate: 3, heather: 3 }, 45, { note: t("Un té al día para cada uno: +10 de energía.") }),
 };
 /** Todas las recetas (originales + sencillas): para buscar por id, p. ej. en trabajos guardados. */
@@ -497,7 +497,7 @@ export const LOVE_ITEMS = [
   { id: 'lanterns', label: t("Farolillos"), emoji: '🏮', w: 0.8, d: 0.6, coinCost: 600 },
   { id: 'wishtree', label: t("Árbol de los deseos"), emoji: '🌳', w: 1.6, d: 1.6, coinCost: 1400 },
   { id: 'homefountain', label: t("Fuente del hogar"), emoji: '⛲', w: 1.9, d: 1.9, coinCost: 1800 },
-  { id: 'couplestatue', label: t("Estatua de pareja"), emoji: '💞', w: 1.1, d: 0.9, coinCost: 2500 },
+  { id: 'couplestatue', label: t("Estatua del abrazo"), emoji: '💞', w: 1.1, d: 0.9, coinCost: 2500 },
 ];
 for (const it of LOVE_ITEMS) DECOR[it.id] = { label: it.label, emoji: it.emoji, w: it.w, d: it.d, cost: {}, coinCost: it.coinCost, love: true, colors: LOVE_PARTS[it.id].colors, parts: LOVE_PARTS[it.id].parts, ...(LOVE_PARTS[it.id].light ? { light: true } : {}) };
 Object.assign(ITEMS, Object.fromEntries(Object.entries(DECOR).filter(([, d]) => d.craft).map(([k, v]) => [k, { label: v.label, emoji: v.emoji }])));
@@ -516,27 +516,8 @@ export const ANIMALS = {
 };
 export const PASTURE = { x0: 22, z0: 26, x1: 30, z1: 32 };
 
-// ---------- Corazones ----------
-export const HEART_RULES = { // cariño con límite diario por persona
-  care: { each: 2, cap: 12 },
-  letter: { each: 2, cap: 10 },
-};
-export const QUEST_HEARTS = 8;
-export const QUEST_BOTH_BONUS = 10;
-
-// ---------- Misiones de pareja ----------
-export const QUEST_POOL = [
-  { id: 'best_moment', kind: 'text', title: t("Comparte tu mejor momento del día"), hint: t("¿Qué fue lo mejor de hoy?") },
-  { id: 'grateful', kind: 'text', title: t("Cuenta algo que agradezcas"), hint: t("Algo pequeño o grande por lo que estés agradecida/o.") },
-  { id: 'dream_date', kind: 'text', title: t("Describe una cita soñada"), hint: t("¿Dónde, qué haríamos, qué comeríamos?") },
-  { id: 'miss', kind: 'text', title: t("Algo que extrañas de nosotros"), hint: t("Un gesto, un lugar, una costumbre…") },
-  { id: 'song', kind: 'text', title: t("Una canción que te recuerda a mí"), hint: t("Título y por qué.") },
-  { id: 'future', kind: 'text', title: t("Un sueño para el próximo año"), hint: t("Juntos o por separado.") },
-  { id: 'voice', kind: 'audio', title: t("Envía una nota de voz"), hint: t("Hasta 20 segundos. Di lo que te apetezca.") },
-  { id: 'voice2', kind: 'audio', title: t("Cuéntame tu día con tu voz"), hint: t("Hasta 20 segundos.") },
-  { id: 'photo', kind: 'image', title: t("Comparte una fotografía"), hint: t("Algo que hayas visto hoy.") },
-  { id: 'photo2', kind: 'image', title: t("Foto de lo que tienes delante"), hint: t("Sin filtros, tal como es.") },
-];
+// ---------- Cuidar a los peques ----------
+export const CARE = { each: 2, cap: 12 }; // límite diario por persona, en las unidades en que se guarda; se paga en monedas (love.js · asCoins)
 
 // ---------- Avatar ----------
 export const AVATAR_OPTS = {
@@ -599,13 +580,11 @@ export const VITALS = {
   fullDrainMs: 120000, // −1 saciedad cada 2 min
   tiredBelow: 12, hungryBelow: 15,
   actionCost: { water: 1, harvest: 1.5, gather: 2.5, build: 4, plant: 1, dig: 1, reel: 1 },
-  sleepTogetherSec: 60, sleepTogetherHearts: 8,
-  eatTogetherHearts: 5,
 };
 
 // ---------- Familia ----------
 export const FAMILY = {
-  cost: 800, maxChildren: 3, // monedas; además hace falta el nivel de pareja FAMILY_LEVEL (love.js)
+  cost: 800, maxChildren: 3, // monedas; además hace falta el nivel FAMILY_LEVEL (love.js)
   gestationMs: 8 * 3600 * 1000, // 8 h reales
   stages: [ // edad en días reales
     { id: 'baby', label: t("Bebé"), emoji: '👶', maxDays: 1, scale: 0.46 },
@@ -617,32 +596,24 @@ export const FAMILY = {
 };
 
 // ---------- Metas semanales (3 por semana, elegidas de este pool) ----------
+// Los ids se guardan al reclamar (`goalsClaimed`): no reutilizar los retirados (quest7, hug3, sleep2, date2, gift2, letter5).
 export const GOALS = [
   { id: 'harvest15', metric: 'harvest', target: 15, text: t("Cosechad 15 cultivos"), reward: 20 },
-  { id: 'quest7', metric: 'quest', target: 7, text: t("Responded 7 misiones de pareja"), reward: 25 },
+  { id: 'harvest40', metric: 'harvest', target: 40, text: t("Cosechad 40 cultivos"), reward: 30 },
   { id: 'mem3', metric: 'memory', target: 3, text: t("Guardad 3 recuerdos"), reward: 20 },
   { id: 'build2', metric: 'build', target: 2, text: t("Construid 2 edificios"), reward: 30 },
-  { id: 'hug3', metric: 'hug', target: 3, text: t("Abrazaos 3 veces"), reward: 20 },
-  { id: 'sleep2', metric: 'sleepTogether', target: 2, text: t("Dormid juntos 2 noches"), reward: 25 },
   { id: 'feed10', metric: 'feed', target: 10, text: t("Dad de comer a los animales 10 veces"), reward: 15 },
   { id: 'gather25', metric: 'gather', target: 25, text: t("Recolectad 25 recursos"), reward: 15 },
   { id: 'fish6', metric: 'fish', target: 6, text: t("Pescad 6 peces"), reward: 20 },
+  { id: 'fish12', metric: 'fish', target: 12, text: t("Pescad 12 peces"), reward: 30 },
   { id: 'order4', metric: 'order', target: 4, text: t("Completad 4 pedidos del Tablón"), reward: 25 },
+  { id: 'order10', metric: 'order', target: 10, text: t("Completad 10 pedidos del Tablón"), reward: 35 },
   { id: 'sell30', metric: 'sell', target: 30, text: t("Vended 30 productos en el Mercado"), reward: 20 },
-  { id: 'date2', metric: 'date', target: 2, text: t("Tened 2 citas en pareja"), reward: 30 },
-  { id: 'gift2', metric: 'gift', target: 2, text: t("Encontrad 2 regalos escondidos"), reward: 25 },
-  { id: 'letter5', metric: 'letter', target: 5, text: t("Enviaos 5 cartas"), reward: 20 },
+  { id: 'craft4', metric: 'craft', target: 4, text: t("Fabricad 4 cosas en el Taller"), reward: 20 },
+  { id: 'talk6', metric: 'talk', target: 6, text: t("Charlad 6 veces con los vecinos"), reward: 20 },
 ];
 
-// ---------- Notas rápidas para el buzón ----------
-export const QUICK_NOTES = [
-  { emoji: '☀️', text: t("Buenos días, mi amor") },
-  { emoji: '🌙', text: t("Buenas noches, que sueñes bonito") },
-  { emoji: '💗', text: t("Te quiero muchísimo") },
-  { emoji: '🥺', text: t("Te extraño") },
-  { emoji: '🌻', text: t("Pensando en ti") },
-  { emoji: '🎉', text: t("¡Estoy orgullosa/o de ti!") },
-];
+export const STARS_COINS = 60; // mirar el cielo desde el observatorio, una vez al día
 
 // ---------- Eventos ----------
 /** Festival de temporada: se celebra cada sábado (UTC). El tema depende de la estación. */
@@ -652,27 +623,15 @@ export const FESTIVALS = [
   { id: 'harvest', name: t("Fiesta de la Cosecha"), emoji: '🎃', item: '🍂', golden: '🎃', color: '#f2a03c', desc: t("Recoged las hojas y calabazas. ¡Las calabazas valen triple!"), prize: 'hat:8' },
   { id: 'snow', name: t("Fiesta de la Nieve"), emoji: '⛄', item: '❄️', golden: '⛄', color: '#8fd0f0', desc: t("Atrapad los copos de nieve. ¡Los muñecos valen triple!"), prize: 'back:1' },
 ];
-/** Puntos combinados de los dos (mejor intento de cada uno) para cada premio */
+/** Puntos de la casita (mejor intento de cada persona) para cada premio. `hearts` = renombre. */
 export const FESTIVAL_TIERS = [
   { score: 40, coins: 60, hearts: 4 },
   { score: 80, coins: 130, hearts: 8 },
   { score: 120, coins: 250, hearts: 15, prize: true },
 ];
 export const FESTIVAL = { seconds: 25, tries: 3 };
-export const WISH = { hearts: 3, bonus: 10, windowMs: 10 * 60000 };
+export const WISH = { coins: 20, bonus: 45, windowMs: 10 * 60000 };
 export const VISITOR_HOURS = [7, 21];
-
-// ---------- Citas en pareja ----------
-// Cada cita se cumple estando JUNTOS haciendo algo: el contador sube mientras se cumple la condición.
-export const DATES = {
-  picnic: { emoji: '🧺', label: t("Picnic"), goal: 90, spot: true, desc: t("Extendemos una manta en un buen sitio y nos quedamos juntos (de día, a menos de 5 casillas)."), hours: [8, 20] },
-  stars: { emoji: '🔭', label: t("Noche de estrellas"), goal: 90, spot: true, desc: t("Tumbarse a mirar el cielo juntos (de noche, a menos de 5 casillas de la manta)."), hours: [20, 5] },
-  boat: { emoji: '⛵', label: t("Paseo en bote"), goal: 75, desc: t("Navegad juntos por el río: una persona rema y la otra va de pasajera.") },
-  fishing: { emoji: '🎣', label: t("Pesca a dúo"), goal: 60, desc: t("Los dos con la caña lanzada al agua a la vez, esperando que pique.") },
-  dinner: { emoji: '🕯️', label: t("Cena romántica"), goal: 75, desc: t("Los dos dentro de la misma habitación por la tarde-noche (de 18:00 a 24:00)."), hours: [18, 24] },
-};
-export const DATE_LIMIT = 3; // citas por día
-export const DATE_REWARD = { hearts: 12, coins: 60 };
 
 // ---------- Regalos escondidos ----------
 export const GIFT = { max: 3, coinOptions: [20, 50, 100], findDist: 1.3, sparkleDist: 4.5, noteMax: 140 };

@@ -1,9 +1,9 @@
 // Lógica pura del juego: todo se deriva de marcas de tiempo (simulación perezosa).
-import { CROPS, ANIMALS, NODE_DEFS, BUILDINGS, DECOR, TILE, MAP, QUEST_POOL, HOUSE, VITALS, FAMILY, GOALS, FISH, DISHES, FISHING, PRICES, DEMAND_MULT, ORDER_PAY, NEIGHBORS, VISITORS, AVATAR_LOCKS, lockKey, skillLevel, UPGRADES, FESTIVALS, DIG, COLLECT, COLLECT_ITEMS, FRIEND_LEVELS, BOND_LEVELS, PET_TRAITS, MINE, RECIPES, STATIONS, CRAFT } from './constants';
+import { CROPS, ANIMALS, NODE_DEFS, BUILDINGS, DECOR, TILE, MAP, HOUSE, VITALS, FAMILY, GOALS, FISH, DISHES, FISHING, PRICES, DEMAND_MULT, ORDER_PAY, NEIGHBORS, VISITORS, AVATAR_LOCKS, lockKey, skillLevel, UPGRADES, FESTIVALS, DIG, COLLECT, COLLECT_ITEMS, FRIEND_LEVELS, BOND_LEVELS, PET_TRAITS, MINE, RECIPES, STATIONS, CRAFT } from './constants';
 import { TIME_SCALE } from './time';
 import { tileAt, idx, ISLAND } from './worldGen';
 import { clamp, hashStr, mulberry32 } from './rng';
-import { coupleLevel, FAMILY_LEVEL } from './love';
+import { coupleLevel, FAMILY_LEVEL, RENOWN } from './love';
 import { t } from '../i18n';
 import { touchesVillageProp } from './villageProps';
 import { onIsle, seasonAt, inIsle, BLOCKED } from './austral';
@@ -153,15 +153,6 @@ export function validateDecor(world, st, type, x, z, rot, ignoreId, now) {
   return { ok: true };
 }
 
-// ---------- Misiones ----------
-export function dailyQuests(date) {
-  const r = mulberry32(hashStr('quests' + date));
-  const shuffle = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
-  const texts = shuffle(QUEST_POOL.filter((q) => q.kind === 'text'));
-  const media = shuffle(QUEST_POOL.filter((q) => q.kind !== 'text'));
-  return [texts[0], media[0], texts[1]];
-}
-
 // ---------- Recuerdos: huecos físicos ----------
 export function memorySlots(buildings, n) {
   const room = Object.values(buildings).find((b) => b.type === 'memory');
@@ -218,6 +209,9 @@ export function childInfo(c, now) {
   const happy = clamp(1 - 0.7 * hunger + (now - (c.playedAt || 0) < 20 * 60000 ? 0.2 : 0), 0, 1);
   return { stage, ageDays, hunger, happy, playReady };
 }
+
+/** La familia solo aparece en las partidas que ya la tienen: con peques, uno en camino o una propuesta sin responder. */
+export const hasFamily = (st) => Object.keys(st.children || {}).length > 0 || !!st.couple?.family?.due || !!st.couple?.family?.plan;
 
 export function familyStatus(st) {
   const hasBedroom = Object.values(st.buildings).some((b) => b.type === 'bedroom');
@@ -331,7 +325,7 @@ const SEASON_CROPS = [...ORDER_CROPS, 'mushroom'];
 
 /**
  * 4 pedidos del día. `season` (0..3) es opcional: con ella los cultivos pedidos son de temporada.
- * `starter`: la pareja está en el capítulo 1 («entregad un pedido») y solo tiene el huerto. El primer pedido se limita a cultivos de
+ * `starter`: la casita está en el capítulo 1 («entregad un pedido») y solo tiene el huerto. El primer pedido se limita a cultivos de
  * huerto que se dan ahora; los otros tres no cambian.
  */
 export function dailyOrders(seed, day, season, tier = 0, starter = false) {
@@ -362,7 +356,7 @@ export function dailyOrders(seed, day, season, tier = 0, starter = false) {
 }
 
 // --- Pedido grande semanal (cooperativo): misma semana UTC + seed = mismo pedido ---
-export const WEEKLY_MULT = ORDER_PAY.week, WEEKLY_HEARTS = 12, DAILY_BONUS = { coins: 50 };
+export const WEEKLY_MULT = ORDER_PAY.week, DAILY_BONUS = { coins: 50 };
 /** Clave dentro de couple.orders donde se guarda el progreso de la semana (los de día son números) */
 export const weeklyOrderKey = (now) => 'w' + weekIdx(now);
 export function weeklyOrder(seed, now, season) {
@@ -373,7 +367,7 @@ export function weeklyOrder(seed, now, season) {
   const extra = ['egg', 'trout', 'carp', 'crab', 'flower'];
   need[extra[Math.floor(r() * extra.length)]] = 4 + Math.floor(r() * 4); // 4..7
   const value = Object.entries(need).reduce((a, [k, n]) => a + (PRICES[k] || 5) * n, 0);
-  return { key: weeklyOrderKey(now), need, coins: Math.round((value * WEEKLY_MULT) / 5) * 5, hearts: WEEKLY_HEARTS };
+  return { key: weeklyOrderKey(now), need, coins: Math.round((value * WEEKLY_MULT) / 5) * 5, hearts: RENOWN.week };
 }
 /** Estado del pedido semanal: usa la lista guardada al primer aporte (la estación puede cambiar a mitad de semana). */
 export function weeklyStatus(couple, now, season) {

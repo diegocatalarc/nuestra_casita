@@ -48,7 +48,7 @@ describe('materiales de la Sierra', () => {
   });
   it('no se venden ni salen en pedidos, mercado, visitantes, regalos, recetas de otros sitios ni mochila inicial', () => {
     const none = (o, what) => { const s = JSON.stringify(o) || ''; expect(s.length, what).toBeGreaterThan(1); for (const k of NEW) expect(s.includes(`"${k}"`), `${what}: ${k}`).toBe(false); };
-    none(Object.keys(PRICES), 'precios'); none(Object.keys(RESOURCES), 'recursos'); none(Object.keys(START_INVENTORY), 'inicio'); none([fs.readFileSync('src/ui/DatesPanel.jsx', 'utf8').match(/const GIFT_ITEMS = (.*);/)[1].replaceAll("'", '"')].map((q) => JSON.parse(q)), 'regalos'); none([FOOD, Object.keys(FOOD_VALUE)], 'comida');
+    none(Object.keys(PRICES), 'precios'); none(Object.keys(RESOURCES), 'recursos'); none(Object.keys(START_INVENTORY), 'inicio'); none([fs.readFileSync('src/ui/GiftsPanel.jsx', 'utf8').match(/const GIFT_ITEMS = (.*);/)[1].replaceAll("'", '"')].map((q) => JSON.parse(q)), 'regalos'); none([FOOD, Object.keys(FOOD_VALUE)], 'comida');
     none([RECIPES, DISHES, BUILDINGS, ZONES, UPGRADES, PET_HELP, COLLECT, PROJECTS], 'costes');
     none(Object.values(DECOR).map((d) => d.cost), 'adornos'); none(Object.entries(SIMPLE_RECIPES).filter(([, r]) => !DECOR[Object.keys(r.out)[0]]?.blender), 'taller sencillo');
     const old = generateWorld('abc123', {}).nodes.map((n) => NODE_DEFS[n.type].res); none(old, 'mundo');

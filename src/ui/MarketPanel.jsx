@@ -117,7 +117,7 @@ export default function MarketPanel() {
           })}
         </div>
         <h3>{t("📈 Habilidades")}</h3>
-        <p className="sub">{t("Suben solas con el uso: pescar, cosechar y cocinar da experiencia a los dos.")}</p>
+        <p className="sub">{t("Suben solas con el uso: pescar, cosechar y cocinar da experiencia a toda la casita.")}</p>
         <div className="skills">
           {Object.entries(SKILLS).map(([k, sk]) => {
             const xp = couple.skills?.[k] || 0, lv = skillLevel(xp);

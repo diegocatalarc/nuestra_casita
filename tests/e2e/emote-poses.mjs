@@ -3,7 +3,7 @@ import { createServer } from 'vite';
 import { ROOT, launch, newContext, watchErrors, freePort } from './harness.mjs';
 
 const SHOTS = process.env.SHOTS || '/tmp';
-const ANIMS = (process.env.ANIMS || 'emo_kiss,emo_cheer,emo_sad,emo_think,emo_stretch,emo_bow,emo_point,emo_angry').split(',');
+const ANIMS = (process.env.ANIMS || 'emo_cheer,emo_sad,emo_think,emo_stretch,emo_bow,emo_point,emo_angry').split(',');
 const port = await freePort();
 const server = await createServer({ root: ROOT, logLevel: 'error', server: { host: '127.0.0.1', port, strictPort: true } });
 await server.listen();

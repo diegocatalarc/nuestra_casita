@@ -5,7 +5,7 @@ import { currentTutorialStep } from '../src/ui/Tutorial';
 const ME = 'me';
 const baseState = () => ({
   user: { uid: ME },
-  crops: {}, nodes: {}, buildings: {}, questLog: {}, crafts: {},
+  crops: {}, nodes: {}, buildings: {}, crafts: {},
   couple: { players: { [ME]: {} }, stats: {}, orders: {}, fishLog: {}, heartsTotal: 0 },
 });
 
@@ -15,15 +15,13 @@ const PROGRESS = {
   water: (s) => { s.crops.c1.wateredAt = 1; },
   gather: (s) => { s.nodes.n1 = { until: 1 }; },
   build: (s) => { s.buildings.b1 = { type: 'terrace' }; },
-  quest: (s) => { s.questLog.q1 = { answers: { [ME]: 'sí' } }; },
   sell: (s) => { s.couple.stats = { '2026-W46': { sell: 2 } }; },
   order: (s) => { s.couple.orders = { 20261119: { 1: ME } }; },
   fish: (s) => { s.couple.fishLog = { carp: 1 }; },
   eat: (s) => { s.couple.players[ME].lastEatAt = 123; },
-  hearts: (s) => { s.couple.heartsTotal = 60; },
   craft: (s) => { s.couple.stats = { ...s.couple.stats, '2026-W47': { craft: 1 } }; },
 };
-const ORDER = ['move', 'plant', 'water', 'gather', 'build', 'quest', 'sell', 'order', 'fish', 'eat', 'hearts', 'craft'];
+const ORDER = ['move', 'plant', 'water', 'gather', 'build', 'sell', 'order', 'fish', 'eat', 'craft'];
 
 describe('currentTutorialStep', () => {
   it('empieza en "move" y pasa a "plant" cuando la persona se ha movido', () => {
@@ -40,19 +38,18 @@ describe('currentTutorialStep', () => {
       expect(currentTutorialStep(s, true).id).toBe(ORDER[i + 1]);
     }
     // El paso "Fabrica algo" es el último y opcional: al completarlo ya no hay pasos.
-    PROGRESS.hearts(s);
     expect(currentTutorialStep(s, true).id).toBe('craft');
     PROGRESS.craft(s);
     expect(currentTutorialStep(s, true)).toBeUndefined();
   });
 
-  it('un pedido o una pesca de la pareja no completan los pasos de la persona', () => {
+  it('un pedido o una pesca de otra persona no completan los pasos de la persona', () => {
     const s = baseState();
     s.couple.orders = { 20261119: { 1: 'partner' } };
     s.couple.stats = { '2026-W46': { sell: 0 } };
     expect(currentTutorialStep(s, true).id).toBe('plant');
     // Llegamos al paso de pedidos sin completar nada antes.
-    Object.assign(s, { crops: { c1: { by: ME, wateredAt: 1 } }, nodes: { n1: {} }, buildings: { b1: { type: 'terrace' } }, questLog: { q1: { answers: { [ME]: 'sí' } } } });
+    Object.assign(s, { crops: { c1: { by: ME, wateredAt: 1 } }, nodes: { n1: {} }, buildings: { b1: { type: 'terrace' } } });
     s.couple.stats = { '2026-W46': { sell: 1 } };
     expect(currentTutorialStep(s, true).id).toBe('order');
     s.couple.orders = { 20261119: { 1: 'partner' } };
@@ -62,7 +59,7 @@ describe('currentTutorialStep', () => {
 
 describe('paso "Fabrica algo"', () => {
   const ready = () => { const s = baseState(); for (const id of ORDER.slice(1, -1)) PROGRESS[id](s); return s; };
-  it('se da por hecho al empezar una fabricación propia, no con la de la pareja', () => {
+  it('se da por hecho al empezar una fabricación propia, no con la de otra persona', () => {
     const s = ready();
     s.crafts = { k1: { by: 'partner', state: 'work' } };
     expect(currentTutorialStep(s, true).id).toBe('craft');

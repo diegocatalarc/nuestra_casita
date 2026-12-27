@@ -432,6 +432,16 @@ export const NEWS = [
       { emoji: '🛠️', text: t("Con ellos se hacen tres muebles en 🛠️ Taller: una estufa que se enciende, un banco para los dos y una mesita con un té al día para cada uno.") },
     ],
   },
+  {
+    v: 57, title: t("El Valle es para cualquiera"),
+    items: [
+      { emoji: '🌟', text: t("Los corazones ahora son el Renombre del Valle. Conserváis nivel y ventajas, y sube con pedidos, obras, proyectos, capítulos y festivales.") },
+      { emoji: '📖', text: t("La historia se puede terminar en solitario: si no hay nadie más conectado, alguien del valle te acompaña. Lo que ya estaba hecho sigue hecho.") },
+      { emoji: '🫶', text: t("El menú Pareja pasa a llamarse Juntos: gestos, regalos escondidos, cámara y recuerdos. Las cartas antiguas siguen ahí para releerlas.") },
+      { emoji: '🎯', text: t("Metas de la semana nuevas, y todas se pueden hacer a solas.") },
+      { emoji: '💾', text: t("En ⚙️ puedes guardar una copia de la partida y abrirla como partida de prueba, sin arriesgar la de verdad.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 
@@ -440,7 +450,7 @@ export const newsSeen = () => { try { return +localStorage.getItem(KEY) || 0; } 
 export const markNewsSeen = () => { try { localStorage.setItem(KEY, String(NEWS_VERSION)); } catch { /* noop */ } };
 
 /** Botones de la barra marcados con 🆕 hasta que se abren por primera vez. */
-const NEW_TABS = ['photo', 'album', 'minigames', 'orders', 'market', 'events', 'land', 'dates', 'explore', 'craft', 'map'];
+const NEW_TABS = ['photo', 'album', 'minigames', 'orders', 'market', 'events', 'land', 'gifts', 'explore', 'craft', 'map'];
 const seenTabs = () => { try { return JSON.parse(localStorage.getItem(TABS) || '[]'); } catch { return []; } };
 /** ¿Se abrió ya esta función (botón/entrada de menú)? Para el 🆕 de las funciones que se van desbloqueando. */
 export const tabSeen = (id) => seenTabs().includes(id);

@@ -39,11 +39,11 @@ export function putStone() {
     const s = st(), uid = s.user.uid, day = dayUTC(serverNow()), h = hitoInfo(s.couple, day), pu = partnerUid(s), theirs = !!(pu && h.today[pu]);
     // `patch` escribe siempre lo mismo: si los dos llegan a 10 a la vez, el adorno sigue siendo uno
     const gift = (n) => (n >= HITO.lamp && !s.couple.sierra?.gift ? [{ op: 'patch', data: { 'sierra.gift': serverNow(), 'inventory.d_stonelantern': 1 } }] : []);
-    const given = () => { sfx('love'); logActivity('discover', t("🏮 Farolillo de piedra")); toast(t("🏮 ¡{0} piedras entre los dos! El hito ya tiene farolillo, y hay otro para la casita: está en 🛋️ Decorar.", [HITO.lamp])); };
+    const given = () => { sfx('love'); logActivity('discover', t("🏮 Farolillo de piedra")); toast(t("🏮 ¡{0} piedras en el hito! Ya tiene farolillo, y hay otro para la casita: está en 🛋️ Decorar.", [HITO.lamp])); };
     if (h.today[uid]) {
       const g = gift(h.total);
       if (g.length && !again('gift')) { commit(g); return given(); }
-      return toast(theirs ? t("🪨 Hoy ya habéis pasado los dos por aquí 💗 Mañana, otra piedra.") : t("🪨 Tu piedra de hoy ya está puesta. Mañana cabe otra."));
+      return toast(theirs ? t("🪨 Hoy ya habéis pasado por aquí. Mañana, otra piedra.") : t("🪨 Tu piedra de hoy ya está puesta. Mañana cabe otra."));
     }
     if ((s.couple.inventory?.stone || 0) < 1) return toast(t("🪨 No os queda ninguna piedra en la mochila. Trae una y ponla aquí."));
     if (again('hito')) return;
@@ -55,7 +55,7 @@ export function putStone() {
     toast(n === HITO.flags ? t("🎏 ¡{0} piedras! Alguien ha colgado banderines sobre la laguna.", [n])
       : n === HITO.glow ? t("✨ ¡{0} piedras! Desde hoy, el farolillo del hito se enciende cada noche.", [n])
       : !mine ? t("🪨 Antes de los farolillos de la plaza, quien tenía a alguien lejos subía una piedra hasta aquí. Esta es la tuya.")
-      : theirs ? t("🪨 Van {0}. {1} también ha pasado hoy 💗", [n, s.partner.name]) : t("🪨 Van {0}. {1} verá tu piedra la próxima vez que venga.", [n, s.partner.name]));
+      : theirs ? t("🪨 Van {0}. {1} también ha pasado hoy", [n, s.partner.name]) : t("🪨 Van {0}. {1} verá tu piedra la próxima vez que venga.", [n, s.partner.name]));
   }, 1.7);
 }
 
@@ -81,7 +81,7 @@ export function updateSoak(input) {
   if (!me.soak) return false;
   if (input) { getUp(); return false; }
   const o = partner(), now = performance.now();
-  if (o?.anim === 'soak' && now - heartAt > 1700) { heartAt = now; fx('💗', (me.x + o.x) / 2, (me.z + o.z) / 2); }
+  if (o?.anim === 'soak' && now - heartAt > 1700) { heartAt = now; fx('✨', (me.x + o.x) / 2, (me.z + o.z) / 2); }
   return true;
 }
 

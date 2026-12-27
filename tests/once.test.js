@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 vi.mock('../src/services/backend', async (f) => ({ ...(await f()), getBackend: vi.fn() }));
 import { generateWorld, ISLAND } from '../src/game/worldGen';
-import { ALL_RECIPES, DECOR, FESTIVAL_TIERS, NEIGHBORS, PET_HELP, WISH, COLLECT_PAGES, COLLECT, PRICES } from '../src/game/constants';
+import { ALL_RECIPES, DECOR, FESTIVAL_TIERS, NEIGHBORS, PET_HELP, WISH, COLLECT_PAGES, COLLECT, PRICES, STARS_COINS } from '../src/game/constants';
 import { SPOT, EDEL } from '../src/game/sierra';
 import { eventsFor, weeklyStatus, dayUTC, weekKey } from '../src/game/logic';
 import { WORKS } from '../src/game/story/works';
@@ -63,7 +63,6 @@ describe('recompensas: los dos a la vez', () => {
     ['obra del Valle', { inventory: { ...work.need }, story: story(CHAPTERS.length) }, () => A.assembleWork(work.id), {}, coins],
     ['trabajo del Taller', {}, () => A.collectCraft('k1'), { cols: { crafts: { k1: { id: 'k1', recipe: boat, by: 'ana', state: 'work', end: 1 } } } }, (d) => (d.crafts.k1 ? 0 : 1)],
     ['quitar un adorno', {}, () => A.removeDecor('d1'), { cols: { decor: { d1: { id: 'd1', type: Object.keys(DECOR)[0], x: 5, z: 5, paid: 100 } } } }, coins],
-    ['cena romántica', { inventory: { tomato: 9 } }, () => A.cookDinner(), { cols: { buildings: { k: { id: 'k', type: 'kitchen', x: 0, z: 0, w: 2, d: 2 } } } }, love],
     ['vender lo último', { inventory: { tomato: 1 } }, () => A.sellItem('tomato', 1), {}, coins],
     ['cambio de economía', { econV: 0, hearts: 50 }, async (u) => { for (let i = 0; i < (u === 'ana' ? 1 : 31); i++) A.economyUpdate(); }, {}, coins],
   ];
@@ -74,12 +73,10 @@ describe('recompensas: los dos a la vez', () => {
     for (const v of Object.values(b.couple.inventory)) expect(v).toBeGreaterThanOrEqual(0);
   });
 
-  it('estrellas y dormir juntos: lo miran los dos aparatos a la vez y cuenta uno', async () => {
+  it('estrellas: si hay dos dentro del observatorio, cuenta uno; a solas también vale', async () => {
     const cols = { buildings: { o: { id: 'o', type: 'observatory', x: 0, z: 0, w: 2, d: 2 } } };
-    let [a, b] = await both({}, (u) => { me.insideId = 'o'; others[u === 'ana' ? 'beto' : 'ana'].inside = 'o'; A.checkStars(); }, { cols, env: { hour: 23 } });
-    expect(love(a)).toBe(15); expect(b).toEqual(a);
-    [a, b] = await both({}, async () => { me.sleeping = true; const now = Date.now(); A.checkSleepTogether(); vi.spyOn(Date, 'now').mockReturnValue(now + 600000); A.checkSleepTogether(); await settle(); vi.restoreAllMocks(); getBackend.mockReturnValue({ write, transact }); });
-    expect(love(a)).toBeGreaterThan(0); expect(love(b)).toBe(love(a)); me.sleeping = false;
+    const [a, b] = await both({}, () => { me.insideId = 'o'; A.checkStars(); }, { cols, env: { hour: 23 } });
+    expect(coins(a)).toBe(STARS_COINS); expect(love(a)).toBe(0); expect(b).toEqual(a);
   });
 
   it('descubrir un rincón los dos al pasar: un premio', async () => {
@@ -100,7 +97,7 @@ describe('recompensas: los dos a la vez', () => {
     t = find((e) => e.festival); const k = dayUTC(t), top = FESTIVAL_TIERS.at(-1).score;
     [a, b] = await go(t, { events: { [k]: { score: { ana: top, beto: top } } } }, () => { A.claimFestival(); return A.claimFestival(); }); // doble toque
     expect(coins(a)).toBe(FESTIVAL_TIERS.reduce((s, q) => s + q.coins, 0)); expect(b.couple.events[k].claimed).toEqual({ ana: FESTIVAL_TIERS.length, beto: FESTIVAL_TIERS.length });
-    t = find((e) => e.meteor); if (t) { [a, b] = await go(t, {}, () => A.makeWish(), { env: { hour: 23 } }); expect(love(a)).toBe(0); expect(love(b)).toBe(WISH.hearts + WISH.bonus); }
+    t = find((e) => e.meteor); if (t) { [a, b] = await go(t, {}, () => A.makeWish(), { env: { hour: 23 } }); expect(coins(a)).toBe(WISH.coins); expect(coins(b)).toBe(2 * WISH.coins + WISH.bonus); expect(love(b)).toBe(0); }
   });
 
   it('pedido grande: si cada uno aporta lo último a la vez, se completa y se cobra una vez', async () => {
@@ -108,11 +105,6 @@ describe('recompensas: los dos a la vez', () => {
     const given = Object.fromEntries(rest.map((x) => [x, w.need[x]]));
     const [a, b] = await both({ inventory: { ...w.need }, orders: { [w.key]: { need: w.need, ana: given } } }, (u) => A.contributeWeekly(u === 'ana' ? p : q));
     expect(coins(a)).toBe(0); expect(coins(b)).toBe(w.coins); expect(love(b)).toBe(w.hearts); expect(b.couple.orders[w.key].claimed).toBe(true);
-  });
-
-  it('misión diaria: quien responde en segundo lugar suma el extra aunque no lo haya visto', async () => {
-    const [a, b] = await both({}, () => A.submitQuest({ id: 'q', title: 'Q', kind: 'text' }, { text: 'hola' }));
-    expect(love(b) - love(a)).toBeGreaterThan(love(a)); expect(Object.keys(Object.values(b.questLog)[0].answers)).toEqual(['ana', 'beto']);
   });
 
   it('historia: el capítulo se cobra una vez', async () => {

@@ -300,3 +300,14 @@ Decidido: frecuencia semanal, informe en Notion, solo `nuestra_casita`. El flujo
 
 ## Copia de seguridad: abrir aparte, no restaurar encima (27-12-2026)
 Restaurar sobre la partida real borra lo que haya hecho la otra persona desde la copia y choca con las reglas (chat, buzón y regalos no se reescriben; `heartsTotal` nunca baja). Por eso el archivo solo se abre como partida de prueba. Fallo encontrado al probarlo: al salir, un último guardado volvía a escribir la partida de prueba mientras recargaba; `practice.closed` lo corta. Dentro del Artifact las descargas normales están bloqueadas: `saveFile` usa la vía de la página (capacidad `downloads`, hay que declararla).
+
+## Renombre del Valle en lugar de nivel de pareja (27-12-2026)
+- **Elegimos:** el mismo campo `heartsTotal`, con los mismos umbrales, ventajas e ids de escena. Solo cambian nombre, textos y de dónde sale. Así una partida guardada abre con su nivel sin migrar nada.
+- **Fuentes** (`RENOWN` en `game/love.js`): pedido +6, los cuatro del día +12, pedido grande de la semana +30, festival 4/8/15 (27 por persona), proyecto del pueblo +40 la primera vez, obra = lo que da su capítulo +6, capítulos 10–40 como antes.
+- **Ritmo:** una casita activa a solas saca 7 × 36 + 30 + 27 = 309 por semana, unos 44 al día. Antes, dos personas activas sacaban 45–50 (misiones 24, cena 20, citas 12, gestos). Es una estimación, no hay telemetría.
+- **Dan monedas, no renombre:** metas de la semana, cuidar a los peques, estrellas (60 al día) y deseos (20, y 45 más si coinciden dos). Los gestos no dan nada.
+- **Metas:** ids nuevos. Los retirados (`quest7`, `hug3`, `sleep2`, `date2`, `gift2`, `letter5`) siguen en `goalsClaimed` de partidas antiguas: no reutilizarlos.
+- **No se borra nada guardado:** `mailbox`, `questLog`, `date`, `datesDone` y `family` se quedan. `datesTick` solo cierra una cita que quedó a medias.
+- **Familia:** solo sale con hijos, uno en camino o una propuesta pendiente (`hasFamily`).
+- **Escenas de nivel:** `game/renownScenes.js` tapa las de `story/loveScenes.js` con el mismo id, así que quien ya las vio no las repite.
+- **Descartado:** un paso propio de renombre en el tutorial. Se empieza con 20 puntos y se saltaría solo; se explica en el de pedidos.

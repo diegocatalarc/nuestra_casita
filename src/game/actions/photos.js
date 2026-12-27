@@ -1,13 +1,11 @@
 // Cámara y álbum de fotos. Las fotos son recuerdos (`memories`, kind 'photo') con `cam: true`: no hay colección nueva.
 import { useGame, partnerUid } from '../../store/gameStore';
 import { ALBUM_MAX, CAPTION_MAX, albumPhotos } from '../photo';
-import { duoRewardReady } from '../duo';
 import { camTarget, recenter, zoomLimit, ZOOM_MAX } from '../cameraControl';
 import { cam, me, others } from '../runtime';
-import { serverNow } from '../time';
 import { t } from '../../i18n';
 import { addMemory } from './base';
-import { commit, heartOps, once, st, toast } from './core';
+import { commit, st, toast } from './core';
 
 let zoomBefore = null;
 export const albumLimit = () => ALBUM_MAX[st().mode] || ALBUM_MAX.demo;
@@ -38,12 +36,8 @@ export function savePhoto(image, caption) {
   const s = st();
   if (albumPhotos(s.memories).length >= albumLimit()) { toast(t("El álbum está lleno ({0} fotos): quitad alguna para hacer sitio", [albumLimit()])); return false; }
   const u = partnerUid(s), o = u && others[u], both = !!(o?.online && Math.hypot(o.x - me.x, o.z - me.z) < 5);
-  const now = serverNow();
   addMemory({ kind: 'photo', cam: true, title: caption.trim().slice(0, CAPTION_MAX), text: '', image, both, day: s.env.day, season: s.env.season });
-  if (both && duoRewardReady(s.couple, 'photo', now)) {
-    once('duoDay.photo', (c) => (duoRewardReady(c, 'photo', now) ? [{ op: 'patch', data: { 'duoDay.photo': Math.floor(now / 86400000) } }, ...heartOps(2)] : 'done'), {}, { keep: true })
-      .then((ok) => toast(ok ? t("📷 Primera foto juntos de hoy: +2 💗") : t("📷 Foto guardada en el álbum")));
-  } else toast(t("📷 Foto guardada en el álbum"));
+  toast(t("📷 Foto guardada en el álbum"));
   return true;
 }
 export const captionPhoto = (id, caption) => commit([{ op: 'set', col: 'memories', id, data: { title: caption.trim().slice(0, CAPTION_MAX) } }]);

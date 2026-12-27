@@ -31,7 +31,7 @@ export default function FoodPanel() {
       </div>
       {tab === 'eat' && (
         <>
-          <p className="sub">{t("Si tu pareja come a menos de 4 casillas y casi a la vez, ¡ganáis corazones juntos! Los platos saben mejor sentado a una mesa o dentro de casa (+20 %).")}</p>
+          <p className="sub">{t("Los platos saben mejor junto a una mesa o dentro de casa (+20 %).")}</p>
           <div className="grid">
             {[...dishes, ...raw].map((k) => {
               const dish = DISHES[k], stars = dish ? nextStars(couple, k) : 1;
@@ -52,7 +52,7 @@ export default function FoodPanel() {
       {tab === 'cook' && (
         <>
           <p className="sub">{kitchen ? t("Cocinad platos con vuestra cosecha. Se guardan en la mochila compartida.") : t("⚠️ Necesitáis construir la Cocina para cocinar.")}</p>
-          {kitchen && <p className="hint">{online ? t("💞 A dúo: uno corta y el otro remueve, al compás. Si os sale bien, el plato da hasta +{0} ⚡ extra.", [STAR_ENERGY[3]]) : t("💞 Cuando tu pareja esté conectada podréis cocinar a dúo: el plato da hasta +{0} ⚡ extra.", [STAR_ENERGY[3]])}</p>}
+          {kitchen && online && <p className="hint">{t("👥 A dúo: una persona corta y la otra remueve, al compás. Si os sale bien, el plato da hasta +{0} ⚡ extra.", [STAR_ENERGY[3]])}</p>}
           <div className="grid">
             {Object.entries(DISHES).map(([k, d]) => (
               <div className="item" key={k}>
@@ -61,7 +61,7 @@ export default function FoodPanel() {
                 <Cost cost={d.need} inv={inv} />
                 <p>+{d.food} {t("saciedad · +")}{d.energy} {t("energía")}</p>
                 <button className="btn primary" disabled={!kitchen || !canAfford(inv, d.need)} onClick={() => cook(k)}>{t("Cocinar")}</button>
-                {online && <button className="btn" disabled={!kitchen || !canAfford(inv, d.need)} onClick={() => proposePlay('cook', k)}>{t("💞 A dúo")}</button>}
+                {online && <button className="btn" disabled={!kitchen || !canAfford(inv, d.need)} onClick={() => proposePlay('cook', k)}>{t("👥 A dúo")}</button>}
               </div>
             ))}
           </div>

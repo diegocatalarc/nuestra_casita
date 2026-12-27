@@ -12,7 +12,7 @@ export default function LoginScreen({ onGoogle, onDemo, onReset, error }) {
       <LangSwitch className="corner" />
       <h1 className="cover-title">{t("Nuestra Casita")}</h1>
       <div className="card center">
-        <p className="sub">{t("Un mundo para dos, aunque haya kilómetros entre vosotros.")}</p>
+        <p className="sub">{t("Un valle tranquilo para jugar a solas o en compañía, desde donde estéis.")}</p>
 
         {CLOUD_CONFIGURED && (
           <button className="btn primary big" onClick={onGoogle}>

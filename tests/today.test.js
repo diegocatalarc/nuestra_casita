@@ -1,14 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { questsStatus, currentGoal, ordersStatus, todayEvent, craftSuggestion } from '../src/game/today';
+import { currentGoal, ordersStatus, todayEvent, craftSuggestion } from '../src/game/today';
 
 describe('today', () => {
-  const quests = [{ id: 'a', title: 'A' }, { id: 'b', title: 'B' }, { id: 'c', title: 'C' }];
-  it('questsStatus cuenta respuestas propias y de la pareja', () => {
-    const log = { '2026-01-01_a': { answers: { me: {}, you: {} } }, '2026-01-01_b': { answers: { you: {} } }, '2026-01-02_c': { answers: { me: {} } } };
-    const s = questsStatus(quests, log, '2026-01-01', 'me', 'you');
-    expect(s).toMatchObject({ total: 3, mine: 1, theirs: 2, pending: 2, done: false });
-    expect(questsStatus(quests, {}, 'd', 'me', null)).toMatchObject({ mine: 0, theirs: 0, pending: 3 });
-  });
   it('currentGoal elige la primera sin reclamar y limita el progreso', () => {
     const goals = [{ id: 'x', metric: 'm', target: 5 }, { id: 'y', metric: 'n', target: 3 }];
     expect(currentGoal(goals, { x: true }, { n: 9 })).toMatchObject({ progress: 3, ready: true, claimed: false, left: 1 });

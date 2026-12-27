@@ -36,8 +36,8 @@ export function sitBench(o) {
     me.path = []; me.pending = null; me.moving = false; me.act = null;
     settle(d); sfx('pop');
     const u = partnerUid(s), p = u && others[u];
-    if (p?.online && p.anim === 'bench' && Math.hypot(p.x - me.x, p.z - me.z) < 1) fx('💗', d.x, d.z);
-    else if (!told) { told = true; toast(t("🪑 Hay sitio para los dos. Camina para levantarte.")); }
+    if (p?.online && p.anim === 'bench' && Math.hypot(p.x - me.x, p.z - me.z) < 1) fx('✨', d.x, d.z);
+    else if (!told) { told = true; toast(t("🪑 Hay sitio para alguien más. Camina para levantarte.")); }
   }, 1.6);
 }
 let told = false;

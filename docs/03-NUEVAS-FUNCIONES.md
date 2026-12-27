@@ -375,3 +375,9 @@ En la Sierra se recogen tres materiales que no salen en ningún otro sitio: aler
 ## Copia de seguridad y partida de prueba (v57)
 En ⚙️ se guarda la partida entera en un archivo (`game/backup.js`, `game/saveFile.js`, `ui/BackupSection.jsx`). No lleva el código de invitación; del chat van los últimos 150 mensajes. La copia, o la partida de ahora mismo, se abre como **partida de prueba**: va en una clave aparte del navegador, solo en esa pestaña, y se borra al salir. Prueba: `npm run backup`.
 **No hay restauración automática sobre la casita en línea:** habría que hacerla a mano desde el archivo, con cuidado de las reglas de Firestore.
+
+## El Valle es para cualquiera (v57)
+- **Renombre del Valle** en lugar de corazones (`game/love.js`, `game/renownScenes.js`): mismo campo `heartsTotal`, mismos niveles y ventajas. Sube con pedidos, obras, proyectos, capítulos y festivales.
+- **Menú «Juntos»:** gestos, regalos escondidos, cámara, álbum, metas. Ya no hay citas, cartas nuevas ni misiones de pareja. Las cartas antiguas se leen; Familia solo sale en partidas que ya la tienen.
+- **Historia en solitario:** los pasos que pedían estar juntos los acompaña un vecino si no hay nadie más conectado (`presenceWho`, `company`). Ver `docs/historia.md`.
+- Pruebas: `npm run solo`, `npm run juntos`, `tests/historia-solo.test.js`, `tests/juntos.test.js`.

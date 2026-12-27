@@ -6,7 +6,7 @@ import { mulberry32, hashStr } from '../rng';
 import { t } from '../../i18n';
 import { wave } from './base';
 import { asCoins } from '../love';
-import { commit, doAnim, gain, logActivity, once, st, taken, toast } from './core';
+import { commit, doAnim, gain, logActivity, once, st, statOp, taken, toast } from './core';
 import { loot } from './explore';
 
 // =====================================================================
@@ -15,7 +15,7 @@ import { loot } from './explore';
 export async function talkNeighbor(id) {
   const s = st(), day = dayUTC(serverNow());
   if (s.couple.friends?.[id]?.talkDay === day) return toast(t("Ya habéis charlado hoy. ¡Vuelve mañana!"));
-  if (!await once(`talk.${id}`, (c) => (c.friends?.[id]?.talkDay === day ? 'done' : [{ op: 'inc', field: `friends.${id}.pts`, by: FRIEND.talk }, { op: 'patch', data: { [`friends.${id}.talkDay`]: day } }]),
+  if (!await once(`talk.${id}`, (c) => (c.friends?.[id]?.talkDay === day ? 'done' : [{ op: 'inc', field: `friends.${id}.pts`, by: FRIEND.talk }, { op: 'patch', data: { [`friends.${id}.talkDay`]: day } }, statOp('talk', 1)]),
     { done: t("Ya habéis charlado hoy. ¡Vuelve mañana!") })) return;
   sfx('pop'); doAnim('wave', 1200);
   toast(t("💬 Charla agradable: +{0} de amistad", [FRIEND.talk]));

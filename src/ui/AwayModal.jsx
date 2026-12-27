@@ -8,13 +8,13 @@ const LINES = {
   build: (n, l) => t("🔨 Construyó {0}", [l.join(', ') || n + t(" cosa(s)")]),
   adopt: (n, l) => t("🐾 Adoptó a {0}", [l.join(', ') || n + ' animal(es)']),
   memory: (n) => t("🖼️ Guardó {0} {1} en la sala", [n, n === 1 ? t("recuerdo") : t("recuerdos")]),
-  quest: (n) => t("💌 Respondió {0} {1}", [n, n === 1 ? t("misión") : t("misiones")]),
+  quest: (n) => t("📝 Respondió {0} {1}", [n, n === 1 ? t("misión") : t("misiones")]),
   hug: () => t("🤗 Os abrazasteis"),
   cook: (n, l) => t("🍳 Cocinó {0}", [l.join(', ') || t("algo rico")]),
   letter: (n) => t("📬 Te dejó {0} {1} en el buzón", [n, n === 1 ? t("carta") : t("cartas")]),
   baby: () => t("👶 ¡Novedades en la familia!"),
   care: () => t("🧸 Cuidó al peque"),
-  date: (n, l) => t("💞 Tuvisteis una cita: {0}", [l.join(', ')]),
+  date: (n, l) => t("📅 Pasasteis un rato juntos: {0}", [l.join(', ')]),
   gift: () => t("🎁 Encontró un regalo escondido"),
   zone: (n, l) => t("🗺️ Compró terreno: {0}", [l.join(', ')]),
   order: (n, l) => t("📋 Entregó {0} pedido(s) del Tablón", [n]),
@@ -29,7 +29,7 @@ export default function AwayModal() {
   const set = useGame.getState().set;
   if (!away) return null;
   const close = () => set({ away: null });
-  const who = partner.name || t("Tu pareja");
+  const who = partner.name || t("La otra persona");
   return (
     <Modal title={t("🏡 Mientras no estabas…")} onClose={close}>
       <p className="sub">{t("Han pasado {0} desde tu última visita.", [fmtDuration(serverNow() - away.since)])}</p>
@@ -51,7 +51,7 @@ export default function AwayModal() {
         </>
       )}
       <div className="row end">
-        {away.mail > 0 && <button className="btn ghost" onClick={() => set({ away: null, panel: 'mailbox' })}>{t("Abrir buzón")}</button>}
+        {away.mail > 0 && <button className="btn ghost" onClick={() => set({ away: null, panel: 'mailbox' })}>{t("Ver las cartas")}</button>}
         <button className="btn primary" onClick={close}>{t("¡Vamos!")}</button>
       </div>
     </Modal>

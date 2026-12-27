@@ -1,4 +1,4 @@
-// Emotes: gestos cortos que hace tu avatar y que ve la pareja (viajan por el canal de presencia, campo `anim`).
+// Emotes: gestos cortos que hace tu avatar y que ven las demás personas (viajan por el canal de presencia, campo `anim`).
 // Lógica pura: sin React. Los textos se traducen en src/ui/Emotes.jsx.
 import { me, others, doAnim } from './runtime';
 
@@ -18,7 +18,6 @@ export const EMOTES = [
   { id: 'surprise', emoji: '❗', anim: 'emo_surprise' },
   { id: 'sleep', emoji: '😴', anim: 'emo_sleep' },
   // v35: más gestos (poses en src/scene/Avatar.jsx)
-  { id: 'kiss', emoji: '😘', anim: 'emo_kiss', face: true },
   { id: 'cheer', emoji: '🥳', anim: 'emo_cheer', ms: 2400 },
   { id: 'sad', emoji: '😢', anim: 'emo_sad', ms: 2600 },
   { id: 'think', emoji: '🤔', anim: 'emo_think', ms: 2600 },
@@ -27,13 +26,13 @@ export const EMOTES = [
   { id: 'point', emoji: '👀', anim: 'emo_point' },
   { id: 'angry', emoji: '😤', anim: 'emo_angry' },
 ];
-// Gestos que, con la pareja cerca, se hacen mirándola
+// Gestos que, con alguien cerca, se hacen mirándola
 for (const e of EMOTES) if (['wave', 'hug', 'heart', 'clap'].includes(e.id)) e.face = true;
 
 /** Duración de un gesto (ms). */
 export const emoteMs = (anim) => EMOTES.find((e) => e.anim === anim)?.ms || EMOTE_MS;
 
-/** Gira nuestro avatar hacia la pareja si está conectada y a menos de 4 casillas. Devuelve true si giró. */
+/** Gira nuestro avatar hacia la persona más cercana si está conectada y a menos de 4 casillas. Devuelve true si giró. */
 export function faceNearestPartner() {
   let best = null;
   for (const o of Object.values(others)) {
@@ -54,7 +53,7 @@ export function emojiForAnim(anim) {
 
 /**
  * Hace el gesto `id` con nuestro avatar. Devuelve false si no existe o si ahora no toca
- * (pescando, en el bote o durmiendo). No necesita pareja: la otra persona lo verá al conectarse.
+ * (pescando, en el bote o durmiendo). No necesita compañía: la otra persona lo verá al conectarse.
  */
 export function playEmote(id, ms) {
   const e = EMOTES.find((x) => x.id === id);

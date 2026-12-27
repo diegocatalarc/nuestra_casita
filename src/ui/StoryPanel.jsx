@@ -10,7 +10,7 @@ import { t } from '../i18n';
 
 export const rewardChips = (rw = {}) => [
   rw.coins && `+${rw.coins} 🪙`,
-  rw.hearts && `+${rw.hearts} 💗`,
+  rw.hearts && `+${rw.hearts} 🌟`,
   ...Object.entries(rw.items || {}).map(([k, n]) => `${ITEMS[k]?.emoji || '🎁'} ×${n}`),
   rw.piece && t("🕰️ Pieza del reloj"),
   rw.zone && '⛴️ ' + t("Transbordador a la isla"),
@@ -72,7 +72,7 @@ export default function StoryPanel() {
         {started && cur && (
           <div className="quest">
             <div className="q-head">
-              <h3>💌 {cur.title}<br /><small>{chapterLabel(cur)}</small></h3>
+              <h3>📜 {cur.title}<br /><small>{chapterLabel(cur)}</small></h3>
               <span className="chip">{status.doneCount}/{status.total}</span>
             </div>
             {sceneExists(`${cur.id}.intro`) && <button className="btn ghost" onClick={() => { useGame.getState().set({ panel: null }); replayScene(`${cur.id}.intro`); }}>{t("▶ Ver la escena otra vez")}</button>}

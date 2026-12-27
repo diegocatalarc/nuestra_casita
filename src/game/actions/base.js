@@ -1,17 +1,16 @@
-import { partnerUid } from '../../store/gameStore';
-import { CROPS, NODE_DEFS, BUILDINGS, DECOR, ANIMALS, FOOD, ITEMS, PASTURE, HOUSE, QUEST_HEARTS, QUEST_BOTH_BONUS, PET } from '../constants';
+import { CROPS, NODE_DEFS, BUILDINGS, DECOR, ANIMALS, FOOD, ITEMS, PASTURE, HOUSE, PET, STARS_COINS } from '../constants';
 import { serverNow, dateKey, daysBetween, TIME_SCALE, fmtDuration } from '../time';
-import { cropInfo, isPlantable, nodeAlive, nodeAmount, animalStats, animalPos, validateBuilding, validateDecor, canAfford, newId, dailyQuests, petTrait, doubleHarvestChance, tierOf, rareCrop, rateAt, animalCapacity, buildingAt } from '../logic';
+import { cropInfo, isPlantable, nodeAlive, nodeAmount, animalStats, animalPos, validateBuilding, validateDecor, canAfford, newId, petTrait, doubleHarvestChance, tierOf, rareCrop, rateAt, animalCapacity, buildingAt } from '../logic';
 import { findPath } from '../movement';
-import { getUp, me, others } from '../runtime';
+import { getUp, me } from '../runtime';
 import { HOUSE_DOC } from '../initialState';
 import { localZone } from '../tz';
 import { t } from '../../i18n';
-import { coinOp, commit, doAnim, fx, gain, heartOps, logActivity, once, spend, partnerNear, st, statOp, toast, xpOp } from './core';
+import { coinOp, commit, doAnim, fx, gain, logActivity, once, spend, partnerNear, st, statOp, toast, xpOp } from './core';
 import { seasonAt } from '../austral';
 import { cropTrouble, premiumChance, rollRisk, seedCount, seedPrice } from '../garden';
 import { cancelFish } from './fishing';
-import { cook, wake } from './vitals';
+import { wake } from './vitals';
 
 export function goAndDo(tx, tz, fn, reach = 1.5) {
   if (!getUp()) return false;
@@ -359,7 +358,7 @@ export function animalInteract(id) {
   }, 1.6);
 }
 
-// ---------- Recuerdos y misiones ----------
+// ---------- Recuerdos ----------
 export function addMemory(mem) {
   const s = st();
   const id = newId('m');
@@ -369,69 +368,15 @@ export function addMemory(mem) {
 }
 export function deleteMemory(id) { commit([{ op: 'del', col: 'memories', id }]); }
 
-export async function submitQuest(quest, payload) {
-  const s = st();
-  const uid = s.user.uid;
-  const date = dateKey();
-  const logId = `${date}_${quest.id}`;
-  const ex = s.questLog[logId];
-  if (ex?.answers?.[uid]) return toast(t("Ya respondiste esta misión"));
-  const other = partnerUid(s);
-  let both, total;
-  const { saveMemory, ...answer } = payload;
-  const ok = await once(`quest.${logId}`, (_, log) => {
-    if (log?.answers?.[uid]) return 'done';
-    both = !!(other && log?.answers?.[other]); total = QUEST_HEARTS + (both ? QUEST_BOTH_BONUS : 0);
-    return [{ op: 'set', col: 'questLog', id: logId, data: { date, questId: quest.id, answers: { [uid]: { ...answer, at: serverNow() } } } }, ...heartOps(total), statOp('quest', 1)];
-  }, { done: t("Ya respondiste esta misión") }, { at: ['questLog', logId], keep: true });
-  if (!ok) return;
-  logActivity('quest', quest.title);
-  if (saveMemory) {
-    addMemory({
-      kind: quest.kind === 'image' ? 'photo' : quest.kind === 'audio' ? 'audio' : 'message',
-      title: quest.title, text: answer.text || '', image: answer.image || null, audio: answer.audio || null,
-    });
-  }
-  toast(t("💌 Misión completada: +{0} 💗{1}", [total, both ? t(" (¡las dos habéis respondido!)") : '']));
-}
-
-// ---------- Actividades de pareja ----------
-export async function cookDinner() {
-  const s = st();
-  const date = dateKey();
-  if (!Object.values(s.buildings).some((b) => b.type === 'kitchen')) return toast(t("Necesitáis construir la Cocina"));
-  if (s.couple.lastDinner === date) return toast(t("Ya cenasteis hoy 🍝"));
-  if (!partnerNear(8)) return toast(t("La cena romántica es para dos: esperad a estar cerca el uno del otro"));
-  const inv = s.couple.inventory || {};
-  const crops = ['lettuce', 'carrot', 'tomato', 'strawberry', 'pumpkin'].filter((k) => (inv[k] || 0) > 0).sort((a, b) => inv[b] - inv[a]);
-  const picks = [];
-  const left = { ...inv };
-  while (picks.length < 3 && crops.some((k) => left[k] > 0)) {
-    const k = crops.filter((c) => left[c] > 0).sort((a, b) => left[b] - left[a])[0];
-    left[k]--; picks.push(k);
-  }
-  if (picks.length < 3) return toast(t("Faltan ingredientes: 3 cultivos"));
-  const need = {}; for (const k of picks) need[k] = (need[k] || 0) + 1;
-  const ok = await once('lastDinner', (c) => (c.lastDinner === date ? 'done' : !canAfford(c.inventory, need) ? 'poor' : [...spend(need), { op: 'patch', data: { lastDinner: date } }, ...heartOps(20)]),
-    { done: t("Ya cenasteis hoy 🍝"), poor: t("Faltan ingredientes: 3 cultivos") });
-  if (!ok) return;
-  doAnim('love', 1600);
-  toast(t("🍝 Cena romántica: +20 💗"));
-  logActivity('cook', t("una cena romántica"));
-}
-
+/** Mirar el cielo de noche desde el observatorio: una vez al día por casita, sin que haga falta compañía. */
 export async function checkStars() {
-  const s = st();
-  const uid = partnerUid(s);
-  const p = uid && others[uid];
-  const date = dateKey();
-  if (!p?.online || s.couple.lastStars === date) return;
+  const s = st(), date = dateKey();
+  if (s.couple.lastStars === date || (s.env.hour > 5 && s.env.hour < 20)) return;
   const obs = Object.values(s.buildings).find((b) => b.type === 'observatory');
-  if (!obs || me.insideId !== obs.id || p.inside !== obs.id) return;
-  if (s.env.hour > 5 && s.env.hour < 20) return;
-  // los dos aparatos lo comprueban a la vez: solo cuenta uno
-  if (!await once('lastStars', (c) => (c.lastStars === date ? 'done' : [{ op: 'patch', data: { lastStars: date } }, ...heartOps(15)]), {}, { keep: true })) return;
-  toast(t("🔭 Mirando las estrellas juntos: +15 💗"));
+  if (!obs || me.insideId !== obs.id) return;
+  // si hay varias personas dentro, todos los aparatos lo comprueban a la vez: solo cuenta uno
+  if (!await once('lastStars', (c) => (c.lastStars === date ? 'done' : [{ op: 'patch', data: { lastStars: date } }, coinOp(STARS_COINS)]), {}, { keep: true })) return;
+  toast(t("🔭 Una noche mirando las estrellas: +{0} 🪙", [STARS_COINS]));
 }
 
 // ---------- Emotes ----------

@@ -42,7 +42,7 @@ try {
     return { pack, star, coins: c().coins - before.coins, seeds: c().seeds.lettuce - before.seeds, total: c().heartsTotal - before.total, v: c().econV }; });
   check(r.pack[0] === 464 && r.pack[1] === 14, `saquito de zanahorias (${r.pack})`);
   check(r.star[0] > 22 && r.star[1] === 0, `las ⭐ se venden más caras (+${r.star[0]} por 2 zanahorias)`);
-  check(r.coins === 600 && r.seeds === 10 && r.total === 0 && r.v === 2, `partida antigua: +${r.coins} monedas, +${r.seeds} semillas, cariño intacto, una sola vez`);
+  check(r.coins === 600 && r.seeds === 10 && r.total === 0 && r.v === 2, `partida antigua: +${r.coins} monedas, +${r.seeds} semillas, renombre intacto, una sola vez`);
   if (shots) {
     await page.evaluate(() => window.__nc.useGame.getState().set({ tool: 'plant', panel: null })); await page.waitForTimeout(800); await page.screenshot({ path: `${shots}/barra.png` });
     await page.evaluate(() => window.__nc.useGame.getState().set({ tool: 'interact', panel: 'market' })); await page.click('.tabs button:has-text("Semillas")'); await page.waitForTimeout(500); await page.screenshot({ path: `${shots}/tienda.png` });

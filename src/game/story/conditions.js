@@ -142,5 +142,5 @@ export const presenceMet = (cond, obs) => !!presenceWho(cond, obs);
 export const placeOf = (cond, dock) => (cond?.type === 'dusk' ? PLACES.plaza : cond?.what === 'dock' ? dock && { ...dock, r: 7 } : PLACES[cond?.what] || null);
 /** Dónde espera el vecino que acompaña en solitario. Matilda, Wes y Theo ya están en su sitio. */
 export const HOST_SPOT = {
-  plaza: { x: 62.8, z: 20.6 }, dusk: { x: 62.8, z: 20.6 }, clock: { x: 65.8, z: 19 }, home: { x: HOUSE.x + HOUSE.w / 2 + 1.7, z: HOUSE.z + HOUSE.d + 0.9 },
+  plaza: { x: 60.3, z: 22.4 }, dusk: { x: 60.3, z: 22.4 }, clock: { x: 65.8, z: 19 }, home: { x: HOUSE.x + HOUSE.w / 2 + 1.7, z: HOUSE.z + HOUSE.d + 0.9 },
 };
