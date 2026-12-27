@@ -85,7 +85,6 @@ export function faceOf(anim, t, { talk = false, yawn = 0 } = {}) {
     case 'duo_spin_a': case 'duo_spin_b': case 'emo_heart': case 'love': case 'emo_cheer': case 'duo_five_a': case 'duo_five_b': F.eyes = 'happy'; F.mouth = 'open'; F.open = 0.9; F.lift = 0.015; break;
     case 'emo_hug': case 'duo_hug_a': case 'duo_hug_b': case 'emo_bow': F.eyes = 'happy'; F.mouth = 'smile'; break;
     case 'duo_brow_a': case 'duo_brow_b': F.eyes = 'closed'; F.mouth = 'smile'; break;
-    case 'emo_kiss': case 'duo_kiss_a': case 'duo_kiss_b': F.eyes = 'closed'; F.mouth = 'o'; F.open = 0.42; break;
     case 'emo_dance': case 'duo_dance_a': case 'duo_dance_b': case 'emo_clap': case 'emo_wave': case 'wave': F.mouth = 'open'; F.open = 0.75; F.lift = 0.012; break;
     case 'emo_stretch': F.eyes = 'closed'; F.mouth = 'smile'; break;
     case 'eat': F.mouth = 'open'; F.open = 0.25 + 0.6 * Math.abs(Math.sin(t * 9)); break;

@@ -254,7 +254,7 @@ export default function Avatar({ id, avatar, getAnim, getTalk, calm, mood, kit, 
     const fast = Math.min(1, Math.max(0, (run.v - 1.7) / 2.2)); run.ph += d * (7.4 + fast * 4.2);
     limbs(L, anim, t, p, { ph: run.ph, run: fast, ground: m[13] - r.position.y * (r.parent ? 1 : 0), holdR: !!K.armR });
     r.rotation.x = (-Math.PI / 2) * p.lie;
-    const steps = anim === 'walk' || /^duo_handsw/.test(anim || '');
+    const steps = anim === 'walk';
     r.position.y = (steps ? Math.abs(Math.sin(run.ph)) * 0.045 * fast : p.bob * 0.6) + p.jump + (anim === 'emo_sleep' ? 0.13 : 0.74) * p.lie + L.y * B.h * (p.lie ? 0 : 1);
     const q = steps ? Math.cos(run.ph * 2) * 0.02 : p.squash;
     r.scale.set((1 - q * 0.6) * B.w, (1 + q) * B.h, (1 - q * 0.6) * B.w);

@@ -4,12 +4,12 @@ import { useGame, partnerUid } from '../store/gameStore';
 import { me, others, occupied, cam, currentAnim, getUp } from '../game/runtime';
 import { keys } from '../game/input';
 import { blockedPoint, boatBlockedPoint } from '../game/movement';
-import { wake, updateFishing, leaveBoat, boatSpeedMult, leaveMount, updateDuo, updateClimb, followSlot } from '../game/actions';
+import { wake, updateFishing, leaveBoat, boatSpeedMult, leaveMount, updateDuo, updateClimb } from '../game/actions';
 import { buildingAt } from '../game/logic';
 import { landSled, updateBench, updateSled, updateSoak } from '../game/actions';
 import { getBackend } from '../services/backend';
 import { defaultAvatar, BOAT, MOUNTS } from '../game/constants';
-import { encodeDuo, parseDuo } from '../game/duo';
+import { duoSlot, encodeDuo, parseDuo } from '../game/duo';
 import { encodePlay } from '../game/play';
 import { updatePlay } from '../game/actions';
 import { serverNow } from '../game/time';
@@ -223,14 +223,14 @@ function RemotePlayer({ uid }) {
   const g = useRef(), boatRef = useRef(), seat = useRef(), tilt = useRef(), sled = useRef();
   const mountRefs = { donkey: useRef(), horse: useRef() };
   const avatar = useGame((s) => s.couple?.players?.[uid]?.avatar) || defaultAvatar(3);
-  const name = useGame((s) => s.couple?.players?.[uid]?.name) || t("Tu pareja");
+  const name = useGame((s) => s.couple?.players?.[uid]?.name) || t("La otra persona");
   useFrame((_, dt) => {
     const p = others[uid];
     if (!p || !g.current) return;
     const d = me.duo;
     if (d?.state === 'on' && d.role === 'a' && p.online && parseDuo(p.duo)?.id === d.id) {
       // va contigo: se coloca respecto a tu posición real, sin esperar a la red (si no, iría siempre un paso atrás)
-      const s = followSlot(d, me, dt), q = d.snap >= 1 ? 1 : Math.min(1, dt * 12);
+      const s = duoSlot(d.kind, me), q = d.snap >= 1 ? 1 : Math.min(1, dt * 12);
       p.x += (s.x - p.x) * q; p.z += (s.z - p.z) * q; p.rot += angDiff(p.rot, s.rot) * q;
       g.current.visible = true; g.current.position.set(p.x, groundY(p.x, p.z), p.z); g.current.rotation.y = p.rot;
       return;

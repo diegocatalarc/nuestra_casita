@@ -51,17 +51,9 @@ export function pose(anim, t, phase = 0, calm = false, busy = false) {
     case 'emo_laugh': { const s = Math.sin(t * 10); p.bob = Math.abs(s) * 0.05; p.squash = Math.sin(t * 20) * 0.03; p.lean = 0.1; p.armL = -0.9 + s * 0.2; p.armR = -0.9 - s * 0.2; break; }
     case 'emo_surprise': p.jump = Math.abs(Math.sin(t * 5)) * 0.12; p.armL = -2.8; p.armR = -2.8; p.lean = -0.04; break;
     case 'emo_heart': case 'love': p.jump = Math.abs(Math.sin(t * 6)) * 0.25; p.armLz = 2.4; p.armRz = -2.4; p.squash = Math.cos(t * 12) * 0.05; break;
-    // Animaciones de pareja (src/game/duo.js): 'a' lleva y 'b' acompaña. De lado, 'b' va a la derecha de la pantalla de 'a' (brazo R);
+    // Gestos de dos (src/game/duo.js): 'a' lleva y 'b' acompaña;
     // cara a cara, el brazo R de 'a' queda frente al L de 'b'.
-    case 'duo_hands_a': case 'duo_hands_b': { const s = Math.sin(t * 2.2) * 0.1; if (anim.endsWith('a')) { p.armRz = 0.68; p.armR = s; p.headY = 0.22; } else { p.armLz = -0.68; p.armL = s; p.headY = -0.22; } p.bob = Math.sin(t * 2) * 0.012; p.hair = 0.015; break; }
-    case 'duo_handsw_a': case 'duo_handsw_b': {
-      const s = Math.sin(t * 11), sw = Math.sin(t * 5.5) * 0.35;
-      p.legL = s * 0.8; p.legR = -s * 0.8; p.bob = Math.abs(Math.cos(t * 11)) * 0.06; p.hair = 0.05; p.lean = 0.04;
-      if (anim.endsWith('a')) { p.armRz = 0.68; p.armR = sw; p.armL = -s * 0.6; } else { p.armLz = -0.68; p.armL = sw; p.armR = s * 0.6; }
-      break;
-    }
     case 'duo_hug_a': case 'duo_hug_b': { const lo = anim.endsWith('b') ? 0.3 : 0; p.armL = -1.45 + lo; p.armR = -1.45 + lo; p.armLz = 0.22; p.armRz = -0.22; p.lean = 0.1; p.headZ = 0.16; p.turn = Math.sin(t * 1.8) * 0.05; p.squash = Math.sin(t * 2.4) * 0.015; break; }
-    case 'duo_kiss_a': case 'duo_kiss_b': { const k = 0.5 + 0.5 * Math.sin(t * 2.6); p.lean = 0.04 + k * 0.08; p.headZ = 0.15; p.armL = -0.95; p.armR = -0.95; if (anim.endsWith('b')) { p.legL = 0.9 * k; p.jump = 0.03 * k; } p.hair = 0.02; break; }
     case 'duo_five_a': case 'duo_five_b': { /* con las dos manos: así se ve desde cualquier lado */ const k = Math.abs(Math.sin(t * 4.2)); const x = -1.25 - k * 0.75; p.armL = x; p.armR = x; p.jump = k * 0.13; p.squash = Math.cos(t * 8.4) * 0.03; p.headX = -0.1; break; }
     case 'duo_dance_a': case 'duo_dance_b': {
       const s = Math.sin(t * 4.5);
@@ -70,12 +62,6 @@ export function pose(anim, t, phase = 0, calm = false, busy = false) {
     }
     case 'duo_spin_a': case 'duo_spin_b': { const s = Math.sin(t * 9); p.armL = -1.5; p.armR = -1.5; p.armLz = 0.1; p.armRz = -0.1; p.lean = -0.14; p.legL = s * 0.5; p.legR = -s * 0.5; p.bob = Math.abs(s) * 0.05; p.headX = -0.12; p.hair = 0.1; break; }
     case 'duo_brow_a': case 'duo_brow_b': { p.lean = 0.13 + Math.sin(t * 1.4) * 0.012; p.headX = 0.14; p.armL = -0.95; p.armR = -0.95; p.armLz = -0.25; p.armRz = 0.25; p.bob = Math.sin(t * 1.4) * 0.008; p.hair = 0.012; break; }
-    case 'emo_kiss': { // mano a la boca y lanza el beso
-      const c = (t * 1.1) % 1;
-      if (c < 0.45) { p.armR = -2.35; p.armRz = -0.45; p.headX = 0.08; }
-      else { const k = Math.min(1, (c - 0.45) / 0.2); p.armR = -2.35 + k * 0.95; p.armRz = -0.45 + k * 0.9; p.lean = -0.05 * k; p.jump = Math.sin(k * Math.PI) * 0.05; }
-      p.headZ = 0.14; p.armL = -0.3; break;
-    }
     case 'emo_cheer': { const j = Math.abs(Math.sin(t * 7)); p.jump = j * 0.3; p.armLz = -2.15 - Math.sin(t * 14) * 0.25; p.armRz = 2.15 + Math.sin(t * 14) * 0.25; p.armL = -0.3; p.armR = -0.3; p.turn = (t * 4.5) % (Math.PI * 2); p.legL = -j * 0.4; p.legR = -j * 0.4; p.squash = Math.cos(t * 14) * 0.04; p.hair = 0.08; break; }
     case 'emo_sad': p.headX = 0.3; p.lean = 0.16; p.armL = 0.12; p.armR = 0.12; p.armLz = -0.08; p.armRz = 0.08; p.squash = -0.035; p.bob = Math.sin(t * 1.2) * 0.01; p.headY = Math.sin(t * 0.9) * 0.08; break;
     case 'emo_think': p.armR = -2.15; p.armRz = -0.55; p.armL = -0.6; p.armLz = 0.45; p.headZ = 0.2 + Math.sin(t * 1.5) * 0.05; p.headX = -0.1; p.headY = Math.sin(t * 0.8) * 0.15; p.legL = -Math.max(0, Math.sin(t * 7)) * 0.22; break;
@@ -126,13 +112,12 @@ export function limbs(o, anim, t, p, e = {}) {
   for (const [L, x, z] of [['L', p.legR, p.legRz], ['R', p.legL, p.legLz]]) { set(o['leg' + L], x * 0.8, 0, z); o['shin' + L][0] = Math.max(0, -x) * 0.9 + Math.max(0, x) * 0.5; o['foot' + L][0] = -Math.max(0, -x) * 0.15; }
 
   // --- cada gesto, con sus codos y rodillas
-  if (name === 'walk' || duo?.[0] === 'handsw') {
+  if (name === 'walk') {
     stride(o, ph, 'L', run); stride(o, ph + PI, 'R', run);
     const A = mix(0.42, 0.8, run), s = S(ph), f = mix(0.35, 1.25, run);
     one(o, 1, s * A, 0.09, -f - Math.max(0, -s) * 0.35, -run * 0.2); one(o, -1, -s * A, 0.09, -f - Math.max(0, s) * 0.35, -run * 0.2);
     set(o.hips, 0.02, s * 0.14, C(ph) * 0.045); set(o.spine, mix(0.03, 0.12, run), 0, 0); set(o.chest, mix(0.01, 0.08, run), -s * 0.24, -C(ph) * 0.035);
     set(o.head, mix(-0.03, -0.15, run), s * 0.08, 0);
-    if (duo) { const sw = S(ph * 0.5) * 0.28; one(o, lead ? 1 : -1, sw, 0.72, -0.12, 0.1); o.head[1] = lead ? 0.25 : -0.25; o.chest[1] *= 0.5; }
   } else switch (duo ? duo[0] : name) {
     case 'idle': case 'wait': { const b = S(t * 2); if (Math.abs(p.legR) < 0.02) { set(o.hips, 0, 0, -0.045); set(o.legL, 0, 0.12, 0.085); set(o.legR, -0.07, -0.22, 0.01); o.shinR[0] = 0.12; } o.chest[2] += 0.04; o.chest[0] += b * 0.014; o.foreL[2] = -0.08; o.foreR[2] = 0.08; break; }
     case 'water': one(o, 1, -0.75, 0.05, -0.55, -0.1); one(o, -1, -0.35, 0.1, -0.95, -0.35); break;
@@ -160,13 +145,10 @@ export function limbs(o, anim, t, p, e = {}) {
     case 'emo_laugh': { const w = S(t * 10); arms(o, 0.05, 0.35, -1.25, -0.95); set(o.spine, -0.05 + w * 0.05, 0, 0); set(o.chest, 0.05 + w * 0.06, 0, 0); o.head[0] = -0.2 + w * 0.05; for (const q of ['L', 'R']) { o['leg' + q][0] = -0.2; o['shin' + q][0] = 0.35; } break; }
     case 'emo_surprise': arms(o, -0.95, 0.5, -1.75, -0.3); o.head[0] = -0.1; break;
     case 'emo_heart': case 'love': arms(o, -0.25, 1.95 + S(t * 12) * 0.12, -0.1, 0.5); o.shinL[0] = o.shinR[0] = p.jump * 2.2; o.legL[0] = o.legR[0] = -p.jump; break;
-    case 'hands': one(o, lead ? 1 : -1, S(t * 2.2) * 0.1, 0.74, -0.12, 0.1); o.hips[2] = lead ? 0.04 : -0.04; break;
     case 'hug': if (lead) { arms(o, -1.5, 0.36, -0.35, -0.95); o.spine[0] = 0.1; o.shinR[0] = 0.12; } else { arms(o, -0.95, 0.42, -0.6, -1.0); o.spine[0] = 0.08; o.legR[0] = 0.2; o.shinR[0] = 0.85; o.footR[0] = 0.3; } o.chest[0] = 0.02; set(o.head, 0.06, 0.24, 0.24); break;
-    case 'kiss': { const k = 0.5 + 0.5 * S(t * 2.6); arms(o, -0.95, 0.15, -0.45, -0.35); o.spine[0] = 0.08 + k * 0.07; o.chest[0] = 0.06 + k * 0.05; set(o.head, 0.02, 0, 0.18); if (!lead) { o.legR[0] = 0.25 * k; o.shinR[0] = 1.3 * k; o.footR[0] = 0.4 * k; } break; }
     case 'five': { const k = Math.abs(S(t * 4.2)); arms(o, -1.15 - k * 0.45, 0.22, -0.95 + k * 0.55, -0.12); o.shinL[0] = o.shinR[0] = 0.15 + k * 0.4; o.legL[0] = o.legR[0] = -0.08 - k * 0.2; break; }
     case 'spin': { const w = S(t * 9); arms(o, -1.4, 0.02, -0.1, 0); set(o.legL, -0.1 - Math.max(0, w) * 0.5, 0, 0.05); o.shinL[0] = 0.15 + Math.max(0, w) * 0.9; set(o.legR, -0.1 - Math.max(0, -w) * 0.5, 0, -0.05); o.shinR[0] = 0.15 + Math.max(0, -w) * 0.9; break; }
     case 'brow': arms(o, -0.7, 0.08, -0.7, -0.3); o.spine[0] = 0.12; o.chest[0] = 0.08; o.head[0] = 0.12; break;
-    case 'emo_kiss': { const c = (t * 1.1) % 1, k = c < 0.45 ? 0 : Math.min(1, (c - 0.45) / 0.2); one(o, 1, mix(-0.9, -1.25, k), mix(0.25, 0.4, k), mix(-1.8, -0.3, k), mix(-0.55, 0.1, k)); one(o, -1, 0.1, 0.3, -1.1, -0.8); o.legR[0] = 0.12; o.shinR[0] = 0.35; break; }
     case 'emo_cheer': { const w = S(t * 14) * 0.18; arms(o, -0.2, 1.95 + w, -0.1, 0.4); o.legL[0] = o.legR[0] = -p.jump * 1.6; o.shinL[0] = o.shinR[0] = p.jump * 3.6; break; }
     case 'emo_sad': arms(o, -0.3, -0.02, -0.35, -0.3); set(o.spine, 0.14, 0, 0); set(o.chest, 0.12, 0, 0); break;
     case 'emo_think': one(o, 1, -0.8, 0.12, -1.85, -0.5); one(o, -1, -0.45, 0.05, -1.25, -1.05); o.hips[2] = -0.04; break;
