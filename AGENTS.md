@@ -109,6 +109,11 @@ Lectura obligada antes de tocar nada grande: `docs/02-ARQUITECTURA.md` (esquema 
 5. Despliegue manual: `npm run build` y subir `dist/` (o el zip de `dist`) a Netlify **[POR CONFIRMAR: sitio y proceso exactos]**; Firebase Hosting está configurado en `firebase.json` pero no sé cuál es el destino real.
 > **Nota:** el repo remoto es `diegocatalarc/nuestra_casita`; toda la integración vive en la rama `casita-sync` (`main` solo tiene el README inicial; decidir cómo promoverla). La rama local de trabajo del chat principal es `feature/fuente-y-niebla` (se publica en `casita-sync`).
 
+## Reglas de la persona dueña
+- **Usar subagentes** para el trabajo que llene el contexto (análisis amplios, implementaciones largas, revisiones). El chat principal reparte, comprueba lo que entregan y lo integra.
+- **Proponer antes de construir** y esperar su visto bueno. Las propuestas completas se enseñan en una presentación web, no en un `.md`.
+- **La trama actual le gusta:** se amplía y se adapta, no se sustituye.
+
 ## Trabajo en paralelo (varios chats/agentes)
 - **Un chat principal** integra, decide qué entra en `casita-sync` y mantiene `docs/estado.md` y `docs/decisiones.md`. Hace los cambios que cruzan varias áreas (`game/actions/`, `ui/HUD.jsx`, datos del mundo).
 - **Chats auxiliares:** una sola tarea acotada cada uno (ver "Tareas aptas para delegar" en `docs/estado.md`), en su propia rama `feature/<tema>`, tocando archivos que no toque otro chat. Terminan con un pull request hacia `casita-sync`.
