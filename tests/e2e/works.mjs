@@ -45,7 +45,7 @@ try {
   await page.waitForFunction(() => { const i = window.__nc.useGame.getState().couple.inventory; return i.wp_pipe >= 1 && i.wp_seal >= 1 && i.wp_garland >= 1; }, null, { timeout: 15000 }).catch(() => {});
   check(await page.evaluate(() => { const i = window.__nc.useGame.getState().couple.inventory; return i.wp_pipe >= 1 && i.wp_seal >= 1 && i.wp_garland >= 1; }), 'las 3 piezas se fabrican y se recogen solas');
   await page.click('button:has-text("Montar la obra")');
-  await page.waitForTimeout(800);
+  await page.waitForFunction(() => window.__nc.useGame.getState().couple.works?.w_spout?.done, null, { timeout: 15000 }).catch(() => {});
   const r = await page.evaluate(() => { const c = window.__nc.useGame.getState().couple; return { done: !!c.works?.w_spout?.done, step: c.story?.steps?.c1 }; });
   check(r.done, 'montar la obra del capítulo 1');
   check(r.step && Object.values(r.step).some((x) => x.work === 'w_spout'), 'cuenta como un paso del capítulo (' + JSON.stringify(r.step) + ')');
