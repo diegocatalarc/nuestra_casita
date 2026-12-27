@@ -9,7 +9,7 @@ import { coupleLevel, LOVE_LEVELS, lovePerk } from '../love';
 import { me } from '../runtime';
 import { sfx } from '../audio';
 import { t } from '../../i18n';
-import { coinOp, commit, fx, gain, heartOps, logActivity, spend, st, statOp, toast } from './core';
+import { coinOp, commit, fx, gain, heartOps, logActivity, payOnce, spend, st, statOp, toast } from './core';
 
 // =====================================================================
 //  ECONOMÍA: mercado, mejoras y pedidos
@@ -30,13 +30,13 @@ export function sellItem(id, n = 1) {
 }
 
 /** Compra un desbloqueo: semilla rara (crop:ID) o prenda (hat:7…). */
-export function buyUnlock(key) {
+export async function buyUnlock(key) {
   const s = st();
   const price = key.startsWith('crop:') ? CROPS[key.slice(5)]?.price : AVATAR_LOCKS[key]?.coins;
   const k = key.startsWith('crop:') ? 'crop_' + key.slice(5) : lockKey(key);
   if (!price || s.couple.unlocks?.[k]) return;
   if ((s.couple.coins || 0) < price) return toast(t("Faltan monedas 🪙"));
-  commit([coinOp(-price), { op: 'patch', data: { [`unlocks.${k}`]: true } }]);
+  if (!await payOnce(`unlocks.${k}`, {}, { [`unlocks.${k}`]: true }, price)) return;
   sfx('love');
   toast(t("🛍️ ¡Desbloqueado!"));
 }
@@ -51,12 +51,12 @@ export function buySeeds(id) {
   fx(`+${SEED_PACK.n} ${CROPS[id].emoji} −${price} 🪙`, me.x, me.z);
 }
 
-export function buyUpgrade(tool) {
+export async function buyUpgrade(tool) {
   const s = st();
   const lv = tierOf(s.couple, tool), costs = UPGRADES[tool].costs;
   if (lv >= costs.length) return;
   if ((s.couple.coins || 0) < costs[lv]) return toast(t("Faltan monedas 🪙"));
-  commit([coinOp(-costs[lv]), { op: 'patch', data: { [`upgrades.${tool}`]: lv + 1 } }]);
+  if (!await payOnce(`upgrades.${tool}`, {}, { [`upgrades.${tool}`]: lv + 1 }, costs[lv], lv + 1)) return;
   sfx('build');
   toast(t("⬆️ {0} mejorada al nivel {1}", [UPGRADES[tool].label, lv + 1]));
 }
@@ -161,11 +161,11 @@ export function upkeepTick() {
   if (due.charge > 0) toast(t("🧾 Gastos de la casita ({0} {1}): −{2} 🪙", [due.days, due.days === 1 ? t("día") : t("días"), due.charge]));
 }
 
-export function buyStall() {
+export async function buyStall() {
   const s = st();
   if (s.couple.stall) return;
   if ((s.couple.coins || 0) < STALL.cost) return toast(t("Faltan monedas 🪙"));
-  commit([coinOp(-STALL.cost), { op: 'patch', data: { stall: { at: serverNow(), last: dayUTC(serverNow()) } } }]);
+  if (!await payOnce('stall', {}, { stall: { at: serverNow(), last: dayUTC(serverNow()) } }, STALL.cost)) return;
   logActivity('build', t("🏪 Puesto propio en el mercado"));
   sfx('build');
   toast(t("🏪 ¡Tenéis puesto en el mercado! Cada día rinde según el ánimo del mercado."));
@@ -182,12 +182,12 @@ export function collectStall() {
 }
 
 /** Mete monedas en la cooperativa esta semana (se recogen a partir de la semana que viene). */
-export function invest(amount) {
+export async function invest(amount) {
   const s = st(), wk = weekIdx(serverNow());
   if (s.couple.invest) return toast(t("Ya tenéis una inversión en marcha"));
   amount = Math.floor(Math.min(amount, INVEST.max, s.couple.coins || 0));
   if (amount < INVEST.min) return toast(t("Mínimo {0} 🪙", [INVEST.min]));
-  commit([coinOp(-amount), { op: 'patch', data: { invest: { week: wk, amount } } }]);
+  if (!await payOnce('invest', {}, { invest: { week: wk, amount } }, amount)) return;
   sfx('bell');
   toast(t("🤝 Invertís {0} 🪙 en la cooperativa. El lunes que viene sabréis cómo ha ido.", [amount]));
 }

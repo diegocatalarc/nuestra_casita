@@ -4,8 +4,9 @@ import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 vi.mock('../src/services/backend', async (f) => ({ ...(await f()), getBackend: vi.fn() }));
 import { generateWorld } from '../src/game/worldGen';
-import { GRID, MOUNTS, NODE_DEFS, ZONES } from '../src/game/constants';
+import { AVATAR_LOCKS, CROPS, GRID, MOUNTS, NODE_DEFS, UPGRADES, ZONES } from '../src/game/constants';
 import { ALL_LADDERS, BATH_ENERGY, BRIDGE_FIX, CHUNKS, EDEL, GATE_FIX, HITO, SLED_FIX, TRACK_LEN, bathSeat, hitoInfo, hitoStones, hitoTop, rescueSpot, sledSpeed, stoneOf, trackAt, trackNear, LADDER3, LAKE, LAKE_POIS, LAKE_X, LAMPS2, SIERRA, SPOT, SPOT2, TREES, closedTiles, groundY, hitGround, inCirque, inSierra, isCauseway, onSierra, progress2 } from '../src/game/sierra';
+import { INVEST, STALL } from '../src/game/market';
 import { findPath, rebuildCollision, tileBlocked } from '../src/game/movement';
 import { guidePos } from '../src/game/story/director';
 import D from '../src/game/sierraData';
@@ -125,7 +126,7 @@ const day = new Date().toISOString().slice(0, 10);
 function pair(sierra, inventory, uid = 'ana') {
   const db = { members: ['ana', 'beto'], players: { ana: { name: 'Ana' }, beto: { name: 'Beto' } }, inventory: { ...inventory }, coins: 0, ...(sierra ? { sierra } : {}) };
   back.getBackend.mockReturnValue({ write: async (_, ops) => { for (const o of ops) { if (o.op === 'inc') setDot(db, o.field, (v) => (v || 0) + o.by); if (o.op === 'patch') for (const [k, v] of Object.entries(o.data)) setDot(db, k, () => structuredClone(v)); } },
-    payOnce: async (_, { key, cost, coins = 0, data }) => { const r = onceStatus(db, key, cost, coins); if (r === 'ok') { db.coins -= coins; for (const [k, n] of Object.entries(cost)) db.inventory[k] -= n; for (const [k, v] of Object.entries(data)) setDot(db, k, () => v); } return r; } });
+    payOnce: async (_, { key, cost, coins = 0, level = 0, data }) => { const r = onceStatus(db, key, cost, coins, level); if (r === 'ok') { db.coins -= coins; for (const [k, n] of Object.entries(cost)) db.inventory[k] -= n; for (const [k, v] of Object.entries(data)) setDot(db, k, () => v); } return r; } });
   const as = (u) => useGame.setState({ user: { uid: u }, coupleId: 'c', couple: structuredClone(db), world: w, toast: (m) => says.push(m), partner: { uid: u === 'ana' ? 'beto' : 'ana', name: u === 'ana' ? 'Beto' : 'Ana' } });
   as(uid); return { db, as };
 }
@@ -161,6 +162,21 @@ describe('La Laguna Espejo: compuerta, hito, termas y trineo', () => {
       useGame.setState({ user: { uid: 'beto' }, couple: snap }); A[fn](id); await settle(); expect(db.coins).toBe(price); expect(db.inventory).toEqual(inv); expect(says.at(-1)).toContain('no se os cobra otra vez');
       const p = pair(null, snap.inventory); p.db.coins = price; p.as('ana'); p.db.coins = price - 1; A[fn](id); await settle(); expect(p.db.coins).toBe(price - 1); expect(p.db[col]).toBeUndefined();
     }
+  });
+  it('mejoras, desbloqueos, puesto e inversión: a la vez se cobra una vez; la mejora siguiente sí se puede comprar', async () => {
+    const both = async (start, price, buy) => {
+      const { db, as } = pair(null, {}); Object.assign(db, structuredClone(start), { coins: price * 2 }); const snap = structuredClone(db); as('ana');
+      buy(); await settle(); expect(db.coins).toBe(price); const seen = structuredClone(db);
+      useGame.setState({ user: { uid: 'beto' }, couple: snap }); buy(); await settle(); expect(db).toEqual(seen); expect(says.at(-1)).toContain('no se os cobra otra vez'); return { db, as };
+    };
+    const [c1, c2, c3] = UPGRADES.rod.costs;
+    const { db, as } = await both({ upgrades: { rod: 1 } }, c2, () => A.buyUpgrade('rod')); expect(db.upgrades.rod).toBe(2);
+    db.coins = c3; as('ana'); A.buyUpgrade('rod'); await settle(); expect(db.upgrades.rod).toBe(3); expect(db.coins).toBe(0);
+    expect((await both({}, c1, () => A.buyUpgrade('rod'))).db.upgrades.rod).toBe(1);
+    await both({}, AVATAR_LOCKS['hat:4'].coins, () => A.buyUnlock('hat:4'));
+    const rare = Object.keys(CROPS).find((k) => CROPS[k].price); await both({}, CROPS[rare].price, () => A.buyUnlock('crop:' + rare));
+    await both({}, STALL.cost, () => A.buyStall());
+    expect((await both({ invest: null }, INVEST.min, () => A.invest(INVEST.min))).db.invest.amount).toBe(INVEST.min);
   });
   it('una piedra al día por persona; al día siguiente, otra', () => {
     const { db, as } = pair({ lake: 1 }, { stone: 5 }); stand(SPOT2.hito);

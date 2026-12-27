@@ -204,6 +204,13 @@ describe('Pago único entre los dos (src/services/backend/payOnce.js)', () => {
     let d = await now(); assert.equal(d.coins, 180); assert.equal(d.inventory.wood, 3); assert.equal(d.zones.n, true);
     assert.equal(await buy(A, 's', 181), 'poor'); d = await now(); assert.equal(d.coins, 180); assert.equal(d.zones.s, undefined);
   });
+  test('mejora por niveles e inversión, los dos a la vez: una; el nivel siguiente sí', async () => {
+    const up = (uid, lv) => payOnce(fsOf(uid), CID, { key: 'upgrades.rod', coins: 100, level: lv, data: { 'upgrades.rod': lv } });
+    assert.deepEqual((await Promise.all([up(A, 1), up(B, 1)])).sort(), ['done', 'ok']); assert.equal(await up(B, 2), 'ok');
+    let d = await now(); assert.equal(d.coins, 100); assert.equal(d.upgrades.rod, 2);
+    const inv = (uid) => payOnce(fsOf(uid), CID, { key: 'invest', coins: 50, data: { invest: { week: 1, amount: 50 } } });
+    assert.deepEqual((await Promise.all([inv(A), inv(B)])).sort(), ['done', 'ok']); d = await now(); assert.equal(d.coins, 50);
+  });
   test('si no alcanza no toca nada; alguien de fuera no puede', async () => {
     assert.equal(await pay(A, 6), 'poor'); const d = await now(); assert.equal(d.inventory.wood, 5); assert.equal(d.sierra, undefined);
     await assertFails(pay(C));
