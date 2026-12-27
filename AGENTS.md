@@ -78,7 +78,7 @@ tests/                     Vitest
 tools/                     scripts .cjs de i18n (ver Zonas sensibles) · docs/ GDD, arquitectura, funciones, decisiones, estado
 firestore.rules, database.rules.json, firebase.json, .github/workflows/ci.yml (lint + test + build)
 ```
-Lectura obligada antes de tocar nada grande: `docs/02-ARQUITECTURA.md` (esquema Firestore, multijugador), `docs/decisiones.md`, `docs/estado.md`.
+Lectura obligada antes de tocar nada grande: `docs/plan-fases.md` (qué toca ahora), `docs/02-ARQUITECTURA.md` (esquema Firestore, multijugador), `docs/decisiones.md`, `docs/estado.md`.
 
 ## Convenciones
 - **Idioma del código:** identificadores en inglés; comentarios, textos de jugador y docs en español.

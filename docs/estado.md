@@ -1,5 +1,7 @@
 # Estado del proyecto
 
+**Plan vigente: `docs/plan-fases.md`** (aprobado el 27-12-2026).
+
 Última actualización: 2026-11-18 (fin de la sesión en la que se creó este documento). Actualizar al final de cada sesión.
 
 ## Qué funciona (verificado en navegador con 2 pestañas en modo demo, salvo indicación)
