@@ -11,8 +11,13 @@
 - Calidad: 23 tests Vitest pasan, `npm run lint` sin errores (12 avisos de directivas eslint-disable sin uso), build OK, test de humo manual con Playwright OK en la última sesión.
 - `game/actions/` dividido por dominio; datos de exploración en `game/exploreData.js`.
 
+## La Sierra, alta montaña (v55)
+Aspecto propio aprobado con una muestra y metido en el juego: prado con brezo, granito, grava, florecillas y cuatro estaciones, en los dos tramos (`scene/alpine.js`, `docs/sierra.md`). Solo cambia el dibujo: ni casillas ni modelos. Falta verlo en el iPad.
+
 ## La Sierra se trabaja (v54)
-Árboles y piedras de la Sierra se talan y se pican. Pendiente de que la persona responsable elija: aspecto propio de la Sierra (muestra enseñada, sin meter en el juego) y tercer tramo.
+Árboles y piedras de la Sierra se talan y se pican. Pendiente de que la persona responsable decida si hay tercer tramo.
+
+Los árboles y piedras a los que no se llega andando (unos 116, en repisas y laderas) son decorado y dejan pasar el clic.
 
 ## Recompensas y pagos una sola vez (27-12-2026)
 Todo lo que se cobra o se recoge entre los dos usa `once`/`payOnce` (ver `docs/decisiones.md`). Falta probarlo con la partida real de Firebase y en el iPad. Queda con el sistema antiguo, a propósito, cosechar, recolectar y los productos de los animales.

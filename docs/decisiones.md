@@ -283,3 +283,9 @@ Decidido: frecuencia semanal, informe en Notion, solo `nuestra_casita`. El flujo
 - **Elegimos:** `sierraWoods(tiles)` saca los nodos de la lista `TREES` ya congelada y los dibuja `Sierra.jsx`; se guardan en `nodes` como cualquier otro (`tree_x_z`, `rock_x_z`).
 - **Descartado:** añadirlos en `expandSierra`: cambiaría la lista del mundo que comprueban las pruebas, y `Nature.jsx` los dibujaría por segunda vez.
 - **Cuidado:** al talar, la casilla sigue cerrada. Abrirla crearía atajos por donde hoy hay que usar puente, escala o cueva.
+
+## Aspecto alpino de la Sierra: recolorear en el sombreador (v55)
+- **Elegimos:** dejar `sierra.glb` congelado y reconocer cada superficie por la proporción de su color pintado (`scene/alpine.js`). Manchas y liquen salen de una textura pequeña de ruido, no de cálculos por píxel.
+- **Descartado:** volver a generar el terreno con otros colores (movería las flores de nieve ya guardadas) y teñir todo con un color (cabaña, muebles y farolas salían grises).
+- **Fallo que se repite fácil:** en llano, la mezcla de senda con grava o nieve tiene el mismo tono que la roca; si se trata como roca sale un ribete blanco. Por eso el terreno solo es roca en lo empinado.
+- **Florecillas:** colocarlas por casilla las ponía sobre la nieve de la pista y al borde de la senda. Se colocan por triángulo de prado.

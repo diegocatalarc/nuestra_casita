@@ -11,7 +11,7 @@ import { WATER_U, WATER_Y, shoreTexture, makeWaterMaterial } from './water';
 const COARSE = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches;
 
 /** Textura de grano que se repite sobre todo el terreno: briznas, motas y granos. Da detalle fino sin geometría ni coste por frame. */
-function detailTexture() {
+export function detailTexture() {
   const S = 256, c = document.createElement('canvas'); c.width = c.height = S;
   const g = c.getContext('2d');
   g.fillStyle = '#f2f2f2'; g.fillRect(0, 0, S, S);

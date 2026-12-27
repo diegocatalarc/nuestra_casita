@@ -35,16 +35,16 @@ export function useChunkSet(plan) {
 }
 
 /** Dibuja un InstancedMesh por bloque. `geo` y `mat` son OBJETOS de three compartidos por todos los bloques. */
-export function ChunkLayer({ set, list, geo, mat, castShadow = false, receiveShadow = false, onPick, frustumCulled = true, renderOrder = 0 }) {
+export function ChunkLayer({ set, list, geo, mat, castShadow = false, receiveShadow = false, onPick, canPick, frustumCulled = true, renderOrder = 0 }) {
   const plan = set.current.plan;
   const refs = useMemo(() => plan.counts.map((_, c) => (m) => { set.current.meshes[c] = m; }), [plan, set]);
-  const interactive = !!onPick;
+  const interactive = !!onPick, target = (c, e) => { const n = list[plan.inv[c][e.instanceId]]; return n && (!canPick || canPick(n)) ? n : null; }; // lo que no se recoge deja pasar el clic a lo de detrás
   return plan.counts.map((cnt, c) => (
     <instancedMesh
       key={c} ref={refs[c]} args={[geo, mat, cnt]} castShadow={castShadow} receiveShadow={receiveShadow} frustumCulled={frustumCulled} renderOrder={renderOrder}
       {...(interactive ? {
-        onClick: (e) => { if (useGame.getState().tool !== 'interact') return; e.stopPropagation(); const n = list[plan.inv[c][e.instanceId]]; if (n) onPick(n); },
-        onPointerOver: (e) => { if (useGame.getState().tool === 'interact') { e.stopPropagation(); document.body.style.cursor = 'pointer'; } },
+        onClick: (e) => { const n = target(c, e); if (!n || useGame.getState().tool !== 'interact') return; e.stopPropagation(); onPick(n); },
+        onPointerOver: (e) => { if (target(c, e) && useGame.getState().tool === 'interact') { e.stopPropagation(); document.body.style.cursor = 'pointer'; } },
         onPointerOut: () => { document.body.style.cursor = ''; },
       } : {})}
     />

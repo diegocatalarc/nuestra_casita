@@ -31,8 +31,18 @@ Avance, también en `sierra`: `lake`, `sled`, `l2`, `gift` (adorno entregado), `
 
 **Que nadie se quede atrapado:** `getUp()` saca de la poza o del trineo parado antes de cualquier otra acción; `landSled()` deja en el prado si se cierra la escena; `sierraTick()` saca a la orilla a quien pise una casilla cerrada (p. ej. al cambiar de casita). Al recargar se aparece en la casita, como siempre: el juego no guarda la posición.
 
+## Aspecto (v55)
+Alta montaña, sin parecerse al Valle: `scene/alpine.js`. Los modelos no han cambiado; se recolorean al dibujar.
+- **Suelo y bocas:** un material mira el color pintado en cada vértice y decide si es prado, senda, roca, pizarra o nieve por la proporción entre rojo, verde y azul (la sombra horneada no la cambia). Prado, senda y roca se recolorean; pizarra y nieve se quedan igual. `alpineGround` es para el terreno; `alpineStone`, para mallas que mezclan roca con madera (cuevas, refugio, farol, `fijo*`, peñasco): solo toca la roca parda y la hierba. En el Valle el peñasco sigue con `riverMat`.
+- **Estaciones:** todas las paletas están juntas al principio del fichero, en orden primavera, verano, otoño, invierno. La nieve de invierno la pone `applySnow`.
+- **Florecillas:** `wildSpots` las reparte sobre los triángulos de prado del terreno, en casillas abiertas. En invierno no hay. Se encogen al alejar la cámara (zoom 36 → 30) y desde ahí no se dibujan.
+- Los adornos con viento de la Sierra usan `windMaterial(…, true)`: mide la altura desde el pie de la planta. Sin eso, en lo alto las plantas se deslizan por el suelo.
+- Un color nuevo en `sierra2.py` tiene que caer en uno de esos grupos: mirar los umbrales en `alpine.js` y `tests/alpine.test.js`.
+
 ## Coste
 Calidad normal, 1024×768, contando instancias, con todo abierto y 60 piedras. Plaza: 776 llamadas y 1.129 k triángulos. Sierra con zoom normal: 87–207 y 116–201 k. Con el más alejado, 121–498 y 157–327 k. El tope es 524 y 328 k: **no queda margen de triángulos** en el zoom lejano para un tercer tramo sin recortar antes. Sin medir en iPad.
+
+Con el aspecto alpino (v55), mismos puntos y zoom, antes → después: camino del primer tramo, zoom 60, 204 → 215 llamadas y 197 → 206 k; el mismo con zoom 36 (donde más pesan las florecillas), 424 → 448 y 294 → 317 k; zoom 26 sin florecillas, 496 → 495 y 324 → 325 k. Con zoom 24, el mínimo del juego, ya se pasaba antes del tope de triángulos (335 k junto a la costura).
 
 ## Para añadir otro tramo
 Hacer un fichero hermano con su propio rectángulo (como `sierra2.py`), sin volver a ejecutar `sierra.py`: sus flores ya están guardadas por número. Después, pasar `tests/sierra.test.js` y `tests/sierra2.test.js`: comprueban que se llega a todo, que no hay escalones imposibles y que el Valle no cambia. `--datos --mapa` imprime las casillas sin exportar los modelos.

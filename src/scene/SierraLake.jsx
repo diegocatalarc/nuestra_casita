@@ -10,6 +10,7 @@ import { dayUTC } from '../game/logic';
 import { serverNow } from '../game/time';
 import { me, others } from '../game/runtime';
 import { M, Tag, Touch, none } from './sierraBits';
+import { alpineGround, alpineStone } from './alpine';
 import { place, usePlaces } from './placeGeo';
 import { LAMPMAT } from './nightmats';
 import { calmMat, fallMat, foamMat } from './Valley';
@@ -127,9 +128,9 @@ export default function SierraLake() {
   return (
     <group>
       <group position={AT}>
-        {CHUNKS2.map((k) => <M key={k} k={k} file={F} cast={k[0] === 't'} />)}
+        {CHUNKS2.map((k) => <M key={k} k={k} file={F} mat={alpineGround} cast={k[0] === 't'} />)}
         <Water open={pr.lake} />
-        {[0, 1, 2].map((i) => <M key={i} k={`fijo${i}`} file={F} />)}<M k="vidrios" file={F} mat={LAMPMAT} cast={false} /><M k="hierbas" file={F} cast={false} /><M k="calzada" file={F} />
+        {[0, 1, 2].map((i) => <M key={i} k={`fijo${i}`} file={F} mat={alpineStone} />)}<M k="vidrios" file={F} mat={LAMPMAT} cast={false} /><M k="hierbas" file={F} cast={false} /><M k="calzada" file={F} />
         <M k="hito" file={F} /><M k="poza" file={F} mat={poolMat} cast={false} />
         <M k="estaca2" file={F} /><M k={pr.l2 ? 'escala2' : 'escala2r'} file={F} />
         {pr.sled && <M k="tablas" file={F} />}

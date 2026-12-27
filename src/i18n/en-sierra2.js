@@ -61,4 +61,6 @@ export default {
   "Arriba del todo hay un trineo. Arregladlo y bajad hasta el prado; si estáis los dos, cabéis juntos.": "At the very top there is a sledge. Mend it and ride down to the meadow; if you are both there, you fit on it together.",
   "La Sierra se trabaja": "The mountains put to work",
   "En la Sierra ya se pueden talar los árboles y picar las piedras, como en el Valle. Queda el tocón y vuelven a crecer.": "You can now chop the trees and break the stones in the mountains, just like in the Valley. A stump stays behind and they grow back.",
+  "La Sierra, alta montaña": "The mountains, up high",
+  "La Sierra estrena aspecto: prado con brezo y florecillas, roca gris, abetos azulados y árboles dorados. Cambia con cada estación.": "The mountains have a new look: meadows with heather and little flowers, grey rock, bluish firs and golden trees. It changes with every season.",
 };

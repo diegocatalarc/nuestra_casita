@@ -419,6 +419,12 @@ export const NEWS = [
       { emoji: '🪓', text: t("En la Sierra ya se pueden talar los árboles y picar las piedras, como en el Valle. Queda el tocón y vuelven a crecer.") },
     ],
   },
+  {
+    v: 55, title: t("La Sierra, alta montaña"),
+    items: [
+      { emoji: '🏔️', text: t("La Sierra estrena aspecto: prado con brezo y florecillas, roca gris, abetos azulados y árboles dorados. Cambia con cada estación.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 

@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
-import { groundY } from '../game/sierra';
+import { groundY, onSierra } from '../game/sierra';
+import { ALPINE } from './alpine';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useGame } from '../store/gameStore';
@@ -53,7 +54,7 @@ function pineTint(out, season, r0, r1, dens) {
 }
 
 /** Verde de los pinos por estación; pineTint lo varía de un árbol a otro. */
-export const PINE = ['#5f9f45', '#4c8f40', '#4c8f40', '#6c9c80'];
+const PINE = ['#5f9f45', '#4c8f40', '#4c8f40', '#6c9c80'];
 const chunkHash = (n) => hashStr(`c${Math.floor(n.x / 10)},${Math.floor(n.z / 10)}`); // cada zona de 10×10 usa 3 de las 4 formas: menos llamadas de dibujo
 
 function put(mesh, i, x, y, z, sx, sy, sz, ry = 0) {
@@ -69,7 +70,7 @@ export default function Nature() {
   const tick = useGame((s) => Math.floor(s.now / 5000));
   // amp = balanceo por metro de altura: copas y pinos suaves, hierba y flores más
   const swayTree = useMemo(() => tintMaterial(applySnow(swayMaterial(0.022, true, { side: THREE.DoubleSide }), { lo: 0.1, hi: 0.5 })), []);
-  const swayFlower = useMemo(() => tintMaterial(swayMaterial(0.2, true, { roughness: 0.9, side: THREE.DoubleSide })), []);
+  const swayFlower = useMemo(() => tintMaterial(windMaterial(0.2, { roughness: 0.9, side: THREE.DoubleSide }, true)), []);
   useFrame((st, dt) => {
     WIND.uTime.value = st.clock.elapsedTime;
     const w = WIND_BY_WEATHER[LIGHT.weather] ?? 1; // el viento sube y baja poco a poco con el clima
@@ -188,7 +189,7 @@ export default function Nature() {
     simple(groups.crystal, r.crystal, 0, 0.55, 0.55, 0.55);
     simple(groups.clay, r.clay, 0, 0.42, 0.36, 0.42);
     simple(groups.cotton, r.cotton, 0, 0.62, 0.62, 0.62);
-    groups.rocks.forEach((l, j) => l.forEach((n, i) => r.rock[j].current.setColorAt(i, col.set(season === 3 ? '#9aa3ad' : '#a8a39c').offsetHSL(0, 0, (n.v - 0.5) * 0.1))));
+    groups.rocks.forEach((l, j) => l.forEach((n, i) => r.rock[j].current.setColorAt(i, col.set(onSierra(n.x, n.z) ? ALPINE[season].rock : season === 3 ? '#9aa3ad' : '#a8a39c').offsetHSL(0, 0, (n.v - 0.5) * 0.1))));
     groups.crystal.forEach((n, i) => r.crystal.current.setColorAt(i, col.set(['#8fd3ff', '#c9a6ff', '#ff9ed2'][Math.floor(n.v * 3) % 3])));
     groups.clay.forEach((n, i) => r.clay.current.setColorAt(i, col.set('#c9805a')));
     groups.cotton.forEach((n, i) => r.cotton.current.setColorAt(i, col.set('#fffaf0')));

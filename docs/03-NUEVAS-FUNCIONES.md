@@ -365,3 +365,6 @@ Segundo tramo de la Sierra. Con el farol del mirador se cruza un túnel hasta un
 
 ## Talar y picar en la Sierra (v54)
 Los árboles y las piedras de la Sierra que quedan a mano dan madera y piedra, con las mismas cantidades y el mismo tiempo de espera que en el Valle. Los del borde lejano, los arbustos y los tocones son decorado.
+
+## La Sierra, alta montaña (v55)
+La Sierra deja de parecerse al Valle: prado azulado con manchas de brezo y florecillas, granito gris con liquen, sendas de grava clara, abetos azulados y árboles dorados, en los dos tramos. Cambia con la estación: más verde y con el brezo en flor en verano, ocre en otoño, nevada y sin florecillas en invierno. El Valle no cambia. Cómo está hecho, en `docs/sierra.md`.
