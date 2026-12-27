@@ -73,6 +73,12 @@ Con Blender instalado: `blender -b -P tools/blender/animales.py -- --blend ~/ble
 ## Muebles de montaña
 `monte.py` genera `monte.glb` (unos 4 s, 126 KB): `estufa` (1391 triángulos), `estufa.fuego` (144, aparte porque se apaga), `banco` (1332) y `te` (1454). El juego lo descarga al ver o colocar el primero. Una llamada de dibujo por mueble; la estufa encendida, dos. El tope de 1500 está en `tests/monte.test.js`. Si se mueve el cojín del banco, cambiar también `BENCH_Y` y `benchSeat` en `game/monte.js`.
 
+## Mesa de fabricar
+`mesa.py` genera `mesa.glb` (unos 4 s, 409 KB): `mesa`, `mesa.tinta` (dibujos del libro, se ocultan de cerca), `mesa.lam` (farol) y una pieza `pz.<id>` por ingrediente de `game/patterns.js` (34; 7.304 triángulos en total, 360 como mucho cada una).
+- **Ingrediente nuevo en una receta:** función con su id en `mesa.py` y añadirla a `PZ`. `tests/mesa-piezas.test.js` avisa si falta.
+- Las piezas se modelan a ojo: `fit` las centra, las apoya en y = 0 y las escala para que llenen la casilla vistas con la cámara de cerca (`PITCH`). Colocarlas en el centro de la casilla, a escala 1 y sin desplazar; en la bandeja caben a escala 1,2.
+- Las que se parecen se separan por forma y color: madera (troncos en diagonal), alerce (dorado, con ramita), tablón (claro, con clavos); cuerda (rollo) y cuerda trenzada (tres cabos de color).
+
 ## Personajes
 `persona.py` genera `src/assets/animals/persona.glb` (unos 5 s): un esqueleto de 18 huesos y 15 prendas sueltas.
 - **Color:** cada vértice lleva su tono y, en el alfa, la zona que se tiñe (0 color propio, 1 piel, 2 arriba, 3 abajo, 4 zapato, 5 suela, 6 camiseta interior; se guarda dividida entre 10).

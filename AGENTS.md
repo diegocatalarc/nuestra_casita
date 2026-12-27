@@ -43,6 +43,7 @@ python tools/blender/huerto.py   # regenera las plantas del huerto (4 fases por 
 python tools/blender/casita.py   # regenera la casita y todo lo que se construye
 python tools/blender/interior.py # regenera los muebles de la casita y la cocina
 python tools/blender/monte.py    # regenera los muebles de montaña (estufa, banco y mesita del té)
+python tools/blender/mesa.py     # regenera la mesa de fabricar y las piezas de los ingredientes (pz.<id>)
 python tools/blender/persona.py  # regenera el cuerpo y la ropa de los personajes
 python tools/blender/sierra.py   # regenera la Sierra: modelos y alturas/casillas (src/game/sierraData.js, no editar a mano; ver docs/sierra.md)
 python tools/blender/sierra2.py  # regenera el segundo tramo, la Laguna Espejo (src/game/sierra2Data.js; el primero queda congelado)
