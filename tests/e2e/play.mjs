@@ -17,7 +17,7 @@ try {
 
   if (PART !== 'cocina') {
     await A.evaluate(() => window.__nc.useGame.getState().set({ panel: 'minigames' }));
-    await A.click('button:has-text("Invitar a tu pareja")');
+    await A.click('button:has-text("👥 Invitar")');
     check(await until(B, () => document.querySelector('.duobar.ask.play')?.innerText.includes('remar')), 'a Beto le llega la invitación a remar');
     await B.click('.duobar.ask.play .btn.ghost');
     check(await until(A, free), 'rechazar cancela la invitación');

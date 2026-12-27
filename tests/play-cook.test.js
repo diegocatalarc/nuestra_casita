@@ -47,9 +47,10 @@ describe('cocinar a dúo', () => {
 });
 
 describe('remar juntos', () => {
-  it('premia con flores y corazones', () => {
+  it('premia con monedas y flores, sin renombre', () => {
     const g = MINIGAMES.find((x) => x.id === 'remo');
-    expect(miniReward(20, 0, 50, g)).toMatchObject({ coins: 40, item: 'flower', items: 2, hearts: 3, record: false });
-    expect(miniReward(20, 3, 50, g)).toMatchObject({ coins: 0, items: 0, hearts: 0 });
+    expect(miniReward(20, 0, 50, g)).toMatchObject({ coins: 40, item: 'flower', items: 2, record: false });
+    expect(miniReward(20, 0, 50, g).hearts).toBeUndefined();
+    expect(miniReward(20, 3, 50, g)).toMatchObject({ coins: 0, items: 0 });
   });
 });

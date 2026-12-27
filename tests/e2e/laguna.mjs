@@ -70,8 +70,8 @@ try {
   const en = () => ana.evaluate((u) => window.__nc.useGame.getState().couple.players[u].energy, idA); await ana.waitForTimeout(500);
   const e1 = await en(); check(e1 > 53 && e1 < 56, `el baño da 15 de energía (${e1.toFixed(1)})`);
   check(await until(beto, (u) => window.__nc.runtime.others[u]?.anim === 'soak', idA), 'Beto la ve en el agua');
-  await act(beto, 'takeBath'); check(await until(ana, (u) => window.__nc.runtime.others[u]?.anim === 'soak' && window.__nc.useGame.getState().fx.some((f) => f.text === '💗'), idB, 9000), 'con los dos dentro salen corazones');
-  const hearts = await ana.evaluate(() => window.__nc.useGame.getState().couple.heartsTotal); await ana.waitForTimeout(2500); check(hearts === await ana.evaluate(() => window.__nc.useGame.getState().couple.heartsTotal), 'pero no suman cariño'); await shot(ana, 'bano-dos');
+  await act(beto, 'takeBath'); check(await until(ana, (u) => window.__nc.runtime.others[u]?.anim === 'soak' && window.__nc.useGame.getState().fx.some((f) => f.text === '✨'), idB, 9000), 'con dos dentro salen destellos');
+  const hearts = await ana.evaluate(() => window.__nc.useGame.getState().couple.heartsTotal); await ana.waitForTimeout(2500); check(hearts === await ana.evaluate(() => window.__nc.useGame.getState().couple.heartsTotal), 'pero no suman renombre'); await shot(ana, 'bano-dos');
   await walk(ana, 'bath'); check(await until(ana, () => !window.__nc.runtime.me.soak), 'al andar se sale'); await ana.waitForTimeout(3200);
   await act(ana, 'takeBath'); await ana.waitForTimeout(800); check(Math.abs(await en() - e1) < 1, 'el segundo baño no da más energía');
 

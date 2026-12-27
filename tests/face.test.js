@@ -16,7 +16,7 @@ describe('expresiones de la cara', () => {
     expect(faceOf('sleep', 1, { talk: false }).eyes).toBe('closed');
   });
   it('hablar no pisa el gesto ni deja bostezar', () => {
-    expect(faceOf('emo_kiss', 1, { talk: true }).mouth).toBe('o'); expect(faceOf('emo_sad', 1, { talk: true }).mouth).toBe('sad');
+    expect(faceOf('emo_angry', 1, { talk: true }).mouth).not.toBe('open'); expect(faceOf('emo_sad', 1, { talk: true }).mouth).toBe('sad');
     expect(faceOf('idle', 1, { talk: true, yawn: 1 }).eyes).toBe('open');
   });
   it('pena y enfado no comparten boca y abren los ojos aunque sean felices', () => {

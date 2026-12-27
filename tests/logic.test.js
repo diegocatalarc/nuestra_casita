@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { mulberry32, hashStr } from '../src/game/rng';
 import { generateWorld, riverX, tileAt, idx, inMap } from '../src/game/worldGen';
-import { dailyOrders, eventsFor, visitorGift, digSpots, dailyQuests, canAfford, priceOf, weekIdx, weekKey, friendLevel, dayUTC } from '../src/game/logic';
+import { dailyOrders, eventsFor, visitorGift, digSpots, canAfford, priceOf, weekIdx, weekKey, friendLevel, dayUTC } from '../src/game/logic';
 import { MAP, GRID, TILE, NEIGHBORS, POIS, EXPLORE, TOWN } from '../src/game/constants';
 
 describe('rng', () => {
@@ -44,7 +44,6 @@ describe('determinismo diario (ambas personas ven lo mismo)', () => {
     expect(eventsFor(7, now, 1)).toEqual(eventsFor(7, now, 1));
     expect(visitorGift(7, day)).toEqual(visitorGift(7, day));
   });
-  it('misiones: 3 y estables', () => { expect(dailyQuests(day)).toHaveLength(3); expect(dailyQuests(day)).toEqual(dailyQuests(day)); });
   it('excavaciones', () => { const w = generateWorld(5); expect(digSpots(w, 5, day)).toEqual(digSpots(w, 5, day)); });
   it('el día UTC cambia a medianoche', () => { expect(dayUTC(Date.UTC(2026, 0, 1, 23, 59))).toBe('2026-01-01'); expect(dayUTC(Date.UTC(2026, 0, 2, 0, 0))).toBe('2026-01-02'); });
   it('weekIdx y weekKey cambian a la vez (lunes 00:00 UTC)', () => {

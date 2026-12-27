@@ -75,7 +75,7 @@ describe('pantalla limpia en partidas existentes: nunca oculta lo que ya se usa'
     const ev = evidenceFeatures({ children: 1, animals: 2 });
     expect(isUnlocked(old(1), 'family', { ...FORCE, evidence: ev })).toBe(true);
     expect(isUnlocked(old(1), 'animals', { ...FORCE, evidence: ev })).toBe(true);
-    expect(isUnlocked(old(1), 'dates', { ...FORCE, evidence: ev })).toBe(false);   // lo no usado sí se oculta
+    expect(isUnlocked(old(1), 'gifts', { ...FORCE, evidence: ev })).toBe(false);   // lo no usado sí se oculta
     expect(isUnlocked(old(1), 'inv', { ...FORCE, evidence: ev })).toBe(true);      // lo básico de quien ya jugó
   });
   it('una partida existente conserva siempre lo básico, y quien compró terreno o vendió mantiene Terreno, Tienda, Mejoras y Eventos', async () => {
@@ -92,6 +92,6 @@ describe('pantalla limpia en partidas existentes: nunca oculta lo que ya se usa'
   });
   it('sin forzar, una pareja antigua lo ve todo, con o sin evidencias', async () => {
     const { evidenceFeatures } = await import('../src/game/unlocks');
-    expect(isUnlocked(old(1), 'dates', { showAll: false, force: false, evidence: evidenceFeatures({}) })).toBe(true);
+    expect(isUnlocked(old(1), 'gifts', { showAll: false, force: false, evidence: evidenceFeatures({}) })).toBe(true);
   });
 });

@@ -87,12 +87,12 @@ async function main() {
     await page.waitForSelector('.story-scene', { timeout: 15_000 }).catch(() => {});
     check((await page.locator('.ss-card h1').first().innerText({ timeout: 1000 }).catch(() => '')).includes('Expediente de verano'), 'después llega la intro del capítulo 2');
 
-    // 5b) Al subir de nivel de pareja sale su escena, una sola por visita
+    // 5b) Al subir de nivel de renombre sale su escena, una sola por visita
     await page.waitForTimeout(1500);
     for (let i = 0; i < 10 && await page.locator('.story-scene').count(); i++) await tap();
     await nc(async () => { const { useGame, backend } = window.__nc; await backend.getBackend().write(useGame.getState().coupleId, [{ op: 'inc', field: 'heartsTotal', by: 600 }]); });
     await page.waitForSelector('.story-scene', { timeout: 15_000 }).catch(() => {});
-    check((await page.locator('.ss-card h1').first().innerText({ timeout: 1000 }).catch(() => '')).includes('Cómplices'), 'al subir el nivel de pareja sale la escena del vínculo');
+    check((await page.locator('.ss-card h1').first().innerText({ timeout: 1000 }).catch(() => '')).includes('Caras conocidas'), 'al subir el renombre sale la escena del nivel');
 
     // 6) Dos ciudades: la escena del reloj (cap. 6) muestra las dos horas y la zona se guarda en la entrada propia
     await page.waitForTimeout(1500);
