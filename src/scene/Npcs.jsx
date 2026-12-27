@@ -7,11 +7,11 @@ import { Html } from '@react-three/drei';
 import { useGame } from '../store/gameStore';
 import { CAST } from '../game/story/characters';
 import { NEIGHBORS } from '../game/constants';
-import { me, npcPos, goal } from '../game/runtime';
+import { me, npcPos, goal, company } from '../game/runtime';
 import { ctx, findPath, tileBlocked } from '../game/movement';
 import { DEBUG, serverNow } from '../game/time';
 import { goAndDo } from '../game/actions';
-import { buildRoutines, positionAt, hasNews, isRaining, CHAT_DIST } from '../game/story/routines';
+import { buildRoutines, nudgeFree, positionAt, hasNews, isRaining, CHAT_DIST } from '../game/story/routines';
 import { openDialogue, useDialogue, speech } from '../ui/DialogueModal';
 import Avatar from './Avatar';
 import ContactShadow from './shadow';
@@ -80,6 +80,12 @@ export default function Npcs() {
     if (doNews) news.t = s.now;
     // 1) objetivo de cada uno según la hora
     for (const id of IDS) positionAt(npcs[id], hour, rain, tgt[id]);
+    // El vecino que acompaña en solitario deja su agenda y espera en el sitio del paso
+    const host = company.host, H = host && tgt[host.npc];
+    if (H) {
+      if (!host.placed) Object.assign(host, nudgeFree(host, tileBlocked), { placed: true });
+      H.x = host.x; H.z = host.z; H.rot = Math.atan2(me.x - host.x, me.z - host.z); H.anim = 'idle'; H.hidden = H.walking = false; H.chat = null;
+    }
     // 2) aplicar
     for (const id of IDS) {
       const r = regs.current[id];
@@ -101,6 +107,7 @@ export default function Npcs() {
       } else { // hablando con la persona: se queda quieto y la mira
         st.anim = 'idle'; st.rot = Math.atan2(me.x - st.x, me.z - st.z);
       }
+      if (company.back?.npc === id && performance.now() < company.back.until) { st.anim = company.back.anim; st.rot = Math.atan2(me.x - st.x, me.z - st.z); }
       const np = npcPos[id] || (npcPos[id] = {}); np.x = st.x; np.z = st.z; np.hidden = !!st.hidden;
       g.current.visible = !st.hidden;
       g.current.position.set(st.x, 0, st.z);
