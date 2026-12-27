@@ -6,3 +6,10 @@ export function onceStatus(couple, key, cost, coins = 0, level = 0) {
   if ((couple?.coins || 0) < coins) return 'poor';
   return Object.entries(cost).every(([k, n]) => (couple?.inventory?.[k] || 0) >= n) ? 'ok' : 'poor';
 }
+
+/** Plan de `transact` para pagar algo una sola vez: cobra y pone la marca (que va en `data`). */
+export const payPlan = ({ key, cost = {}, coins = 0, level = 0, data }) => (couple) => {
+  const r = onceStatus(couple, key, cost, coins, level);
+  if (r !== 'ok') return r;
+  return [...Object.entries(cost).map(([k, n]) => ({ op: 'inc', field: `inventory.${k}`, by: -n })), ...(coins ? [{ op: 'inc', field: 'coins', by: -coins }] : []), { op: 'patch', data }];
+};

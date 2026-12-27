@@ -1,5 +1,6 @@
 import { useGame, partnerUid } from '../../store/gameStore';
 import { getBackend } from '../../services/backend';
+import { payPlan } from '../../services/backend/once';
 import { HEART_RULES, VITALS } from '../constants';
 import { serverNow, dateKey } from '../time';
 import { newId, vitals, weekKey } from '../logic';
@@ -68,23 +69,27 @@ export function commit(ops) {
   });
 }
 
-const paying = new Set();
-/** Obra que se paga una sola vez entre los dos (`key`: la marca de «hecho» en la pareja). Si los dos pagan a la vez, solo cobra a uno.
- *  Resuelve true si se ha cobrado ahora; si no, ya ha avisado del motivo. Necesita conexión. */
-export async function payOnce(key, cost, data, coins = 0, level = 0) {
-  if (paying.has(key)) return false;
-  paying.add(key);
+const busy = new Set();
+/** Algo que solo puede pasar una vez entre los dos (cobrar una obra, entregar un pedido, recoger una caja): `plan(pareja)` decide con lo que
+ *  hay en el servidor y devuelve las ops o el motivo para no hacer nada (una clave de `why`). true si se ha hecho ahora; si no, ya ha avisado.
+ *  A diferencia de `commit`, necesita conexión. */
+export async function once(key, plan, why) {
+  if (busy.has(key)) return false;
+  busy.add(key);
   try {
-    const r = await getBackend().payOnce(st().coupleId, { key, cost, coins, level, data });
-    if (r === 'done') toast(t("🤝 Esto ya está pagado: no se os cobra otra vez."));
-    if (r === 'poor') toast(t("Ya no os alcanza: puede que tu pareja lo acabe de gastar."));
+    const r = await getBackend().transact(st().coupleId, plan);
+    if (r !== 'ok') toast(why[r]);
     return r === 'ok';
   } catch (e) {
     console.error(e);
     toast(t("No se pudo guardar: ") + explainError(e));
     return false;
-  } finally { paying.delete(key); }
+  } finally { busy.delete(key); }
 }
+/** Obra o compra que se paga una sola vez (`key`: la marca de «hecho» en la pareja; con `level`, el nivel al que se llega). */
+export const payOnce = (key, cost, data, coins = 0, level = 0) => once(key, payPlan({ key, cost, coins, level, data }), {
+  done: t("🤝 Esto ya está pagado: no se os cobra otra vez."), poor: t("Ya no os alcanza: puede que tu pareja lo acabe de gastar."),
+});
 
 export const spend = (cost, mult = 1) => Object.entries(cost).map(([k, v]) => ({ op: 'inc', field: `inventory.${k}`, by: -v * mult }));
 export const gain = (item, n) => ({ op: 'inc', field: `inventory.${item}`, by: n });

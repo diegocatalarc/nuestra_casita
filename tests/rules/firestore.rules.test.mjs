@@ -4,7 +4,9 @@ import { test, before, after, beforeEach, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
-import { payOnce } from '../../src/services/backend/payOnce.js';
+import { transact } from '../../src/services/backend/transact.js';
+import { payPlan } from '../../src/services/backend/once.js';
+const payOnce = (fs, cid, pay) => transact(fs, cid, payPlan(pay));
 import { doc, setDoc, getDoc, updateDoc, deleteDoc, writeBatch, increment, arrayUnion, arrayRemove, deleteField, collection, getDocs } from 'firebase/firestore';
 
 const A = 'uidA', B = 'uidB', C = 'uidC', CID = 'casa1';
@@ -187,7 +189,7 @@ describe('DENEGADO: trampas y accesos ajenos', () => {
   });
 });
 
-describe('Pago único entre los dos (src/services/backend/payOnce.js)', () => {
+describe('Pago único entre los dos (src/services/backend/transact.js)', () => {
   const pay = (uid, wood = 3) => payOnce(fsOf(uid), CID, { key: 'sierra.lake', cost: { wood }, data: { 'sierra.lake': 7 } });
   const now = async () => (await getDoc(root(fsOf(A)))).data();
   test('los dos a la vez: se cobra a uno, con reglas reales', async () => {
@@ -210,6 +212,14 @@ describe('Pago único entre los dos (src/services/backend/payOnce.js)', () => {
     let d = await now(); assert.equal(d.coins, 100); assert.equal(d.upgrades.rod, 2);
     const inv = (uid) => payOnce(fsOf(uid), CID, { key: 'invest', coins: 50, data: { invest: { week: 1, amount: 50 } } });
     assert.deepEqual((await Promise.all([inv(A), inv(B)])).sort(), ['done', 'ok']); d = await now(); assert.equal(d.coins, 50);
+  });
+  test('entregar un pedido y recoger la inversión, los dos a la vez: se paga una vez', async () => {
+    const inc = (field, by) => ({ op: 'inc', field, by }), patch = (data) => ({ op: 'patch', data });
+    const order = (uid) => transact(fsOf(uid), CID, (c) => (c.orders?.['2026-12-27']?.[0] ? 'done' : [inc('inventory.tomato', -4), inc('coins', 80), inc('coins', 20), inc('stats.2026-W52.order', 1), patch({ 'orders.2026-12-27.0': uid })]));
+    assert.deepEqual((await Promise.all([order(A), order(B)])).sort(), ['done', 'ok']); let d = await now(); assert.equal(d.coins, 400); assert.equal(d.inventory.tomato, 6); assert.equal(d.stats['2026-W52'].order, 1);
+    await updateDoc(root(fsOf(A)), { invest: { week: 1, amount: 50 } });
+    const claim = (uid) => transact(fsOf(uid), CID, (c) => (c.invest?.week === 1 ? [inc('coins', 60), patch({ invest: null })] : 'done'));
+    assert.deepEqual((await Promise.all([claim(A), claim(B)])).sort(), ['done', 'ok']); d = await now(); assert.equal(d.coins, 460); assert.equal(d.invest, null);
   });
   test('si no alcanza no toca nada; alguien de fuera no puede', async () => {
     assert.equal(await pay(A, 6), 'poor'); const d = await now(); assert.equal(d.inventory.wood, 5); assert.equal(d.sierra, undefined);

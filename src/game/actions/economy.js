@@ -9,7 +9,7 @@ import { coupleLevel, LOVE_LEVELS, lovePerk } from '../love';
 import { me } from '../runtime';
 import { sfx } from '../audio';
 import { t } from '../../i18n';
-import { coinOp, commit, fx, gain, heartOps, logActivity, payOnce, spend, st, statOp, toast } from './core';
+import { coinOp, commit, fx, gain, heartOps, logActivity, once, payOnce, spend, st, statOp, toast } from './core';
 
 // =====================================================================
 //  ECONOMÍA: mercado, mejoras y pedidos
@@ -67,28 +67,33 @@ export const ordersTier = (couple, now = serverNow()) => orderTier(couple?.start
 export const ordersFor = (couple, now, season) => dailyOrders(couple.seed, dayUTC(now), season, ordersTier(couple, now), chapterOf(couple) === 1);
 export const ordersToday = () => { const s = st(); return ordersFor(s.couple, serverNow(), s.env?.season); };
 
-export function completeOrder(slot) {
+export async function completeOrder(slot) {
   const s = st();
   const day = dayUTC(serverNow());
   const all = ordersToday(), o = all.find((x) => x.slot === slot);
   if (!o || s.couple.orders?.[day]?.[slot]) return;
   if (!canAfford(s.couple.inventory, o.need)) return toast(t("Aún os faltan cosas para este pedido"));
-  const ops = [...spend(o.need), coinOp(o.coins), statOp('order', 1), { op: 'patch', data: { [`orders.${day}.${slot}`]: s.user.uid } }];
-  let extra = '';
-  if (o.cos) {
-    if (!ownsCosmetic(s.couple, o.cos)) { ops.push({ op: 'patch', data: { [`unlocks.${lockKey(o.cos)}`]: true } }); extra = t(" ¡y una prenda exclusiva para el Vestidor! 👗"); }
-    else ops.push(coinOp(100));
-  }
-  // Bonus por completar los 4 pedidos del día (se paga una sola vez, con el último)
-  const doneNow = s.couple.orders?.[day] || {};
-  let bonus = '';
-  if (!doneNow.bonus && all.every((x) => x.slot === slot || doneNow[x.slot])) {
-    const streak = nextStreak(s.couple.orderStreak, day);
-    const bc = streakBonus(DAILY_BONUS.coins, streak.n);
-    ops.push(coinOp(bc), { op: 'patch', data: { [`orders.${day}.bonus`]: true, orderStreak: streak } });
-    bonus = t(" ¡Bonus del día: +{0} 🪙!", [bc]) + (streak.n > 1 ? t(" 🔥 Racha de {0} días", [streak.n]) : '');
-  }
-  commit(ops);
+  let extra, bonus;
+  const ok = await once(`orders.${slot}`, (c) => {
+    const doneNow = c.orders?.[day] || {};
+    if (doneNow[slot]) return 'done';
+    if (!canAfford(c.inventory, o.need)) return 'poor';
+    const ops = [...spend(o.need), coinOp(o.coins), statOp('order', 1), { op: 'patch', data: { [`orders.${day}.${slot}`]: s.user.uid } }];
+    extra = bonus = '';
+    if (o.cos) {
+      if (!ownsCosmetic(c, o.cos)) { ops.push({ op: 'patch', data: { [`unlocks.${lockKey(o.cos)}`]: true } }); extra = t(" ¡y una prenda exclusiva para el Vestidor! 👗"); }
+      else ops.push(coinOp(100));
+    }
+    // Bonus por completar los 4 pedidos del día (se paga una sola vez, con el último)
+    if (!doneNow.bonus && all.every((x) => x.slot === slot || doneNow[x.slot])) {
+      const streak = nextStreak(c.orderStreak, day);
+      const bc = streakBonus(DAILY_BONUS.coins, streak.n);
+      ops.push(coinOp(bc), { op: 'patch', data: { [`orders.${day}.bonus`]: true, orderStreak: streak } });
+      bonus = t(" ¡Bonus del día: +{0} 🪙!", [bc]) + (streak.n > 1 ? t(" 🔥 Racha de {0} días", [streak.n]) : '');
+    }
+    return ops;
+  }, { done: t("📋 Este pedido ya está entregado."), poor: t("Aún os faltan cosas para este pedido") });
+  if (!ok) return;
   logActivity('order', o.npc.name);
   sfx('love');
   fx(`+${o.coins} 🪙`, me.x, me.z);
@@ -171,11 +176,15 @@ export async function buyStall() {
   toast(t("🏪 ¡Tenéis puesto en el mercado! Cada día rinde según el ánimo del mercado."));
 }
 
-export function collectStall() {
+export async function collectStall() {
   const s = st(), day = dayUTC(serverNow());
-  const y = stallYield(s.couple.seed, s.couple.stall, day);
+  let y = stallYield(s.couple.seed, s.couple.stall, day);
   if (!y.days) return toast(t("El puesto aún no ha hecho caja hoy. Volved mañana."));
-  commit([coinOp(y.coins), { op: 'patch', data: { 'stall.last': day } }]);
+  const ok = await once('stall.last', (c) => {
+    y = stallYield(c.seed, c.stall, day);
+    return y.days ? [coinOp(y.coins), { op: 'patch', data: { 'stall.last': day } }] : 'done';
+  }, { done: t("🏪 La caja de hoy ya está recogida.") });
+  if (!ok) return;
   sfx('harvest');
   fx(`+${y.coins} 🪙`, me.x, me.z);
   toast(t("🏪 Caja del puesto ({0} {1}): +{2} 🪙", [y.days, y.days === 1 ? t("día") : t("días"), y.coins]));
@@ -192,11 +201,12 @@ export async function invest(amount) {
   toast(t("🤝 Invertís {0} 🪙 en la cooperativa. El lunes que viene sabréis cómo ha ido.", [amount]));
 }
 
-export function claimInvest() {
+export async function claimInvest() {
   const s = st(), inv = s.couple.invest, wk = weekIdx(serverNow());
   if (!inv || wk <= inv.week) return;
   const f = investFactor(s.couple.seed, inv.week), back = Math.round(inv.amount * f);
-  commit([coinOp(back), { op: 'patch', data: { invest: null, lastInvest: { week: inv.week, amount: inv.amount, back } } }]);
+  const ok = await once('invest', (c) => (c.invest?.week === inv.week ? [coinOp(back), { op: 'patch', data: { invest: null, lastInvest: { week: inv.week, amount: inv.amount, back } } }] : 'done'), { done: t("🤝 Esta inversión ya está recogida.") });
+  if (!ok) return;
   sfx(back >= inv.amount ? 'love' : 'pop');
   toast(back >= inv.amount ? t("📈 ¡La cooperativa fue bien! Recuperáis {0} 🪙 (+{1}).", [back, back - inv.amount]) : t("📉 Mala semana en la cooperativa: recuperáis {0} 🪙 ({1}).", [back, back - inv.amount]));
   logActivity('festival', back >= inv.amount ? t("📈 Inversión: +{0} 🪙", [back - inv.amount]) : t("📉 Inversión: {0} 🪙", [back - inv.amount]));

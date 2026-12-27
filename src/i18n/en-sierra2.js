@@ -1,5 +1,8 @@
 // La Laguna Espejo (segundo tramo de la Sierra)
 export default {
+  "📋 Este pedido ya está entregado.": "📋 This order has already been delivered.",
+  "🏪 La caja de hoy ya está recogida.": "🏪 Today's takings have already been collected.",
+  "🤝 Esta inversión ya está recogida.": "🤝 This investment has already been collected.",
   "🤝 Esto ya está pagado: no se os cobra otra vez.": "🤝 This is already paid for: you won't be charged twice.",
   "Ya no os alcanza: puede que tu pareja lo acabe de gastar.": "You no longer have enough: your partner may have just spent it.",
   "Túnel de la Umbría": "Shady Side Tunnel",

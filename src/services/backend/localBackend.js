@@ -1,7 +1,6 @@
 // Backend DEMO: misma interfaz que firebaseBackend, con localStorage + BroadcastChannel.
 // Dos pestañas del navegador = dos jugadores (cada pestaña tiene su uid en sessionStorage).
 import { initialCouple, genCode, COLLECTIONS, clean } from '../../game/initialState';
-import { onceStatus } from './once';
 import { t } from '../../i18n';
 
 const KEY = 'nuestra-casita:demo:v1';
@@ -135,12 +134,13 @@ const backend = {
     bc?.postMessage({ t: 'ops', ops });
   },
 
-  /** Pago único: el cerrojo evita que dos pestañas cobren a la vez; se mira lo guardado, no la copia de esta pestaña. */
-  payOnce(coupleId, { key, cost = {}, coins = 0, level = 0, data }) {
+  /** Como en Firebase: el cerrojo evita que dos pestañas escriban a la vez, y se mira también lo guardado, no solo la copia de esta pestaña. */
+  transact(coupleId, plan) {
     const run = async () => {
-      const seen = [db, load()].map((d) => onceStatus(d?.couple, key, cost, coins, level)), r = seen.find((x) => x === 'done') || seen.find((x) => x === 'poor') || 'ok';
-      if (r === 'ok') await backend.write(coupleId, [...Object.entries(cost).map(([k, n]) => ({ op: 'inc', field: `inventory.${k}`, by: -n })), ...(coins ? [{ op: 'inc', field: 'coins', by: -coins }] : []), { op: 'patch', data }]);
-      return r;
+      const mine = plan(clone(db.couple)); if (typeof mine === 'string') return mine;
+      const r = plan(load()?.couple || clone(db.couple)); if (typeof r === 'string') return r;
+      await backend.write(coupleId, r);
+      return 'ok';
     };
     return navigator.locks ? navigator.locks.request('nc-pay', run) : run();
   },

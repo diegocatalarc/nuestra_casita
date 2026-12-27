@@ -3,11 +3,11 @@ import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut as fbSignOut } from 'firebase/auth';
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
-  doc, collection, onSnapshot, writeBatch, getDoc, getDocFromServer, updateDoc, arrayUnion, arrayRemove, deleteField, increment, query, orderBy, limitToLast,
+  doc, collection, onSnapshot, writeBatch, getDoc, getDocFromServer, updateDoc, arrayUnion, arrayRemove, deleteField, query, orderBy, limitToLast,
 } from 'firebase/firestore';
 import { getDatabase, ref, onValue, update, onDisconnect, serverTimestamp as rtdbTs } from 'firebase/database';
 import { initialCouple, genCode, COLLECTIONS, clean } from '../../game/initialState';
-import { payOnce } from './payOnce';
+import { rootUpdate, transact } from './transact';
 import { setServerOffset, serverNow } from '../../game/time';
 import { t } from '../../i18n';
 
@@ -114,21 +114,17 @@ const backend = {
   /** Lote atómico. ops: set | del (subcolecciones) · inc | patch (documento raíz). */
   async write(coupleId, ops) {
     const b = writeBatch(fs);
-    const root = {};
-    const sums = {};
     for (const op of ops) {
       if (op.op === 'set') b.set(doc(fs, 'couples', coupleId, op.col, op.id), clean(op.data), { merge: true });
       else if (op.op === 'del') b.delete(doc(fs, 'couples', coupleId, op.col, op.id));
-      else if (op.op === 'inc') sums[op.field] = (sums[op.field] || 0) + op.by;
-      else if (op.op === 'patch') Object.assign(root, clean(op.data));
     }
-    for (const [k, v] of Object.entries(sums)) root[k] = increment(v);
+    const root = rootUpdate(ops, clean);
     if (Object.keys(root).length) b.update(doc(fs, 'couples', coupleId), root);
     await b.commit();
   },
 
-  /** Pago único entre los dos (transacción): 'ok' | 'done' | 'poor'. */
-  payOnce(coupleId, pay) { return payOnce(fs, coupleId, { ...pay, data: clean(pay.data) }); },
+  /** Transacción sobre el documento de la pareja: 'ok' o el motivo que dé `plan` (ver transact.js). */
+  transact(coupleId, plan) { return transact(fs, coupleId, plan, clean); },
 
   /** Prueba de conexión: escritura y lectura en el servidor + estado de Realtime Database. */
   async diagnose(coupleId) {

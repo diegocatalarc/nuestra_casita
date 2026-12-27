@@ -114,7 +114,6 @@ describe('La Laguna Espejo', () => {
 });
 
 // ---------- Lo que se hace allí: acciones de verdad contra un guardado de mentira ----------
-const { onceStatus } = await import('../src/services/backend/once');
 const settle = () => new Promise((r) => { setTimeout(r, 0); });
 const { useGame } = await import('../src/store/gameStore');
 const back = await import('../src/services/backend');
@@ -125,8 +124,8 @@ const day = new Date().toISOString().slice(0, 10);
 /** Una pareja con ese avance y esa mochila; `snap` permite que cada persona actúe sin haber visto aún lo del otro. */
 function pair(sierra, inventory, uid = 'ana') {
   const db = { members: ['ana', 'beto'], players: { ana: { name: 'Ana' }, beto: { name: 'Beto' } }, inventory: { ...inventory }, coins: 0, ...(sierra ? { sierra } : {}) };
-  back.getBackend.mockReturnValue({ write: async (_, ops) => { for (const o of ops) { if (o.op === 'inc') setDot(db, o.field, (v) => (v || 0) + o.by); if (o.op === 'patch') for (const [k, v] of Object.entries(o.data)) setDot(db, k, () => structuredClone(v)); } },
-    payOnce: async (_, { key, cost, coins = 0, level = 0, data }) => { const r = onceStatus(db, key, cost, coins, level); if (r === 'ok') { db.coins -= coins; for (const [k, n] of Object.entries(cost)) db.inventory[k] -= n; for (const [k, v] of Object.entries(data)) setDot(db, k, () => v); } return r; } });
+  const write = async (_, ops) => { for (const o of ops) { if (o.op === 'inc') setDot(db, o.field, (v) => (v || 0) + o.by); if (o.op === 'patch') for (const [k, v] of Object.entries(o.data)) setDot(db, k, () => structuredClone(v)); } };
+  back.getBackend.mockReturnValue({ write, transact: async (_, plan) => { const r = plan(structuredClone(db)); if (typeof r === 'string') return r; await write(_, r); return 'ok'; } });
   const as = (u) => useGame.setState({ user: { uid: u }, coupleId: 'c', couple: structuredClone(db), world: w, toast: (m) => says.push(m), partner: { uid: u === 'ana' ? 'beto' : 'ana', name: u === 'ana' ? 'Beto' : 'Ana' } });
   as(uid); return { db, as };
 }
@@ -177,6 +176,22 @@ describe('La Laguna Espejo: compuerta, hito, termas y trineo', () => {
     const rare = Object.keys(CROPS).find((k) => CROPS[k].price); await both({}, CROPS[rare].price, () => A.buyUnlock('crop:' + rare));
     await both({}, STALL.cost, () => A.buyStall());
     expect((await both({ invest: null }, INVEST.min, () => A.invest(INVEST.min))).db.invest.amount).toBe(INVEST.min);
+  });
+  it('pedidos, caja del puesto e inversión: a la vez se pagan una vez; el bonus del día no se pierde ni se repite', async () => {
+    const past = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+    const race = async (start, act) => {
+      const { db, as } = pair(null, start.inventory || {}); Object.assign(db, { seed: 'abc', startedAt: Date.now() - 40 * 864e5 }, structuredClone(start)); const snap = structuredClone(db); as('ana');
+      act('ana'); await settle(); const seen = structuredClone(db); useGame.setState({ user: { uid: 'beto' }, couple: snap }); act('beto'); await settle(); return { db, seen };
+    };
+    let r = await race({ stall: { at: 1, last: past(2) } }, () => A.collectStall()); expect(r.seen.coins).toBeGreaterThan(0); expect(r.db).toEqual(r.seen); expect(says.at(-1)).toContain('ya está recogida');
+    r = await race({ invest: { week: 100, amount: 200 } }, () => A.claimInvest()); expect(r.seen.coins).toBeGreaterThan(0); expect(r.seen.invest).toBeNull(); expect(r.db).toEqual(r.seen); expect(says.at(-1)).toContain('ya está recogida');
+    pair(null, {}); useGame.setState((s) => ({ couple: { ...s.couple, seed: 'abc', startedAt: Date.now() - 40 * 864e5 } })); const all = A.ordersToday(), bag = {};
+    for (const o of all) for (const [k, n] of Object.entries(o.need)) bag[k] = (bag[k] || 0) + n * 3;
+    r = await race({ inventory: bag }, () => A.completeOrder(all[0].slot)); expect(r.seen.coins).toBeGreaterThan(0); expect(r.db).toEqual(r.seen); expect(says.at(-1)).toContain('ya está entregado');
+    // los dos últimos, uno cada uno y a la vez: los dos cuentan y el bonus llega una vez
+    const doneBut2 = { [day]: Object.fromEntries(all.slice(0, -2).map((o) => [o.slot, 'ana'])) }, [p, q] = all.slice(-2);
+    r = await race({ inventory: bag, orders: doneBut2 }, (u) => A.completeOrder((u === 'ana' ? p : q).slot)); expect(r.seen.orders[day].bonus).toBeUndefined();
+    expect(r.db.orders[day]).toMatchObject({ [p.slot]: 'ana', [q.slot]: 'beto', bonus: true }); expect(r.db.orderStreak.n).toBe(1); expect(r.db.coins - r.seen.coins).toBeGreaterThan(q.coins);
   });
   it('una piedra al día por persona; al día siguiente, otra', () => {
     const { db, as } = pair({ lake: 1 }, { stone: 5 }); stand(SPOT2.hito);

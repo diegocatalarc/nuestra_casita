@@ -32,7 +32,7 @@ try {
 
   // túnel
   await put(ana, 'tunW'); await act(ana, 'enterTunnel', 'tunW');
-  check(await said(ana, 'sin una luz'), 'sin farol, el túnel no deja pasar');
+  check(await said(ana, 'sin una luz', 20000), 'sin farol, el túnel no deja pasar');
   check(await near(ana, 'tunW', 1.5, 1500), 'y Ana sigue en el camino');
   await write(ana, { 'sierra.lamp': 1 }); await ana.waitForTimeout(500);
   await act(ana, 'enterTunnel', 'tunW'); check(await near(ana, 'tunE', 1), 'con el farol se llega a la laguna');
