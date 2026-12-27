@@ -9,16 +9,16 @@ import { DISHES, ITEMS, PRICES } from '../src/game/constants';
 
 const claimed = Object.fromEntries(CHAPTERS.slice(0, BOOK1).map((c) => [c.id, true]));
 const state = (story) => ({ couple: { story: { chapter: 8, steps: {}, base: {}, claimed, pieces: 5, flags: {}, ...story }, inventory: {}, stats: {}, friends: {}, discovered: {} } });
-const at = (p, q = p, o = {}) => ({ me: p, partner: { online: true, ...q }, hour: 12, ...o });
+const at = (p, q = p, o = {}) => ({ me: p, others: [q], hour: 12, ...o });
 describe('Libro II', () => {
   it('una partida que ya terminó el Libro I ve solo la primera escena del II', () => {
     expect(dueScenes(state({}), new Set()).play).toEqual(['d1.intro']);
     const o = objectiveFor(state({})); expect(o.num).toBe(1); expect(o.npc).toBe('remedios');
   });
-  it('lugares: hacen falta los dos, y el mirador solo de noche', () => {
+  it('lugares: con otra persona allí o a solas si no hay nadie más, y el mirador solo de noche', () => {
     const w = generateWorld('abc123', {}), dock = valleyDock(w), T = (what) => ({ type: 'together', what });
     expect(presenceMet(T('dock'), at(dock, dock, { dock }))).toBe(true); expect(presenceMet(T('dock'), at(dock, { x: 60, z: 60 }, { dock }))).toBe(false); expect(presenceMet(T('dock'), at(dock))).toBe(false);
-    for (const k of ['beach', 'home']) { expect(presenceMet(T(k), at(PLACES[k]))).toBe(true); expect(presenceMet(T(k), { ...at(PLACES[k]), partner: { online: false } })).toBe(false); }
+    for (const k of ['beach', 'home']) { expect(presenceMet(T(k), at(PLACES[k]))).toBe(true); expect(presenceMet(T(k), at(PLACES[k], { x: 60, z: 60 }))).toBe(false); expect(presenceMet(T(k), { ...at(PLACES[k]), others: [] })).toBe(true); }
     expect(presenceMet(T('stars'), at(PLACES.stars))).toBe(false); expect(presenceMet(T('stars'), at(PLACES.stars, PLACES.stars, { hour: 22 }))).toBe(true);
     expect(inIsle(PLACES.beach.x, PLACES.beach.z)).toBe(true);
   });

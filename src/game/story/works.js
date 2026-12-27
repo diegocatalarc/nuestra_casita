@@ -23,7 +23,7 @@ export const WORKS = [
       P('wp_box', t("Caja del buzón"), '📦', { wood: 6, wp_envelope: 1, wp_wax: 1 }, 60)],
     need: { wp_box: 1, wp_envelope: 2 }, reward: { coins: 130, hearts: 12 } },
   { id: 'w_swing', chapter: 'c4', label: t("Columpio doble"), emoji: '🪢', npc: 'celia',
-    blurb: t("Los alumnos de Celia quieren un columpio donde quepan dos: «como vosotros», dicen."),
+    blurb: t("Los alumnos de Celia quieren un columpio donde quepan dos: «para no columpiarse a solas», dicen."),
     parts: [P('wp_rope', t("Cuerda trenzada"), '🪢', { cloth: 3 }, 30), P('wp_seat', t("Asiento de tablones"), '🪑', { wood: 6 }, 40),
       P('wp_frame', t("Armazón"), '🏗️', { wood: 4, stone: 4, wp_rope: 1 }, 60)],
     need: { wp_frame: 1, wp_seat: 1, wp_rope: 1 }, reward: { coins: 150, hearts: 14 } },
@@ -33,7 +33,7 @@ export const WORKS = [
       P('wp_canvas', t("Lienzo"), '🖼️', { cloth: 3, wood: 2, wp_fishoil: 1 }, 60)],
     need: { wp_canvas: 1, wp_pigment: 2 }, reward: { coins: 170, hearts: 16 } },
   { id: 'w_spring', chapter: 'c6', label: t("Muelle del corazón"), emoji: '💗', npc: 'inigo',
-    blurb: t("Íñigo no sabe hacer otro muelle… pero con cristal templado, un engranaje y mucha paciencia, quizá vosotros sí."),
+    blurb: t("Íñigo no sabe hacer otro muelle… pero con cristal templado, un engranaje y mucha paciencia, quizá en la casita sí."),
     parts: [P('wp_glass', t("Cristal templado"), '💎', { crystal: 2, stone: 2 }, 50), P('wp_gear', t("Engranaje"), '⚙️', { stone: 5, clay: 2 }, 50),
       P('wp_coil', t("Espiral"), '🌀', { wp_glass: 1, wp_gear: 1, cloth: 1 }, 75)],
     need: { wp_coil: 1, wp_gear: 1 }, reward: { coins: 200, hearts: 18 } },
@@ -53,7 +53,7 @@ export const WORK_RECIPES = Object.fromEntries(WORKS.flatMap((w) => w.parts.map(
 }])));
 
 /** Pasos que una obra NO puede saltarse: los de estar juntos, el atardecer y las charlas. */
-export const UNSKIPPABLE = ['together', 'dusk', 'talk'];
+export const UNSKIPPABLE = ['together', 'dusk', 'talk', 'talks'];
 
 /** ¿Está abierta la obra? (vuestro capítulo actual ha llegado a su capítulo o ya lo pasó) */
 export function workOpen(story, work, chapters) {

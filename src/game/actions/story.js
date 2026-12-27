@@ -1,10 +1,11 @@
 // Acciones de la historia del Valle (motor de misiones). Escribe solo con commit(); los campos viven en couple.story.
 import { CHAPTERS } from '../story/chapters';
 import { currentChapter, chapterStatus, canClaim, stepMark, hasStory, storyOf } from '../story/engine';
-import { totalsSnapshot, presenceMet, ACTION_TYPES } from '../story/conditions';
+import { totalsSnapshot, presenceWho, placeOf, stepGot, HOST_SPOT, WARM_EMOTES, WARM_DUOS, DUO_HUG, ACTION_TYPES } from '../story/conditions';
+import { castById, ISLE_CAST } from '../story/characters';
 import { AVATAR_LOCKS, ZONES, lockKey } from '../constants';
 import { valleyDock } from '../austral';
-import { me, others } from '../runtime';
+import { me, others, npcPos, company } from '../runtime';
 import { serverNow } from '../time';
 import { sfx } from '../audio';
 import { plot } from '../story/plot';
@@ -21,9 +22,11 @@ const busy = (key, ms = 6000) => {
 };
 
 /** Solo para tests: olvida las operaciones en vuelo. */
-export const resetStoryInflight = () => inflight.clear();
+export const resetStoryInflight = () => { inflight.clear(); alone = null; company.host = company.back = null; };
 
-const markOp = (chapterId, stepId, uid) => ({ op: 'patch', data: { [`story.steps.${chapterId}.${stepId}`]: { done: true, at: serverNow(), by: uid } } });
+const markOp = (chapterId, stepId, uid, extra = {}) => ({ op: 'patch', data: { [`story.steps.${chapterId}.${stepId}`]: { done: true, at: serverNow(), by: uid, ...extra } } });
+/** Apunta una parte de un paso (un vecino con quien se ha hablado, un gesto) sin darlo por hecho: lo cierra el tick. */
+const gotOp = (chapterId, stepId, key) => ({ op: 'patch', data: { [`story.steps.${chapterId}.${stepId}.got.${key}`]: true } });
 const chaptersNow = () => CHAPTERS;
 
 /** Inicializa couple.story con la base de contadores (lo que ya se hizo antes no cuenta). Idempotente. */
@@ -49,9 +52,9 @@ export function completeStep(stepId, payload = {}) {
   const ops = [markOp(ch.id, stepId, s.user.uid)], told = () => { sfx('love'); toast(t("📜 Paso cumplido: {0}", [step.text || ''])); };
   if (cond.type === 'deliver') {
     const n = cond.n || 1;
-    if ((s.couple.inventory?.[cond.item] || 0) < n) { inflight.delete(`step:${ch.id}.${stepId}`); toast(t("Todavía no tenéis lo que hace falta")); return false; }
+    if ((s.couple.inventory?.[cond.item] || 0) < n) { inflight.delete(`step:${ch.id}.${stepId}`); toast(t("Todavía falta algo para poder entregarlo")); return false; }
     ops.push(gain(cond.item, -n));
-    once(`step.${stepId}`, (c) => (stepMark(storyOf({ ...s, couple: c }), ch.id, stepId) ? 'done' : (c.inventory?.[cond.item] || 0) < n ? 'poor' : ops), { done: t("🤝 Ya está entregado: tu pareja ha llegado antes."), poor: t("Todavía no tenéis lo que hace falta") })
+    once(`step.${stepId}`, (c) => (stepMark(storyOf({ ...s, couple: c }), ch.id, stepId) ? 'done' : (c.inventory?.[cond.item] || 0) < n ? 'poor' : ops), { done: t("🤝 Ya está entregado: alguien de la casita ha llegado antes."), poor: t("Todavía falta algo para poder entregarlo") })
       .then((ok) => { if (ok) told(); else inflight.delete(`step:${ch.id}.${stepId}`); });
     return true;
   }
@@ -64,6 +67,13 @@ export function completeStep(stepId, payload = {}) {
 export function storyTalk(npc) {
   const s = st();
   const ch = hasStory(s) && currentChapter(s, chaptersNow());
+  const ask = ch && ch.steps.find((x) => x.cond?.type === 'talks' && x.cond.npcs.includes(npc));
+  if (ask && !stepMark(storyOf(s), ch.id, ask.id) && !stepGot(s.couple, { chapterId: ch.id, stepId: ask.id })[npc]) {
+    if (busy(`got:${ch.id}.${ask.id}.${npc}`)) return false;
+    commit([gotOp(ch.id, ask.id, npc)]);
+    sfx('love');
+    return true;
+  }
   const step = ch && ch.steps.find((x) => x.cond?.type === 'talk' && x.cond.npc === npc);
   return step ? completeStep(step.id, { npc }) : false;
 }
@@ -103,10 +113,37 @@ export function claimStoryChapter(chapterId) {
   return true;
 }
 
+/** Las demás personas conectadas ahora mismo (aunque aún no se sepa dónde están). */
+function peopleOnline(s) {
+  const list = Object.entries(others).filter(([u, o]) => u !== s.user.uid && o?.online).map(([, o]) => o);
+  return list.length || !s.partner?.online ? list : [{}];
+}
 /** Observación de presencia con lo que hay en el runtime (no React). */
-function observe(s) {
-  const pu = s.partner?.uid, p = pu && others[pu];
-  return { partner: { online: !!s.partner?.online, x: p?.x, z: p?.z }, me: { x: me.x, z: me.z }, hour: s.env?.hour ?? 0, chatOpen: !!s.chatOpen, dock: valleyDock(s.world) };
+const observe = (s) => ({ others: peopleOnline(s), me: { x: me.x, z: me.z }, hour: s.env?.hour ?? 0, chatOpen: !!s.chatOpen, dock: valleyDock(s.world) });
+
+// En solitario hay que estar un momento en el sitio: da tiempo a ver llegar al vecino y a saber si hay alguien más conectado (al entrar tarda un poco).
+const ALONE_MS = 4000;
+let alone = null; // { key, at }
+const HOST_SEEN = 14; // casillas alrededor del sitio desde las que se ve esperar al vecino
+
+/** Coloca al vecino que acompaña en el sitio del paso (los de la isla ya están en el suyo). */
+function placeHost(cond, obs) {
+  const npc = cond?.host, p = placeOf(cond, obs.dock);
+  if (company.host?.until > Date.now()) return; // acaba de cumplirse el paso: se queda un rato
+  if (!npc || !p || obs.others.length || ISLE_CAST.some((c) => c.id === npc) || Math.hypot(obs.me.x - p.x, obs.me.z - p.z) > p.r + HOST_SEEN) { company.host = null; return; }
+  const key = cond.type === 'dusk' ? 'dusk' : cond.what;
+  if (company.host?.key !== key) company.host = { key, npc, ...(HOST_SPOT[key] || { x: p.x - 1.6, z: p.z - 0.6 }) };
+}
+
+/** Gesto de cariño hecho ahora cerca de alguien → { key, npc, id } o null. */
+function warmGesture(people) {
+  if (me.duo?.state === 'on' && WARM_DUOS.includes(me.duo.kind)) return { key: me.duo.kind === 'hug' ? DUO_HUG : `d_${me.duo.kind}` };
+  const id = String(me.act || '').replace(/^emo_/, '');
+  if (!me.act?.startsWith('emo_') || !WARM_EMOTES.includes(id) || performance.now() - me.actUntil > 1500) return null;
+  const close = (p) => p && !p.hidden && Math.hypot(p.x - me.x, p.z - me.z) <= 4;
+  if (people.some(close)) return { key: `p_${id}` };
+  const npc = Object.keys(npcPos).filter((k) => close(npcPos[k])).sort((a, b) => Math.hypot(npcPos[a].x - me.x, npcPos[a].z - me.z) - Math.hypot(npcPos[b].x - me.x, npcPos[b].z - me.z))[0];
+  return npc ? { key: `${npc}_${id}`, npc, id } : null;
 }
 
 /** Cada segundo (App.jsx): arranca la historia y marca los pasos automáticos y de presencia ya cumplidos. */
@@ -116,18 +153,41 @@ export function tickStory() {
   if (!s.couple || !s.coupleId || !s.user || !chaptersNow().length) return;
   if (!hasStory(s)) return startStory();
   const ch = currentChapter(s, chaptersNow());
-  if (!ch) return;
-  const status = chapterStatus(s, ch);
+  if (!ch) { company.host = null; return; }
+  const status = chapterStatus(s, ch), pending = status.steps.filter((r) => !r.done);
   const obs = observe(s);
+  // En solitario los pasos de presencia van los últimos: si no, abrir la maleta «en casa» se cumpliría sin querer nada más empezar.
+  const last = pending.length === 1 ? pending[0].step : null;
+  placeHost(last?.cond, obs);
+  let solo = null;
   const ops = [];
   for (const row of status.steps) {
     if (row.marked) continue;
-    const cond = row.step.cond || {};
-    const auto = row.done && !row.action;                              // calculado solo (stat, friend, project…)
-    const here = row.action && cond.type !== 'deliver' && cond.type !== 'talk' && presenceMet(cond, obs); // together / dusk
-    if (!(auto || here)) continue;
-    if (busy(`step:${ch.id}.${row.step.id}`)) continue;
-    ops.push(markOp(ch.id, row.step.id, s.user.uid));
+    const cond = row.step.cond || {}, key = `step:${ch.id}.${row.step.id}`, got = stepGot(s.couple, { chapterId: ch.id, stepId: row.step.id });
+    const extra = Object.keys(got).length ? { got } : {};
+    if (!row.done) {
+      if (cond.type === 'gesture') {
+        const g = warmGesture(obs.others);
+        if (g && !got[g.key] && !busy(`got:${ch.id}.${g.key}`)) {
+          commit([gotOp(ch.id, row.step.id, g.key)]);
+          if (g.npc) { company.back = { npc: g.npc, anim: `emo_${g.id}`, until: performance.now() + 2600 }; toast(t("{0} {1} te devuelve el gesto", [castById[g.npc]?.emoji || '💛', castById[g.npc]?.name || ''])); }
+        }
+      }
+      const who = presenceWho(cond, obs);
+      if (!who) continue;
+      if (who === 'duo') extra.duo = true;
+      else {
+        if (row.step !== last) continue;
+        solo = key;
+        if (alone?.key !== key) alone = { key, at: Date.now() };
+        if (Date.now() - alone.at < ALONE_MS) continue;
+        extra.solo = cond.host || true;
+      }
+    }
+    if (busy(key)) continue;
+    if (extra.solo && company.host) company.host.until = Date.now() + 30000;
+    ops.push(markOp(ch.id, row.step.id, s.user.uid, extra));
   }
+  if (!solo) alone = null;
   if (ops.length) commit(ops);
 }

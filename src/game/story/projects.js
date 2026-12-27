@@ -19,7 +19,7 @@ export const PROJECTS = {
     blurb: t("El horno está frío y las persianas bajadas. Rosa solo necesita arreglarlo todo y huevos para empezar."), gives: t("La panadería abre: vende pan y da un extra de energía.") },
   store: { id: 'store', label: t("Tienda de Tomás"), emoji: '🏪', npc: 'tomas', site: 'store',
     cost: { wood: 14, cloth: 8, lettuce: 8 }, unlocks: ['shop:store'],
-    blurb: t("Tomás siempre está «a punto de cerrar». Ayudadle a levantar la persiana de verdad."), gives: t("La tienda reabre con las semillas del día.") },
+    blurb: t("Tomás siempre está «a punto de cerrar». Hace falta ayudarle a levantar la persiana de verdad."), gives: t("La tienda reabre con las semillas del día.") },
   school_garden: { id: 'school_garden', label: t("Huerto de la escuela"), emoji: '🍎', npc: 'celia', site: 'school',
     cost: { wood: 8, cloth: 3, strawberry: 6, sunflower: 3 }, unlocks: ['town:school_garden'],
     blurb: t("A los tres alumnos de Celia les encantaría plantar cosas que crezcan rápido y tener unos columpios."), gives: t("El huerto de la escuela se llena de plantas y los columpios vuelven a funcionar.") },

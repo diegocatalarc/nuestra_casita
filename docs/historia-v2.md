@@ -1,5 +1,7 @@
 # Historia v2 — «El Valle Atrasado» (IMPLEMENTADA en v20; guion en `src/game/story/scenes.js`)
 
+> **Diciembre de 2026:** el guion dejó de suponer una pareja y se puede acabar en solitario; textos y reglas vigentes en `historia.md` («En solitario o en compañía») y en el código. Lo de abajo se conserva como origen de la trama.
+
 Estado: **implementada** (v20) con las decisiones de dos rondas de preguntas; sigue abierta a pulido. Decisiones ya tomadas por la persona responsable: tono de **misterio cálido con bastante humor negro**; protagonistas = **dos forasteros elegidos**; hilo conductor = **las estaciones y el clima**; final = **un gran giro**. Todo lo demás está **[POR CONFIRMAR]**.
 
 ## Regla de producto

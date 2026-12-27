@@ -35,7 +35,9 @@ describe('chapters', () => {
       if (s.cond.type === 'friend') expect(s.cond.level).toBeGreaterThanOrEqual(1);
       if (s.cond.type === 'project') expect(PROJECTS).toContain(s.cond.id);
       if (s.cond.type === 'together') expect(['plaza', 'bench', 'chat', 'clock', 'dock', 'beach', 'stars', 'home']).toContain(s.cond.what);
-      if (s.cond.type === 'letter') expect(s.cond.n).toBeGreaterThan(0);
+      if (s.cond.type === 'talks') for (const n of s.cond.npcs) expect(ALL).toContain(n);
+      if (['together', 'dusk'].includes(s.cond.type)) expect(ALL).toContain(s.cond.host);
+      expect(s.cond.type, 'ningún paso pide cartas entre jugadores').not.toBe('letter');
     }
   });
   it('cada capítulo usa el bucle de siempre (cosechar, vender o pedidos) o entrega cultivos', () => {

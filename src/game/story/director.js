@@ -12,12 +12,23 @@ import { dockHere, onIsle, valleyDock } from '../austral';
 import { LOVE_LEVELS } from '../love';
 import { PLACES } from './conditions';
 import { currentChapter, chapterStatus, hasStory, storyOf } from './engine';
+import { stepGot } from './conditions';
 import { castById } from './characters';
 import { t } from '../../i18n';
 
 export const SCENES = { ...STORY, ...SCENES2, ...LOVE_SCENES };
 /** Primera escena del nivel de pareja que falta por ver (de una en una), o null. */
 export const dueLoveScene = (level, seen) => LOVE_LEVELS.slice(0, level).find((l) => l.scene && !seen.has(l.scene))?.scene || null;
+
+/** Quién protagoniza una escena: { duo } si el paso de presencia del capítulo se hizo con otra persona, { many } si vive más de una en la casita. */
+export function sceneCast(id, couple) {
+  const many = (couple?.members?.length || 1) > 1, [chId, part] = id.split('.');
+  const marks = couple?.story?.steps?.[chId], ch = CHAPTERS.find((c) => c.id === chId);
+  const m = marks?.[part === 'outro' ? ch?.steps.find((s) => ['together', 'dusk'].includes(s.cond?.type))?.id : part];
+  return { many, duo: m?.solo ? false : m?.duo ? true : many };
+}
+/** Páginas de una escena que tocan con ese reparto. */
+export const scenePages = (id, { many = false, duo = false } = {}) => (SCENES[id]?.pages || []).filter((p) => !(p.duo && !duo) && !(p.solo && duo) && !(p.many && !many) && !(p.one && many));
 
 export const sceneExists = (id) => !!SCENES[id];
 
@@ -27,7 +38,7 @@ export const chapterSceneIds = (ch) => [`${ch.id}.intro`, ...(ch.steps || []).ma
 /**
  * Qué escenas reproducir ahora y cuáles dar por vistas sin mostrarlas.
  * seen: Set de ids ya vistos en este dispositivo. Devuelve { play: [ids en orden], mark: [ids] }.
- *  - Una pareja que ya iba por el capítulo 3 no ve el prólogo ni los capítulos pasados.
+ *  - Una partida que ya iba por el capítulo 3 no ve el prólogo ni los capítulos pasados.
  *  - Si te incorporas a mitad de capítulo, los pasos que ya estaban hechos no se repiten.
  *  - Si el capítulo se completa de golpe, solo se ve el cierre (los beats sobrarían).
  */
@@ -58,10 +69,11 @@ export function dueScenes(state, seen = new Set(), chapters = CHAPTERS) {
 // ---------- Objetivo (la guía siempre visible) ----------
 
 /** A quién o a dónde hay que ir para un paso: { npc } | { place } | null (sin sitio concreto: es en tu parcela o en un panel). */
-export function stepTarget(chapter, step) {
+export function stepTarget(chapter, step, got = {}) {
   const c = step?.cond || {};
   switch (c.type) {
     case 'talk': return { npc: c.npc };
+    case 'talks': return { npc: c.npcs.find((id) => !got[id]) || c.npcs[0] };
     case 'deliver': return { npc: chapter?.from };
     case 'friend': return { npc: c.npc };
     case 'together': return ['plaza', 'clock', 'dock', 'beach', 'stars', 'home'].includes(c.what) ? { place: c.what } : null;
@@ -72,7 +84,7 @@ export function stepTarget(chapter, step) {
   }
 }
 
-/** Qué le toca hacer ahora a la pareja: { chapter, num, step, text, progress, target, npc, place, ready } o null. */
+/** Qué toca hacer ahora: { chapter, num, step, text, progress, target, npc, place, ready } o null. */
 export function objectiveFor(state, chapters = CHAPTERS) {
   if (!hasStory(state)) return null;
   const ch = currentChapter(state, chapters);
@@ -80,11 +92,11 @@ export function objectiveFor(state, chapters = CHAPTERS) {
   const status = chapterStatus(state, ch);
   const num = chapterNo(ch) || chapters.indexOf(ch) + 1;
   if (status.allDone && !status.claimed) {
-    return { chapter: ch, num, step: null, text: t("Capítulo completado: recibid vuestra recompensa"), progress: 1, target: 1, npc: ch.from, place: null, ready: true };
+    return { chapter: ch, num, step: null, text: t("Capítulo completado: toca recibir la recompensa"), progress: 1, target: 1, npc: ch.from, place: null, ready: true };
   }
   const row = status.steps.find((r) => !r.done);
   if (!row) return null;
-  const tg = stepTarget(ch, row.step) || {};
+  const tg = stepTarget(ch, row.step, stepGot(state.couple, { chapterId: ch.id, stepId: row.step.id })) || {};
   return { chapter: ch, num, step: row.step, text: row.step.text, progress: row.progress, target: row.target, npc: tg.npc || null, place: tg.place || null, ready: false };
 }
 

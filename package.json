@@ -33,6 +33,7 @@
     "sierra": "node tests/e2e/sierra.mjs",
     "laguna": "node tests/e2e/laguna.mjs",
     "monte": "node tests/e2e/monte.mjs",
+    "solo": "node tests/e2e/solo.mjs",
     "libro2": "node tests/e2e/libro2.mjs",
     "economy": "node tests/e2e/economy.mjs",
     "works": "node tests/e2e/works.mjs",

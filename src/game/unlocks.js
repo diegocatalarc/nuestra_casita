@@ -28,7 +28,7 @@ export const FEATURE_CHAPTER = {
 };
 
 /** Función que da acceso a cada objeto que la historia pide entregar (se comprueba en tests: nunca un callejón sin salida). */
-export const ITEM_SOURCE = { carrot: 'plant', lettuce: 'plant', omelette: 'food', egg: 'animals', wood: 'hand', strawberry: 'plant', pavlova: 'food' };
+export const ITEM_SOURCE = { carrot: 'plant', lettuce: 'plant', omelette: 'food', egg: 'animals', wood: 'hand', strawberry: 'plant', pavlova: 'food', carrotsoup: 'food' };
 
 /** Función que exige cada métrica de las condiciones `stat` de los capítulos (se comprueba en tests). */
 export const METRIC_FEATURE = { harvest: 'plant', sell: 'market', order: 'orders', fish: 'fish', memory: 'mem', letter: 'mail', feed: 'animals', hug: 'hug', build: 'build', quest: 'quests', gather: 'hand', date: 'dates', wild: 'explore' };

@@ -13,7 +13,7 @@ import { onSierra } from '../game/sierra';
 import { ISLE_CAST } from '../game/story/characters';
 import { nodeAlive } from '../game/logic';
 import { gatherNode, goAndDo, greetWild, openFerry } from '../game/actions';
-import { me, npcPos, goal } from '../game/runtime';
+import { me, npcPos, goal, company } from '../game/runtime';
 import { serverNow } from '../game/time';
 import { L } from '../game/lighting';
 import { openDialogue, useDialogue, speech } from '../ui/DialogueModal';
@@ -320,7 +320,7 @@ function Islander({ c }) {
   return (
     <group ref={g} {...hand(talk)}>
       <ContactShadow w={0.8} d={0.8} k={1.3} />
-      <Avatar avatar={c.look} kit={c.id} getAnim={() => 'idle'} getTalk={() => st.talk} />
+      <Avatar avatar={c.look} kit={c.id} getAnim={() => (company.back?.npc === c.id && performance.now() < company.back.until ? company.back.anim : 'idle')} getTalk={() => st.talk} />
       <mesh position={[0, 0.95, 0]}><cylinderGeometry args={[0.6, 0.6, 2, 8]} /><meshBasicMaterial transparent opacity={0} depthWrite={false} /></mesh>
       <Html position={[0, 2.2, 0]} center style={{ pointerEvents: 'none' }} zIndexRange={[3, 0]}><div ref={tag} style={{ display: 'none', gap: 4, alignItems: 'center', whiteSpace: 'nowrap' }}><span className="boat-tag">{c.name}</span><span ref={goalEl} className="goal-tag" style={{ display: 'none' }}>📍</span></div></Html>
     </group>

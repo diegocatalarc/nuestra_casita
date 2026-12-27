@@ -29,6 +29,9 @@ export const others = {};
 export const npcPos = {};
 /** Vecino al que apunta el objetivo de la historia (scene/Npcs.jsx le pone un marcador). */
 export const goal = { npc: null };
+/** Compañía en solitario: `host` = vecino que espera en el sitio del paso {npc, x, z, until?}; `back` = vecino que devuelve un gesto {npc, anim, until}.
+ *  Solo se ve en este dispositivo y solo cuando no hay nadie más conectado (la escribe actions/story.js, la dibuja scene/Npcs.jsx). */
+export const company = { host: null, back: null };
 
 /** Ids de edificios con alguien dentro (para desvanecer techos) */
 export const occupied = new Set();

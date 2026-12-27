@@ -1,7 +1,6 @@
 // La Laguna Espejo (segundo tramo de la Sierra)
 export default {
   "🤝 Ya está recogido: tu pareja ha llegado antes.": "🤝 Already collected: your partner got there first.",
-  "🤝 Ya está entregado: tu pareja ha llegado antes.": "🤝 Already delivered: your partner got there first.",
   "📋 Este pedido ya está entregado.": "📋 This order has already been delivered.",
   "🏪 La caja de hoy ya está recogida.": "🏪 Today's takings have already been collected.",
   "🤝 Esta inversión ya está recogida.": "🤝 This investment has already been collected.",

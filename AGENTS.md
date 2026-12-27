@@ -28,6 +28,7 @@ npm run austral                  # e2e: transbordador, isla austral, fauna y map
 npm run sierra                   # e2e: la Sierra entera (paso, puente, cuerda, farol, cueva, escala, flor, mapa)
 npm run laguna                   # e2e con dos jugadores: la Laguna Espejo (compuerta, piedra diaria, baño, escala, trineo; ~5 min)
 npm run monte                    # e2e con dos jugadores: materiales de la Sierra y muebles de montaña (~7 min)
+npm run solo                     # e2e con una sola persona: capítulo 3 y «La maleta» en solitario, con el vecino que acompaña
 npm run libro2                   # e2e con dos jugadores: Libro II entero, del muelle a la maleta
 npm run bench                    # medición orientativa de ms por fotograma
 npm run perf -- --label x        # arnés de rendimiento (draw calls, JS por fotograma, carga, paneles); ver docs/rendimiento.md

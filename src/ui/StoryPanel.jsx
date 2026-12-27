@@ -20,8 +20,10 @@ export const rewardChips = (rw = {}) => [
 function hintFor(cond) {
   switch (cond?.type) {
     case 'talk': return t("Habla con el vecino en el pueblo");
-    case 'together': return t("Tenéis que estar las dos personas conectadas y juntas");
-    case 'dusk': return t("Al atardecer (18-21 h del juego), con las dos personas conectadas");
+    case 'talks': return t("Cada cual a su hora: por la noche están en casa");
+    case 'gesture': return t("Con el menú 😊, cerca de otra persona o de un vecino");
+    case 'together': return t("Con otra persona en el mismo sitio. Si no hay nadie más conectado, deja este paso para el final: te acompaña alguien del valle");
+    case 'dusk': return t("De 18 a 21 h del juego, en la plaza o la torre. Con otra persona o, si no hay nadie más conectado, con Doña Remedios");
     default: return '';
   }
 }
@@ -41,7 +43,7 @@ function Step({ row, inv }) {
             {t("Entregar")} {ITEMS[cond.item]?.emoji} {cond.n || 1}
           </button>
         )}
-        {action && cond.type !== 'deliver' && !done && target > 1 && <small>{hintFor(cond)}</small>}
+        {(action || cond.type === 'talks' || cond.type === 'gesture') && cond.type !== 'deliver' && !done && target > 1 && <small>{hintFor(cond)}</small>}
       </div>
     </div>
   );
@@ -61,7 +63,7 @@ export default function StoryPanel() {
         {!CHAPTERS.length && <p className="sub">{t("Las primeras cartas del valle están por llegar…")}</p>}
         {CHAPTERS.length > 0 && !started && (
           <>
-            <p className="sub">{t("Un valle dormido espera a dos personas lejanas. ¿Empezamos?")}</p>
+            <p className="sub">{t("Un valle dormido espera a alguien de lejos. ¿Empezamos?")}</p>
             <button className="btn primary big" onClick={startStory}>{t("Abrir el diario")}</button>
           </>
         )}
@@ -83,7 +85,7 @@ export default function StoryPanel() {
             </button>
           </div>
         )}
-        {started && storyFinished(s, CHAPTERS) && <p className="sub">{t("🌟 Habéis terminado los dos libros. El Valle y la isla siguen siendo vuestros.")}</p>}
+        {started && storyFinished(s, CHAPTERS) && <p className="sub">{t("🌟 Fin de los dos libros. El Valle y la isla se quedan en casa.")}</p>}
         {past.length > 0 && (
           <div>
             <h3>{t("Capítulos anteriores")}</h3>
