@@ -1,33 +1,18 @@
-import { partnerUid } from '../../store/gameStore';
 import { serverNow } from '../time';
-import { cropInfo, animalStats, newId, childInfo, weekKey } from '../logic';
-import { me } from '../runtime';
+import { cropInfo, animalStats, childInfo, weekKey } from '../logic';
 import { sfx } from '../audio';
 import { goalPrize } from '../love';
 import { t } from '../../i18n';
-import { commit, earn, fx, coinOp, heartOps, logActivity, once, st, statOp, taken, toast } from './core';
+import { commit, coinOp, once, st, taken, toast } from './core';
 
 // =====================================================================
-//  BUZÓN · METAS · MIENTRAS NO ESTABAS
+//  CARTAS ANTIGUAS · METAS · MIENTRAS NO ESTABAS
 // =====================================================================
-export function sendLetter({ text, image = null, quick = false }) {
-  const s = st();
-  const pu = partnerUid(s);
-  if (!pu) return toast(t("Tu pareja aún no se ha unido"));
-  if (!quick && !text.trim() && !image) return;
-  commit([{ op: 'set', col: 'mailbox', id: newId('l'), data: { from: s.user.uid, to: pu, text: text.trim(), image, quick, at: serverNow(), readAt: null } }, statOp('letter', 1)]);
-  logActivity('letter');
-  sfx('pop');
-  toast(t("💌 Carta enviada al buzón de tu pareja"));
-}
-
+/** Las cartas que ya se enviaron se pueden seguir leyendo; no se escriben nuevas. */
 export function readLetter(id) {
-  const s = st();
-  const m = s.mailbox[id];
+  const s = st(), m = s.mailbox[id];
   if (!m || m.to !== s.user.uid || m.readAt) return;
-  const e = earn('letter');
-  commit([{ op: 'set', col: 'mailbox', id, data: { readAt: serverNow() } }, ...e.ops]);
-  if (e.n) fx(`+${e.n}💗`, me.x, me.z);
+  commit([{ op: 'set', col: 'mailbox', id, data: { readAt: serverNow() } }]);
 }
 
 export function goalProgress(s, g) {
@@ -39,7 +24,7 @@ export async function claimGoal(g) {
   if (s.couple?.goalsClaimed?.[wk]?.[g.id]) return;
   if (goalProgress(s, g) < g.target) return toast(t("Aún no habéis llegado"));
   const prize = goalPrize(g);
-  if (!await once(`goal.${g.id}`, (c) => (c.goalsClaimed?.[wk]?.[g.id] ? 'done' : [{ op: 'patch', data: { [`goalsClaimed.${wk}.${g.id}`]: true } }, ...(prize.coins ? [coinOp(prize.coins)] : heartOps(prize.hearts))]), taken())) return;
+  if (!await once(`goal.${g.id}`, (c) => (c.goalsClaimed?.[wk]?.[g.id] ? 'done' : [{ op: 'patch', data: { [`goalsClaimed.${wk}.${g.id}`]: true } }, coinOp(prize.coins)]), taken())) return;
   toast(t("🎯 Meta cumplida: +{0}", [prize.text]));
   sfx('love');
 }
@@ -70,5 +55,3 @@ export function computeAway(prevSeen) {
   if (!events.length && !ready && !hungryAnimals && !hungryKids && !mail) return null;
   return { since: prevSeen, events, ready, hungryAnimals, hungryKids, mail };
 }
-
-

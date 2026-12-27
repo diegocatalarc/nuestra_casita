@@ -1,9 +1,9 @@
 import { FOOD, ITEMS, HOUSE, FAMILY } from '../constants';
 import { serverNow, TIME_SCALE } from '../time';
-import { animalPos, childInfo, familyStatus, childLook } from '../logic';
+import { animalPos, childInfo, familyStatus, childLook, hasFamily } from '../logic';
 import { t } from '../../i18n';
 import { goAndDo, wave } from './base';
-import { commit, doAnim, earn, fx, gain, logActivity, st, toast } from './core';
+import { commit, doAnim, earnCare, fx, gain, logActivity, st, toast } from './core';
 
 // =====================================================================
 //  FAMILIA
@@ -11,11 +11,11 @@ import { commit, doAnim, earn, fx, gain, logActivity, st, toast } from './core';
 export function proposeBaby() {
   const s = st();
   const f = s.couple.family || {};
-  if (f.plan || f.due) return;
+  if (f.plan || f.due || !hasFamily(s)) return; // solo amplía la familia quien ya la tiene
   const fs = familyStatus(s);
   if (!fs.ok) return toast(t("Aún faltan requisitos para tener un bebé (mira la lista)"));
   commit([{ op: 'patch', data: { 'family.plan': { by: s.user.uid, at: serverNow() } } }]);
-  toast(t("💌 Propuesta enviada. Vuestra pareja tiene que aceptarla."));
+  toast(t("💌 Propuesta enviada. La otra persona tiene que aceptarla."));
 }
 
 export function respondBaby(accept) {
@@ -74,13 +74,13 @@ export function careChild(id) {
   if (info.hunger > 0.35) {
     const food = (s.couple.inventory?.milk || 0) > 0 ? 'milk' : FOOD.find((f) => (s.couple.inventory?.[f] || 0) > 0);
     if (!food) return toast(t("No hay comida para el peque. Las vacas dan leche 🥛"));
-    const e = earn('care');
+    const e = earnCare();
     commit([{ op: 'set', col: 'children', id, data: { fedAt: now } }, gain(food, -1), ...e.ops]);
-    doAnim('harvest'); fx(t("{0} ¡ñam!{1}", [ITEMS[food].emoji, e.n ? ` +${e.n}💗` : '']), pos.x, pos.z);
+    doAnim('harvest'); fx(t("{0} ¡ñam!{1}", [ITEMS[food].emoji, e.coins ? ` +${e.coins} 🪙` : '']), pos.x, pos.z);
   } else if (info.playReady) {
-    const e = earn('care');
+    const e = earnCare();
     commit([{ op: 'set', col: 'children', id, data: { playedAt: now } }, ...e.ops]);
-    doAnim('love', 1400); fx(t("🧸 ¡jugamos!{0}", [e.n ? ` +${e.n}💗` : '']), pos.x, pos.z);
+    doAnim('love', 1400); fx(t("🧸 ¡jugamos!{0}", [e.coins ? ` +${e.coins} 🪙` : '']), pos.x, pos.z);
   } else {
     doAnim('wave'); fx('💗', pos.x, pos.z);
   }

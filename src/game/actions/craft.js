@@ -6,7 +6,7 @@ import { me } from '../runtime';
 import { sfx } from '../audio';
 import { t } from '../../i18n';
 import { sendChat } from './chat';
-import { commit, doAnim, fx, heartOps, once, spend, st, statOp, taken, toast, xpOp } from './core';
+import { commit, doAnim, fx, once, spend, st, statOp, taken, toast, xpOp } from './core';
 import { loot } from './explore';
 import { WORK_BY_ID, workOpen } from '../story/works';
 import { CHAPTERS } from '../story/chapters';
@@ -28,7 +28,7 @@ export function startCraft(id, fromRequest = null) {
   if (!canAfford(s.couple.inventory, r.in)) return toast(t("Faltan materiales"));
   const dur = craftDur(s.couple, r);
   const ops = [...spend(r.in), { op: 'set', col: 'crafts', id: newId('k'), data: { recipe: id, by: s.user.uid, start: now, dur, end: now + dur * 1000, state: 'work', assisted: false } }];
-  if (fromRequest) { ops.push({ op: 'del', col: 'crafts', id: fromRequest }, ...heartOps(2)); }
+  if (fromRequest) { ops.push({ op: 'del', col: 'crafts', id: fromRequest }); }
   commit(ops);
   sfx('build'); doAnim('build', 1200);
   toast(t("🛠️ Fabricando {0} ({1})", [recipeLabel(id), fmtDuration(dur * 1000)]));
@@ -38,11 +38,11 @@ export function startCraft(id, fromRequest = null) {
 export function assistCraft(jobId) {
   const s = st(), j = s.crafts[jobId], now = serverNow();
   if (!j || j.state !== 'work' || now >= j.end) return;
-  if (j.by === s.user.uid) return toast(t("Solo tu pareja puede ayudarte con este trabajo"));
+  if (j.by === s.user.uid) return toast(t("Este trabajo es tuyo: solo otra persona puede echarte una mano"));
   if (j.assisted) return toast(t("Ya le ayudaron con este trabajo"));
-  commit([{ op: 'set', col: 'crafts', id: jobId, data: { assisted: true, end: now + (j.end - now) * (1 - CRAFT.assist) } }, ...heartOps(1)]);
+  commit([{ op: 'set', col: 'crafts', id: jobId, data: { assisted: true, end: now + (j.end - now) * (1 - CRAFT.assist) } }]);
   sfx('love'); doAnim('build', 1000);
-  toast(t("🤝 ¡Ayuda enviada! El trabajo va más rápido (+1 💗)"));
+  toast(t("🤝 ¡Ayuda enviada! El trabajo va más rápido"));
 }
 
 export async function collectCraft(jobId) {
@@ -80,15 +80,15 @@ export function autoCollectCrafts() {
   }
 }
 
-/** Pide a tu pareja que fabrique algo (aparece en su panel y en el chat) */
+/** Pide a la otra persona que fabrique algo (aparece en su panel y en el chat) */
 export function requestCraft(id) {
   const s = st(), uid = s.user.uid, pu = partnerUid(s);
-  if (!pu) return toast(t("Tu pareja aún no se ha unido"));
+  if (!pu) return toast(t("Todavía no vive nadie más en la casita"));
   if (Object.values(s.crafts).filter((j) => j.state === 'request' && j.by === uid).length >= CRAFT.maxRequests) return toast(t("Ya tienes {0} peticiones abiertas", [CRAFT.maxRequests]));
   const info = recipeInfo(id);
   commit([{ op: 'set', col: 'crafts', id: newId('k'), data: { recipe: id, by: uid, state: 'request', at: serverNow() } }]);
   sendChat(t("🛠️ ¿Me fabricas {0} {1}, porfa? (Mira 🛠️ Taller)", [info.emoji, info.label]));
-  toast(t("🙏 Petición enviada a tu pareja"));
+  toast(t("🙏 Petición enviada a {0}", [s.partner.name]));
 }
 export function cancelRequest(id) { commit([{ op: 'del', col: 'crafts', id }]); }
 

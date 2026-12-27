@@ -1,15 +1,14 @@
 import { partnerUid } from '../../store/gameStore';
-import { FOOD, ITEMS, DISHES, FOOD_VALUE, VITALS } from '../constants';
+import { FOOD, ITEMS, DISHES, FOOD_VALUE } from '../constants';
 import { STAR_ENERGY, nextStars, starsAfter } from '../cookDuo';
-import { duoRewardReady } from '../duo';
-import { serverNow, dateKey } from '../time';
+import { serverNow } from '../time';
 import { animalStats, canAfford, dishBoost, doubleCookChance, skillLv, buildingAt, bedSpots } from '../logic';
 import { me, others } from '../runtime';
 import { sfx } from '../audio';
 import { t } from '../../i18n';
 import { goAndDo } from './base';
 import { leaveMount } from './mounts';
-import { commit, doAnim, fx, gain, heartOps, logActivity, myVitals, once, spend, st, statOp, toast, vitalsPatch, xpOp } from './core';
+import { commit, doAnim, fx, gain, logActivity, myVitals, spend, st, toast, vitalsPatch, xpOp } from './core';
 
 // =====================================================================
 //  DORMIR · COMER · COCINAR
@@ -55,7 +54,6 @@ export function wake() {
   toast(t("☀️ Te despiertas con {0} % de energía", [Math.round(v.energy)]));
 }
 
-let bothSince = 0;
 /** Si alguien mueve el edificio (o la cama de decoración) donde duermes, la cama se va con él: te acompaña en vez de quedarte en el sitio viejo. */
 function followBed() {
   const spot = me.sleepSpot;
@@ -67,21 +65,8 @@ function followBed() {
   me.sleepSpot = now; me.x = f.x; me.z = f.z; me.rot = f.th;
 }
 
-export async function checkSleepTogether() {
-  followBed();
-  const s = st();
-  const pu = partnerUid(s);
-  const p = pu && others[pu];
-  const date = dateKey();
-  if (!me.sleeping || !p?.online || p.anim !== 'sleep') { bothSince = 0; return; }
-  if (!bothSince) bothSince = serverNow();
-  if (serverNow() - bothSince >= VITALS.sleepTogetherSec * 1000 && s.couple.lastSleepTogether !== date) {
-    bothSince = 0;
-    if (!await once('lastSleepTogether', (c) => (c.lastSleepTogether === date ? 'done' : [{ op: 'patch', data: { lastSleepTogether: date } }, ...heartOps(VITALS.sleepTogetherHearts), statOp('sleepTogether', 1)]), {}, { keep: true })) return;
-    logActivity('sleepTogether');
-    toast(t("💤 Dormir juntos: +{0} 💗", [VITALS.sleepTogetherHearts]));
-  }
-}
+/** Cada segundo mientras se duerme: la cama se mueve con su edificio (el nombre es el que llama App.jsx). */
+export const checkSleepTogether = () => followBed();
 
 let warnedTired = false, warnedHungry = false;
 export function vitalsNotices() {
@@ -111,17 +96,11 @@ export function eatItem(item) {
   const nv = { energy: Math.min(100, v.energy + (dish?.energy ?? 2) + (STAR_ENERGY[stars] || 0)), full: Math.min(100, v.full + food) };
   const ops = [gain(item, -1), vitalsPatch(nv, { lastEatAt: now })];
   if (sa) ops.push({ op: 'patch', data: { [`dishStars.${item}`]: sa } });
-  const pu = partnerUid(s), p2 = pu && s.couple.players?.[pu];
-  if (p2?.lastEatAt && now - p2.lastEatAt < 90000 && others[pu]?.online && Math.hypot(others[pu].x - me.x, others[pu].z - me.z) < 4 && now - (s.couple.lastMeal || 0) > 20 * 60000) {
-    once('lastMeal', (c) => (now - (c.lastMeal || 0) > 20 * 60000 ? [...heartOps(VITALS.eatTogetherHearts), { op: 'patch', data: { lastMeal: now } }] : 'done'), {}, { keep: true })
-      .then((ok) => { if (ok) toast(t("🍽️ Comer juntos: +{0} 💗", [VITALS.eatTogetherHearts])); });
-  }
   doAnim('eat', 1500);
   commit(ops);
   fx(t("{0} ñam +{1}", [ITEMS[item].emoji, Math.round(food)]) + (STAR_ENERGY[stars] ? ` ⚡+${STAR_ENERGY[stars]}` : ''), me.x, me.z);
 }
 
-const COOK_DUO_HEARTS = 3;
 /** Cocinar. `stars` 2-3 solo al cocinar a dúo (ui/CookDuo.jsx): el plato da más energía. Devuelve true si se cocinó. */
 export function cook(id, stars = 1) {
   const s = st();
@@ -130,13 +109,9 @@ export function cook(id, stars = 1) {
   if (!canAfford(s.couple.inventory, d.need)) return toast(t("Faltan ingredientes"));
   doAnim('harvest', 1200);
   const dbl = Math.random() < doubleCookChance(s.couple);
-  const n = dbl ? 2 : 1, sa = starsAfter(s.couple, id, stars, n), now = serverNow();
+  const n = dbl ? 2 : 1, sa = starsAfter(s.couple, id, stars, n);
   const ops = [...spend(d.need), gain(id, n), xpOp('cook', 4)];
   if (sa) ops.push({ op: 'patch', data: { [`dishStars.${id}`]: sa } });
-  if (stars > 1 && duoRewardReady(s.couple, 'cook', now)) {
-    ops.push({ op: 'patch', data: { 'duoDay.cook': Math.floor(now / 86400000) } }, ...heartOps(COOK_DUO_HEARTS));
-    toast(t("👩‍🍳 Primer plato a dúo de hoy: +{0} 💗", [COOK_DUO_HEARTS]));
-  }
   commit(ops);
   fx(t("{0} ¡listo!{1}", [d.emoji, '']) + (dbl ? ' ×2✨' : ''), me.x, me.z);
   toast(`${d.emoji} ${d.label} cocinada`);

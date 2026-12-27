@@ -23,9 +23,9 @@ export function donePlay() { if (me.play) me.play.done = true; }
 
 export function proposePlay(kind, arg = null) {
   const o = partner();
-  if (!o) { toast(t("Tu pareja no está conectada")); return false; }
+  if (!o) { toast(t("Ahora no hay nadie más conectado")); return false; }
   if (me.sleeping) { toast(t("Ahora no puedes: termina lo que estás haciendo")); return false; }
-  if (o.anim === 'sleep' || parsePlay(o.play)?.state === 'on') { toast(t("Tu pareja está ocupada ahora mismo")); return false; }
+  if (o.anim === 'sleep' || parsePlay(o.play)?.state === 'on') { toast(t("La otra persona está ocupada ahora mismo")); return false; }
   const ask = parsePlay(o.play);
   if (ask?.state === 'ask' && ask.kind === kind && ask.arg === arg) return acceptPlay(); // ya te lo proponía: es un sí
   put({ kind, arg, state: 'ask', role: 'a', id: Math.random().toString(36).slice(2, 10), at: performance.now() });
@@ -65,7 +65,7 @@ export function updatePlay() {
   const same = od?.id === p.id ? od : null;
   if (p.state === 'no') { if (now - p.at > 1500) put(null); return; }
   if (p.state === 'ask') {
-    if (same?.state === 'no') { put(null); toast(t("Tu pareja prefiere dejarlo para luego 💗")); }
+    if (same?.state === 'no') { put(null); toast(t("Mejor en otro momento 🙂")); }
     else if (same?.state === 'on') { endDuo(); p.state = 'on'; put(p); st().set({ panel: null }); sfx('love'); }
     else if (od?.state === 'ask' && od.kind === p.kind && od.arg === p.arg && od.id < p.id) acceptPlay(); // los dos a la vez: manda la id menor
     else if (!o || now - p.at > PLAY_ASK_MS) { put(null); toast(t("No ha habido respuesta: probad más tarde")); }

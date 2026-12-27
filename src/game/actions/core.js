@@ -1,11 +1,11 @@
 import { useGame, partnerUid } from '../../store/gameStore';
 import { getBackend } from '../../services/backend';
 import { payPlan } from '../../services/backend/once';
-import { HEART_RULES, VITALS } from '../constants';
+import { CARE, VITALS } from '../constants';
 import { serverNow, dateKey } from '../time';
 import { newId, vitals, weekKey } from '../logic';
 import { me, others, doAnim as rawAnim } from '../runtime';
-import { lovePerk, TEAM_RANGE } from '../love';
+import { asCoins, lovePerk, TEAM_RANGE } from '../love';
 import { explainError } from '../errors';
 import { t } from '../../i18n';
 
@@ -29,10 +29,10 @@ export function vitalsPatch(v, extra = {}) {
 }
 export const myVitals = () => { const s = st(); return vitals(s.couple?.players?.[s.user.uid], serverNow()); };
 
-/** ¿Está tu pareja conectada y a menos de `r` casillas? (trabajáis juntos) */
+/** ¿Está la otra persona conectada y a menos de `r` casillas? (trabajáis en compañía) */
 export const partnerNear = (r = TEAM_RANGE) => { const u = partnerUid(st()), o = u && others[u]; return !!o?.online && Math.hypot(o.x - me.x, o.z - me.z) <= r; };
 
-/** Animación + coste de energía de la acción (la mitad si trabajáis juntos y tenéis el vínculo). */
+/** Animación + coste de energía de la acción (la mitad si trabajáis en compañía y el renombre lo da). */
 export function doAnim(name, ms) {
   rawAnim(name, ms);
   const cost = VITALS.actionCost[name] * (partnerNear() ? 1 - lovePerk(st().couple, 'energy') : 1);
@@ -93,31 +93,26 @@ export async function once(key, plan, why = {}, { at = null, keep = false } = {}
   } finally { busy.delete(key); }
 }
 /** Avisos para una recompensa que ya recogió la otra persona. */
-export const taken = () => ({ done: t("🤝 Ya está recogido: tu pareja ha llegado antes.") });
+export const taken = () => ({ done: t("🤝 Ya está recogido: se te han adelantado.") });
 /** Obra o compra que se paga una sola vez (`key`: la marca de «hecho» en la pareja; con `level`, el nivel al que se llega). */
 export const payOnce = (key, cost, data, coins = 0, level = 0) => once(key, payPlan({ key, cost, coins, level, data }), {
-  done: t("🤝 Esto ya está pagado: no se os cobra otra vez."), poor: t("Ya no os alcanza: puede que tu pareja lo acabe de gastar."),
+  done: t("🤝 Esto ya está pagado: no se os cobra otra vez."), poor: t("Ya no os alcanza: puede que alguien de la casita lo acabe de gastar."),
 });
 
 export const spend = (cost, mult = 1) => Object.entries(cost).map(([k, v]) => ({ op: 'inc', field: `inventory.${k}`, by: -v * mult }));
 export const gain = (item, n) => ({ op: 'inc', field: `inventory.${item}`, by: n });
 export const xpOp = (skill, n) => ({ op: 'inc', field: `skills.${skill}`, by: n });
 export const coinOp = (n) => ({ op: 'inc', field: 'coins', by: n });
-/** Cariño de la pareja: solo sube (ver game/love.js). El antiguo saldo `hearts` ya no se usa. */
+/** Renombre del Valle: solo sube (ver game/love.js). Se guarda en `heartsTotal`, como siempre; el antiguo saldo `hearts` ya no se usa. */
 export const heartOps = (n) => (n ? [{ op: 'inc', field: 'heartsTotal', by: n }] : []);
 
-/** Corazones con límite diario por persona y tipo de acción. */
-export function earn(kind, amount) {
-  const s = st();
-  const uid = s.user.uid, date = dateKey();
-  const day = s.couple?.daily?.[uid];
-  const cur = day?.date === date ? day[kind] || 0 : 0;
-  const rule = HEART_RULES[kind];
-  const n = amount ?? rule.each;
-  if (!n || cur + n > rule.cap) return { ops: [], n: 0 };
-  const ops = heartOps(n);
-  ops.push({ op: 'patch', data: day?.date === date ? { [`daily.${uid}.${kind}`]: cur + n } : { [`daily.${uid}`]: { date, [kind]: cur + n } } });
-  return { ops, n };
+/** Monedas por cuidar a un peque, con límite diario por persona (se cuenta en `daily.<uid>.care`, en las mismas unidades de siempre). */
+export function earnCare() {
+  const s = st(), uid = s.user.uid, date = dateKey();
+  const day = s.couple?.daily?.[uid], today = day?.date === date, cur = today ? day.care || 0 : 0;
+  if (cur + CARE.each > CARE.cap) return { ops: [], coins: 0 };
+  const coins = asCoins(CARE.each), n = cur + CARE.each;
+  return { coins, ops: [coinOp(coins), { op: 'patch', data: today ? { [`daily.${uid}.care`]: n } : { [`daily.${uid}`]: { date, care: n } } }] };
 }
 
 // ---------- Movimiento hacia un objetivo y acción al llegar ----------

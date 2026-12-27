@@ -1,7 +1,7 @@
 // Estado mutable de alta frecuencia (60 fps). Vive fuera de React/zustand a propósito.
 import { SPAWN } from './constants';
 import { sfx } from './audio';
-import { DUO, duoAnim } from './duo';
+import { duoAnim } from './duo';
 
 export const me = {
   x: SPAWN.x, z: SPAWN.z, rot: 0, moving: false,
@@ -14,9 +14,9 @@ export const me = {
   soak: null, // en las termas: {back: {x, z}} (actions/laguna.js)
   bench: null, // en el banco de alerce: {id, side: 0|1, back, came, at} (actions/monte.js)
   sled: null, // en el trineo: {role: 'a'|'b', go, s (metros), until, back} (actions/laguna.js)
-  duo: null, // animación de pareja en curso {kind, state: 'ask'|'go'|'on'|'no', role: 'a'|'b', id…} (actions/duo.js)
+  duo: null, // gesto de dos en curso {kind, state: 'ask'|'go'|'on'|'no', role: 'a'|'b', id…} (actions/duo.js)
   play: null, // actividad para dos en directo {kind, state, role, id, arg, d} (actions/play.js)
-  cam: 0, // 1 = con la cámara de fotos abierta; >1 = cuenta atrás (la pareja ve el aviso)
+  cam: 0, // 1 = con la cámara de fotos abierta; >1 = cuenta atrás (la otra persona ve el aviso)
   fish: null, // {x, z, state: 'wait'|'bite', biteAt, missAt} mientras pescas
 };
 
@@ -53,9 +53,8 @@ export function currentAnim() {
   if (me.soak) return 'soak';
   if (me.bench) return 'bench';
   const duo = me.duo?.state === 'on' ? me.duo : null;
-  if (duo && DUO[duo.kind].ms) return duoAnim(duo, false);
+  if (duo) return duoAnim(duo);
   if (me.act && performance.now() < me.actUntil) return me.act;
-  if (duo) return duoAnim(duo, me.moving);
   if (me.fish) return 'fish';
   if (me.boat) return me.moving && !me.passenger ? 'row' : 'sit';
   if (me.mount) return me.moving || (me.mountPassenger && me.mountMoving) ? 'ride' : 'rideStop';

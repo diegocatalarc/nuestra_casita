@@ -1,16 +1,14 @@
-// Animaciones de pareja: datos y geometría puros (sin React ni red). El acuerdo entre los dos viaja por la presencia
-// en el campo `duo` ("estado:tipo:id"); quien propone lleva ('a') y quien acepta se coloca respecto a su pareja ('b').
+// Gestos de dos: datos y geometría puros (sin React ni red). El acuerdo entre los dos viaja por la presencia
+// en el campo `duo` ("estado:tipo:id"); quien propone lleva ('a') y quien acepta se coloca respecto a la otra persona ('b').
 // Las acciones están en actions/duo.js y las poses en scene/Avatar.jsx.
 
-/** ms: duración (0 = hasta soltarse) · sep: separación entre los dos · front: cara a cara (si no, lado a lado). */
+/** ms: duración · sep: separación entre los dos (siempre cara a cara). */
 export const DUO = {
-  hands: { emoji: '🤝', ms: 0, sep: 0.84, front: false },
-  hug: { emoji: '🤗', ms: 4200, sep: 0.46, front: true, fx: '💗' },
-  kiss: { emoji: '💋', ms: 3400, sep: 0.63, front: true, fx: '💋' },
-  five: { emoji: '🙌', ms: 2200, sep: 0.72, front: true, fx: '✨' },
-  dance: { emoji: '💃', ms: 14000, sep: 0.62, front: true, fx: '🎵' },
-  spin: { emoji: '🌀', ms: 9000, sep: 0.76, front: true, fx: '✨' },
-  brow: { emoji: '🥰', ms: 6500, sep: 0.54, front: true, fx: '💗' },
+  hug: { emoji: '🤗', ms: 4200, sep: 0.46, fx: '✨' },
+  five: { emoji: '🙌', ms: 2200, sep: 0.72, fx: '✨' },
+  dance: { emoji: '💃', ms: 14000, sep: 0.62, fx: '🎵' },
+  spin: { emoji: '🌀', ms: 9000, sep: 0.76, fx: '✨' },
+  brow: { emoji: '😌', ms: 6500, sep: 0.54, fx: '✨' },
 };
 export const DUO_IDS = Object.keys(DUO);
 export const DUO_RANGE = 9; // casillas a las que se puede proponer
@@ -25,17 +23,15 @@ export function parseDuo(v) {
   return STATES.includes(state) && Object.hasOwn(DUO, kind) && id ? { state, kind, id } : null;
 }
 
-/** Sitio (y orientación) de quien acepta, según dónde esté quien lleva. w: 1 = a su lado, 0 = detrás (paso estrecho). */
-export function duoSlot(kind, a, w = 1) {
-  const { sep, front } = DUO[kind], s = Math.sin(a.rot), c = Math.cos(a.rot);
-  if (front) return { x: a.x + s * sep, z: a.z + c * sep, rot: a.rot + Math.PI };
-  const side = { x: a.x + c * sep, z: a.z - s * sep }, back = { x: a.x - s * 0.7, z: a.z - c * 0.7 };
-  return { x: back.x + (side.x - back.x) * w, z: back.z + (side.z - back.z) * w, rot: a.rot };
+/** Sitio (y orientación) de quien acepta, según dónde esté quien lleva. */
+export function duoSlot(kind, a) {
+  const { sep } = DUO[kind];
+  return { x: a.x + Math.sin(a.rot) * sep, z: a.z + Math.cos(a.rot) * sep, rot: a.rot + Math.PI };
 }
 
 /**
  * Hacia dónde mira quien lleva, cara a cara: de perfil a la cámara (si no, una cabeza tapa a la otra), por el lado en
- * que ya está la pareja. `free(x, z)` dice si se puede estar ahí; si ningún perfil cabe, se miran donde están.
+ * que ya está la otra persona. `free(x, z)` dice si se puede estar ahí; si ningún perfil cabe, se miran donde están.
  */
 export function duoFacing(kind, a, b, free, yaw = Math.PI / 4) {
   const to = Math.atan2(b.x - a.x, b.z - a.z);
@@ -43,10 +39,8 @@ export function duoFacing(kind, a, b, free, yaw = Math.PI / 4) {
   return sides.find((rot) => { const s = duoSlot(kind, { ...a, rot }); return free(s.x, s.z); }) ?? to;
 }
 
-/** Nombre de la animación: duo_<tipo>_<papel>, con «w» al ir de la mano andando. */
-export const duoAnim = (d, moving) => `duo_${d.kind}${d.kind === 'hands' && moving ? 'w' : ''}_${d.role}`;
+/** Nombre de la animación: duo_<tipo>_<papel>. */
+export const duoAnim = (d) => `duo_${d.kind}_${d.role}`;
 
-/** ¿Toca premio? Una vez al día por tipo (el abrazo mantiene su regla de siempre: cada 30 min). */
-export const duoRewardReady = (couple, kind, now) => (kind === 'hug'
-  ? now - (couple?.lastHug || 0) >= 30 * 60000
-  : couple?.duoDay?.[kind] !== Math.floor(now / 86400000));
+/** ¿Se apunta este abrazo? Como mucho uno cada 30 min. */
+export const hugCounts = (couple, now) => now - (couple?.lastHug || 0) >= 30 * 60000;

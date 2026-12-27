@@ -5,7 +5,7 @@ import { eventsFor, visitorGift, meteorActive, ownsCosmetic } from '../logic';
 import { me } from '../runtime';
 import { sfx } from '../audio';
 import { t } from '../../i18n';
-import { coinOp, commit, doAnim, fx, gain, heartOps, logActivity, once, st, taken, toast } from './core';
+import { coinOp, commit, doAnim, fx, gain, logActivity, once, heartOps, st, taken, toast } from './core';
 
 // =====================================================================
 //  EVENTOS: festivales, visitante y lluvia de estrellas
@@ -28,29 +28,28 @@ export const festivalTotal = (couple, day) => Object.values(couple.events?.[day]
 export async function claimFestival() {
   const s = st(), uid = s.user.uid, ev = todayEvents();
   if (!ev.festival) return;
-  let coins, hearts, extra;
+  let coins, renown, extra;
   const ok = await once('festival', (c) => {
     const cur = c.events?.[ev.day] || {}, got = cur.claimed?.[uid] || 0;
     const reached = FESTIVAL_TIERS.filter((tr) => festivalTotal(c, ev.day) >= tr.score).length;
     if (reached <= got) return 'done';
     const ops = [{ op: 'patch', data: { [`events.${ev.day}.claimed.${uid}`]: reached } }];
-    const both = Object.values(cur.score || {}).filter((x) => x > 0).length > 1; // el cariño, solo si jugáis los dos
-    coins = 0; hearts = 0; extra = '';
+    coins = 0; renown = 0; extra = '';
     for (let i = got; i < reached; i++) {
       const tr = FESTIVAL_TIERS[i];
-      coins += tr.coins; hearts += both ? tr.hearts : 0;
+      coins += tr.coins; renown += tr.hearts;
       if (tr.prize) {
         const key = ev.festival.prize;
         if (!ownsCosmetic(c, key)) { ops.push({ op: 'patch', data: { [`unlocks.${lockKey(key)}`]: true } }); extra = t(" ¡y una prenda de festival para el Vestidor! 👗"); }
         else coins += 150;
       }
     }
-    return [...ops, coinOp(coins), ...heartOps(hearts)];
+    return [...ops, coinOp(coins), ...heartOps(renown)];
   }, { done: t("Aún no hay premios nuevos") });
   if (!ok) return;
   sfx('love');
-  fx(`+${coins} 🪙${hearts ? ` +${hearts}💗` : ''}`, me.x, me.z);
-  toast(t("🎉 Premios del festival: +{0} 🪙{1}", [coins, hearts ? ` +${hearts} 💗` : '']) + extra);
+  fx(`+${coins} 🪙 +${renown} 🌟`, me.x, me.z);
+  toast(t("🎉 Premios del festival: +{0} 🪙 +{1} 🌟", [coins, renown]) + extra);
 }
 
 export async function claimVisitorGift() {
@@ -71,7 +70,7 @@ export async function claimVisitorGift() {
   toast(t("🎁 {0} os regala: {1}", [ev.visitor.name, msg]));
 }
 
-/** Pide un deseo a una estrella fugaz: si los dos lo piden con pocos minutos de diferencia, 💗 para la pareja. */
+/** Pide un deseo a una estrella fugaz: trae unas monedas; si dos personas lo piden con pocos minutos de diferencia, más. */
 export async function makeWish() {
   const s = st(), uid = s.user.uid, ev = todayEvents();
   if (!meteorActive(ev, s.env.hour)) return toast(t("Solo se ven estrellas fugaces de noche"));
@@ -81,12 +80,12 @@ export async function makeWish() {
     const cur = c.events?.[ev.day] || {};
     if (cur.wish?.[uid]) return 'done';
     together = pu && cur.wish?.[pu] && now - cur.wish[pu] < WISH.windowMs && !cur.wishBonus;
-    return [{ op: 'patch', data: { [`events.${ev.day}.wish.${uid}`]: now, ...(together ? { [`events.${ev.day}.wishBonus`]: true } : {}) } }, ...heartOps(together ? WISH.hearts + WISH.bonus : 0)];
+    return [{ op: 'patch', data: { [`events.${ev.day}.wish.${uid}`]: now, ...(together ? { [`events.${ev.day}.wishBonus`]: true } : {}) } }, coinOp(WISH.coins + (together ? WISH.bonus : 0))];
   }, { done: t("Ya has pedido tu deseo esta noche ✨") }, { keep: true });
   if (!ok) return;
   sfx('love'); doAnim('love', 1800);
-  fx(together ? `🌠 +${WISH.hearts + WISH.bonus}💗` : '🌠', me.x, me.z);
-  toast(together ? t("🌠 ¡Pedisteis el deseo juntos! +{0} 💗", [WISH.hearts + WISH.bonus]) : t("🌠 Deseo pedido. Si {0} también pide uno pronto, ganáis +{1} 💗", [pu ? st().partner.name : t('tu pareja'), WISH.hearts + WISH.bonus]));
+  fx(`🌠 +${WISH.coins + (together ? WISH.bonus : 0)} 🪙`, me.x, me.z);
+  toast(together ? t("🌠 ¡Dos deseos casi a la vez! +{0} 🪙", [WISH.coins + WISH.bonus]) : t("🌠 Deseo pedido: +{0} 🪙", [WISH.coins]));
 }
 
 

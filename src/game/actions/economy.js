@@ -1,15 +1,14 @@
-import { partnerUid } from '../../store/gameStore';
 import { CROPS, UPGRADES, AVATAR_LOCKS, lockKey, PRICES, ITEMS } from '../constants';
 import { serverNow } from '../time';
 import { canAfford, tierOf, rareCrop, dayUTC, demandItem, dailyOrders, ownsCosmetic, weeklyStatus, weekIdx, DAILY_BONUS } from '../logic';
 import { saleTotal, orderTier, nextStreak, streakBonus, upkeepPerDay, upkeepDue, STALL, stallYield, INVEST, investFactor } from '../market';
 import { PREMIUM, packPrice, premiumCount, SEED_PACK } from '../garden';
 import { chapterOf } from '../unlocks';
-import { coupleLevel, LOVE_LEVELS, lovePerk } from '../love';
+import { coupleLevel, LOVE_LEVELS, lovePerk, RENOWN } from '../love';
 import { me } from '../runtime';
 import { sfx } from '../audio';
 import { t } from '../../i18n';
-import { coinOp, commit, fx, gain, heartOps, logActivity, once, payOnce, spend, st, statOp, toast } from './core';
+import { coinOp, commit, fx, gain, logActivity, once, payOnce, heartOps, spend, st, statOp, toast } from './core';
 
 // =====================================================================
 //  ECONOMÍA: mercado, mejoras y pedidos
@@ -64,9 +63,9 @@ export async function buyUpgrade(tool) {
   toast(t("⬆️ {0} mejorada al nivel {1}", [UPGRADES[tool].label, lv + 1]));
 }
 
-/** Nivel de pedidos de la pareja (sube con las semanas jugadas). */
+/** Nivel de pedidos de la casita (sube con las semanas jugadas). */
 export const ordersTier = (couple, now = serverNow()) => orderTier(couple?.startedAt, now);
-/** Los 4 pedidos de hoy de la pareja. Único sitio que decide nivel y pedido fácil: así el tablón, «Hoy» y la entrega no se contradicen. */
+/** Los 4 pedidos de hoy de la casita. Único sitio que decide nivel y pedido fácil: así el tablón, «Hoy» y la entrega no se contradicen. */
 export const ordersFor = (couple, now, season) => dailyOrders(couple.seed, dayUTC(now), season, ordersTier(couple, now), chapterOf(couple) === 1);
 export const ordersToday = () => { const s = st(); return ordersFor(s.couple, serverNow(), s.env?.season); };
 
@@ -81,7 +80,7 @@ export async function completeOrder(slot) {
     const doneNow = c.orders?.[day] || {};
     if (doneNow[slot]) return 'done';
     if (!canAfford(c.inventory, o.need)) return 'poor';
-    const ops = [...spend(o.need), coinOp(o.coins), statOp('order', 1), { op: 'patch', data: { [`orders.${day}.${slot}`]: s.user.uid } }];
+    const ops = [...spend(o.need), coinOp(o.coins), ...heartOps(RENOWN.order), statOp('order', 1), { op: 'patch', data: { [`orders.${day}.${slot}`]: s.user.uid } }];
     extra = bonus = '';
     if (o.cos) {
       if (!ownsCosmetic(c, o.cos)) { ops.push({ op: 'patch', data: { [`unlocks.${lockKey(o.cos)}`]: true } }); extra = t(" ¡y una prenda exclusiva para el Vestidor! 👗"); }
@@ -91,22 +90,22 @@ export async function completeOrder(slot) {
     if (!doneNow.bonus && all.every((x) => x.slot === slot || doneNow[x.slot])) {
       const streak = nextStreak(c.orderStreak, day);
       const bc = streakBonus(DAILY_BONUS.coins, streak.n);
-      ops.push(coinOp(bc), { op: 'patch', data: { [`orders.${day}.bonus`]: true, orderStreak: streak } });
-      bonus = t(" ¡Bonus del día: +{0} 🪙!", [bc]) + (streak.n > 1 ? t(" 🔥 Racha de {0} días", [streak.n]) : '');
+      ops.push(coinOp(bc), ...heartOps(RENOWN.ordersDay), { op: 'patch', data: { [`orders.${day}.bonus`]: true, orderStreak: streak } });
+      bonus = t(" ¡Bonus del día: +{0} 🪙 +{1} 🌟!", [bc, RENOWN.ordersDay]) + (streak.n > 1 ? t(" 🔥 Racha de {0} días", [streak.n]) : '');
     }
     return ops;
   }, { done: t("📋 Este pedido ya está entregado."), poor: t("Aún os faltan cosas para este pedido") });
   if (!ok) return;
   logActivity('order', o.npc.name);
   sfx('love');
-  fx(`+${o.coins} 🪙`, me.x, me.z);
-  toast(t("📋 Pedido entregado: +{0} 🪙", [o.coins]) + extra + bonus);
+  fx(`+${o.coins} 🪙 +${RENOWN.order} 🌟`, me.x, me.z);
+  toast(t("📋 Pedido entregado: +{0} 🪙 +{1} 🌟", [o.coins, RENOWN.order]) + extra + bonus);
 }
 
 /** Aporta al pedido grande semanal todo lo que se pueda de un ingrediente (la mochila es compartida). */
 export async function contributeWeekly(item) {
-  const s = st(), now = serverNow(), season = s.env?.season, uid = s.user.uid, pu = partnerUid(s);
-  let w, n, complete, both, hearts;
+  const s = st(), now = serverNow(), season = s.env?.season, uid = s.user.uid;
+  let w, n, complete;
   // con lo que hay en el servidor: si los dos aportáis lo último a la vez, el segundo lo completa y cobra (una vez)
   const ok = await once(`weekly.${item}`, (c) => {
     w = weeklyStatus(c, now, season);
@@ -116,14 +115,12 @@ export async function contributeWeekly(item) {
     const k = w.key, ops = [...spend({ [item]: n }), { op: 'inc', field: `orders.${k}.${uid}.${item}`, by: n }];
     if (!c.orders?.[k]?.need) ops.push({ op: 'patch', data: { [`orders.${k}.need`]: w.need } });
     complete = Object.keys(w.need).every((x) => w.given[x] + (x === item ? n : 0) >= w.need[x]);
-    // el cariño es por hacerlo entre los dos: hace falta que ambos hayáis aportado algo
-    both = !!pu && Object.values(c.orders?.[k]?.[pu] || {}).some((x) => x > 0); hearts = both ? w.hearts : 0;
-    if (complete) ops.push(coinOp(w.coins), ...heartOps(hearts), statOp('order', 1), { op: 'patch', data: { [`orders.${k}.claimed`]: true } });
+    if (complete) ops.push(coinOp(w.coins), ...heartOps(w.hearts), statOp('order', 1), { op: 'patch', data: { [`orders.${k}.claimed`]: true } });
     return ops;
   }, { poor: t("No tenéis más de eso para aportar") });
   if (!ok) return;
   sfx(complete ? 'love' : 'harvest');
-  if (complete) { fx(`+${w.coins} 🪙${hearts ? ` +${hearts}💗` : ''}`, me.x, me.z); toast(both ? t("🎁 ¡Pedido grande completado entre los dos! +{0} 🪙 +{1} 💗", [w.coins, hearts]) : t("🎁 ¡Pedido grande completado! +{0} 🪙", [w.coins])); }
+  if (complete) { fx(`+${w.coins} 🪙 +${w.hearts} 🌟`, me.x, me.z); toast(t("🎁 ¡Pedido grande completado! +{0} 🪙 +{1} 🌟", [w.coins, w.hearts])); }
   else toast(t("Aportado: {0} × {1}", [ITEMS[item].label, n]));
 }
 
@@ -144,8 +141,8 @@ export function healCoins() {
 // =====================================================================
 const SWAP_MAX = 600, SEEDS_GIFT = 10;
 let swapSent = null, swapWait = 0;
-/** Partidas de antes de las semillas de pago (una sola vez): semillas de regalo y los 💗 sin gastar pasan a monedas (tope 600).
- *  El cariño acumulado (`heartsTotal`) no se toca. Lo hace la primera persona de la pareja; la otra, solo si pasa medio minuto. */
+/** Partidas de antes de las semillas de pago (una sola vez): semillas de regalo y los corazones (`hearts`) sin gastar pasan a monedas (tope 600).
+ *  Lo acumulado (`heartsTotal`) no se toca. Lo hace la primera persona de la casita; la otra, solo si pasa medio minuto. */
 export async function economyUpdate() {
   const s = st(), c = s.couple;
   if (!c || !s.user || (c.econV || 0) >= 2 || swapSent === s.coupleId) return;
@@ -153,11 +150,11 @@ export async function economyUpdate() {
   swapSent = s.coupleId;
   const coins = Math.min(SWAP_MAX, Math.max(0, Math.floor(c.hearts || 0)));
   const give = [{ op: 'patch', data: { econV: 2 } }, ...['lettuce', 'carrot', 'tomato'].map((k) => ({ op: 'inc', field: `seeds.${k}`, by: SEEDS_GIFT })), ...(coins ? [coinOp(coins)] : [])];
-  if (await once('econV', (d) => ((d.econV || 0) >= 2 ? 'done' : give), {}, { keep: true })) toast(t("🌱 Ahora las semillas cuestan: os regalamos 30, y vuestros 💗 sin gastar pasan a {0} 🪙. El cariño acumulado se queda igual.", [coins]));
+  if (await once('econV', (d) => ((d.econV || 0) >= 2 ? 'done' : give), {}, { keep: true })) toast(t("🌱 Ahora las semillas cuestan: os regalamos 30, y los corazones de antes sin gastar pasan a {0} 🪙. Vuestro nivel se queda igual.", [coins]));
 }
 
 let upkeepSent = '';
-/** Cobra los gastos diarios (edificios, animales, monturas). Lo hace solo la primera persona de la pareja
+/** Cobra los gastos diarios (edificios, animales, monturas). Lo hace solo la primera persona de la casita
  *  (así no se cobra dos veces) y nunca deja por debajo de 50 🪙. Se llama desde el tick de App. */
 export function upkeepTick() {
   const s = st();
@@ -220,13 +217,13 @@ export async function claimInvest() {
 }
 
 let lastLevel = null;
-/** Celebra cada nivel de pareja nuevo (no al cargar la partida). */
+/** Celebra cada nivel de renombre nuevo (no al cargar la partida). */
 export function loveNotices() {
   if (!st().couple) return;
   const s = st(), key = s.coupleId, level = coupleLevel(s.couple), old = lastLevel;
   lastLevel = { key, level };
   if (!old || old.key !== key || level <= old.level) return;
   const l = LOVE_LEVELS[level - 1];
-  sfx('love'); fx('💞', me.x, me.z);
-  toast(t("💞 ¡Nivel de pareja {0}, {1}! {2}", [level, l.name, l.gift]));
+  sfx('love'); fx('🌟', me.x, me.z);
+  toast(t("🌟 ¡Renombre del Valle {0}, {1}! {2}", [level, l.name, l.gift]));
 }

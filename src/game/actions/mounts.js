@@ -48,10 +48,10 @@ export function boardMount(kind) {
     me.path = []; me.pending = null;
     useGame.setState({ riding: kind });
     sfx('pop');
-    toast(passenger ? t("{0} Vas detrás de tu pareja 💗", [MOUNTS[kind].emoji]) : t("{0} A lomos: haz clic para ir · «Bajar» para desmontar", [MOUNTS[kind].emoji]));
+    toast(passenger ? t("{0} Vas detrás: agárrate bien", [MOUNTS[kind].emoji]) : t("{0} A lomos: haz clic para ir · «Bajar» para desmontar", [MOUNTS[kind].emoji]));
   }, 1.8);
   if (role === 1) go(po.x, po.z, true);
-  else if (role === 2) toast(t("Ya vais dos encima 💗"));
+  else if (role === 2) toast(t("Ya vais dos encima"));
   else go(m.x, m.z, false);
 }
 

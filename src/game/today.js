@@ -2,23 +2,6 @@
 import { SIMPLE_RECIPES, ALL_RECIPES, ITEMS } from './constants';
 import { recipeStatus, canAfford, stationPlaced, recipeOwned } from './logic';
 
-/** Estado de las misiones de pareja de hoy.
- *  log: questLog (clave `${fecha}_${idMisión}` → { answers: { uid: … } }). */
-export function questsStatus(quests, log, date, uid, other) {
-  const items = quests.map((q) => {
-    const a = log?.[`${date}_${q.id}`]?.answers || {};
-    return { id: q.id, title: q.title, mine: !!a[uid], theirs: !!(other && a[other]) };
-  });
-  return {
-    items,
-    total: items.length,
-    mine: items.filter((i) => i.mine).length,
-    theirs: items.filter((i) => i.theirs).length,
-    pending: items.filter((i) => !i.mine).length,
-    done: items.length > 0 && items.every((i) => i.mine),
-  };
-}
-
 /** Meta semanal en curso: la primera sin reclamar (o la primera si están todas). */
 export function currentGoal(goals, claimed, stats) {
   if (!goals?.length) return null;
