@@ -21,6 +21,13 @@ La persona dueña aprobó este plan a **ritmo equilibrado**: 6 sesiones hasta el
 | 5. Más gente y más mundo | Libro II como casa compartida · Verano Atrasado (x 160-250, z 0-56) · hasta cuatro personas (reglas de Firestore: con copia y visto bueno expreso) | 5 | |
 | 6. Libro III | Galerías y Cumbre (x 172-250, z 174-250) · Otoño Pendiente (x 160-250, z 110-170) · frutales y conservas | 5 | |
 
+### Fase 1, por partes
+- [x] Copia de seguridad y partida de prueba (v57)
+- [x] Fuera lo de pareja: Renombre y menú «Juntos» (v57)
+- [x] 10 pasos adaptados e historia en solitario (v57)
+- [ ] Mesa de 3×3: **primero una imagen de muestra** y visto bueno
+- [ ] Tierra viva, rotación, compost y calidad en la cocina
+
 ## Decisiones tomadas
 - Corazones → **Renombre del Valle**, de toda la casita. Reutiliza `heartsTotal`; ventajas y escenas de nivel se conservan.
 - Buzón, citas, misiones de pareja, besos e ir de la mano se quitan. Las cartas ya enviadas se pueden leer. Se quedan abrazo, saludo, baile y chocar las manos. El menú «Pareja» pasa a «Juntos».

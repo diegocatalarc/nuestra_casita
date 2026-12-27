@@ -35,7 +35,13 @@ async function main() {
     // Emote de A → B lo ve
     const played = await A.evaluate(async () => { const m = await import('/src/game/emotes.js'); return m.playEmote('dance'); });
     check(played === true, 'Ana hace el emote «bailar»');
-    const seen = await B.waitForFunction(() => Object.values(window.__nc.runtime.others).some((o) => o.anim === 'emo_dance'), null, { timeout: 15_000 }).then(() => true).catch(() => false);
+    // El gesto dura unos 2 s: con el equipo cargado, B puede dibujar menos de un fotograma en ese rato. Se repite hasta 6 veces.
+    let seen = false;
+    for (let i = 0; i < 6 && !seen; i++) {
+      if (i) await A.evaluate(async () => (await import('/src/game/emotes.js')).playEmote('dance'));
+      seen = await B.waitForFunction(() => Object.values(window.__nc.runtime.others).some((o) => o.anim === 'emo_dance'), null, { timeout: 4000, polling: 50 }).then(() => true).catch(() => false);
+      console.log('    intento', i + 1, seen);
+    }
     check(seen, 'Beto ve el emote de Ana (anim emo_dance en la presencia)');
 
     // Chat A → B
