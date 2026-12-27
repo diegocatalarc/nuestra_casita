@@ -1,10 +1,11 @@
 // Backend DEMO: misma interfaz que firebaseBackend, con localStorage + BroadcastChannel.
 // Dos pestañas del navegador = dos jugadores (cada pestaña tiene su uid en sessionStorage).
 import { initialCouple, genCode, COLLECTIONS, clean } from '../../game/initialState';
+import { PRACTICE_KEY, inPractice, practice } from '../../game/backup';
 import { t } from '../../i18n';
 
-const KEY = 'nuestra-casita:demo:v1';
-const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('nuestra-casita') : null;
+const KEY = inPractice() ? PRACTICE_KEY : 'nuestra-casita:demo:v1'; // la partida de prueba va aparte (game/backup.js)
+const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(inPractice() ? 'nuestra-casita-practice' : 'nuestra-casita') : null;
 const clone = (o) => (o == null ? o : JSON.parse(JSON.stringify(o)));
 
 const getUid = () => {
@@ -17,7 +18,7 @@ const SEQ = KEY + ':seq'; // número del último `transact`, para saber si ya ha
 let seen = 0;
 const load = () => { try { seen = +localStorage.getItem(SEQ) || 0; return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
 let db = load();
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { console.warn('No se pudo guardar la demo', e); } };
+const save = () => { if (practice.closed) return; try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { console.warn('No se pudo guardar la demo', e); } };
 
 const getDot = (o, p) => p.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
 const setDot = (o, p, v) => {

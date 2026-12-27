@@ -17,6 +17,7 @@ npm test                         # vitest run (tests/*.test.js, lógica pura, si
 npm run lint                     # eslint src: solo regla no-undef (detecta imports que faltan)
 npm run build                    # vite build → dist/
 npm run smoke                    # e2e: arranque, todos los paneles, chat, táctil (Playwright, ~5 min)
+npm run backup                   # e2e: guardar una copia, abrirla como partida de prueba y volver
 npm run story                    # e2e: historia (arranque, aportes a proyectos, reclamar capítulo)
 npm run buildmove                # e2e: mover un edificio y la guía de misión en pantalla estrecha
 npm run portada                  # rehace la imagen de la entrada (src/assets/portada.jpg) con el propio juego

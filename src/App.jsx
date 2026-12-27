@@ -19,6 +19,7 @@ import CoupleSetup from './ui/CoupleSetup';
 import GameCanvas from './scene/GameCanvas';
 import HUD from './ui/HUD';
 import LoadingScreen from './ui/LoadingScreen';
+import { inPractice, leavePractice } from './game/backup';
 import { t } from './i18n';
 
 let unsubWorld = null;
@@ -88,6 +89,7 @@ async function startOver() {
 }
 
 async function signOut() {
+  if (inPractice()) { leavePractice(); return; } // salir de la prueba es volver a la partida de verdad
   try { await getBackend().auth.signOut(); } catch { /* noop */ }
   localStorage.removeItem('nc_cloud');
   unsubWorld?.();
@@ -282,6 +284,7 @@ function Game() {
       <GameCanvas />
       <HUD onSignOut={signOut} onSwitchHouse={switchHouse} onStartOver={startOver} />
       <LoadingScreen />
+      {inPractice() && <button className="practice" onClick={leavePractice}>{t("🧪 Partida de prueba")} · {t("Volver a mi partida")}</button>}
       <button className="signout" onClick={signOut} title={t("Salir")}>⏏</button>
       <button className="signout sound" onClick={() => setMuted(toggleMute())} title={muted ? t("Activar sonido") : t("Silenciar")}>{muted ? '🔇' : '🔊'}</button>
     </div>

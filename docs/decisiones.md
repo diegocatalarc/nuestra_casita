@@ -297,3 +297,6 @@ Decidido: frecuencia semanal, informe en Notion, solo `nuestra_casita`. El flujo
 - **Descartado:** volver a generar el terreno con otros colores (movería las flores de nieve ya guardadas) y teñir todo con un color (cabaña, muebles y farolas salían grises).
 - **Fallo que se repite fácil:** en llano, la mezcla de senda con grava o nieve tiene el mismo tono que la roca; si se trata como roca sale un ribete blanco. Por eso el terreno solo es roca en lo empinado.
 - **Florecillas:** colocarlas por casilla las ponía sobre la nieve de la pista y al borde de la senda. Se colocan por triángulo de prado.
+
+## Copia de seguridad: abrir aparte, no restaurar encima (27-12-2026)
+Restaurar sobre la partida real borra lo que haya hecho la otra persona desde la copia y choca con las reglas (chat, buzón y regalos no se reescriben; `heartsTotal` nunca baja). Por eso el archivo solo se abre como partida de prueba. Fallo encontrado al probarlo: al salir, un último guardado volvía a escribir la partida de prueba mientras recargaba; `practice.closed` lo corta. Dentro del Artifact las descargas normales están bloqueadas: `saveFile` usa la vía de la página (capacidad `downloads`, hay que declararla).

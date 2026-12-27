@@ -9,6 +9,7 @@ import { LEGACY_BEFORE } from '../game/unlocks';
 import { isIpad, isStandalone } from '../game/install';
 import Modal from './Modal';
 import LangSwitch from './LangSwitch';
+import BackupSection from './BackupSection';
 import { t } from '../i18n';
 
 const Row = ({ ok, label, children }) => <li className={ok === false ? t("no") : ok ? 'ok' : ''}>{ok === undefined ? '•' : ok ? '✅' : '❌'} <b>{label}</b> {children}</li>;
@@ -71,6 +72,8 @@ export default function HelpPanel({ onSignOut, onSwitchHouse, onStartOver }) {
         <Row ok={members >= 2} label={t('Pareja unida')}>{members >= 2 ? '' : t("Comparte el código {0}", [s.couple?.inviteCode])}</Row>
         <Row ok={partner.online} label={t('Pareja en línea ahora')}>{partner.online ? '' : t("Si ella/él está jugando y no se ve, probad la conexión de abajo")}</Row>
       </ul>
+
+      <BackupSection />
 
       {s.mode === 'cloud' && (
         <>

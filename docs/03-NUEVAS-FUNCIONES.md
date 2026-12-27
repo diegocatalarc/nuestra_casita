@@ -371,3 +371,7 @@ La Sierra deja de parecerse al Valle: prado azulado con manchas de brezo y flore
 
 ## Materiales y muebles de montaña (v56)
 En la Sierra se recogen tres materiales que no salen en ningún otro sitio: alerce (pinos dorados de la laguna), pizarra (piedras azuladas de la laguna) y brezo (matas de toda la Sierra). No se venden. En 🛠️ Taller sirven para hacer una estufa que se enciende y se apaga, un banco en el que os sentáis los dos y una mesita con un té al día para cada uno (+10 de energía). Costes en `docs/sierra.md`.
+
+## Copia de seguridad y partida de prueba (v57)
+En ⚙️ se guarda la partida entera en un archivo (`game/backup.js`, `game/saveFile.js`, `ui/BackupSection.jsx`). No lleva el código de invitación; del chat van los últimos 150 mensajes. La copia, o la partida de ahora mismo, se abre como **partida de prueba**: va en una clave aparte del navegador, solo en esa pestaña, y se borra al salir. Prueba: `npm run backup`.
+**No hay restauración automática sobre la casita en línea:** habría que hacerla a mano desde el archivo, con cuidado de las reglas de Firestore.

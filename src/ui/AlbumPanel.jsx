@@ -5,6 +5,7 @@ import { CAPTION_MAX, albumPhotos } from '../game/photo';
 import { SEASONS } from '../game/constants';
 import { lang, t } from '../i18n';
 import Modal from './Modal';
+import { prepareSave, saveFile } from '../game/saveFile';
 
 const fmt = (at) => new Date(at || Date.now()).toLocaleDateString(lang === 'en' ? 'en' : 'es', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -13,8 +14,13 @@ function Photo({ m, list, go }) {
   const hasRoom = useGame((s) => Object.values(s.buildings).some((b) => b.type === 'memory'));
   const [text, setText] = useState(m.title || '');
   const [ask, setAsk] = useState(false);
+  useEffect(() => { prepareSave(); }, []);
   useEffect(() => { setText(m.title || ''); setAsk(false); }, [m.id, m.title]);
   const i = list.findIndex((x) => x.id === m.id);
+  const download = async () => {
+    const jpg = new Blob([Uint8Array.from(atob(m.image.split(',')[1]), (c) => c.charCodeAt(0))], { type: 'image/jpeg' });
+    try { await saveFile(`nuestra-casita-${new Date(m.at || 0).toISOString().slice(0, 10)}.jpg`, jpg); } catch (e) { if (e?.code !== 'declined') useGame.getState().toast(t("Este navegador no deja guardar archivos. Abre el juego en un ordenador o en Safari y prueba otra vez.")); }
+  };
   const save = () => { if (text.trim() !== (m.title || '')) captionPhoto(m.id, text); };
   return (
     <div className="album-one">
@@ -28,7 +34,7 @@ function Photo({ m, list, go }) {
       <p className="hint">{SEASONS[m.season]?.emoji} {t("Día")} {m.day} · {fmt(m.at)} · 📷 {players?.[m.by]?.name || '…'}{m.both ? ` · ${t("💞 los dos")}` : ''}</p>
       <div className="row">
         <button className="btn" onClick={() => { hangPhoto(m.id, !m.hung); useGame.getState().toast(m.hung ? t("Foto descolgada: sigue en el álbum") : hasRoom ? t("🖼️ Enmarcada en la Sala de recuerdos") : t("🖼️ Enmarcada junto a la casita (con la Sala de recuerdos irá allí)")); }}>{m.hung ? t("🖼️ Descolgar") : t("🖼️ Enmarcar en casa")}</button>
-        <a className="btn ghost" href={m.image} download={`nuestra-casita-${new Date(m.at || 0).toISOString().slice(0, 10)}.jpg`}>{t("⬇️ Descargar")}</a>
+        <button className="btn ghost" onClick={download}>{t("⬇️ Descargar")}</button>
         {ask ? <button className="btn danger" onClick={() => { deleteMemory(m.id); go(null); }}>{t("Sí, borrarla para los dos")}</button> : <button className="btn ghost" onClick={() => setAsk(true)}>{t("🗑 Quitar")}</button>}
       </div>
     </div>
