@@ -284,6 +284,14 @@ Decidido: frecuencia semanal, informe en Notion, solo `nuestra_casita`. El flujo
 - **Descartado:** añadirlos en `expandSierra`: cambiaría la lista del mundo que comprueban las pruebas, y `Nature.jsx` los dibujaría por segunda vez.
 - **Cuidado:** al talar, la casilla sigue cerrada. Abrirla crearía atajos por donde hoy hay que usar puente, escala o cueva.
 
+## Materiales de la Sierra y muebles de montaña (v56)
+- **Los materiales van en `SIERRA_RES`, no en `RESOURCES`, y sin precio.** Mercado, pedidos y demanda salen de `PRICES` o de listas fijas, así que no pueden aparecer ahí. Solo hubo que excluirlos de los regalos a vecinos.
+- **El tipo del nodo cambia y su clave no:** lo ya talado en una partida guardada sigue talado hasta su hora.
+- **Banco:** el lado depende de quién fundó la casita (`stoneOf`), no de quién llega antes. Repartirlo por orden de llegada falla si los dos tocan a la vez.
+- **Té:** `once` mira `tea.<uid>` en el servidor, uno para todas las mesitas. La energía se escribe en la misma operación.
+- **Estufa:** también con `once`. Con `commit`, tocarla justo cuando la otra persona la quita volvía a crear un documento a medias.
+- **El botón 🎨 no sale** en adornos de un solo color.
+
 ## Aspecto alpino de la Sierra: recolorear en el sombreador (v55)
 - **Elegimos:** dejar `sierra.glb` congelado y reconocer cada superficie por la proporción de su color pintado (`scene/alpine.js`). Manchas y liquen salen de una textura pequeña de ruido, no de cálculos por píxel.
 - **Descartado:** volver a generar el terreno con otros colores (movería las flores de nieve ya guardadas) y teñir todo con un color (cabaña, muebles y farolas salían grises).

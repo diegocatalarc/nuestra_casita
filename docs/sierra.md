@@ -31,6 +31,25 @@ Avance, también en `sierra`: `lake`, `sled`, `l2`, `gift` (adorno entregado), `
 
 **Que nadie se quede atrapado:** `getUp()` saca de la poza o del trineo parado antes de cualquier otra acción; `landSled()` deja en el prado si se cierra la escena; `sierraTick()` saca a la orilla a quien pise una casilla cerrada (p. ej. al cambiar de casita). Al recargar se aparece en la casita, como siempre: el juego no guarda la posición.
 
+## Materiales y muebles de montaña (v56)
+Tres materiales que solo salen aquí (`SIERRA_RES` en `constants.js`). Dan 1–2 por recogida y vuelven a los 60 min.
+
+| Material | id | De dónde | Nodos |
+|---|---|---|---|
+| Alerce | `larch` | pinos dorados de la Laguna (tono `a`) | 24, clave `tree_x_z` |
+| Pizarra | `slate` | piedras azuladas de la Laguna (tono `r`) | 24, clave `rock_x_z` |
+| Brezo | `heather` | matas que no son de orilla (tono `m`), en los dos tramos | 114, clave `heather_x_z` |
+
+`sierraWoods` decide el tipo; las claves de árboles y piedras son las de siempre. Las matas no dejan tocón ni cierran el paso. Se tocan con una bola invisible algo mayor (`HeatherTouch`), solo en las que se recogen: las demás dejan pasar el clic. La pizarra que se recoge se tiñe más azul y el brezo nunca sale verde. En otoño el brezo es rojizo y en invierno, grisáceo.
+
+| Mueble | id | Receta (60 s; la mesita, 45) | Qué hace |
+|---|---|---|---|
+| Estufa de pizarra | `d_slatestove` | 8 pizarra, 4 alerce | Un toque la enciende o la apaga (`off` en su documento). Alumbra de noche |
+| Banco de alerce para dos | `d_larchbench` | 8 alerce, 4 brezo, 2 tela | Se sientan los dos, cada persona siempre en su lado |
+| Mesita del té de montaña | `d_teatable` | 4 alerce, 3 pizarra, 3 brezo | Un té al día (UTC) por persona: +10 de energía. Campo `tea.<uid>` de la pareja |
+
+Se fabrican en 🛠️ Taller, sin nivel ni estación. Cuentas en `game/monte.js`, acciones en `game/actions/monte.js`, dibujo en `scene/Monte.jsx`. Sentarse viaja en `anim` (`bench`), como la poza.
+
 ## Aspecto (v55)
 Alta montaña, sin parecerse al Valle: `scene/alpine.js`. Los modelos no han cambiado; se recolorean al dibujar.
 - **Suelo y bocas:** un material mira el color pintado en cada vértice y decide si es prado, senda, roca, pizarra o nieve por la proporción entre rojo, verde y azul (la sombra horneada no la cambia). Prado, senda y roca se recolorean; pizarra y nieve se quedan igual. `alpineGround` es para el terreno; `alpineStone`, para mallas que mezclan roca con madera (cuevas, refugio, farol, `fijo*`, peñasco): solo toca la roca parda y la hierba. En el Valle el peñasco sigue con `riverMat`.

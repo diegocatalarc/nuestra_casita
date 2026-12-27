@@ -53,6 +53,12 @@ export const RESOURCES = {
   crystal: { label: t("Cristales"), emoji: '💎' },
   flower: { label: t("Flores"), emoji: '🌸' },
 };
+/** Materiales que solo salen en la Sierra (`from`: dónde, para la mochila). Aparte de RESOURCES y sin precio: ni se venden, ni se piden, ni se regalan; solo sirven para los muebles de montaña. */
+export const SIERRA_RES = {
+  larch: { label: t("Alerce"), emoji: '🌲', from: t("Pinos dorados de la Laguna Espejo") },
+  slate: { label: t("Pizarra"), emoji: '⬛', from: t("Piedras azuladas de la Laguna Espejo") },
+  heather: { label: t("Brezo"), emoji: '💜', from: t("Matas de brezo de la Sierra") },
+};
 
 // stages: 1 Sembrado · 2 Regado · 3 Creciendo · 4 Madurado · 5 Cosechado
 export const STAGE_LABEL = ['', t("Sembrado"), t("Regado"), t("Creciendo"), t("Madurado"), t("Cosechado")];
@@ -344,6 +350,7 @@ export const VISITORS = [
 
 export const ITEMS = {
   ...RESOURCES,
+  ...SIERRA_RES,
   ...WORK_ITEMS,
   ...Object.fromEntries(Object.entries(CROPS).map(([k, v]) => [k, { label: v.label, emoji: v.emoji }])),
   egg: { label: t("Huevos"), emoji: '🥚' },
@@ -375,6 +382,10 @@ export const NODE_DEFS = {
   flower: { res: 'flower', min: 1, max: 2, respawnMin: 15, blocks: false, label: t("Flores silvestres") },
   cotton: { res: 'cloth', min: 1, max: 2, respawnMin: 30, blocks: false, label: t("Algodón") },
   crystal: { res: 'crystal', min: 1, max: 1, respawnMin: 60, blocks: true, label: t("Cristal") },
+  // solo en la Sierra (sierraWoods); no pasan por la rejilla de colisiones
+  larch: { res: 'larch', min: 1, max: 2, respawnMin: 60, blocks: true, label: t("Alerce") },
+  slate: { res: 'slate', min: 1, max: 2, respawnMin: 60, blocks: true, label: t("Pizarra") },
+  heather: { res: 'heather', min: 1, max: 2, respawnMin: 60, blocks: false, label: t("Brezo") },
 };
 
 // ---------- Edificios ----------
@@ -440,6 +451,10 @@ Object.assign(DECOR, {
   d_ironlamp: CR(t("Farol de hierro"), '🏮', 0.5, 0.5, [['c', [0, 0.05, 0], [0.16, 0.1], '#3a3a46'], ['c', [0, 0.9, 0], [0.04, 1.7], '#3a3a46'], ['b', [0, 1.8, 0], [0.3, 0.3, 0.3], '#fff1c8'], ['b', [0, 1.99, 0], [0.38, 0.08, 0.38], '#3a3a46']], ['#3a3a46', '#6a5a4a', '#5a6a7a']),
   // regalo del Hito de los dos (la Sierra): no se fabrica, se recibe una vez
   d_stonelantern: { ...CR(t("Farolillo de piedra"), '🏮', 0.7, 0.7, []), gift: true, light: true },
+  // muebles de montaña: `blender` es su pieza de monte.glb (scene/Monte.jsx) y se usan al tocarlos (actions/monte.js)
+  d_slatestove: CR(t("Estufa de pizarra"), '🔥', 1.6, 0.9, [], ['#fff'], { blender: 'estufa', light: true }),
+  d_larchbench: CR(t("Banco de alerce para dos"), '🪑', 1.7, 0.8, [], ['#fff'], { blender: 'banco' }),
+  d_teatable: CR(t("Mesita del té de montaña"), '🍵', 1.1, 1.1, [], ['#fff'], { blender: 'te' }),
   d_vane: CR(t("Veleta"), '🐓', 0.5, 0.5, [['c', [0, 1.0, 0], [0.04, 2.0], '#3a3a46'], ['b', [0, 2.05, 0], [0.7, 0.05, 0.05], 'v'], ['b', [0.35, 2.05, 0], [0.18, 0.18, 0.04], 'v'], ['o', [-0.3, 2.15, 0], [0.14, 1, 1, 0.3], 'v']], ['#c9a46a', '#e86a6a', '#8fb8de']),
   d_ironbench: CR(t("Banco de hierro"), '🪑', 1.6, 0.6, [['b', [0, 0.45, 0], [1.5, 0.08, 0.45], W], ['b', [0, 0.8, -0.2], [1.5, 0.4, 0.06], W], ['b', [-0.7, 0.22, 0], [0.08, 0.44, 0.45], 'v'], ['b', [0.7, 0.22, 0], [0.08, 0.44, 0.45], 'v']], ['#3a3a46', '#6a5a4a', '#5a6a7a']),
   // cristalería
@@ -451,7 +466,7 @@ Object.assign(DECOR, {
 for (const [k, d] of Object.entries(CRAFT_DEF)) { if (DECOR[k]) { DECOR[k].parts = d.parts; if (d.colors) DECOR[k].colors = d.colors; } }
 
 /**
- * «Taller sencillo»: recetas con ids NUEVOS que solo usan recursos crudos (RESOURCES), se hacen en la mesa de trabajo
+ * «Taller sencillo»: recetas con ids NUEVOS que solo usan recursos crudos (RESOURCES y SIERRA_RES), se hacen en la mesa de trabajo
  * (sin colocar estaciones), sin nivel de Artesanía y con tiempos cortos (`simple: true` → craftDur no los acorta).
  * Producen objetos que ya existen (decoración `d_*` o prendas `unlock`), así que no hay ids nuevos en datos guardados.
  * RECIPES queda intacto (partidas con trabajos en curso y modo Avanzado).
@@ -468,6 +483,10 @@ export const SIMPLE_RECIPES = {
   s_catears: SR({ unlock: 'hat:4' }, { cloth: 4, flower: 2 }, 40, { label: t("Orejas de gato"), emoji: '🐱', desc: t("Prenda para el Vestidor (cabeza).") }),
   s_bunnyears: SR({ unlock: 'hat:5' }, { cloth: 4, flower: 2 }, 40, { label: t("Orejas de conejo"), emoji: '🐰', desc: t("Prenda para el Vestidor (cabeza).") }),
   s_heartglasses: SR({ unlock: 'glasses:3' }, { crystal: 2, cloth: 2 }, 50, { label: t("Gafas de corazón"), emoji: '🕶️', desc: t("Prenda para el Vestidor (gafas).") }),
+  // muebles de montaña: con materiales de la Sierra (`note` se lee en la tarjeta)
+  s_slatestove: SR({ d_slatestove: 1 }, { slate: 8, larch: 4 }, 60, { note: t("Alumbra de noche. Tócala para encenderla o apagarla.") }),
+  s_larchbench: SR({ d_larchbench: 1 }, { larch: 8, heather: 4, cloth: 2 }, 60, { note: t("Tócalo para sentarte: cabéis los dos.") }),
+  s_teatable: SR({ d_teatable: 1 }, { larch: 4, slate: 3, heather: 3 }, 45, { note: t("Un té al día para cada uno: +10 de energía.") }),
 };
 /** Todas las recetas (originales + sencillas): para buscar por id, p. ej. en trabajos guardados. */
 export const ALL_RECIPES = { ...RECIPES, ...SIMPLE_RECIPES, ...WORK_RECIPES };

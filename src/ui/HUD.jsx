@@ -154,7 +154,7 @@ function ModeBar() {
           <div className="dtools">
             <button className="btn ghost" onClick={() => rotateDecor(-1)} title={t("Rotar a la izquierda (Mayús+R)")}>↺</button>
             <button className="btn ghost" onClick={() => rotateDecor(1)} title={t("Rotar (R)")}>↻ {t("Rotar")}</button>
-            <button className="btn ghost" onClick={recolorDecor} title={t("Cambiar color (C)")}>🎨</button>
+            {DECOR[decorSel || selType]?.colors.length > 1 && <button className="btn ghost" onClick={recolorDecor} title={t("Cambiar color (C)")}>🎨</button>}
             {editing && !moveMode && <button className="btn ghost" onClick={startMoveDecor}>✋ {t("Mover")}</button>}
             {editing && <button className="btn danger" onClick={deleteSelectedDecor} title={t("Eliminar (X)")}>🗑️ {t("Eliminar")}</button>}
           </div>

@@ -1,0 +1,22 @@
+// v56: materiales de la Sierra y muebles de montaña
+export default {
+  "Alerce": "Larch",
+  "Pizarra": "Slate",
+  "Brezo": "Heather",
+  "Pinos dorados de la Laguna Espejo": "Golden pines by Mirror Lake",
+  "Piedras azuladas de la Laguna Espejo": "Bluish rocks by Mirror Lake",
+  "Matas de brezo de la Sierra": "Heather bushes in the Highlands",
+  "Estufa de pizarra": "Slate stove",
+  "Banco de alerce para dos": "Larch bench for two",
+  "Mesita del té de montaña": "Mountain tea table",
+  "Alumbra de noche. Tócala para encenderla o apagarla.": "Lights up the night. Tap it to light it or put it out.",
+  "Tócalo para sentarte: cabéis los dos.": "Tap it to sit down: there's room for both of you.",
+  "Un té al día para cada uno: +10 de energía.": "One tea a day each: +10 energy.",
+  "Baja antes del bote": "Get off the boat first",
+  "🪑 Hay sitio para los dos. Camina para levantarte.": "🪑 There's room for two. Walk to get up.",
+  "🍵 El té de hoy ya te lo has tomado. Mañana habrá otro recién hecho.": "🍵 You've already had today's tea. There'll be a fresh one tomorrow.",
+  "🍵 Té de brezo bien caliente: +{0} de energía.": "🍵 A nice hot heather tea: +{0} energy.",
+  "La Sierra tiene materiales propios": "The Highlands has its own materials",
+  "Los pinos dorados y las piedras azuladas de la laguna dan alerce y pizarra, y las matas de la Sierra, brezo.": "The golden pines and bluish rocks by the lake give larch and slate, and the bushes of the Highlands give heather.",
+  "Con ellos se hacen tres muebles en 🛠️ Taller: una estufa que se enciende, un banco para los dos y una mesita con un té al día para cada uno.": "Use them in the 🛠️ Workshop to make three pieces of furniture: a stove you can light, a bench for two and a table with one tea a day each.",
+};

@@ -20,9 +20,9 @@ export function placeAll(names, file) {
 }
 /** El árbol abuelo en cada estación: flores en primavera, hojas caídas en otoño, desnudo en invierno. */
 export const grandpa = (season) => placeAll([['arbol', 'arbol.pri'], ['arbol'], ['arbol', 'arbol.oto'], ['arbol.inv']][season], 'lugares');
-/** true cuando los modelos de ese fichero están cargados. */
+/** true cuando los modelos de ese fichero están cargados (con null no hay nada que cargar). */
 export function usePlaces(file = 'lugares') {
-  const [ok, set] = useState(!!files[file]);
-  useEffect(() => { let on = true; if (!ok) load(file).then(() => on && set(!!files[file])); return () => { on = false; }; }, [ok, file]);
-  return ok;
+  const [ok, set] = useState(!file || !!files[file]);
+  useEffect(() => { let on = true; if (file && !ok) load(file).then(() => on && set(!!files[file])); return () => { on = false; }; }, [ok, file]);
+  return ok || !file;
 }

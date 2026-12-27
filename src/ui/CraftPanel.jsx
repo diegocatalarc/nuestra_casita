@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useGame, partnerUid } from '../store/gameStore';
-import { RECIPES, SIMPLE_RECIPES, ALL_RECIPES, STATIONS, CRAFT, ITEMS, DECOR, SKILLS } from '../game/constants';
+import { RECIPES, SIMPLE_RECIPES, ALL_RECIPES, STATIONS, CRAFT, ITEMS, DECOR, SIERRA_RES, SKILLS } from '../game/constants';
 import { stationPlaced, recipeStatus, craftDur, jobList, canAfford, skillLv, recipeOwned } from '../game/logic';
 import { startCraft, assistCraft, collectCraft, requestCraft, cancelRequest, recipeInfo } from '../game/actions';
 import { fmtDuration } from '../game/time';
@@ -8,7 +8,7 @@ import Modal from './Modal';
 import { t } from '../i18n';
 import WorksSection from './WorksSection';
 
-const needChips = (need, inv) => Object.entries(need).map(([k, n]) => <span key={k} className={`chip ${(inv[k] || 0) >= n ? '' : 'lack'}`}>{ITEMS[k]?.emoji} {inv[k] || 0}/{n}</span>);
+const needChips = (need, inv) => Object.entries(need).map(([k, n]) => <span key={k} className={`chip ${(inv[k] || 0) >= n ? '' : 'lack'}`}>{ITEMS[k]?.emoji} {SIERRA_RES[k] ? `${SIERRA_RES[k].label} ` : ''}{inv[k] || 0}/{n}</span>);
 const outText = (r) => Object.entries(r.out).map(([k, v]) => (k === 'unlock' ? t("👗 prenda") : k === 'upgrade' ? t("⬆️ mejora") : `${ITEMS[k]?.emoji} ×${v}`)).join(' ');
 
 const ADV_KEY = 'nc_craft_adv';
@@ -51,6 +51,7 @@ export default function CraftPanel() {
       <div key={id} className={`item ${owned ? 'locked' : ''}`}>
         <div className="emoji">{info.emoji}</div>
         <h3>{info.label} <small>{outText(r)}</small></h3>
+        {r.note && <p className="hint">{r.note}</p>}
         <div className="costs">{needChips(r.in, inv)}</div>
         <small className="hint">⏱️ {fmtDuration(r.dur * 1000)}</small>
         {owned ? <div className="hint">✅ {t("Ya la tienes")}</div>

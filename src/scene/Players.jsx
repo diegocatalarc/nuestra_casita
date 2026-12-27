@@ -6,13 +6,14 @@ import { keys } from '../game/input';
 import { blockedPoint, boatBlockedPoint } from '../game/movement';
 import { wake, updateFishing, leaveBoat, boatSpeedMult, leaveMount, updateDuo, updateClimb, followSlot } from '../game/actions';
 import { buildingAt } from '../game/logic';
-import { landSled, updateSled, updateSoak } from '../game/actions';
+import { landSled, updateBench, updateSled, updateSoak } from '../game/actions';
 import { getBackend } from '../services/backend';
 import { defaultAvatar, BOAT, MOUNTS } from '../game/constants';
 import { encodeDuo, parseDuo } from '../game/duo';
 import { encodePlay } from '../game/play';
 import { updatePlay } from '../game/actions';
 import { serverNow } from '../game/time';
+import { BENCH_Y } from '../game/monte';
 import { SOAK_Y, groundY, slopeSpeed, trackAt, trackNear } from '../game/sierra';
 import Avatar from './Avatar';
 import { SledBody } from './SierraLake';
@@ -62,7 +63,7 @@ function ChatBubble({ uid, y = 2.1 }) {
   return <Html position={[0, y, 0]} center style={{ pointerEvents: 'none' }} zIndexRange={[7, 0]}><div className={`speech ${big ? 'big' : ''}`}>{txt}</div></Html>;
 }
 
-/** Coloca a alguien en el trineo o en la poza y devuelve true; si no, deja el cuerpo derecho. `s`: metros de pista; `solo`: va sin nadie detrás. */
+/** Coloca a alguien en el trineo, en la poza o en el banco y devuelve true; si no, deja el cuerpo derecho. `s`: metros de pista; `solo`: va sin nadie detrás. */
 function rideVisuals(g, tilt, sled, seat, anim, p, s, solo, own) {
   const on = !!anim?.startsWith('sled'), T = tilt.current;
   if (sled.current) sled.current.visible = on && own;
@@ -74,8 +75,8 @@ function rideVisuals(g, tilt, sled, seat, anim, p, s, solo, own) {
     return true;
   }
   T.rotation.set(0, 0, 0);
-  if (anim !== 'soak') return false;
-  g.position.set(p.x, SOAK_Y, p.z); g.rotation.y = p.rot; if (seat) { seat.position.y = 0; seat.position.z = 0; }
+  if (anim !== 'soak' && anim !== 'bench') return false;
+  g.position.set(p.x, anim === 'soak' ? SOAK_Y : BENCH_Y, p.z); g.rotation.y = p.rot; if (seat) { seat.position.y = 0; seat.position.z = 0; }
   return true;
 }
 const sledPal = (a) => Object.values(others).some((o) => o.online && o.anim === a);
@@ -134,6 +135,15 @@ function LocalPlayer() {
     }
     if (updateSled(rawDt, !!(fwd || rgt)) || updateSoak(!!(fwd || rgt))) {
       if (g.current) { const m = me.sled, r = m?.role; if (!rideVisuals(g.current, tilt, sled, seat.current, currentAnim(), me, m?.s || 0, !sledPal('sledb'), r === 'a' || !(sledPal('sled') || sledPal('sledw')))) g.current.position.set(me.x, groundY(me.x, me.z), me.z); }
+      return;
+    }
+    if (updateBench(!!(fwd || rgt))) {
+      const bd = buildingAt(useGame.getState().buildings, me.x, me.z);
+      me.insideId = bd && bd.type !== 'terrace' && bd.type !== 'garden' ? bd.id : null;
+      occupied.clear();
+      if (me.insideId) occupied.add(me.insideId);
+      for (const o of Object.values(others)) if (o.online && o.inside) occupied.add(o.inside);
+      if (g.current) rideVisuals(g.current, tilt, sled, seat.current, currentAnim(), me, 0);
       return;
     }
     if (g.current) rideVisuals(g.current, tilt, sled, null, '', me, 0);

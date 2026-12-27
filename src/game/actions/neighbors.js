@@ -1,4 +1,4 @@
-import { ANIMALS, ITEMS, COLLECT, COLLECT_ITEMS, NEIGHBORS, FRIEND, STORIES, PET, PET_HELP, PET_CONTEST, lockKey } from '../constants';
+import { ANIMALS, ITEMS, SIERRA_RES, COLLECT, COLLECT_ITEMS, NEIGHBORS, FRIEND, STORIES, PET, PET_HELP, PET_CONTEST, lockKey } from '../constants';
 import { serverNow, fmtDuration } from '../time';
 import { animalStats, friendPts, friendLevel, petTrait, bondLevel, dayUTC, ownsCosmetic } from '../logic';
 import { sfx } from '../audio';
@@ -22,6 +22,7 @@ export async function talkNeighbor(id) {
 }
 
 export async function giftNeighbor(id, item) {
+  if (SIERRA_RES[item]) return;
   const s = st(), day = dayUTC(serverNow()), n = NEIGHBORS.find((x) => x.id === id);
   if (s.couple.friends?.[id]?.giftDay === day) return toast(t("Hoy ya le habéis hecho un regalo"));
   if ((s.couple.inventory?.[item] || 0) < 1) return toast(t("No tenéis de eso"));

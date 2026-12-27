@@ -11,6 +11,9 @@
 - Calidad: 23 tests Vitest pasan, `npm run lint` sin errores (12 avisos de directivas eslint-disable sin uso), build OK, test de humo manual con Playwright OK en la última sesión.
 - `game/actions/` dividido por dominio; datos de exploración en `game/exploreData.js`.
 
+## Materiales y muebles de montaña (v56)
+Alerce, pizarra y brezo, y con ellos la estufa de pizarra, el banco de alerce para dos y la mesita del té (`docs/sierra.md`). Probado en modo demo con dos jugadores (`npm run monte`). Falta verlo en el iPad y con Firebase real.
+
 ## La Sierra, alta montaña (v55)
 Aspecto propio aprobado con una muestra y metido en el juego: prado con brezo, granito, grava, florecillas y cuatro estaciones, en los dos tramos (`scene/alpine.js`, `docs/sierra.md`). Solo cambia el dibujo: ni casillas ni modelos. Falta verlo en el iPad.
 

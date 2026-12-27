@@ -26,6 +26,7 @@ npm run emotes                   # e2e con dos jugadores: presencia, emotes, cha
 npm run austral                  # e2e: transbordador, isla austral, fauna y mapa
 npm run sierra                   # e2e: la Sierra entera (paso, puente, cuerda, farol, cueva, escala, flor, mapa)
 npm run laguna                   # e2e con dos jugadores: la Laguna Espejo (compuerta, piedra diaria, baño, escala, trineo; ~5 min)
+npm run monte                    # e2e con dos jugadores: materiales de la Sierra y muebles de montaña (~7 min)
 npm run libro2                   # e2e con dos jugadores: Libro II entero, del muelle a la maleta
 npm run bench                    # medición orientativa de ms por fotograma
 npm run perf -- --label x        # arnés de rendimiento (draw calls, JS por fotograma, carga, paneles); ver docs/rendimiento.md
@@ -38,6 +39,7 @@ python tools/blender/valle.py    # regenera el paisaje del borde y el río (puen
 python tools/blender/huerto.py   # regenera las plantas del huerto (4 fases por cultivo)
 python tools/blender/casita.py   # regenera la casita y todo lo que se construye
 python tools/blender/interior.py # regenera los muebles de la casita y la cocina
+python tools/blender/monte.py    # regenera los muebles de montaña (estufa, banco y mesita del té)
 python tools/blender/persona.py  # regenera el cuerpo y la ropa de los personajes
 python tools/blender/sierra.py   # regenera la Sierra: modelos y alturas/casillas (src/game/sierraData.js, no editar a mano; ver docs/sierra.md)
 python tools/blender/sierra2.py  # regenera el segundo tramo, la Laguna Espejo (src/game/sierra2Data.js; el primero queda congelado)

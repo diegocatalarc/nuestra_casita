@@ -12,6 +12,7 @@ export const me = {
   mount: null, mountPassenger: null, // a lomos de una montura ('donkey' | 'horse'); mountPassenger = uid de quien la lleva
   climb: null, // subiendo o bajando una escala de la Sierra: {x, z} de llegada (actions/sierra.js)
   soak: null, // en las termas: {back: {x, z}} (actions/laguna.js)
+  bench: null, // en el banco de alerce: {id, side: 0|1, back, came, at} (actions/monte.js)
   sled: null, // en el trineo: {role: 'a'|'b', go, s (metros), until, back} (actions/laguna.js)
   duo: null, // animación de pareja en curso {kind, state: 'ask'|'go'|'on'|'no', role: 'a'|'b', id…} (actions/duo.js)
   play: null, // actividad para dos en directo {kind, state, role, id, arg, d} (actions/play.js)
@@ -38,18 +39,19 @@ export function doAnim(name, ms = 900) {
   me.actUntil = performance.now() + ms;
 }
 
-/** Levantarse de las termas o del trineo parado antes de hacer otra cosa. false = va cuesta abajo y no puede. */
+/** Levantarse de las termas, del banco o del trineo parado antes de hacer otra cosa. false = va cuesta abajo y no puede. */
 export function getUp() {
-  const q = me.soak || me.sled;
+  const q = me.soak || me.bench || me.sled;
   if (!q) return true;
   if (me.sled?.go) return false;
-  me.x = q.back.x; me.z = q.back.z; me.soak = me.sled = null;
+  me.x = q.back.x; me.z = q.back.z; me.soak = me.bench = me.sled = null;
   return true;
 }
 
 export function currentAnim() {
   if (me.sled) return me.sled.role === 'b' ? 'sledb' : me.sled.go ? 'sled' : 'sledw';
   if (me.soak) return 'soak';
+  if (me.bench) return 'bench';
   const duo = me.duo?.state === 'on' ? me.duo : null;
   if (duo && DUO[duo.kind].ms) return duoAnim(duo, false);
   if (me.act && performance.now() < me.actUntil) return me.act;

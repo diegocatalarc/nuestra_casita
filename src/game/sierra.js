@@ -199,15 +199,17 @@ export function expandSierra(seed, tiles, nodes) {
 }
 
 /**
- * Árboles y piedras que se talan y se pican, como nodos de recolección (`gatherNode`): los de TREES a los que se llega desde una
- * casilla pisable cercana y a su misma altura. No van en `world.nodes` (los dibuja Sierra.jsx) y su casilla sigue cerrada
+ * Árboles, piedras y matas de brezo que se recogen, como nodos de recolección (`gatherNode`): los de TREES a los que se llega desde una
+ * casilla pisable cercana y a su misma altura. Los pinos dorados de la Laguna (tono `a`) dan alerce y las piedras azuladas (`r`), pizarra;
+ * su clave sigue siendo `tree_x_z` o `rock_x_z`, como antes de tener material propio. Las matas de orilla (`m`) son decorado. No van en `world.nodes` (los dibuja Sierra.jsx) y su casilla sigue cerrada
  * aunque se recojan, para que talar no abra atajos. Devuelve un Map: posición en TREES → nodo.
  */
 export function sierraWoods(tiles) {
   const out = new Map(), open = (x, z) => [TILE.SAND, TILE.PATH, TILE.BRIDGE].includes(tiles[z * GRID + x]), seen = new Set();
   TREES.forEach((o, i) => {
-    const type = o.kind.startsWith('roca') ? 'rock' : /^(mata|tocon)/.test(o.kind) ? null : 'tree', x = Math.floor(o.x), z = Math.floor(o.z), key = `${type}_${x}_${z}`;
-    if (!type || o.out || seen.has(key)) return;
+    const base = o.kind.startsWith('roca') ? 'rock' : o.kind.startsWith('mata') ? (o.tone === 'm' ? null : 'heather') : o.kind.startsWith('tocon') ? null : 'tree';
+    const type = base === 'tree' && o.tone === 'a' ? 'larch' : base === 'rock' && o.tone === 'r' ? 'slate' : base, x = Math.floor(o.x), z = Math.floor(o.z), key = `${base}_${x}_${z}`;
+    if (!base || o.out || seen.has(key)) return;
     for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (open(x + a, z + b) && Math.abs(groundY(x + a + 0.5, z + b + 0.5) - o.y) < 1.5) {
       seen.add(key); out.set(i, { key, type, x, z, v: (x * 0.37 + z * 0.61) % 1 }); return;
     }

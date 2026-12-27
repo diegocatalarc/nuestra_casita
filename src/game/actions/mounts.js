@@ -72,7 +72,7 @@ export function leaveMount(silent = false) {
 /** Silbar: la montura viene trotando hasta tu lado (estés donde estés). */
 export function callMount(kind) {
   const s = st();
-  if (!s.couple?.mounts?.[kind] || me.mount === kind || me.sled || me.soak || partnerRiding(kind)) return;
+  if (!s.couple?.mounts?.[kind] || me.mount === kind || me.sled || me.soak || me.bench || partnerRiding(kind)) return;
   const x = me.x + Math.sin(me.rot + 1.6) * 1.2, z = me.z + Math.cos(me.rot + 1.6) * 1.2;
   const ok = !blockedPoint(x, z);
   commit([{ op: 'patch', data: { [`mounts.${kind}`]: { x: +(ok ? x : me.x).toFixed(2), z: +(ok ? z : me.z).toFixed(2), rot: +me.rot.toFixed(2), at: serverNow() } } }]);
@@ -119,7 +119,7 @@ export function jumpTo(x, z, msg, sound = 'bell') {
   useGame.setState({ travelFade: serverNow() });
   sfx(sound);
   setTimeout(() => {
-    me.x = x; me.z = z; me.path = []; me.pending = null; me.climb = null; me.sled = null; me.soak = null; me.moving = false;
+    me.x = x; me.z = z; me.path = []; me.pending = null; me.climb = null; me.sled = null; me.soak = null; me.bench = null; me.moving = false;
     if (me.mount) commit([{ op: 'patch', data: { [`mounts.${me.mount}`]: { x: +me.x.toFixed(2), z: +me.z.toFixed(2), rot: +me.rot.toFixed(2), at: serverNow() } } }]);
     toast(msg);
   }, 450);

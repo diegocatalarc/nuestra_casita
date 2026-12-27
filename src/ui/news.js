@@ -425,6 +425,13 @@ export const NEWS = [
       { emoji: '🏔️', text: t("La Sierra estrena aspecto: prado con brezo y florecillas, roca gris, abetos azulados y árboles dorados. Cambia con cada estación.") },
     ],
   },
+  {
+    v: 56, title: t("La Sierra tiene materiales propios"),
+    items: [
+      { emoji: '💜', text: t("Los pinos dorados y las piedras azuladas de la laguna dan alerce y pizarra, y las matas de la Sierra, brezo.") },
+      { emoji: '🛠️', text: t("Con ellos se hacen tres muebles en 🛠️ Taller: una estufa que se enciende, un banco para los dos y una mesita con un té al día para cada uno.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 

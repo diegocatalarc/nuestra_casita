@@ -70,6 +70,9 @@ Con Blender instalado: `blender -b -P tools/blender/animales.py -- --blend ~/ble
 ## Interiores
 `interior.py` genera `interior.glb` (unos 3 s): `int.house` e `int.kitchen`, con `.lam` (se enciende de noche) y `.fuego` (color propio, sin luces; la llama se mueve en `Inner`, `Buildings.jsx`). La cama debe coincidir con `bedSpots` y el armario con el clic de `Wardrobe`. Topes en `tests/interior.test.js`.
 
+## Muebles de montaña
+`monte.py` genera `monte.glb` (unos 4 s, 126 KB): `estufa` (1391 triángulos), `estufa.fuego` (144, aparte porque se apaga), `banco` (1332) y `te` (1454). El juego lo descarga al ver o colocar el primero. Una llamada de dibujo por mueble; la estufa encendida, dos. El tope de 1500 está en `tests/monte.test.js`. Si se mueve el cojín del banco, cambiar también `BENCH_Y` y `benchSeat` en `game/monte.js`.
+
 ## Personajes
 `persona.py` genera `src/assets/animals/persona.glb` (unos 5 s): un esqueleto de 18 huesos y 15 prendas sueltas.
 - **Color:** cada vértice lleva su tono y, en el alfa, la zona que se tiñe (0 color propio, 1 piel, 2 arriba, 3 abajo, 4 zapato, 5 suela, 6 camiseta interior; se guarda dividida entre 10).

@@ -368,3 +368,6 @@ Los árboles y las piedras de la Sierra que quedan a mano dan madera y piedra, c
 
 ## La Sierra, alta montaña (v55)
 La Sierra deja de parecerse al Valle: prado azulado con manchas de brezo y florecillas, granito gris con liquen, sendas de grava clara, abetos azulados y árboles dorados, en los dos tramos. Cambia con la estación: más verde y con el brezo en flor en verano, ocre en otoño, nevada y sin florecillas en invierno. El Valle no cambia. Cómo está hecho, en `docs/sierra.md`.
+
+## Materiales y muebles de montaña (v56)
+En la Sierra se recogen tres materiales que no salen en ningún otro sitio: alerce (pinos dorados de la laguna), pizarra (piedras azuladas de la laguna) y brezo (matas de toda la Sierra). No se venden. En 🛠️ Taller sirven para hacer una estufa que se enciende y se apaga, un banco en el que os sentáis los dos y una mesita con un té al día para cada uno (+10 de energía). Costes en `docs/sierra.md`.

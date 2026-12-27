@@ -1,19 +1,19 @@
 import { WORK_RECIPES } from '../src/game/story/works';
 import { describe, it, expect } from 'vitest';
-import { RECIPES, SIMPLE_RECIPES, ALL_RECIPES, RESOURCES, DECOR, AVATAR_LOCKS, lockKey } from '../src/game/constants';
+import { RECIPES, SIMPLE_RECIPES, ALL_RECIPES, RESOURCES, SIERRA_RES, DECOR, AVATAR_LOCKS, lockKey } from '../src/game/constants';
 import { recipeStatus, craftDur, stationPlaced, canAfford, recipeOwned } from '../src/game/logic';
 import { craftSuggestion } from '../src/game/today';
 
 describe('Taller sencillo', () => {
   const list = Object.entries(SIMPLE_RECIPES);
-  it('hay entre 8 y 12 recetas con ids nuevos', () => {
+  it('hay entre 8 y 13 recetas con ids nuevos', () => {
     expect(list.length).toBeGreaterThanOrEqual(8);
-    expect(list.length).toBeLessThanOrEqual(12);
+    expect(list.length).toBeLessThanOrEqual(13);
     for (const [id] of list) expect(RECIPES[id]).toBeUndefined();
   });
   it('solo usan recursos crudos, en la mesa de trabajo y sin nivel', () => {
     for (const [, r] of list) {
-      for (const k of Object.keys(r.in)) expect(RESOURCES[k], k).toBeDefined();
+      for (const k of Object.keys(r.in)) expect(RESOURCES[k] || SIERRA_RES[k], k).toBeDefined();
       expect(r.station).toBe('bench');
       expect(r.unlock).toBeUndefined();
       expect(recipeStatus({}, r).ok).toBe(true);

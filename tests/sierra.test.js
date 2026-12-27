@@ -34,7 +34,7 @@ describe('La Sierra', () => {
   });
   it('los árboles y las piedras que se recogen: se llega a todos y ninguna clave choca', () => {
     const list = [...sierraWoods(w.tiles).values()], keys = new Set(w.nodes.map((n) => n.key));
-    for (const q of ['tree', 'rock']) expect(list.filter((n) => n.type === q).length, q).toBeGreaterThan(100);
+    for (const q of ['tree', 'rock', 'heather']) expect(list.filter((n) => n.key.startsWith(q)).length, q).toBeGreaterThan(100);
     expect(new Set(list.map((n) => n.key)).size).toBe(list.length);
     rebuildCollision(w, {}, {}, 0, { sierra: { bridge: 1, lake: 1 } });
     const bad = list.filter((n) => { const p = { x: n.x + 0.5, z: n.z + 0.5 }; return keys.has(n.key) || !(reach(p, 1.5) || go(SPOT2.tunE, p, 1.5)); });

@@ -8,8 +8,10 @@ import { useKGeo } from '../game/models';
 import { rbGeo } from './rb';
 import { applySnow, ROOF_SNOW } from './snow';
 import { shape } from './shapes';
-import { sleepAt } from '../game/actions';
+import { DECOR_USE, sleepAt } from '../game/actions';
 import ContactShadow from './shadow';
+import Monte from './Monte';
+import { usePlaces } from './placeGeo';
 
 const B = ({ p, s, c, r, rough = 0.95, meshRef, ...rest }) => (
   <mesh ref={meshRef} position={p} rotation={r} geometry={rbGeo(s[0], s[1], s[2])} castShadow receiveShadow {...rest}>
@@ -180,7 +182,7 @@ function PartsModel({ def, variant }) {
   return <PartsGroup parts={def.parts} c={c} />;
 }
 
-export function DecorModel({ type, variant = 0 }) {
+export function DecorModel({ type, variant = 0, off = false }) {
   const c = DECOR[type].colors[variant % 3];
   const fire = useRef(), ember = useRef();
   useFrame((s) => {
@@ -188,6 +190,7 @@ export function DecorModel({ type, variant = 0 }) {
     if (fire.current) { fire.current.scale.y = 1 + Math.sin(t * 11) * 0.15 + Math.sin(t * 7) * 0.1; fire.current.rotation.z = Math.sin(t * 5) * 0.06; }
     if (ember.current) ember.current.material.opacity = 0.6 + Math.sin(t * 9) * 0.3;
   });
+  if (DECOR[type].blender) return <Monte key={type} k={DECOR[type].blender} off={off} />;
   if (DECOR[type].model) return <KModel name={DECOR[type].model} scale={DECOR[type].scale} />;
   if (DECOR[type].parts) return <PartsModel key={type} def={DECOR[type]} variant={variant} />;
   switch (type) {
@@ -331,13 +334,13 @@ function DecorItem({ o }) {
   return (
     <group
       position={[o.x, 0.0, o.z]} rotation={[0, (o.rot || 0) * Math.PI / 2, 0]}
-      onClick={(e) => { if (editing) { e.stopPropagation(); return; } const st = DECOR[o.type].station; if (useGame.getState().tool !== 'interact') return; if (st) { e.stopPropagation(); useGame.getState().set({ panel: 'craft', craftTab: st }); } else if (o.type === 'bed') { e.stopPropagation(); sleepAt({ id: o.id, x: o.x, z: o.z, rot: o.rot || 0 }); } }}
+      onClick={(e) => { if (editing) { e.stopPropagation(); return; } const st = DECOR[o.type].station; if (useGame.getState().tool !== 'interact') return; if (st) { e.stopPropagation(); useGame.getState().set({ panel: 'craft', craftTab: st }); } else if (o.type === 'bed') { e.stopPropagation(); sleepAt({ id: o.id, x: o.x, z: o.z, rot: o.rot || 0 }); } else if (DECOR_USE[o.type]) { e.stopPropagation(); DECOR_USE[o.type](o); } }}
       onPointerDown={(e) => { if (editing) { e.stopPropagation(); useGame.getState().set({ selId: o.id, dragId: o.id, moveMode: false, dragStart: { x: e.nativeEvent.clientX, y: e.nativeEvent.clientY }, decorRot: o.rot || 0, decorVariant: o.variant || 0 }); } }}
-      onPointerOver={() => { if (editing) document.body.style.cursor = 'grab'; else if ((DECOR[o.type].station || o.type === 'bed') && useGame.getState().tool === 'interact') document.body.style.cursor = 'pointer'; }}
+      onPointerOver={() => { if (editing) document.body.style.cursor = 'grab'; else if ((DECOR[o.type].station || o.type === 'bed' || DECOR_USE[o.type]) && useGame.getState().tool === 'interact') document.body.style.cursor = 'pointer'; }}
       onPointerOut={() => { document.body.style.cursor = ''; }}
     >
       {!DECOR[o.type].flat && <ContactShadow w={DECOR[o.type].w} d={DECOR[o.type].d} />}
-      <DecorModel type={o.type} variant={o.variant || 0} />
+      <DecorModel type={o.type} variant={o.variant || 0} off={!!o.off} />
     </group>
   );
 }
@@ -369,7 +372,7 @@ export default function DecorLayer() {
 
 /** Fantasma translúcido (verde válido / rojo inválido). */
 export function Ghost({ type, variant, rot, x, z, valid }) {
-  const g = useRef();
+  const g = useRef(), ok = usePlaces(DECOR[type].blender ? 'monte' : null);
   useEffect(() => {
     g.current.traverse((o) => {
       if (!o.isMesh) return;
@@ -378,6 +381,6 @@ export function Ghost({ type, variant, rot, x, z, valid }) {
       o.material.transparent = true; o.material.opacity = 0.62; o.material.depthWrite = false;
       if (o.material.emissive) { o.material.emissive.set(valid ? '#38d66b' : '#ff4a4a'); o.material.emissiveIntensity = 0.5; }
     });
-  }, [type, variant, valid]);
+  }, [type, variant, valid, ok]);
   return <group ref={g} position={[x, 0.01, z]} rotation={[0, rot * Math.PI / 2, 0]}><DecorModel type={type} variant={variant} /></group>;
 }

@@ -42,7 +42,7 @@ export function pose(anim, t, phase = 0, calm = false, busy = false) {
     case 'ride': { const g = Math.abs(Math.sin(t * 9)); p.legL = -0.35; p.legR = -0.35; p.legLz = -0.55; p.legRz = 0.55; p.armL = -0.75; p.armR = -0.75; p.bob = g * 0.06; p.lean = 0.12 + g * 0.05; p.hair = 0.06; break; } // a lomos, al trote
     case 'rideStop': p.legL = -0.35; p.legR = -0.35; p.legLz = -0.55; p.legRz = 0.55; p.armL = -0.6; p.armR = -0.6; p.bob = Math.sin(t * 1.5) * 0.008; p.hair = 0.015; break;
     case 'sled': case 'sledb': p.lean = -0.1; p.hair = 0.06; p.legL = -1.45; p.legR = -1.45; p.bob = Math.abs(Math.sin(t * 13)) * 0.02; p.sit = 1; break; // cuesta abajo
-    case 'soak': case 'sledw': case 'sit': p.legL = -1.45; p.legR = -1.45; p.armL = -0.5; p.armR = -0.5; p.bob = Math.sin(t * 1.5) * 0.01; p.sit = 1; break;
+    case 'soak': case 'sledw': case 'bench': case 'sit': p.legL = -1.45; p.legR = -1.45; p.armL = -0.5; p.armR = -0.5; p.bob = Math.sin(t * 1.5) * 0.01; p.sit = 1; break;
     case 'wave': case 'emo_wave': p.armRz = -2.6 + Math.sin(t * 12) * 0.35; p.bob = Math.abs(Math.sin(t * 6)) * 0.02; break;
     // Emotes (src/game/emotes.js): mismos huesos que las demás poses
     case 'emo_dance': { const s = Math.sin(t * 6); p.bob = Math.abs(s) * 0.07; p.armLz = 1.1 + s * 0.5; p.armRz = -1.1 - s * 0.5; p.legL = s * 0.35; p.legR = -s * 0.35; p.lean = s * 0.08; break; }
@@ -149,7 +149,7 @@ export function limbs(o, anim, t, p, e = {}) {
     case 'ride': case 'rideStop': arms(o, -0.55, 0.06, -0.75 + (p.bob || 0) * 1.5, -0.3); break;
     case 'sled': arms(o, -0.95, 0.12, -0.45, -0.1); o.spine[0] = -0.12; o.head[0] = 0.08; break;
     case 'sledb': arms(o, -1.2, 0.3, -0.35, -0.75); o.spine[0] = 0.05; break;
-    case 'soak': case 'sledw': case 'sit': arms(o, -0.5, 0.06, -0.7, -0.35); o.spine[0] = 0.06; break;
+    case 'soak': case 'sledw': case 'bench': case 'sit': arms(o, -0.5, 0.06, -0.7, -0.35); o.spine[0] = 0.06; break;
     case 'wave': case 'emo_wave': { const w = S(t * 12); one(o, 1, -0.2, 1.95, -0.1, 0.45 + w * 0.32, w * 0.2); one(o, -1, 0.12, 0.42, -1.2, -1.0); set(o.hips, 0, 0, 0.06); set(o.legR, -0.05, -0.25, 0); o.shinR[0] = 0.1; o.chest[2] = -0.09; o.head[2] = -0.13; break; }
     case 'emo_dance': case 'dance': { const w = S(t * 6), u = C(t * 6);
       if (duo) { if (lead) { one(o, 1, -1.05, 0.5, -0.55, -0.1); one(o, -1, -0.75, 0.2, -0.75, -0.55); } else { one(o, -1, -1.05, 0.5, -0.55, -0.1); one(o, 1, -1.0, 0.25, -0.7, -0.35); } }

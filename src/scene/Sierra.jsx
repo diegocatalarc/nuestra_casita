@@ -26,6 +26,7 @@ const AT = [SIERRA.x0, 0, SIERRA.z0];
 const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), p3 = new THREE.Vector3(), s3 = new THREE.Vector3(), col = new THREE.Color();
 /** Tonos del segundo tramo: a alerce (dorado, más verde en primavera), p pino oscuro, v pino verde, r pizarra, m mata de orilla. */
 const TONE = { a: ['#c9b545', '#d99f35', '#e2922a', '#bd8a48'], p: ['#4c7d5b', '#467358', '#41694f', '#456d5c'], r: Array(4).fill('#8793a0'), m: ['#a3b45c', '#a9ad58', '#c29a48', '#9a9464'] };
+const SLATE = '#7596cc'; // la pizarra que se recoge, más azul: así se distingue de las piedras de adorno
 const NONE = new Set();
 function Kind({ kind, list, season, mat, shadow, size, gone = NONE, stumps = false }) {
   const plan = useMemo(() => makeChunks(list.map((o) => [o.x, o.z]), size), [list, size]), set = useChunkSet(plan);
@@ -36,12 +37,22 @@ function Kind({ kind, list, season, mat, shadow, size, gone = NONE, stumps = fal
     list.forEach((o, i) => {
       const k = o.s * (rock ? 0.6 : bush ? 0.32 : 1), v = r(), hide = gone.has(o.n?.key) !== stumps; // recogido: escala casi cero hasta que vuelve
       set.current.setMatrixAt(i, m4.compose(p3.set(o.x, o.y, o.z), q4.setFromAxisAngle(UP, o.ry), hide ? s3.setScalar(0.001) : s3.set(k, k * (0.9 + v * 0.2), k)));
-      set.current.setColorAt(i, TONE[o.tone] ? col.set(TONE[o.tone][season]).offsetHSL(0, 0, (v - 0.5) * 0.07) : rock ? col.set(A.rock) : col.set(bush && o.y > 13 && season !== 3 ? '#8fae9e' : tints[(v * 3) | 0]).offsetHSL(0, 0, ((v * 7) % 1 - 0.5) * 0.06));
+      set.current.setColorAt(i, TONE[o.tone] ? col.set(o.n?.type === 'slate' ? SLATE : TONE[o.tone][season]).offsetHSL(0, 0, (v - 0.5) * 0.07) : rock ? col.set(A.rock) : col.set(bush && !o.n && o.y > 13 && season !== 3 ? '#8fae9e' : tints[(v * (bush && o.n && season % 3 === 0 ? 2 : 3)) | 0]).offsetHSL(0, 0, ((v * 7) % 1 - 0.5) * 0.06));
     });
     set.current.instanceMatrix.needsUpdate = true; set.current.instanceColor.needsUpdate = true; set.current.refresh();
     if (stumps) set.current.meshes.forEach((m, c) => { if (m) m.visible = plan.inv[c].some((i) => gone.has(list[i].n.key)); }); // un tocón que no se ve no se dibuja
   }, [list, set, season, kind, pine, rock, bush, geo, cut]);
-  return <ChunkLayer set={set} list={list} geo={geo} mat={mat} castShadow={shadow} receiveShadow onPick={!stumps && list.some((o) => o.n) ? (o) => gatherNode(o.n) : undefined} canPick={(o) => !!o.n} />;
+  return <ChunkLayer set={set} list={list} geo={geo} mat={mat} castShadow={shadow} receiveShadow onPick={!stumps && !bush && list.some((o) => o.n) ? (o) => gatherNode(o.n) : undefined} canPick={(o) => !!o.n} />;
+}
+/** Zona de toque de las matas de brezo: una bola algo mayor que cada mata, sin dibujar (sin coste) y solo mientras se puede recoger. */
+const TOUCH = new THREE.SphereGeometry(0.44, 8, 6).translate(0, 0.2, 0), touchMat = new THREE.MeshBasicMaterial();
+function HeatherTouch({ list, gone }) {
+  const plan = useMemo(() => makeChunks(list.map((o) => [o.x, o.z])), [list]), set = useChunkSet(plan);
+  useLayoutEffect(() => {
+    list.forEach((o, i) => { const k = Math.max(1, o.s); set.current.setMatrixAt(i, m4.makeScale(k, k, k).setPosition(o.x, gone.has(o.n.key) ? -50 : o.y, o.z)); });
+    set.current.instanceMatrix.needsUpdate = true; set.current.refresh();
+  }, [list, set, gone]);
+  return <ChunkLayer set={set} list={list} geo={TOUCH} mat={touchMat} visible={false} onPick={(o) => gatherNode(o.n)} />;
 }
 function Trees() {
   const season = useGame((s) => s.env.season); useFlora();
@@ -49,9 +60,9 @@ function Trees() {
   const tiles = useGame((s) => s.world.tiles), nodes = useGame((s) => s.nodes), tick = useGame((s) => Math.floor(s.now / 5000));
   const all = useMemo(() => { const w = sierraWoods(tiles); return TREES.map((o, i) => ({ ...o, n: w.get(i) })); }, [tiles]);
   const by = useMemo(() => { const o = {}; for (const q of all) (o[`${q.kind} ${q.out} ${q.x > LAKE_X - 7.5}`] ||= []).push(q); return Object.entries(o); }, [all]);
-  const felled = useMemo(() => all.filter((o) => o.n?.type === 'tree'), [all]);
+  const felled = useMemo(() => all.filter((o) => o.n && !/^(roca|mata)/.test(o.kind)), [all]), heath = useMemo(() => all.filter((o) => o.n?.type === 'heather'), [all]);
   const gone = useMemo(() => { const now = useGame.getState().now; return new Set(all.filter((o) => o.n && nodes[o.n.key] && !nodeAlive(o.n, nodes, now)).map((o) => o.n.key)); }, [all, nodes, tick]);
-  return [<Kind key="tocones" kind="tocon" list={felled} season={season} mat={mat} gone={gone} stumps />, ...by.map(([k, l]) => <Kind key={k} kind={k.split(' ')[0]} list={l} season={season} mat={mat} shadow={!l[0].out} size={l[0].out && k.endsWith('true') ? 20 : 10} gone={gone} />)];
+  return [<HeatherTouch key="brezo" list={heath} gone={gone} />, <Kind key="tocones" kind="tocon" list={felled} season={season} mat={mat} gone={gone} stumps />, ...by.map(([k, l]) => <Kind key={k} kind={k.split(' ')[0]} list={l} season={season} mat={mat} shadow={!l[0].out} size={l[0].out && k.endsWith('true') ? 20 : 10} gone={gone} />)];
 }
 
 /** Florecillas del prado, por especie (alpine.js dice dónde y de qué color). */

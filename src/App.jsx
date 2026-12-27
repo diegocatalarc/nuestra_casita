@@ -59,7 +59,7 @@ async function startAuth(mode) {
 
 /** Otra casita, otro valle: se empieza en la puerta, de pie, no donde se estaba en la anterior. */
 function goHome() {
-  Object.assign(me, { x: SPAWN.x, z: SPAWN.z, rot: 0, path: [], pending: null, moving: false, act: null, sled: null, soak: null, climb: null, mount: null, mountPassenger: null, boat: false, passenger: null, duo: null, play: null, fish: null });
+  Object.assign(me, { x: SPAWN.x, z: SPAWN.z, rot: 0, path: [], pending: null, moving: false, act: null, sled: null, soak: null, bench: null, climb: null, mount: null, mountPassenger: null, boat: false, passenger: null, duo: null, play: null, fish: null });
 }
 
 /** Pasa a la casita de la pareja con su código y sale de la actual. */
