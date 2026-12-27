@@ -16,9 +16,11 @@ import { t } from '../i18n';
 import { LAMPMAT } from './nightmats';
 import { place, usePlaces } from './placeGeo';
 import { DecorModel } from './Decor';
+import { ROOF_SNOW, applySnow } from './snow';
 import { PIECE, boxOf } from './ThumbBaker';
 
 const TRAY = 1.2; // escala de las piezas en la bandeja; en las casillas van a su tamaño
+const WORLD = applySnow(PIECE.clone(), { ...ROOF_SNOW, minY: 1.25 }); // en invierno cuaja en el tejadillo, no en el tablero
 const GHOST = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide, transparent: true, opacity: 0.32, depthWrite: false });
 const NEAR = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: THREE.DoubleSide, emissive: '#fff', emissiveIntensity: 0 }); // la mesa de cerca: más clara, y de noche se lee
 NEAR.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= diffuseColor.rgb;'); };
@@ -87,7 +89,7 @@ export default function Mesa() {
       onClick={(e) => { if (!free()) return; e.stopPropagation(); openMesa(); }}
       onPointerOver={() => { if (free()) document.body.style.cursor = 'pointer'; }} onPointerOut={() => { document.body.style.cursor = ''; }}
     >
-      <mesh geometry={open ? place('mesa', 'mesa') : geo} material={open ? NEAR : PIECE} castShadow receiveShadow />
+      <mesh geometry={open ? place('mesa', 'mesa') : geo} material={open ? NEAR : WORLD} castShadow receiveShadow />
       <mesh geometry={place('mesa.lam', 'mesa')} material={LAMPMAT} />
       {open && <Board />}
       <Html position={[0, 2.2, -0.6]} center style={{ pointerEvents: 'none' }} zIndexRange={[4, 0]}><div className={`mesa-name ${hl ? 'hl' : ''}`}>{t("Mesa de trabajo")}</div></Html>

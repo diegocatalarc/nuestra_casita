@@ -65,6 +65,6 @@ export function mesaFrame(w, h, safe = {}) {
     const tw = Math.min(640, Math.max(0.98 * u, 440)), ty = ly - ph / 2 - 33, y = f.kind === 'wide' ? Math.max(ty, t + 74 + BTN / 2) : ty;
     f.pagePrev = box(f.cx - tw / 2 + BTN / 2, y, BTN, BTN); f.pageNext = box(f.cx + tw / 2 - BTN / 2, y, BTN, BTN);
     const bw = (tw - 2 * BTN - 10) / 4; f.tabs = [0, 1, 2, 3].map((i) => box(f.cx - tw / 2 + BTN + 5 + bw * (i + 0.5), y, bw - 4, 46));
-  } else { const [bx, by] = project(f, slant(0, -0.44, 0, 0, 0.05)); f.bookTap = box(bx, by, 0.98 * f.u, 0.44 * f.u); }
+  } else { const [bx, by] = project(f, slant(0, -0.44, 0, 0, 0.05)); if (by > t + 84 || f.kind === 'short') f.bookTap = box(bx, by, 0.98 * f.u, 0.44 * f.u); } // tapado por los botones: queda «Recetas»
   return f;
 }

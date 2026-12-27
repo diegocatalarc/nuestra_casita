@@ -33,7 +33,7 @@ function Riddle({ id, guess, on }) {
   const r = ALL_RECIPES[id], s = STATIONS[r.station], items = Object.keys(r.in);
   return (
     <button className={`mesa-row ${on ? 'on' : ''}`} data-riddle={id} aria-pressed={on} aria-label={t("Receta por descubrir con {0} ({1})", [items.map(itemName).join(', '), s.label])} onClick={() => guess(id)}>
-      <span className="sil" aria-hidden="true">{hintFor(id).map((x, i) => <i key={i} className={x ? 'x' : ''} />)}</span>
+      <span className="sil" aria-hidden="true">{hintFor(id).map((x, i) => <i key={i} className={x ? 'full' : ''} />)}</span>
       <span className="tx"><b>{s.emoji} {s.label}</b><small>{items.map((k) => <i key={k} title={itemName(k)}>{ITEMS[k]?.emoji}</i>)}</small></span>
     </button>
   );
@@ -43,7 +43,7 @@ function WorkEnd({ w, st, full }) {
   const s = workStatus(st.couple, w, CHAPTERS), inv = st.couple.inventory || {}, npc = castById?.[w.npc]?.name;
   return (
     <div className="mesa-work">
-      {full && <p>{w.blurb}</p>}
+      {full ? <p>{w.blurb}</p> : <b>{w.emoji} {w.label}</b>}
       <small>{t("Capítulo {0}", [chapterNo(w)])}{npc ? ` · ${npc}` : ''}{s.together ? ` · ${t("👫 A cuatro manos")}` : ''}</small>
       <div>{Object.entries(w.need).map(([k, n]) => <span key={k} title={itemName(k)} className={(inv[k] || 0) >= n ? '' : 'lack'}>{ITEMS[k]?.emoji} {Math.min(inv[k] || 0, n)}/{n}</span>)}</div>
       <small>🪙 {w.reward.coins} · 🌟 {workRenown(w)}</small>
@@ -98,7 +98,7 @@ export default function MesaBook({ st, f, id, fill, guess, sheet }) {
       <div role="tablist" className={tut ? 'mesa-hl' : ''}>{tabs}</div>
       <button className="mesa-arrow" style={at(f.pagePrev)} disabled={n <= 0} onClick={() => set({ page: n - 1 })} aria-label={t("Página anterior")}>◀</button>
       <button className="mesa-arrow" style={at(f.pageNext)} disabled={n >= spreads.length - 1} onClick={() => set({ page: n + 1 })} aria-label={t("Página siguiente")}>▶</button>
-      <div className="mesa-page" style={{ ...at(f.pageL), ...css }}>{s ? <><h4>{title(s)}</h4>{s.work ? <Parts w={s.work} rows={f.rows} ids={s.left} row={row} /> : s.left.map((r) => row(r))}</> : <Empty tab={tab} st={st} />}</div>
+      <div className="mesa-page" style={{ ...at(f.pageL), ...css }}>{s ? <><h4>{s.work ? t("Piezas") : title(s)}</h4>{s.work ? <Parts w={s.work} rows={f.rows} ids={s.left} row={row} /> : s.left.map((r) => row(r))}</> : <Empty tab={tab} st={st} />}</div>
       <div className="mesa-page" style={{ ...at(f.pageR), ...css }}>{s && <><h4 className="r">{tip(s)}{spreads.length > 1 ? ` · ${n + 1}/${spreads.length}` : ''}</h4>{s.work ? <WorkEnd w={s.work} st={st} /> : s.right.map((r) => row(r))}</>}</div>
     </>
   );

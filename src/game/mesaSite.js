@@ -42,7 +42,7 @@ export function mesaFits(world, st, s) {
     if (Object.values(st.buildings || {}).some((b) => x < b.x + b.w && x + 1 > b.x && z < b.z + b.d && z + 1 > b.z)) return false;
   }
   const h = waystoneSpot(world, WAYSTONES[0]);
-  return ![...FIXED, ...(h ? [[h.x, h.z]] : [])].some(([x, z]) => x > s.x - 0.5 && x < s.x + MESA_W + 0.5 && z > s.z - 0.5 && z < s.z + MESA_D + 1.2);
+  return ![...FIXED, ...(h ? [[h.x, h.z]] : [])].some(([x, z]) => x > s.x - 1 && x < s.x + MESA_W + 1 && z > s.z - 0.5 && z < s.z + MESA_D + 1.2);
 }
 /** El primer sitio libre. Solo depende de la partida: igual en los dos dispositivos. */
 export function pickMesa(world, st) {
