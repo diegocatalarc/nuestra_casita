@@ -6,21 +6,24 @@ const h = vi.hoisted(() => ({ state: null, ops: [] }));
 const setDot = (o, path, v) => { const ks = path.split('.'); let c = o; for (const k of ks.slice(0, -1)) c = c[k] ||= {}; c[ks.at(-1)] = v; };
 const getDot = (o, path) => path.split('.').reduce((c, k) => c?.[k], o);
 vi.mock('../src/game/story/chapters', () => ({ CHAPTERS: FIX }));
-vi.mock('../src/game/actions/core', () => ({
-  st: () => h.state,
-  commit: (ops) => {
+vi.mock('../src/game/actions/core', () => {
+  const commit = (ops) => {
     h.ops.push(...ops);
     for (const o of ops) {
       if (o.op === 'inc') setDot(h.state.couple, o.field, (getDot(h.state.couple, o.field) || 0) + o.by);
       else if (o.op === 'patch') for (const [k, v] of Object.entries(o.data)) setDot(h.state.couple, k, JSON.parse(JSON.stringify(v)));
     }
     return Promise.resolve();
-  },
+  };
+  return {
+  st: () => h.state, commit, taken: () => ({}),
+  once: (_, plan) => { const r = plan(JSON.parse(JSON.stringify(h.state.couple))); if (typeof r !== 'string') commit(r); return Promise.resolve(typeof r !== 'string'); },
   coinOp: (n) => ({ op: 'inc', field: 'coins', by: n }),
   gain: (i, n) => ({ op: 'inc', field: `inventory.${i}`, by: n }),
   heartOps: (n) => [{ op: 'inc', field: 'hearts', by: n }, { op: 'inc', field: 'heartsTotal', by: n }],
   toast: () => {}, logActivity: () => {},
-}));
+  };
+});
 vi.mock('../src/game/audio', () => ({ sfx: () => {} }));
 vi.mock('../src/game/runtime', () => ({ me: { x: 60, z: 19.5 }, others: {} }));
 

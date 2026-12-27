@@ -1,6 +1,6 @@
 // Escribir una sola vez entre los dos: decide con lo que hay AHORA en el servidor, no con lo que ve cada pantalla.
 // Aparte de firebaseBackend.js para poder probar este mismo código contra el emulador (tests/rules).
-import { doc, increment, runTransaction } from 'firebase/firestore';
+import { doc, increment, runTransaction, waitForPendingWrites } from 'firebase/firestore';
 
 /** Junta las ops `inc` y `patch` en un solo cambio del documento de la pareja. */
 export function rootUpdate(ops, clean = (x) => x) {
@@ -13,14 +13,22 @@ export function rootUpdate(ops, clean = (x) => x) {
   return root;
 }
 
-/** `plan(pareja)` devuelve las ops (solo inc/patch) o un texto con el motivo para no escribir ('done', 'poor'); puede repetirse si alguien
- *  se cruza. @returns 'ok' o ese motivo. Necesita conexión. */
-export function transact(fs, coupleId, plan, clean) {
+/** `plan(pareja, documento)` devuelve las ops o un texto con el motivo para no escribir ('done', 'poor'); puede repetirse si alguien
+ *  se cruza. `at` = [colección, id] si además depende de un documento suelto (un trabajo, un regalo…). @returns 'ok' o ese motivo. Necesita conexión. */
+export async function transact(fs, coupleId, plan, clean = (x) => x, at = null) {
   const ref = doc(fs, 'couples', coupleId);
+  // la transacción no ve lo que este aparato aún está enviando (p. ej. lo recién cosechado): se le da un momento para llegar
+  await Promise.race([waitForPendingWrites(fs), new Promise((r) => { setTimeout(r, 4000); })]).catch(() => {});
   return runTransaction(fs, async (tx) => {
-    const r = plan((await tx.get(ref)).data());
+    const couple = (await tx.get(ref)).data(), one = at && await tx.get(doc(ref, ...at));
+    const r = plan(couple, one?.exists() ? { id: at[1], ...one.data() } : null);
     if (typeof r === 'string') return r;
-    tx.update(ref, rootUpdate(r, clean));
+    for (const o of r) {
+      if (o.op === 'set') tx.set(doc(ref, o.col, o.id), clean(o.data), { merge: true });
+      else if (o.op === 'del') tx.delete(doc(ref, o.col, o.id));
+    }
+    const root = rootUpdate(r, clean);
+    if (Object.keys(root).length) tx.update(ref, root);
     return 'ok';
   });
 }

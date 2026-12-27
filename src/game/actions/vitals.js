@@ -9,7 +9,7 @@ import { sfx } from '../audio';
 import { t } from '../../i18n';
 import { goAndDo } from './base';
 import { leaveMount } from './mounts';
-import { commit, doAnim, fx, gain, heartOps, logActivity, myVitals, spend, st, statOp, toast, vitalsPatch, xpOp } from './core';
+import { commit, doAnim, fx, gain, heartOps, logActivity, myVitals, once, spend, st, statOp, toast, vitalsPatch, xpOp } from './core';
 
 // =====================================================================
 //  DORMIR · COMER · COCINAR
@@ -67,7 +67,7 @@ function followBed() {
   me.sleepSpot = now; me.x = f.x; me.z = f.z; me.rot = f.th;
 }
 
-export function checkSleepTogether() {
+export async function checkSleepTogether() {
   followBed();
   const s = st();
   const pu = partnerUid(s);
@@ -76,10 +76,10 @@ export function checkSleepTogether() {
   if (!me.sleeping || !p?.online || p.anim !== 'sleep') { bothSince = 0; return; }
   if (!bothSince) bothSince = serverNow();
   if (serverNow() - bothSince >= VITALS.sleepTogetherSec * 1000 && s.couple.lastSleepTogether !== date) {
-    commit([{ op: 'patch', data: { lastSleepTogether: date } }, ...heartOps(VITALS.sleepTogetherHearts), statOp('sleepTogether', 1)]);
+    bothSince = 0;
+    if (!await once('lastSleepTogether', (c) => (c.lastSleepTogether === date ? 'done' : [{ op: 'patch', data: { lastSleepTogether: date } }, ...heartOps(VITALS.sleepTogetherHearts), statOp('sleepTogether', 1)]), {}, { keep: true })) return;
     logActivity('sleepTogether');
     toast(t("💤 Dormir juntos: +{0} 💗", [VITALS.sleepTogetherHearts]));
-    bothSince = 0;
   }
 }
 
@@ -113,8 +113,8 @@ export function eatItem(item) {
   if (sa) ops.push({ op: 'patch', data: { [`dishStars.${item}`]: sa } });
   const pu = partnerUid(s), p2 = pu && s.couple.players?.[pu];
   if (p2?.lastEatAt && now - p2.lastEatAt < 90000 && others[pu]?.online && Math.hypot(others[pu].x - me.x, others[pu].z - me.z) < 4 && now - (s.couple.lastMeal || 0) > 20 * 60000) {
-    ops.push(...heartOps(VITALS.eatTogetherHearts), { op: 'patch', data: { lastMeal: now } });
-    toast(t("🍽️ Comer juntos: +{0} 💗", [VITALS.eatTogetherHearts]));
+    once('lastMeal', (c) => (now - (c.lastMeal || 0) > 20 * 60000 ? [...heartOps(VITALS.eatTogetherHearts), { op: 'patch', data: { lastMeal: now } }] : 'done'), {}, { keep: true })
+      .then((ok) => { if (ok) toast(t("🍽️ Comer juntos: +{0} 💗", [VITALS.eatTogetherHearts])); });
   }
   doAnim('eat', 1500);
   commit(ops);

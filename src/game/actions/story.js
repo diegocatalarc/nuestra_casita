@@ -9,7 +9,7 @@ import { serverNow } from '../time';
 import { sfx } from '../audio';
 import { plot } from '../story/plot';
 import { t } from '../../i18n';
-import { st, commit, coinOp, gain, heartOps, toast, logActivity } from './core';
+import { st, commit, coinOp, gain, heartOps, once, taken, toast, logActivity } from './core';
 
 // Operaciones en vuelo: la nube tarda en devolver el snapshot y un doble clic (o dos ticks) no debe pagar/marcar dos veces.
 const inflight = new Map(); // clave → instante de caducidad
@@ -46,15 +46,17 @@ export function completeStep(stepId, payload = {}) {
   if (!ACTION_TYPES.includes(cond.type)) return false;
   if (cond.type === 'talk' && payload.npc !== cond.npc) return false;
   if (busy(`step:${ch.id}.${stepId}`)) return false;
-  const ops = [markOp(ch.id, stepId, s.user.uid)];
+  const ops = [markOp(ch.id, stepId, s.user.uid)], told = () => { sfx('love'); toast(t("📜 Paso cumplido: {0}", [step.text || ''])); };
   if (cond.type === 'deliver') {
     const n = cond.n || 1;
     if ((s.couple.inventory?.[cond.item] || 0) < n) { inflight.delete(`step:${ch.id}.${stepId}`); toast(t("Todavía no tenéis lo que hace falta")); return false; }
     ops.push(gain(cond.item, -n));
+    once(`step.${stepId}`, (c) => (stepMark(storyOf({ ...s, couple: c }), ch.id, stepId) ? 'done' : (c.inventory?.[cond.item] || 0) < n ? 'poor' : ops), { done: t("🤝 Ya está entregado: tu pareja ha llegado antes."), poor: t("Todavía no tenéis lo que hace falta") })
+      .then((ok) => { if (ok) told(); else inflight.delete(`step:${ch.id}.${stepId}`); });
+    return true;
   }
   commit(ops);
-  sfx('love');
-  toast(t("📜 Paso cumplido: {0}", [step.text || '']));
+  told();
   return true;
 }
 
@@ -73,28 +75,31 @@ export function claimStoryChapter(chapterId) {
   if (!ch || ch.id !== chapterId || !canClaim(s, ch, chaptersNow())) return false;
   if (busy(`claim:${chapterId}`, 10000)) return false;
   const rw = ch.reward || {};
-  const ops = [];
-  if (rw.coins) ops.push(coinOp(rw.coins));
-  if (rw.hearts) ops.push(...heartOps(rw.hearts));
-  for (const [item, n] of Object.entries(rw.items || {})) ops.push(gain(item, n));
-  const unlocks = [].concat(rw.unlock || []);
-  const data = {};
-  for (const u of unlocks) {
-    data[`story.flags.${u}`] = true;
-    if (AVATAR_LOCKS[u]) data[`unlocks.${lockKey(u)}`] = true; // prenda/decoración de catálogo
-  }
-  if (rw.piece) ops.push({ op: 'inc', field: 'story.pieces', by: rw.piece });
-  if (rw.zone) { if (s.couple.zones?.[rw.zone]) ops.push(coinOp(ZONES[rw.zone].coins)); else data[`zones.${rw.zone}`] = true; } // ya comprado: se devuelve
-  Object.assign(data, {
-    [`story.claimed.${ch.id}`]: true,
-    'story.chapter': (storyOf(s).chapter || 1) + 1,
-    'story.base': totalsSnapshot(s.couple), // el siguiente capítulo cuenta desde ahora
+  once(`claim.${chapterId}`, (c) => {
+    const v = { ...s, couple: c };
+    if (currentChapter(v, chaptersNow())?.id !== chapterId || !canClaim(v, ch, chaptersNow())) return 'done';
+    const ops = [], data = {};
+    if (rw.coins) ops.push(coinOp(rw.coins));
+    if (rw.hearts) ops.push(...heartOps(rw.hearts));
+    for (const [item, n] of Object.entries(rw.items || {})) ops.push(gain(item, n));
+    for (const u of [].concat(rw.unlock || [])) {
+      data[`story.flags.${u}`] = true;
+      if (AVATAR_LOCKS[u]) data[`unlocks.${lockKey(u)}`] = true; // prenda/decoración de catálogo
+    }
+    if (rw.piece) ops.push({ op: 'inc', field: 'story.pieces', by: rw.piece });
+    if (rw.zone) { if (c.zones?.[rw.zone]) ops.push(coinOp(ZONES[rw.zone].coins)); else data[`zones.${rw.zone}`] = true; } // ya comprado: se devuelve
+    Object.assign(data, {
+      [`story.claimed.${ch.id}`]: true,
+      'story.chapter': (storyOf(v).chapter || 1) + 1,
+      'story.base': totalsSnapshot(c), // el siguiente capítulo cuenta desde ahora
+    });
+    return [...ops, { op: 'patch', data }];
+  }, taken()).then((ok) => {
+    if (!ok) return inflight.delete(`claim:${chapterId}`);
+    logActivity('story', ch.title || '');
+    sfx('love');
+    toast(t("📖 ¡Capítulo completado! {0}", [ch.title || '']));
   });
-  ops.push({ op: 'patch', data });
-  commit(ops);
-  logActivity('story', ch.title || '');
-  sfx('love');
-  toast(t("📖 ¡Capítulo completado! {0}", [ch.title || '']));
   return true;
 }
 

@@ -6,7 +6,7 @@ import { me } from '../runtime';
 import { sfx } from '../audio';
 import { t } from '../../i18n';
 import { wave } from './base';
-import { commit, doAnim, gain, heartOps, logActivity, st, statOp, toast } from './core';
+import { coinOp, commit, doAnim, gain, heartOps, logActivity, once, st, statOp, taken, toast } from './core';
 import { dist } from './dates';
 
 // =====================================================================
@@ -28,7 +28,8 @@ export function hideGift({ kind, item, n, note, hint }) {
 export function retrieveGift(id) {
   const s = st(), g = s.gifts[id];
   if (!g || g.from !== s.user.uid || g.foundBy) return;
-  commit([{ op: 'del', col: 'gifts', id }, g.kind === 'coins' ? { op: 'inc', field: 'coins', by: g.n } : gain(g.item, g.n)]);
+  // justo ahora puede estar encontrándolo la otra persona
+  once(`gift.${id}`, (_, now) => (now && !now.foundBy ? [{ op: 'del', col: 'gifts', id }, g.kind === 'coins' ? coinOp(g.n) : gain(g.item, g.n)] : 'done'), taken(), { at: ['gifts', id] });
 }
 
 export const claiming = new Set();
@@ -40,10 +41,12 @@ export function checkGifts() {
     if (g.from === uid || g.foundBy || claiming.has(g.id) || dist(me, g) > GIFT.findDist) continue;
     claiming.add(g.id);
     const ops = [{ op: 'set', col: 'gifts', id: g.id, data: { foundBy: uid, foundAt: serverNow() } }, g.kind === 'coins' ? { op: 'inc', field: 'coins', by: g.n } : gain(g.item, g.n), ...heartOps(6), statOp('gift', 1)];
-    commit(ops);
-    logActivity('gift', s.couple.players?.[uid]?.name || '');
-    sfx('love'); doAnim('wave', 1500);
-    useGame.setState({ giftFound: { ...g, foundBy: uid } });
+    once(`gift.${g.id}`, (_, now) => (now && !now.foundBy ? ops : 'done'), {}, { at: ['gifts', g.id], keep: true }).then((ok) => {
+      if (!ok) return;
+      logActivity('gift', s.couple.players?.[uid]?.name || '');
+      sfx('love'); doAnim('wave', 1500);
+      useGame.setState({ giftFound: { ...g, foundBy: uid } });
+    });
   }
 }
 

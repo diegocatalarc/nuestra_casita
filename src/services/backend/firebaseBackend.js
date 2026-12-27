@@ -124,7 +124,7 @@ const backend = {
   },
 
   /** Transacción sobre el documento de la pareja: 'ok' o el motivo que dé `plan` (ver transact.js). */
-  transact(coupleId, plan) { return transact(fs, coupleId, plan, clean); },
+  transact(coupleId, plan, at) { return transact(fs, coupleId, plan, clean, at); },
 
   /** Prueba de conexión: escritura y lectura en el servidor + estado de Realtime Database. */
   async diagnose(coupleId) {

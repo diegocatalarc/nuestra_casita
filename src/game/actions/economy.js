@@ -14,17 +14,20 @@ import { coinOp, commit, fx, gain, heartOps, logActivity, once, payOnce, spend, 
 // =====================================================================
 //  ECONOMÍA: mercado, mejoras y pedidos
 // =====================================================================
-export function sellItem(id, n = 1) {
-  const s = st();
-  const have = s.couple.inventory?.[id] || 0;
-  n = Math.min(n, have);
-  if (n < 1 || !PRICES[id]) return;
+export async function sellItem(id, want = 1) {
+  if (!PRICES[id] || !(st().couple.inventory?.[id] > 0)) return;
   const day = dayUTC(serverNow());
-  const sold = s.couple.market?.[day]?.[id] || 0;
-  const base = saleTotal(id, n, s.couple.seed, day, sold, demandItem(s.couple.seed, day));
-  // primero salen las unidades ⭐, que valen más
-  const star = Math.min(n, premiumCount(s.couple, id)), total = Math.round(base * (1 + (PREMIUM * star) / n) * (1 + lovePerk(s.couple, 'sales')));
-  commit([gain(id, -n), coinOp(total), statOp('sell', n), { op: 'inc', field: `market.${day}.${id}`, by: n }, ...(star ? [{ op: 'patch', data: { [`premium.${id}`]: premiumCount(s.couple, id) - star } }] : [])]);
+  let total, star;
+  // sin clave: se puede tocar «Vender 1» muchas veces seguidas y cada toque cuenta
+  const ok = await once(null, (c) => {
+    const n = Math.min(want, c.inventory?.[id] || 0);
+    if (n < 1) return 'poor';
+    const base = saleTotal(id, n, c.seed, day, c.market?.[day]?.[id] || 0, demandItem(c.seed, day));
+    // primero salen las unidades ⭐, que valen más
+    star = Math.min(n, premiumCount(c, id)); total = Math.round(base * (1 + (PREMIUM * star) / n) * (1 + lovePerk(c, 'sales')));
+    return [gain(id, -n), coinOp(total), statOp('sell', n), { op: 'inc', field: `market.${day}.${id}`, by: n }, ...(star ? [{ op: 'patch', data: { [`premium.${id}`]: premiumCount(c, id) - star } }] : [])];
+  }, { poor: t("No tenéis de eso") });
+  if (!ok) return;
   sfx('harvest');
   fx(`+${total} 🪙${star ? ' ⭐' : ''}`, me.x, me.z);
 }
@@ -101,20 +104,24 @@ export async function completeOrder(slot) {
 }
 
 /** Aporta al pedido grande semanal todo lo que se pueda de un ingrediente (la mochila es compartida). */
-export function contributeWeekly(item) {
-  const s = st();
-  const w = weeklyStatus(s.couple, serverNow(), s.env?.season);
-  if (w.claimed || !(item in w.need)) return;
-  const n = Math.min(w.need[item] - w.given[item], s.couple.inventory?.[item] || 0);
-  if (n <= 0) return toast(t("No tenéis más de eso para aportar"));
-  const uid = s.user.uid, k = w.key;
-  const ops = [...spend({ [item]: n }), { op: 'inc', field: `orders.${k}.${uid}.${item}`, by: n }];
-  if (!s.couple.orders?.[k]?.need) ops.push({ op: 'patch', data: { [`orders.${k}.need`]: w.need } });
-  const complete = Object.keys(w.need).every((x) => w.given[x] + (x === item ? n : 0) >= w.need[x]);
-  // el cariño es por hacerlo entre los dos: hace falta que ambos hayáis aportado algo
-  const pu = partnerUid(s), both = !!pu && Object.values(s.couple.orders?.[k]?.[pu] || {}).some((x) => x > 0), hearts = both ? w.hearts : 0;
-  if (complete) ops.push(coinOp(w.coins), ...heartOps(hearts), statOp('order', 1), { op: 'patch', data: { [`orders.${k}.claimed`]: true } });
-  commit(ops);
+export async function contributeWeekly(item) {
+  const s = st(), now = serverNow(), season = s.env?.season, uid = s.user.uid, pu = partnerUid(s);
+  let w, n, complete, both, hearts;
+  // con lo que hay en el servidor: si los dos aportáis lo último a la vez, el segundo lo completa y cobra (una vez)
+  const ok = await once(`weekly.${item}`, (c) => {
+    w = weeklyStatus(c, now, season);
+    if (w.claimed || !(item in w.need)) return 'done';
+    n = Math.min(w.need[item] - w.given[item], c.inventory?.[item] || 0);
+    if (n <= 0) return 'poor';
+    const k = w.key, ops = [...spend({ [item]: n }), { op: 'inc', field: `orders.${k}.${uid}.${item}`, by: n }];
+    if (!c.orders?.[k]?.need) ops.push({ op: 'patch', data: { [`orders.${k}.need`]: w.need } });
+    complete = Object.keys(w.need).every((x) => w.given[x] + (x === item ? n : 0) >= w.need[x]);
+    // el cariño es por hacerlo entre los dos: hace falta que ambos hayáis aportado algo
+    both = !!pu && Object.values(c.orders?.[k]?.[pu] || {}).some((x) => x > 0); hearts = both ? w.hearts : 0;
+    if (complete) ops.push(coinOp(w.coins), ...heartOps(hearts), statOp('order', 1), { op: 'patch', data: { [`orders.${k}.claimed`]: true } });
+    return ops;
+  }, { poor: t("No tenéis más de eso para aportar") });
+  if (!ok) return;
   sfx(complete ? 'love' : 'harvest');
   if (complete) { fx(`+${w.coins} 🪙${hearts ? ` +${hearts}💗` : ''}`, me.x, me.z); toast(both ? t("🎁 ¡Pedido grande completado entre los dos! +{0} 🪙 +{1} 💗", [w.coins, hearts]) : t("🎁 ¡Pedido grande completado! +{0} 🪙", [w.coins])); }
   else toast(t("Aportado: {0} × {1}", [ITEMS[item].label, n]));
@@ -139,14 +146,14 @@ const SWAP_MAX = 600, SEEDS_GIFT = 10;
 let swapSent = null, swapWait = 0;
 /** Partidas de antes de las semillas de pago (una sola vez): semillas de regalo y los 💗 sin gastar pasan a monedas (tope 600).
  *  El cariño acumulado (`heartsTotal`) no se toca. Lo hace la primera persona de la pareja; la otra, solo si pasa medio minuto. */
-export function economyUpdate() {
+export async function economyUpdate() {
   const s = st(), c = s.couple;
   if (!c || !s.user || (c.econV || 0) >= 2 || swapSent === s.coupleId) return;
   if (c.members?.[0] !== s.user.uid && ++swapWait < 30) return;
   swapSent = s.coupleId;
   const coins = Math.min(SWAP_MAX, Math.max(0, Math.floor(c.hearts || 0)));
-  commit([{ op: 'patch', data: { econV: 2 } }, ...['lettuce', 'carrot', 'tomato'].map((k) => ({ op: 'inc', field: `seeds.${k}`, by: SEEDS_GIFT })), ...(coins ? [coinOp(coins)] : [])]);
-  toast(t("🌱 Ahora las semillas cuestan: os regalamos 30, y vuestros 💗 sin gastar pasan a {0} 🪙. El cariño acumulado se queda igual.", [coins]));
+  const give = [{ op: 'patch', data: { econV: 2 } }, ...['lettuce', 'carrot', 'tomato'].map((k) => ({ op: 'inc', field: `seeds.${k}`, by: SEEDS_GIFT })), ...(coins ? [coinOp(coins)] : [])];
+  if (await once('econV', (d) => ((d.econV || 0) >= 2 ? 'done' : give), {}, { keep: true })) toast(t("🌱 Ahora las semillas cuestan: os regalamos 30, y vuestros 💗 sin gastar pasan a {0} 🪙. El cariño acumulado se queda igual.", [coins]));
 }
 
 let upkeepSent = '';

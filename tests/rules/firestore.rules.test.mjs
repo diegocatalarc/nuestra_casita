@@ -221,6 +221,25 @@ describe('Pago único entre los dos (src/services/backend/transact.js)', () => {
     const claim = (uid) => transact(fsOf(uid), CID, (c) => (c.invest?.week === 1 ? [inc('coins', 60), patch({ invest: null })] : 'done'));
     assert.deepEqual((await Promise.all([claim(A), claim(B)])).sort(), ['done', 'ok']); d = await now(); assert.equal(d.coins, 460); assert.equal(d.invest, null);
   });
+  test('recoger algo que es un documento (trabajo del Taller, regalo), los dos a la vez: uno; ventas cruzadas: no se vende lo que no hay', async () => {
+    const inc = (field, by) => ({ op: 'inc', field, by }), T = (uid, plan, at) => transact(fsOf(uid), CID, plan, undefined, at);
+    await setDoc(sub(fsOf(A), 'crafts', 'k9'), { recipe: 'x', by: A, state: 'work', end: 1 });
+    const take = (uid) => T(uid, (_, j) => (j ? [{ op: 'del', col: 'crafts', id: 'k9' }, inc('inventory.rope', 1)] : 'done'), ['crafts', 'k9']);
+    assert.deepEqual((await Promise.all([take(A), take(B)])).sort(), ['done', 'ok']); let d = await now(); assert.equal(d.inventory.rope, 1); assert.equal((await getDoc(sub(fsOf(A), 'crafts', 'k9'))).exists(), false);
+    await setDoc(sub(fsOf(A), 'gifts', 'g9'), { from: A, x: 1, z: 1, kind: 'coins', item: null, n: 40, note: '', hint: '', at: 1, foundBy: null });
+    const found = () => T(B, (_, g) => (g && !g.foundBy ? [{ op: 'set', col: 'gifts', id: 'g9', data: { foundBy: B, foundAt: 2 } }, inc('coins', 40)] : 'done'), ['gifts', 'g9']);
+    const back = () => T(A, (_, g) => (g && !g.foundBy ? [{ op: 'del', col: 'gifts', id: 'g9' }, inc('coins', 40)] : 'done'), ['gifts', 'g9']);
+    const before = d.coins; assert.deepEqual((await Promise.all([found(), back()])).sort(), ['done', 'ok']); d = await now(); assert.equal(d.coins, before + 40);
+    const log = (uid) => T(uid, (_, q) => (q?.answers?.[uid] ? 'done' : [{ op: 'set', col: 'questLog', id: 'd_q', data: { date: 'd', questId: 'q', answers: { [uid]: { text: 'x' } } } }, inc('heartsTotal', q ? 2 : 1)]), ['questLog', 'd_q']);
+    const h0 = d.heartsTotal || 0; await Promise.all([log(A), log(B)]); d = await now(); assert.equal(d.heartsTotal - h0, 3); assert.equal(Object.keys((await getDoc(sub(fsOf(A), 'questLog', 'd_q'))).data().answers).length, 2);
+    const sell = (uid) => T(uid, (c) => (c.inventory.tomato > 0 ? [inc('inventory.tomato', -1), inc('coins', 5)] : 'poor')), n0 = d.inventory.tomato, c0 = d.coins; let sold = 0;
+    for (let i = 0; i < n0 + 1; i++) sold += (await Promise.all([sell(A), sell(B)])).filter((x) => x === 'ok').length;
+    d = await now(); assert.equal(d.inventory.tomato, 0); assert.equal(sold, n0); assert.equal(d.coins, c0 + 5 * n0);
+  });
+  test('lo que acabo de guardar cuenta, aunque aún se esté enviando', async () => {
+    const fs = fsOf(A); updateDoc(root(fs), { 'inventory.rope': 1 }); // sin esperar
+    assert.equal(await payOnce(fs, CID, { key: 'sierra.sled', cost: { rope: 1 }, data: { 'sierra.sled': 5 } }), 'ok'); assert.equal((await now()).inventory.rope, 0);
+  });
   test('si no alcanza no toca nada; alguien de fuera no puede', async () => {
     assert.equal(await pay(A, 6), 'poor'); const d = await now(); assert.equal(d.inventory.wood, 5); assert.equal(d.sierra, undefined);
     await assertFails(pay(C));

@@ -11,6 +11,9 @@
 - Calidad: 23 tests Vitest pasan, `npm run lint` sin errores (12 avisos de directivas eslint-disable sin uso), build OK, test de humo manual con Playwright OK en la última sesión.
 - `game/actions/` dividido por dominio; datos de exploración en `game/exploreData.js`.
 
+## Recompensas y pagos una sola vez (27-12-2026)
+Todo lo que se cobra o se recoge entre los dos usa `once`/`payOnce` (ver `docs/decisiones.md`). Falta probarlo con la partida real de Firebase y en el iPad. Queda con el sistema antiguo, a propósito, cosechar, recolectar y los productos de los animales.
+
 ## En marcha (dic. 2026)
 Aprobado por la persona responsable: interiores (hecho, v49), personajes con esqueleto (hecho, v50), carrera y bote de Godot con corazones y modelos de Blender (hecho, v51) y una muestra de una sierra con relieve. El relieve no se mete en el juego hasta que apruebe la muestra.
 

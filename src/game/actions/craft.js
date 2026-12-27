@@ -6,7 +6,7 @@ import { me } from '../runtime';
 import { sfx } from '../audio';
 import { t } from '../../i18n';
 import { sendChat } from './chat';
-import { commit, doAnim, fx, heartOps, spend, st, statOp, toast, xpOp } from './core';
+import { commit, doAnim, fx, heartOps, once, spend, st, statOp, taken, toast, xpOp } from './core';
 import { loot } from './explore';
 import { WORK_BY_ID, workOpen } from '../story/works';
 import { CHAPTERS } from '../story/chapters';
@@ -45,19 +45,24 @@ export function assistCraft(jobId) {
   toast(t("🤝 ¡Ayuda enviada! El trabajo va más rápido (+1 💗)"));
 }
 
-export function collectCraft(jobId) {
-  const s = st(), j = s.crafts[jobId], now = serverNow();
-  if (!j || j.state !== 'work' || now < j.end) return;
-  const r = RECIPES[j.recipe], info = recipeInfo(j.recipe);
-  const ops = [{ op: 'del', col: 'crafts', id: jobId }, xpOp('craft', 4 + Math.round(r.dur / 40)), statOp('craft', 1)];
-  if (r.work) ops.push({ op: 'patch', data: { [`works.${r.work}.makers.${j.by}`]: true } }); // quién hizo piezas (para «a cuatro manos»)
-  let msg = '';
-  for (const [k, v] of Object.entries(r.out)) {
-    if (k === 'unlock') { ops.push({ op: 'patch', data: { [`unlocks.${lockKey(v)}`]: true } }); msg = t("¡Nueva prenda en el Vestidor! 👗"); }
-    else if (k === 'upgrade') { ops.push({ op: 'inc', field: `upgrades.${v}`, by: 1 }); msg = t("¡Mejora aplicada!"); }
-    else { ops.push(...loot(k, v)); msg = `+${v} ${ITEMS[k].emoji}`; }
-  }
-  commit(ops);
+export async function collectCraft(jobId) {
+  const s = st(), j0 = s.crafts[jobId], now = serverNow();
+  if (!j0 || j0.state !== 'work' || now < j0.end) return;
+  const r = RECIPES[j0.recipe], info = recipeInfo(j0.recipe);
+  let msg;
+  const ok = await once(`craft.${jobId}`, (_, j) => {
+    if (!j || j.state !== 'work') return 'done';
+    const ops = [{ op: 'del', col: 'crafts', id: jobId }, xpOp('craft', 4 + Math.round(r.dur / 40)), statOp('craft', 1)];
+    if (r.work) ops.push({ op: 'patch', data: { [`works.${r.work}.makers.${j.by}`]: true } }); // quién hizo piezas (para «a cuatro manos»)
+    msg = '';
+    for (const [k, v] of Object.entries(r.out)) {
+      if (k === 'unlock') { ops.push({ op: 'patch', data: { [`unlocks.${lockKey(v)}`]: true } }); msg = t("¡Nueva prenda en el Vestidor! 👗"); }
+      else if (k === 'upgrade') { ops.push({ op: 'inc', field: `upgrades.${v}`, by: 1 }); msg = t("¡Mejora aplicada!"); }
+      else { ops.push(...loot(k, v)); msg = `+${v} ${ITEMS[k].emoji}`; }
+    }
+    return ops;
+  }, taken(), { at: ['crafts', jobId] });
+  if (!ok) return;
   sfx('harvest');
   fx(`${info.emoji} ${msg}`, me.x, me.z);
   toast(t("🛠️ {0} listo: {1}", [info.label, msg]));

@@ -8,7 +8,7 @@ import { me, others, doAnim as rawAnim } from '../runtime';
 import { sfx } from '../audio';
 import { t } from '../../i18n';
 import { goAndDo } from './base';
-import { coinOp, commit, doAnim, fx, gain, logActivity, payOnce, st, statOp, toast, xpOp } from './core';
+import { coinOp, commit, doAnim, fx, gain, logActivity, once, payOnce, st, statOp, toast, xpOp } from './core';
 import { wake } from './vitals';
 
 // =====================================================================
@@ -65,7 +65,7 @@ export function reelIn() {
   catchFish(f);
 }
 
-export function catchFish(f) {
+export async function catchFish(f) {
   const s = st();
   const r = rollCatch(s.env, Math.random, fishMods(s.couple).rare);
   me.fish = null; setFishState('idle');
@@ -82,11 +82,12 @@ export function catchFish(f) {
     return toast(t("💎 ¡Un cristal brillante enganchado en el anzuelo!"));
   }
   const def = FISH[r.id];
-  const first = !(s.couple.fishLog?.[r.id] > 0);
-  const bonus = first ? NEW_FISH_COINS : 0;
-  const ops = [gain(r.id, 1), statOp('fish', 1), xpOp('fish', def.rare ? 6 : 3), { op: 'inc', field: `fishLog.${r.id}`, by: 1 }, ...(bonus ? [coinOp(bonus)] : [])];
-  if (r.size > (s.couple.fishBest?.[r.id] || 0)) ops.push({ op: 'patch', data: { [`fishBest.${r.id}`]: r.size } });
-  commit(ops);
+  let first, bonus;
+  await once(null, (c) => {
+    first = !(c.fishLog?.[r.id] > 0); bonus = first ? NEW_FISH_COINS : 0;
+    return [gain(r.id, 1), statOp('fish', 1), xpOp('fish', def.rare ? 6 : 3), { op: 'inc', field: `fishLog.${r.id}`, by: 1 }, ...(bonus ? [coinOp(bonus)] : []),
+      ...(r.size > (c.fishBest?.[r.id] || 0) ? [{ op: 'patch', data: { [`fishBest.${r.id}`]: r.size } }] : [])];
+  }, {}, { keep: true });
   fx(`${def.emoji} ${r.size} cm${bonus ? ` +${bonus} 🪙` : ''}`, f.x, f.z);
   toast(first ? t("🎉 ¡Nueva especie! {0} {1} ({2} cm) +{3} 🪙", [def.emoji, def.label, r.size, bonus]) : t("{0} ¡Has pescado: {1} ({2} cm)!", [def.emoji, def.label, r.size]));
   if (def.rare || first) logActivity('fish', def.label);

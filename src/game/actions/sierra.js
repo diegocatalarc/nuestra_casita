@@ -7,7 +7,7 @@ import { ctx } from '../movement';
 import { sfx } from '../audio';
 import { t } from '../../i18n';
 import { goAndDo } from './base';
-import { coinOp, commit, doAnim, fx, logActivity, payOnce, st, toast } from './core';
+import { coinOp, commit, doAnim, fx, logActivity, once, payOnce, st, taken, toast } from './core';
 import { jumpTo, leaveMount } from './mounts';
 
 // =====================================================================
@@ -33,9 +33,9 @@ export function fixBridge() {
 }
 /** Baúl del refugio: la cuerda para echar las escalas. */
 export function openTrunk() {
-  goAndDo(SPOT.chest.x, SPOT.chest.z, () => {
+  goAndDo(SPOT.chest.x, SPOT.chest.z, async () => {
     if (have().rope) return toast(t("El baúl está vacío. Solo queda una nota: «Volved cuando queráis»."));
-    commit([mark('rope'), coinOp(40)]);
+    if (!await once('sierra.rope', (c) => (c.sierra?.rope ? 'done' : [mark('rope'), coinOp(40)]), taken())) return;
     doAnim('harvest', 1300); sfx('love'); fx('🪢 +40 🪙', SPOT.chest.x, SPOT.chest.z); logActivity('discover', t("🪢 Cuerda del refugio"));
     toast(t("🪢 ¡Una cuerda larga! Con ella podéis echar las escalas desde arriba y ahorraros la vuelta."));
   }, 1.8);
@@ -91,10 +91,15 @@ export function updateClimb(dt, stop) {
 /** Coger una flor de nieve (cada una, una sola vez para los dos). */
 export function pickEdel(i) {
   const p = EDEL[i];
-  goAndDo(p.x, p.z, () => {
-    const fl = have().fl; if (fl[i]) return;
-    const n = fl.filter(Boolean).length + 1, all = n === EDEL.length;
-    commit([mark(`fl.${i}`), coinOp(EDEL_COINS + (all ? EDEL_ALL : 0))]);
+  goAndDo(p.x, p.z, async () => {
+    if (have().fl[i]) return;
+    let n, all;
+    const ok = await once(`sierra.fl.${i}`, (c) => {
+      const fl = progress(c).fl; if (fl[i]) return 'done';
+      n = fl.filter(Boolean).length + 1; all = n === EDEL.length;
+      return [mark(`fl.${i}`), coinOp(EDEL_COINS + (all ? EDEL_ALL : 0))];
+    }, taken());
+    if (!ok) return;
     doAnim('harvest', 1000); sfx(all ? 'love' : 'harvest'); fx(`🤍 +${EDEL_COINS} 🪙`, p.x, p.z);
     toast(all ? t("🤍 ¡Las {0} flores de nieve! +{1} 🪙 de premio", [n, EDEL_ALL]) : t("🤍 Flor de nieve {0}/{1}", [n, EDEL.length]));
     if (all) logActivity('discover', t("🤍 Todas las flores de nieve"));

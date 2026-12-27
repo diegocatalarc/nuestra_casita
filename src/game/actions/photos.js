@@ -7,7 +7,7 @@ import { cam, me, others } from '../runtime';
 import { serverNow } from '../time';
 import { t } from '../../i18n';
 import { addMemory } from './base';
-import { commit, heartOps, st, toast } from './core';
+import { commit, heartOps, once, st, toast } from './core';
 
 let zoomBefore = null;
 export const albumLimit = () => ALBUM_MAX[st().mode] || ALBUM_MAX.demo;
@@ -41,8 +41,8 @@ export function savePhoto(image, caption) {
   const now = serverNow();
   addMemory({ kind: 'photo', cam: true, title: caption.trim().slice(0, CAPTION_MAX), text: '', image, both, day: s.env.day, season: s.env.season });
   if (both && duoRewardReady(s.couple, 'photo', now)) {
-    commit([{ op: 'patch', data: { 'duoDay.photo': Math.floor(now / 86400000) } }, ...heartOps(2)]);
-    toast(t("📷 Primera foto juntos de hoy: +2 💗"));
+    once('duoDay.photo', (c) => (duoRewardReady(c, 'photo', now) ? [{ op: 'patch', data: { 'duoDay.photo': Math.floor(now / 86400000) } }, ...heartOps(2)] : 'done'), {}, { keep: true })
+      .then((ok) => toast(ok ? t("📷 Primera foto juntos de hoy: +2 💗") : t("📷 Foto guardada en el álbum")));
   } else toast(t("📷 Foto guardada en el álbum"));
   return true;
 }

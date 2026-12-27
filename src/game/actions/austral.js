@@ -7,7 +7,7 @@ import { makeHappy } from '../beasts';
 import { sfx } from '../audio';
 import { t } from '../../i18n';
 import { goAndDo } from './base';
-import { coinOp, commit, doAnim, fx, logActivity, st, statOp, toast } from './core';
+import { coinOp, doAnim, fx, logActivity, once, st, statOp, toast } from './core';
 import { jumpTo } from './mounts';
 
 // =====================================================================
@@ -38,7 +38,10 @@ export function greetWild(slot, sp) {
     toast(`${w.emoji} ${w.facts[(rec?.n || 0) % w.facts.length]}`);
     if (rec?.day === day) return;
     const ops = [{ op: 'patch', data: { [`wild.${sp}.day`]: day } }, { op: 'inc', field: `wild.${sp}.n`, by: 1 }, statOp('wild', 1)];
-    if (!rec) { ops.push(coinOp(w.coins)); logActivity('discover', `${w.emoji} ${w.name}`); toast(t("📷 Primer encuentro: {0} · +{1} 🪙", [w.name, w.coins])); }
-    commit(ops);
+    let first = false;
+    once(`wild.${sp}`, (c) => {
+      const seen = c.wild?.[sp]; first = !seen;
+      return seen?.day === day ? 'done' : [...ops, ...(first ? [coinOp(w.coins)] : [])];
+    }).then((ok) => { if (ok && first) { logActivity('discover', `${w.emoji} ${w.name}`); toast(t("📷 Primer encuentro: {0} · +{1} 🪙", [w.name, w.coins])); } });
   }, 2.2);
 }

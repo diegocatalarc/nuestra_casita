@@ -70,15 +70,21 @@ export function commit(ops) {
 }
 
 const busy = new Set();
-/** Algo que solo puede pasar una vez entre los dos (cobrar una obra, entregar un pedido, recoger una caja): `plan(pareja)` decide con lo que
- *  hay en el servidor y devuelve las ops o el motivo para no hacer nada (una clave de `why`). true si se ha hecho ahora; si no, ya ha avisado.
- *  A diferencia de `commit`, necesita conexión. */
-export async function once(key, plan, why) {
-  if (busy.has(key)) return false;
-  busy.add(key);
+let line = Promise.resolve();
+/** Algo que solo puede pasar una vez entre los dos (cobrar una obra, entregar un pedido, recoger una caja): `plan(pareja, documento)` decide
+ *  con lo que hay en el servidor y devuelve las ops o el motivo para no hacer nada (si está en `why`, se avisa). true si se ha hecho ahora.
+ *  `key` evita el doble toque (null: cada toque cuenta y espera su turno). `at`: [colección, id] de lo que se recoge, si es un documento.
+ *  Necesita conexión; con `keep` (lo que se perdería sin remedio, p. ej. un pez), si no la hay se guarda con `commit` y se envía al volver. */
+export async function once(key, plan, why = {}, { at = null, keep = false } = {}) {
+  if (key && busy.has(key)) return false;
+  if (key) busy.add(key);
+  const local = () => { const r = plan(st().couple, at && st()[at[0]]?.[at[1]]); if (typeof r === 'string') return r; commit(r); return 'ok'; };
   try {
-    const r = await getBackend().transact(st().coupleId, plan);
-    if (r !== 'ok') toast(why[r]);
+    // de una en una: las propias no se estorban entre sí
+    const turn = line.then(() => (keep && globalThis.navigator?.onLine === false ? local() : getBackend().transact(st().coupleId, plan, at)));
+    line = turn.catch(() => {});
+    const r = await turn.catch((e) => { if (!keep) throw e; console.warn(e); return local(); });
+    if (r !== 'ok' && why[r]) toast(why[r]);
     return r === 'ok';
   } catch (e) {
     console.error(e);
@@ -86,6 +92,8 @@ export async function once(key, plan, why) {
     return false;
   } finally { busy.delete(key); }
 }
+/** Avisos para una recompensa que ya recogió la otra persona. */
+export const taken = () => ({ done: t("🤝 Ya está recogido: tu pareja ha llegado antes.") });
 /** Obra o compra que se paga una sola vez (`key`: la marca de «hecho» en la pareja; con `level`, el nivel al que se llega). */
 export const payOnce = (key, cost, data, coins = 0, level = 0) => once(key, payPlan({ key, cost, coins, level, data }), {
   done: t("🤝 Esto ya está pagado: no se os cobra otra vez."), poor: t("Ya no os alcanza: puede que tu pareja lo acabe de gastar."),

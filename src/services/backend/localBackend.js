@@ -13,7 +13,9 @@ const getUid = () => {
   return u;
 };
 
-const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
+const SEQ = KEY + ':seq'; // número del último `transact`, para saber si ya ha llegado a esta pestaña
+let seen = 0;
+const load = () => { try { seen = +localStorage.getItem(SEQ) || 0; return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
 let db = load();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { console.warn('No se pudo guardar la demo', e); } };
 
@@ -69,7 +71,7 @@ const emitPres = (uid, data) => presCbs.forEach((cb) => cb(uid, data));
 if (bc) {
   bc.onmessage = (ev) => {
     const m = ev.data;
-    if (m.t === 'ops' && db) applyOps(m.ops);
+    if (m.t === 'ops' && db) { applyOps(m.ops); if (m.seq > seen) seen = m.seq; }
     else if (m.t === 'pres' && meP && m.uid !== meP.uid) emitPres(m.uid, m.data);
     else if (m.t === 'hello' && meP && lastPres) bc.postMessage({ t: 'pres', uid: meP.uid, data: lastPres });
   };
@@ -134,12 +136,17 @@ const backend = {
     bc?.postMessage({ t: 'ops', ops });
   },
 
-  /** Como en Firebase: el cerrojo evita que dos pestañas escriban a la vez, y se mira también lo guardado, no solo la copia de esta pestaña. */
-  transact(coupleId, plan) {
+  /** Como en Firebase: el cerrojo evita que dos pestañas escriban a la vez. Antes de decidir se espera a que llegue lo último que hizo la otra
+   *  (cada una guarda su copia entera, así que lo guardado puede ir por detrás: no sirve para decidir). */
+  transact(coupleId, plan, at) {
     const run = async () => {
-      const mine = plan(clone(db.couple)); if (typeof mine === 'string') return mine;
-      const r = plan(load()?.couple || clone(db.couple)); if (typeof r === 'string') return r;
-      await backend.write(coupleId, r);
+      const last = +localStorage.getItem(SEQ) || 0;
+      for (let i = 0; seen < last && i < 100; i++) await new Promise((r) => { setTimeout(r, 15); });
+      const o = at && db[at[0]]?.[at[1]], r = plan(clone(db.couple), o ? { id: at[1], ...clone(o) } : null);
+      if (typeof r === 'string') return r;
+      seen = last + 1; localStorage.setItem(SEQ, seen);
+      applyOps(r); save();
+      bc?.postMessage({ t: 'ops', ops: r, seq: seen });
       return 'ok';
     };
     return navigator.locks ? navigator.locks.request('nc-pay', run) : run();

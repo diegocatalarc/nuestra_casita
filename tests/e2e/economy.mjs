@@ -31,9 +31,9 @@ try {
   });
   await page.waitForTimeout(500);
   const A = '/src/game/actions/index.js';
-  const sell = () => page.evaluate(async (A) => { const s0 = window.__nc.useGame.getState().couple.coins; const a = await import(A); a.sellItem('carrot', 1); await new Promise((r) => setTimeout(r, 300)); return window.__nc.useGame.getState().couple.coins - s0; }, A);
+  const sell = () => page.evaluate(async (A) => { const s0 = window.__nc.useGame.getState().couple.coins; const a = await import(A); await a.sellItem('carrot', 1); return window.__nc.useGame.getState().couple.coins - s0; }, A);
   const first = await sell();
-  await page.evaluate(async (A) => { const a = await import(A); a.sellItem('carrot', 15); }, A);
+  await page.evaluate(async (A) => { const a = await import(A); await a.sellItem('carrot', 15); }, A);
   await page.waitForTimeout(400);
   const later = await sell();
   check(first > 0 && later < first, `vender mucho de lo mismo baja el precio (${first} → ${later} 🪙)`);
@@ -42,10 +42,10 @@ try {
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/mercado.png` });
   await page.click('.tabs button:has-text("Inversiones")');
   await page.click('button:has-text("Abrir puesto")');
-  await page.waitForTimeout(500);
+  await page.waitForFunction(() => !!window.__nc.useGame.getState().couple.stall, null, { timeout: 20000 }).catch(() => {});
   check(await page.evaluate(() => !!window.__nc.useGame.getState().couple.stall), 'abrir puesto propio');
   await page.click('button:has-text("Invertir")');
-  await page.waitForTimeout(500);
+  await page.waitForFunction(() => !!window.__nc.useGame.getState().couple.invest, null, { timeout: 20000 }).catch(() => {});
   const iv = await page.evaluate(() => window.__nc.useGame.getState().couple.invest);
   check(iv && iv.amount >= 50, 'invertir en la cooperativa (' + JSON.stringify(iv) + ')');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/inversiones.png` });

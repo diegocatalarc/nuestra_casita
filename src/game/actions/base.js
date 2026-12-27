@@ -7,7 +7,7 @@ import { getUp, me, others } from '../runtime';
 import { HOUSE_DOC } from '../initialState';
 import { localZone } from '../tz';
 import { t } from '../../i18n';
-import { coinOp, commit, doAnim, fx, gain, heartOps, logActivity, spend, partnerNear, st, statOp, toast, xpOp } from './core';
+import { coinOp, commit, doAnim, fx, gain, heartOps, logActivity, once, spend, partnerNear, st, statOp, toast, xpOp } from './core';
 import { seasonAt } from '../austral';
 import { cropTrouble, premiumChance, rollRisk, seedCount, seedPrice } from '../garden';
 import { cancelFish } from './fishing';
@@ -293,13 +293,13 @@ export function deleteSelectedDecor() {
   s.set({ selId: null, dragId: null, moveMode: false });
 }
 
-export function removeDecor(id) {
+export async function removeDecor(id) {
   const o = st().decor[id];
   if (!o) return;
   const refund = Object.entries(DECOR[o.type].cost).map(([k, v]) => gain(k, DECOR[o.type].craft ? v : Math.floor(v / 2)));
   // reembolso del 50 % de lo pagado; lo comprado en su día con corazones (sin `paid`) devuelve una décima parte
   const back = Math.floor((o.paid ?? (DECOR[o.type].coinCost || 0) / 5) / 2);
-  commit([{ op: 'del', col: 'decor', id }, ...refund, ...(back ? [coinOp(back)] : [])]);
+  if (!await once(`decor.${id}`, (_, d) => (d ? [{ op: 'del', col: 'decor', id }, ...refund, ...(back ? [coinOp(back)] : [])] : 'done'), {}, { at: ['decor', id] })) return;
   toast(DECOR[o.type].craft ? t("Objeto guardado en la mochila") : t("Objeto guardado (50 % de reembolso)"));
 }
 
@@ -369,7 +369,7 @@ export function addMemory(mem) {
 }
 export function deleteMemory(id) { commit([{ op: 'del', col: 'memories', id }]); }
 
-export function submitQuest(quest, payload) {
+export async function submitQuest(quest, payload) {
   const s = st();
   const uid = s.user.uid;
   const date = dateKey();
@@ -377,13 +377,14 @@ export function submitQuest(quest, payload) {
   const ex = s.questLog[logId];
   if (ex?.answers?.[uid]) return toast(t("Ya respondiste esta misión"));
   const other = partnerUid(s);
-  const both = !!(other && ex?.answers?.[other]);
-  const total = QUEST_HEARTS + (both ? QUEST_BOTH_BONUS : 0);
+  let both, total;
   const { saveMemory, ...answer } = payload;
-  commit([
-    { op: 'set', col: 'questLog', id: logId, data: { date, questId: quest.id, answers: { [uid]: { ...answer, at: serverNow() } } } },
-    ...heartOps(total), statOp('quest', 1),
-  ]);
+  const ok = await once(`quest.${logId}`, (_, log) => {
+    if (log?.answers?.[uid]) return 'done';
+    both = !!(other && log?.answers?.[other]); total = QUEST_HEARTS + (both ? QUEST_BOTH_BONUS : 0);
+    return [{ op: 'set', col: 'questLog', id: logId, data: { date, questId: quest.id, answers: { [uid]: { ...answer, at: serverNow() } } } }, ...heartOps(total), statOp('quest', 1)];
+  }, { done: t("Ya respondiste esta misión") }, { at: ['questLog', logId], keep: true });
+  if (!ok) return;
   logActivity('quest', quest.title);
   if (saveMemory) {
     addMemory({
@@ -395,7 +396,7 @@ export function submitQuest(quest, payload) {
 }
 
 // ---------- Actividades de pareja ----------
-export function cookDinner() {
+export async function cookDinner() {
   const s = st();
   const date = dateKey();
   if (!Object.values(s.buildings).some((b) => b.type === 'kitchen')) return toast(t("Necesitáis construir la Cocina"));
@@ -410,13 +411,16 @@ export function cookDinner() {
     left[k]--; picks.push(k);
   }
   if (picks.length < 3) return toast(t("Faltan ingredientes: 3 cultivos"));
-  commit([...picks.map((k) => gain(k, -1)), { op: 'patch', data: { lastDinner: date } }, ...heartOps(20)]);
+  const need = {}; for (const k of picks) need[k] = (need[k] || 0) + 1;
+  const ok = await once('lastDinner', (c) => (c.lastDinner === date ? 'done' : !canAfford(c.inventory, need) ? 'poor' : [...spend(need), { op: 'patch', data: { lastDinner: date } }, ...heartOps(20)]),
+    { done: t("Ya cenasteis hoy 🍝"), poor: t("Faltan ingredientes: 3 cultivos") });
+  if (!ok) return;
   doAnim('love', 1600);
   toast(t("🍝 Cena romántica: +20 💗"));
   logActivity('cook', t("una cena romántica"));
 }
 
-export function checkStars() {
+export async function checkStars() {
   const s = st();
   const uid = partnerUid(s);
   const p = uid && others[uid];
@@ -425,7 +429,8 @@ export function checkStars() {
   const obs = Object.values(s.buildings).find((b) => b.type === 'observatory');
   if (!obs || me.insideId !== obs.id || p.inside !== obs.id) return;
   if (s.env.hour > 5 && s.env.hour < 20) return;
-  commit([{ op: 'patch', data: { lastStars: date } }, ...heartOps(15)]);
+  // los dos aparatos lo comprueban a la vez: solo cuenta uno
+  if (!await once('lastStars', (c) => (c.lastStars === date ? 'done' : [{ op: 'patch', data: { lastStars: date } }, ...heartOps(15)]), {}, { keep: true })) return;
   toast(t("🔭 Mirando las estrellas juntos: +15 💗"));
 }
 
