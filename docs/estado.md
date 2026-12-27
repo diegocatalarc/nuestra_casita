@@ -166,3 +166,6 @@ Hecha y probada en modo demo con dos pestañas (`npm run laguna`): túnel, compu
 
 ## El Valle es para cualquiera (v57, fase 1 del plan)
 Hecho: Renombre en lugar de corazones, menú «Juntos», historia en solitario, copia de seguridad y partida de prueba (ver docs/03). **Sin probar:** iPad y Firebase real. **Queda:** las historias de Marta, Pablo y Luna y las novedades antiguas (v1–v56) no se han reescrito; la cuna sigue en Decorar; los premios del festival se calcularon para dos personas; «Para Bri 💗» del aviso de instalación se deja hasta que decida la persona dueña. Lo siguiente es la mesa de 3×3, con imagen de muestra antes de construirla.
+
+## Mesa de trabajo (v58, fase 1 del plan)
+Hecha; ver docs/03. **Sin probar:** iPad real (fluidez y arrastre con el dedo) y Firebase real. Al abrir una página del libro se ve un momento el emoji antes del dibujo. Sigue en la fase 1: tierra viva, rotación, compost y calidad en la cocina.

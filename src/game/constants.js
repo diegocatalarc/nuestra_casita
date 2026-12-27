@@ -609,7 +609,7 @@ export const GOALS = [
   { id: 'order4', metric: 'order', target: 4, text: t("Completad 4 pedidos del Tablón"), reward: 25 },
   { id: 'order10', metric: 'order', target: 10, text: t("Completad 10 pedidos del Tablón"), reward: 35 },
   { id: 'sell30', metric: 'sell', target: 30, text: t("Vended 30 productos en el Mercado"), reward: 20 },
-  { id: 'craft4', metric: 'craft', target: 4, text: t("Fabricad 4 cosas en el Taller"), reward: 20 },
+  { id: 'craft4', metric: 'craft', target: 4, text: t("Fabricad 4 cosas en la mesa de trabajo"), reward: 20 },
   { id: 'talk6', metric: 'talk', target: 6, text: t("Charlad 6 veces con los vecinos"), reward: 20 },
 ];
 

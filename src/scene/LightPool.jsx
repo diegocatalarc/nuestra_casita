@@ -9,6 +9,7 @@ import { PROP_LIGHTS } from './Props';
 import { VILLAGE_LIGHTS } from './Village';
 import { HITO, LAKE, LAMPS, LAMPS2, hitoInfo, hitoTop } from '../game/sierra';
 import { TOWN_LIGHTS } from './Discover';
+import { mesaLight } from '../game/mesaSite';
 import { stoveLight } from '../game/monte';
 
 const SIERRA_LIGHTS = [...LAMPS, ...LAMPS2].map(([x, y, z]) => ({ x, y, z, c: '#ffcf8a', base: 0.9, dayMul: 0 }));
@@ -19,6 +20,7 @@ const POOL = 6; // número FIJO de luces: cambiarlo en caliente recompilaría lo
 export function useLightSources() {
   const decor = useGame((s) => s.decor);
   const buildings = useGame((s) => s.buildings);
+  const mesa = useGame((s) => s.couple?.mesa), mk = mesa ? `${mesa.x},${mesa.z}` : '';
   const sierra = useGame((s) => s.region === 'sierra');
   const lit = useGame((s) => s.region === 'sierra' && hitoInfo(s.couple, '').total >= HITO.glow);
   return useMemo(() => {
@@ -38,8 +40,9 @@ export function useLightSources() {
       else if (b.type === 'terrace' || b.type === 'garden') out.push({ x: cx, y: 1.2, z: cz, c: '#ffd98a', base: 0.8, dayMul: 0, noHalo: true });
       else if (b.type !== 'greenhouse') out.push({ x: cx, y: 2.2, z: cz, c: '#ffcf8a', base: 1.2, dayMul: 0, noHalo: true });
     }
+    if (mesa) out.push(mesaLight(mesa));
     return [...out, ...PROP_LIGHTS, ...VILLAGE_LIGHTS, ...TOWN_LIGHTS];
-  }, [decor, buildings, sierra, lit]);
+  }, [decor, buildings, sierra, lit, mk]);
 }
 
 /** Asigna las 6 PointLights a las fuentes más cercanas (lámparas, chimeneas, edificios). */

@@ -311,3 +311,6 @@ Restaurar sobre la partida real borra lo que haya hecho la otra persona desde la
 - **Familia:** solo sale con hijos, uno en camino o una propuesta pendiente (`hasFamily`).
 - **Escenas de nivel:** `game/renownScenes.js` tapa las de `story/loveScenes.js` con el mismo id, así que quien ya las vio no las repite.
 - **Descartado:** un paso propio de renombre en el tutorial. Se empieza con 20 puntos y se saltaría solo; se explica en el de pedidos.
+
+## Mesa de 3×3 sobre el tablero (27-12-2026)
+Se enseñaron dos muestras y se eligió fabricar sobre el propio tablero en lugar de un panel. **Un toque en el libro coloca la receta:** el crafteo avanzado ya falló antes por pesado, así que la forma solo hay que acertarla una vez. Recetas de más de 9 unidades: cada casilla gasta varias (`amountsFor`). La mesa se abre en el capítulo 1 porque hay Obras desde entonces.

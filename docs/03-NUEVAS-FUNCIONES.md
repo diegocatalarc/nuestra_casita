@@ -381,3 +381,11 @@ En ⚙️ se guarda la partida entera en un archivo (`game/backup.js`, `game/sav
 - **Menú «Juntos»:** gestos, regalos escondidos, cámara, álbum, metas. Ya no hay citas, cartas nuevas ni misiones de pareja. Las cartas antiguas se leen; Familia solo sale en partidas que ya la tienen.
 - **Historia en solitario:** los pasos que pedían estar juntos los acompaña un vecino si no hay nadie más conectado (`presenceWho`, `company`). Ver `docs/historia.md`.
 - Pruebas: `npm run solo`, `npm run juntos`, `tests/historia-solo.test.js`, `tests/juntos.test.js`.
+
+## La mesa de trabajo de 3×3 (v58)
+- **Reglas:** `game/patterns.js` da a cada receta una forma; ingredientes y cantidades siguen en `constants.js`. Vale en cualquier hueco y en espejo. Toda receta nueva necesita su forma (`tests/mesa.test.js` lo exige).
+- **Libro:** `couple.recipes.<id>`. Se saben desde el principio las básicas y las piezas de obras abiertas; el resto se descubre probando. Una partida sin ese campo es anterior y las conoce todas.
+- **Sitio:** `couple.mesa` (`game/mesaSite.js`): el primer hueco libre de una lista fija; solo cambia si algo queda encima.
+- **Pantalla:** `scene/Mesa.jsx` (3D), `ui/MesaUI.jsx`, `MesaBook.jsx`, `MesaJobs.jsx`, `game/mesaView.js` (encuadres). Se abre siempre con `openMesa()`. En la mochila, `ui/MiniMesa.jsx` (2×2).
+- `CraftPanel` y `WorksSection` ya no existen. Las estaciones siguen siendo muebles y se piden para sus recetas.
+- Piezas 3D: `python tools/blender/mesa.py` (`pz.<id>`); sin pieza, sale el emoji. Prueba: `npm run mesa`.

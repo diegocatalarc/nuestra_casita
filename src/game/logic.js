@@ -6,6 +6,7 @@ import { clamp, hashStr, mulberry32 } from './rng';
 import { coupleLevel, FAMILY_LEVEL, RENOWN } from './love';
 import { t } from '../i18n';
 import { touchesVillageProp } from './villageProps';
+import { blocksMesa, touchesMesa } from './mesaSite';
 import { onIsle, seasonAt, inIsle, BLOCKED } from './austral';
 import { onSierra } from './sierra';
 
@@ -117,6 +118,7 @@ export function validateBuilding(world, st, type, x, z, now, ignoreId = null) {
       if (n && nodeAlive(n, st.nodes, now)) return { ok: false, reason: t("Hay un recurso en el camino") };
     }
   }
+  if (blocksMesa(st.couple, x, z, w, d)) return { ok: false, reason: t("Aquí está la mesa de trabajo") };
   if (touchesVillageProp(x, z, w, d)) return { ok: false, reason: t("Hay una fuente o un puesto del pueblo") };
   for (const [bid, b] of Object.entries(st.buildings)) {
     if (bid === ignoreId) continue;
@@ -144,6 +146,7 @@ export function validateDecor(world, st, type, x, z, rot, ignoreId, now) {
   if (tl === TILE.SOIL || st.soil?.[`${Math.floor(x)}_${Math.floor(z)}`] || (crop && !crop.harvested)) return { ok: false, reason: t("Esa tierra es para cultivar") };
   if (nodeBlocksTile(world, Math.floor(x), Math.floor(z), st.nodes, now) || BLOCKED.has(`${Math.floor(x)}_${Math.floor(z)}`)) return { ok: false, reason: t("Hay algo en medio") };
   const flat = DECOR[type].flat;
+  if (touchesMesa(st.couple, x - w / 2 + 0.1, z - d / 2 + 0.1, w - 0.2, d - 0.2)) return { ok: false, reason: t("Aquí está la mesa de trabajo") };
   for (const [id, o] of Object.entries(st.decor)) {
     if (id === ignoreId) continue;
     if (!!DECOR[o.type].flat !== !!flat) continue; // alfombras se superponen con todo

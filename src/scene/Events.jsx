@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { useGame } from '../store/gameStore';
 import { eventsFor, meteorActive } from '../game/logic';
 import { VISITOR_HOURS } from '../game/constants';
+import { clearSpot } from '../game/mesaSite';
 import { rbGeo } from './rb';
 import Avatar from './Avatar';
 
@@ -12,13 +13,18 @@ const Bx = ({ p, s, c, r }) => <mesh position={p} rotation={r} geometry={rbGeo(s
 const openEvents = (e) => { if (useGame.getState().tool !== 'interact') return; e.stopPropagation(); useGame.getState().set({ panel: 'events' }); };
 const hover = (on) => () => { if (useGame.getState().tool === 'interact') document.body.style.cursor = on ? 'pointer' : ''; };
 
+// Sitios posibles [x, z, radio], por orden: el primero que no tape la mesa de trabajo ni caiga en un edificio
+const STAND_AT = [[24.2, 17.2, 1.7], [27.4, 18.6, 1.7], [27.6, 14.6, 1.7], [10.6, 19.6, 1.7], [24.2, 12.4, 1.7]];
+const GUEST_AT = [[21.6, 19.6, 0.4], [20.4, 20.7, 0.4], [18.4, 21.6, 0.4], [25.8, 20.2, 0.4], [13, 21.6, 0.4]];
+const useSpot = (list) => { const k = useGame((s) => clearSpot(list, s.couple, s.buildings).join()); return k.split(',').map(Number); };
+
 /** Puesto del festival: aparece en la plaza los días de fiesta. */
 function FestivalStand({ fest }) {
-  const g = useRef();
+  const g = useRef(), [sx, sz] = useSpot(STAND_AT);
   useFrame((s) => { if (g.current) g.current.position.y = 2.6 + Math.sin(s.clock.elapsedTime * 2) * 0.08; });
   const flags = Array.from({ length: 9 }, (_, i) => i);
   return (
-    <group position={[24.2, 0, 17.2]} rotation={[0, -0.4, 0]} onClick={openEvents} onPointerOver={hover(true)} onPointerOut={hover(false)}>
+    <group position={[sx, 0, sz]} rotation={[0, -0.4, 0]} onClick={openEvents} onPointerOver={hover(true)} onPointerOut={hover(false)}>
       {[[-1.2, -0.8], [1.2, -0.8], [-1.2, 0.8], [1.2, 0.8]].map(([x, z], i) => <Bx key={i} p={[x, 0.9, z]} s={[0.12, 1.8, 0.12]} c="#8a5e3c" />)}
       <Bx p={[0, 0.5, 0]} s={[2.4, 0.6, 1.6]} c="#d9b384" />
       {[0, 1, 2, 3, 4, 5].map((i) => <Bx key={i} p={[-1.0 + i * 0.4, 1.95, 0]} s={[0.4, 0.1, 1.9]} c={i % 2 ? '#ffffff' : fest.color} />)}
@@ -32,9 +38,10 @@ function FestivalStand({ fest }) {
 function Visitor({ v }) {
   const hour = useGame((s) => Math.floor(s.env.hour * 20) / 20); // el valor exacto cambia cada segundo
   const taken = useGame((s) => !!s.couple?.events?.[eventsFor(s.couple.seed, s.now, s.env.season).day]?.gift);
+  const [gx, gz] = useSpot(GUEST_AT);
   if (hour < VISITOR_HOURS[0] || hour >= VISITOR_HOURS[1]) return null;
   return (
-    <group position={[21.6, 0, 19.6]} rotation={[0, 0.6, 0]} onClick={openEvents} onPointerOver={hover(true)} onPointerOut={hover(false)}>
+    <group position={[gx, 0, gz]} rotation={[0, 0.6, 0]} onClick={openEvents} onPointerOver={hover(true)} onPointerOut={hover(false)}>
       <Avatar avatar={v.look} kit={v.id} getAnim={() => 'idle'} name={v.name} showName />
       {!taken && <Html position={[0, 2.0, 0]} center style={{ pointerEvents: 'none' }} zIndexRange={[4, 0]}><div className="fest-tag small">🎁</div></Html>}
     </group>

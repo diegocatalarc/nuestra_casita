@@ -1,6 +1,5 @@
 export default {
   "🔒 Esta obra se abre más adelante en la historia": "🔒 This work opens later in the story",
-  "Faltan piezas: fabricadlas en el Taller": "Pieces missing: craft them in the Workshop",
   " 📜 ¡Cuenta como un paso del capítulo!": " 📜 It counts as a chapter step!",
   "{0} Obra terminada: {1}": "{0} Work finished: {1}",
   "{0} ¡«{1}» terminada! +{2} 🪙 +{3} 💗": "{0} «{1}» finished! +{2} 🪙 +{3} 💗",
@@ -41,10 +40,7 @@ export default {
   "Mecha": "Wick",
   "Farolillo": "Lantern",
   "Pieza para «{0}».": "Piece for «{0}».",
-  "🛠️ Objetos y prendas": "🛠️ Items and clothes",
-  "📜 Obras del Valle": "📜 Valley Works",
   "Cada capítulo tiene una obra que se monta con piezas del Taller. Algunas piezas llevan otras piezas. Al montarla cuenta como un paso del capítulo, y si las piezas las hicisteis entre los dos, +{0} 💗.": "Each chapter has a work you assemble from Workshop pieces. Some pieces need other pieces. Assembling it counts as a chapter step, and if you both made pieces, +{0} 💗.",
-  "Para montarla:": "To assemble it:",
   "👫 A cuatro manos": "👫 Made together",
   "Falta que tu pareja haga alguna pieza para el extra 👫": "Your partner still has to make a piece for the bonus 👫",
   "Montar la obra": "Assemble the work",

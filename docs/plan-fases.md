@@ -25,7 +25,7 @@ La persona dueña aprobó este plan a **ritmo equilibrado**: 6 sesiones hasta el
 - [x] Copia de seguridad y partida de prueba (v57)
 - [x] Fuera lo de pareja: Renombre y menú «Juntos» (v57)
 - [x] 10 pasos adaptados e historia en solitario (v57)
-- [ ] Mesa de 3×3: **primero una imagen de muestra** y visto bueno
+- [x] Mesa de 3×3 sobre el tablero, libro de recetas y 2×2 en la mochila (v58)
 - [ ] Tierra viva, rotación, compost y calidad en la cocina
 
 ## Decisiones tomadas

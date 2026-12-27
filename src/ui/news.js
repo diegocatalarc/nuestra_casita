@@ -442,6 +442,15 @@ export const NEWS = [
       { emoji: '💾', text: t("En ⚙️ puedes guardar una copia de la partida y abrirla como partida de prueba, sin arriesgar la de verdad.") },
     ],
   },
+  {
+    v: 58, title: t("La mesa de trabajo"),
+    items: [
+      { emoji: '🔨', text: t("Hay una mesa de trabajo junto a la casita. Tócala, pon los materiales en sus casillas y, si la forma es buena, aparece lo que vas a fabricar.") },
+      { emoji: '📖', text: t("El libro coloca solo las recetas conocidas y da pistas de las que faltan. En las partidas de antes ya están todas.") },
+      { emoji: '📜', text: t("Las Obras del Valle, las peticiones y los trabajos en marcha están ahora en la mesa. El Taller sale del menú.") },
+      { emoji: '🎒', text: t("Lo pequeño, de 2×2 casillas, también se fabrica desde la mochila, estés donde estés.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 
@@ -450,7 +459,7 @@ export const newsSeen = () => { try { return +localStorage.getItem(KEY) || 0; } 
 export const markNewsSeen = () => { try { localStorage.setItem(KEY, String(NEWS_VERSION)); } catch { /* noop */ } };
 
 /** Botones de la barra marcados con 🆕 hasta que se abren por primera vez. */
-const NEW_TABS = ['photo', 'album', 'minigames', 'orders', 'market', 'events', 'land', 'gifts', 'explore', 'craft', 'map'];
+const NEW_TABS = ['photo', 'album', 'minigames', 'orders', 'market', 'events', 'land', 'gifts', 'explore', 'map'];
 const seenTabs = () => { try { return JSON.parse(localStorage.getItem(TABS) || '[]'); } catch { return []; } };
 /** ¿Se abrió ya esta función (botón/entrada de menú)? Para el 🆕 de las funciones que se van desbloqueando. */
 export const tabSeen = (id) => seenTabs().includes(id);

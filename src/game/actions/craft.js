@@ -91,14 +91,14 @@ export function autoCollectCrafts() {
   }
 }
 
-/** Pide a la otra persona que fabrique algo (aparece en su panel y en el chat) */
+/** Pide a la otra persona que fabrique algo (aparece en la pizarra de la mesa y en el chat) */
 export function requestCraft(id) {
   const s = st(), uid = s.user.uid, pu = partnerUid(s);
   if (!pu) return toast(t("Todavía no vive nadie más en la casita"));
   if (Object.values(s.crafts).filter((j) => j.state === 'request' && j.by === uid).length >= CRAFT.maxRequests) return toast(t("Ya tienes {0} peticiones abiertas", [CRAFT.maxRequests]));
   const info = recipeInfo(id);
   commit([{ op: 'set', col: 'crafts', id: newId('k'), data: { recipe: id, by: uid, state: 'request', at: serverNow() } }]);
-  sendChat(t("🛠️ ¿Me fabricas {0} {1}, porfa? (Mira 🛠️ Taller)", [info.emoji, info.label]));
+  sendChat(t("🛠️ ¿Me fabricas {0} {1}, porfa? (Está en la pizarra de la mesa de trabajo)", [info.emoji, info.label]));
   toast(t("🙏 Petición enviada a {0}", [s.partner.name]));
 }
 export function cancelRequest(id) { commit([{ op: 'del', col: 'crafts', id }]); }

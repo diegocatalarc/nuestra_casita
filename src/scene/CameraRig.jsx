@@ -9,6 +9,10 @@ import { camTarget, gesture, MAX_OFF, PAN_MAX, clampZoom } from '../game/cameraC
 import { groundY, trackAt } from '../game/sierra';
 import { frameRect } from '../game/photo';
 import { useGame } from '../store/gameStore';
+import { mesaRun, useMesa } from '../store/mesaStore';
+import { closeMesa } from '../game/actions';
+import { mesaCenter } from '../game/mesaSite';
+import { DIST as MESA_DIST, PITCH as MESA_PITCH, focusOf } from '../game/mesaView';
 
 const BASE_YAW = Math.PI / 4;
 const PITCH = 0.66;
@@ -19,6 +23,7 @@ export const camFocus = new THREE.Vector3(me.x, 0, me.z);
 // Sensación de cámara: se adelanta un poco hacia donde camina el personaje y se acerca levemente en las acciones
 const ACT_ZOOM = new Set(['harvest', 'water', 'dig', 'build', 'love', 'emo_hug', 'emo_heart', 'reel', 'eat']);
 const photo = { x: 0, y: 0, z: 0, d: 0 }; // cámara de fotos: sube el encuadre a la altura de la cara y, si la pareja está cerca, centra a los dos
+const still = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const lead = { x: 0, z: 0, px: me.x, pz: me.z, punch: 1 };
 
 const standY = () => (me.sled ? trackAt(me.sled.s).y : groundY(me.x, me.z));
@@ -123,6 +128,16 @@ export default function CameraRig() {
       c.position.set(x + Math.sin(yaw) * Math.cos(pitch) * DIST, y + Math.sin(pitch) * DIST, z + Math.cos(yaw) * Math.cos(pitch) * DIST);
       c.zoom = m(c.zoom, q.zoom); c.lookAt(x, y, z); camFocus.set(x, 0, z);
     } else c.lookAt(focus.x + px, py, focus.z + pz);
+    const M = useMesa.getState(), site = useGame.getState().couple?.mesa;
+    if (M.open && me.moving) closeMesa(); // echar a andar es irse de la mesa
+    const goal = M.open && M.frame && site ? 1 : 0;
+    if (mesaRun.k !== goal) mesaRun.k = still() ? goal : goal ? Math.min(1, mesaRun.k + dt / 0.6) : Math.max(0, mesaRun.k - dt / 0.6);
+    if (mesaRun.k > 0 && M.frame && site) { // la cámara baja a la mesa: se mezcla su encuadre con el del juego
+      const e = mesaRun.k * mesaRun.k * (3 - 2 * mesaRun.k), m = (a, b) => a + (b - a) * e, at = mesaCenter(site), [qx, qy, qz] = focusOf(M.frame);
+      const x = m(focus.x + px, at.x + qx), y = m(py, groundY(at.x, at.z) + qy), z = m(focus.z + pz, at.z + qz), yaw = m(cam.yaw, 0), pitch = m(PITCH, MESA_PITCH), dist = m(DIST, MESA_DIST);
+      c.position.set(x + Math.sin(yaw) * Math.cos(pitch) * dist, y + Math.sin(pitch) * dist, z + Math.cos(yaw) * Math.cos(pitch) * dist);
+      c.zoom = Math.exp(m(Math.log(c.zoom), Math.log(M.frame.u))); c.lookAt(x, y, z); camFocus.set(x, 0, z);
+    }
     c.updateProjectionMatrix();
   });
   return null;

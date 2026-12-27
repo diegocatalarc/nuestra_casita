@@ -2,6 +2,7 @@ import { useGame } from '../store/gameStore';
 import { CROPS, ITEMS, RESOURCES, SIERRA_RES } from '../game/constants';
 import { premiumCount, seedCount } from '../game/garden';
 import Modal from './Modal';
+import MiniMesa from './MiniMesa';
 import { t } from '../i18n';
 
 export default function InventoryPanel() {
@@ -12,6 +13,7 @@ export default function InventoryPanel() {
   return (
     <Modal title={t("🎒 Mochila compartida")}>
       <p className="sub">{t("Todo lo que recojáis es de toda la casita.")}</p>
+      <MiniMesa />
       {seeds.length > 0 && <div className="costs">{t("🌱 Semillas")} {seeds.map((k) => <span className="chip" key={k}>{CROPS[k].emoji} ×{seedCount(couple, k)}</span>)}</div>}
       <div className="inv">
         {keys.map((k) => (

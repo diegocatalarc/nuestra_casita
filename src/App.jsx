@@ -3,7 +3,7 @@ import { useGame, partnerUid } from './store/gameStore';
 import { loadBackend, getBackend, CLOUD_CONFIGURED } from './services/backend';
 import { generateWorld, zoneKey } from './game/worldGen';
 import { computeEnv, serverNow } from './game/time';
-import { exploreTick, autoCollectCrafts, recipeInfo, datesTick, checkGifts, ensureHouse, dailyLogin, rainWater, checkStars, checkBirth, autoFeedAnimals, checkSleepTogether, healCoins, economyUpdate, gardenNotices, loveNotices, vitalsNotices, tickStory, syncTimezone, resetTimezoneSync, upkeepTick, sierraTick } from './game/actions';
+import { exploreTick, autoCollectCrafts, recipeInfo, datesTick, checkGifts, ensureHouse, ensureMesa, dailyLogin, rainWater, checkStars, checkBirth, autoFeedAnimals, checkSleepTogether, healCoins, economyUpdate, gardenNotices, loveNotices, vitalsNotices, tickStory, syncTimezone, resetTimezoneSync, upkeepTick, sierraTick } from './game/actions';
 import { me, others, doAnim } from './game/runtime';
 import { SPAWN } from './game/constants';
 import { startAudio, updateAudio, toggleMute, isMuted, sfx } from './game/audio';
@@ -19,6 +19,8 @@ import CoupleSetup from './ui/CoupleSetup';
 import GameCanvas from './scene/GameCanvas';
 import HUD from './ui/HUD';
 import LoadingScreen from './ui/LoadingScreen';
+import MesaUI from './ui/MesaUI';
+import { useMesa } from './store/mesaStore';
 import { inPractice, leavePractice } from './game/backup';
 import { t } from './i18n';
 
@@ -60,6 +62,7 @@ async function startAuth(mode) {
 
 /** Otra casita, otro valle: se empieza en la puerta, de pie, no donde se estaba en la anterior. */
 function goHome() {
+  useMesa.getState().reset();
   Object.assign(me, { x: SPAWN.x, z: SPAWN.z, rot: 0, path: [], pending: null, moving: false, act: null, sled: null, soak: null, bench: null, climb: null, mount: null, mountPassenger: null, boat: false, passenger: null, duo: null, play: null, fish: null });
 }
 
@@ -91,7 +94,7 @@ async function startOver() {
 async function signOut() {
   if (inPractice()) { leavePractice(); return; } // salir de la prueba es volver a la partida de verdad
   try { await getBackend().auth.signOut(); } catch { /* noop */ }
-  localStorage.removeItem('nc_cloud');
+  localStorage.removeItem('nc_cloud'); useMesa.getState().reset();
   unsubWorld?.();
   useGame.getState().resetSession();
 }
@@ -134,7 +137,7 @@ function Game() {
       const old = s.partner;
       const changed = old.uid !== partner.uid || old.name !== partner.name || old.online !== partner.online || old.lastSeen !== partner.lastSeen;
       useGame.setState({ env, now, ...(changed ? { partner } : {}) });
-      exploreTick(); autoCollectCrafts(); datesTick(); checkGifts(); rainWater(); checkStars(); ensureHouse(); checkBirth(); autoFeedAnimals(); checkSleepTogether(); healCoins(); economyUpdate(); gardenNotices(); loveNotices(); vitalsNotices(); tickStory(); syncTimezone(); upkeepTick(); sierraTick();
+      exploreTick(); autoCollectCrafts(); datesTick(); checkGifts(); rainWater(); checkStars(); ensureHouse(); ensureMesa(); checkBirth(); autoFeedAnimals(); checkSleepTogether(); healCoins(); economyUpdate(); gardenNotices(); loveNotices(); vitalsNotices(); tickStory(); syncTimezone(); upkeepTick(); sierraTick();
       updateAudio(L, me.x, me.z);
     };
     tick();
@@ -186,7 +189,7 @@ function Game() {
     for (const id of found) if (!knownGifts.current.has(id)) { knownGifts.current.add(id); useGame.getState().toast(t("🎁 ¡{0} ha encontrado tu regalo!", [useGame.getState().partner.name])); sfx('love'); notify(t("🎁 Regalo encontrado"), t("Han encontrado tu regalo escondido")); }
   }, [gifts, loaded.gifts]);
 
-  // --- taller: avisa cuando termina un trabajo tuyo ---
+  // --- mesa de trabajo: avisa cuando termina un trabajo tuyo ---
   const notifiedJobs = useRef(new Set());
   useEffect(() => {
     const id = setInterval(() => {
@@ -195,7 +198,7 @@ function Game() {
         if (j.state !== 'work' || j.by !== g.user.uid || n < j.end || notifiedJobs.current.has(j.id)) continue;
         notifiedJobs.current.add(j.id);
         const info = recipeInfo(j.recipe);
-        g.toast(t("🛠️ ¡{0} {1} está listo! Recógelo en el Taller", [info.emoji, info.label])); sfx('pop'); notify(t("🛠️ Trabajo terminado"), info.label);
+        g.toast(t("🛠️ ¡{0} {1} está listo! Va a la mochila", [info.emoji, info.label])); sfx('pop'); notify(t("🛠️ Trabajo terminado"), info.label);
       }
     }, 2000);
     return () => clearInterval(id);
@@ -256,6 +259,7 @@ function Game() {
     <div className="game">
       <GameCanvas />
       <HUD onSignOut={signOut} onSwitchHouse={switchHouse} onStartOver={startOver} />
+      <MesaUI />
       <LoadingScreen />
       {inPractice() && <button className="practice" onClick={leavePractice}>{t("🧪 Partida de prueba")} · {t("Volver a mi partida")}</button>}
       <button className="signout" onClick={signOut} title={t("Salir")}>⏏</button>

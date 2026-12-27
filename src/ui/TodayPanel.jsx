@@ -2,7 +2,7 @@ import { useGame } from '../store/gameStore';
 import { weeklyGoals, weekKey, eventsFor, dayUTC } from '../game/logic';
 import { currentGoal, ordersStatus, todayEvent, craftSuggestion, recipeName } from '../game/today';
 import { ITEMS } from '../game/constants';
-import { ordersFor } from '../game/actions';
+import { openMesa, ordersFor } from '../game/actions';
 import { currentChapter, nextStep, chapterStatus, canClaim } from '../game/story/engine';
 import Modal from './Modal';
 import { goalPrize } from '../game/love';
@@ -62,20 +62,20 @@ export default function TodayPanel() {
       state={t("{0}/{1} entregados", [o.done, o.total])} />
   );
 
-  // 3b) Taller: una receta fabricable con la mochila, o la más cercana (y lo que falta)
+  // 3b) Mesa de trabajo: una receta fabricable con la mochila, o la más cercana (y lo que falta)
   const sug = craftSuggestion(couple, decor);
-  const goCraft = () => useGame.getState().set({ panel: 'craft', craftTab: 'bench' });
+  const goCraft = () => openMesa(sug.id ? { recipe: sug.id } : {});
   const craft = (() => {
     if (sug.kind === 'ready') {
       const r = recipeName(sug.id);
-      return { icon: '🛠️', title: t("Taller"), cls: 'hot', doText: t("Hoy podéis fabricar: {0}. ¡Ya tenéis los materiales!", [`${r.emoji} ${r.label}`]), state: null, label: t("Ir al Taller") };
+      return { icon: '🛠️', title: t("Mesa de trabajo"), cls: 'hot', doText: t("Hoy podéis fabricar: {0}. ¡Ya tenéis los materiales!", [`${r.emoji} ${r.label}`]), state: null, label: t("Ir a la mesa") };
     }
     if (sug.kind === 'close') {
       const r = recipeName(sug.id);
       const lack = sug.lack.map((x) => `${x.short} ${ITEMS[x.key]?.emoji || ''} ${ITEMS[x.key]?.label || x.key}`).join(' · ');
-      return { icon: '🛠️', title: t("Taller"), cls: '', doText: t("Lo más cercano: {0}.", [`${r.emoji} ${r.label}`]), state: t("Te faltan: {0}", [lack]), label: t("Ir al Taller") };
+      return { icon: '🛠️', title: t("Mesa de trabajo"), cls: '', doText: t("Lo más cercano: {0}.", [`${r.emoji} ${r.label}`]), state: t("Te faltan: {0}", [lack]), label: t("Ir a la mesa") };
     }
-    return { icon: '🛠️', title: t("Taller"), cls: '', doText: t("Nada que fabricar hoy"), state: t("Consigue materiales (cultivos, pesca, recolección) y vuelve a mirar."), label: t("Ir al Taller") };
+    return { icon: '🛠️', title: t("Mesa de trabajo"), cls: '', doText: t("Nada que fabricar hoy"), state: t("Consigue materiales (cultivos, pesca, recolección) y vuelve a mirar."), label: t("Ir a la mesa") };
   })();
   const workshop = <Card icon={craft.icon} title={craft.title} go={goCraft} label={craft.label} doText={craft.doText} state={craft.state} cls={craft.cls} />;
 
