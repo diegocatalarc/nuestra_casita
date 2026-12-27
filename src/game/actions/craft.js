@@ -10,6 +10,7 @@ import { commit, doAnim, fx, once, spend, st, statOp, taken, toast, xpOp } from 
 import { loot } from './explore';
 import { WORK_BY_ID, workOpen } from '../story/works';
 import { CHAPTERS } from '../story/chapters';
+import { knowsRecipe } from '../patterns';
 
 // =====================================================================
 //  CRAFTEO
@@ -68,12 +69,22 @@ export async function collectCraft(jobId) {
   toast(t("🛠️ {0} listo: {1}", [info.label, msg]));
 }
 
-/** Taller sencillo: recoge solo los trabajos propios ya terminados (se llama cada segundo desde App). */
+/** Apunta en el libro una receta que se acaba de dar con su forma en la mesa. Devuelve true si era nueva. */
+export function discoverRecipe(id) {
+  const s = st();
+  if (!RECIPES[id] || RECIPES[id].work || knowsRecipe(s.couple, id)) return false;
+  commit([{ op: 'patch', data: { [`recipes.${id}`]: true } }, xpOp('craft', 6)]);
+  sfx('love');
+  toast(t("📖 ¡Receta nueva en el libro: {0}!", [recipeLabel(id)]));
+  return true;
+}
+
+/** Recoge solo los trabajos propios ya terminados (se llama cada segundo desde App). */
 const collecting = new Set();
 export function autoCollectCrafts() {
   const s = st(), now = serverNow();
   for (const j of jobList(s.crafts)) {
-    if (!RECIPES[j.recipe]?.simple || j.by !== s.user.uid || now < j.end || collecting.has(j.id)) continue;
+    if (!RECIPES[j.recipe] || j.by !== s.user.uid || now < j.end || collecting.has(j.id)) continue;
     collecting.add(j.id);
     setTimeout(() => collecting.delete(j.id), 8000);
     collectCraft(j.id);

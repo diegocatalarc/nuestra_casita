@@ -18,6 +18,7 @@ export function initialCouple(uid, name, code) {
     inventory: { ...START_INVENTORY },
     players: { [uid]: { name } },
     daily: {},
+    recipes: {}, // recetas descubiertas en la mesa (game/patterns.js); sin este campo, partida anterior: las conoce todas
   };
 }
 
