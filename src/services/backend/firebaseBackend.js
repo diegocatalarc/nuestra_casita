@@ -40,7 +40,7 @@ const backend = {
   auth: {
     onChange(cb) {
       init();
-      return onAuthStateChanged(auth, (u) => cb(u ? { uid: u.uid, name: u.displayName || t("Amor"), photo: u.photoURL } : null));
+      return onAuthStateChanged(auth, (u) => cb(u ? { uid: u.uid, name: u.displayName || t("Jugador"), photo: u.photoURL } : null));
     },
     async signIn() { init(); await signInWithPopup(auth, new GoogleAuthProvider()); },
     async signOut() { await fbSignOut(auth); },
@@ -86,7 +86,7 @@ const backend = {
     },
   },
 
-  /** Sale de una casita (se quita de los miembros). Se usa al cambiar a la casita de la pareja. */
+  /** Sale de una casita (se quita de los miembros). Se usa al cambiar a la casita de otra persona. */
   /** Sale de la casita. `clearUser`: además olvida el puntero `users/<uid>` (para «empezar de cero»: si no, al volver a entrar
    *  se intentaría abrir la casita vieja, ya sin permiso). No se usa al cambiar de casita: ahí `join` ya reescribe el puntero. */
   async leaveHouse(user, coupleId, { clearUser = false } = {}) {
@@ -123,7 +123,7 @@ const backend = {
     await b.commit();
   },
 
-  /** Transacción sobre el documento de la pareja: 'ok' o el motivo que dé `plan` (ver transact.js). */
+  /** Transacción sobre el documento de la casita: 'ok' o el motivo que dé `plan` (ver transact.js). */
   transact(coupleId, plan, at) { return transact(fs, coupleId, plan, clean, at); },
 
   /** Prueba de conexión: escritura y lectura en el servidor + estado de Realtime Database. */

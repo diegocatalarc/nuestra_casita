@@ -24,7 +24,7 @@ export default function LoginScreen({ onGoogle, onDemo, onReset, error }) {
           <input placeholder={t("Tu nombre")} value={name} maxLength={20} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && onDemo(name)} />
           <button className="btn big" onClick={() => onDemo(name)}>{t("Jugar en modo demo")}</button>
         </div>
-        {CLOUD_CONFIGURED && <div className="hint">{t('El modo demo solo funciona dentro de este navegador. Para jugar con tu pareja desde otro dispositivo, entra con Google.')}</div>}
+        {CLOUD_CONFIGURED && <div className="hint">{t("El modo demo solo funciona en este navegador. Para jugar con otra persona desde otro dispositivo, entrad con Google.")}</div>}
         {error && <div className="err">{error}</div>}
         {onReset && <button className="link" onClick={onReset}>{t("Borrar partida demo local")}</button>}
       </div>

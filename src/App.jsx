@@ -63,7 +63,7 @@ function goHome() {
   Object.assign(me, { x: SPAWN.x, z: SPAWN.z, rot: 0, path: [], pending: null, moving: false, act: null, sled: null, soak: null, bench: null, climb: null, mount: null, mountPassenger: null, boat: false, passenger: null, duo: null, play: null, fish: null });
 }
 
-/** Pasa a la casita de la pareja con su código y sale de la actual. */
+/** Pasa a la casita de otra persona con su código y sale de la actual. */
 async function switchHouse(code) {
   const s = useGame.getState();
   const be = getBackend();
@@ -120,7 +120,7 @@ function Game() {
   const myEntry = couple?.players?.[user.uid];
   const [muted, setMuted] = useState(isMuted());
 
-  // Reloj del mundo + estado de la pareja + tareas periódicas (1 vez por segundo)
+  // Reloj del mundo + estado de la casita + tareas periódicas (1 vez por segundo)
   useEffect(() => {
     const tick = () => {
       const s = useGame.getState();
@@ -130,7 +130,7 @@ function Game() {
       const pu = partnerUid(s);
       const p = pu && others[pu];
       if (p) p.online = !!p.flag && now - p.t < 20000;
-      const partner = { uid: pu, name: c?.players?.[pu]?.name || t("Tu pareja"), online: !!p?.online, lastSeen: p?.lastSeen || p?.t || 0 };
+      const partner = { uid: pu, name: c?.players?.[pu]?.name || t("La otra persona"), online: !!p?.online, lastSeen: p?.lastSeen || p?.t || 0 };
       const old = s.partner;
       const changed = old.uid !== partner.uid || old.name !== partner.name || old.online !== partner.online || old.lastSeen !== partner.lastSeen;
       useGame.setState({ env, now, ...(changed ? { partner } : {}) });
@@ -165,24 +165,6 @@ function Game() {
     return () => { clearInterval(id); document.removeEventListener('visibilitychange', onHide); window.removeEventListener('pagehide', touchSeen); };
   }, []);
 
-  // --- cartas nuevas: aviso, sonido y contador en la pestaña ---
-  const mailbox = useGame((s) => s.mailbox);
-  const known = useRef(null);
-  useEffect(() => {
-    if (!loaded.mailbox) return;
-    const mine = Object.values(mailbox).filter((m) => m.to === user.uid);
-    if (known.current === null) known.current = new Set(mine.map((m) => m.id));
-    for (const m of mine) {
-      if (known.current.has(m.id)) continue;
-      known.current.add(m.id);
-      if (!m.readAt) {
-        useGame.getState().toast(t("📬 Tienes una carta nueva"));
-        notify(t("📬 Carta nueva"), m.text?.slice(0, 80) || t("Tu pareja te ha escrito"));
-        sfx('pop');
-      }
-    }
-  }, [mailbox, loaded.mailbox]);
-
   // --- eventos del día: un aviso por día y persona ---
   useEffect(() => {
     if (!couple?.seed) return;
@@ -194,21 +176,14 @@ function Game() {
     setTimeout(() => { useGame.getState().toast(msg); notify(t("🎪 Hoy en la casita"), msg); }, 2500);
   }, [!!couple?.seed]);
 
-  // --- citas: invitación de tu pareja ---
-  const dateKeyNow = couple?.date ? `${couple.date.by}${couple.date.at}${couple.date.state}` : '';
-  useEffect(() => {
-    const d = couple?.date;
-    if (d && d.by !== user.uid && d.state === 'invited') { useGame.getState().toast(t("💞 {0} te invita a una cita", [useGame.getState().partner.name])); sfx('love'); notify(t("💞 Invitación a una cita"), t("Tu pareja quiere pasar un rato contigo")); }
-  }, [dateKeyNow]);
-
-  // --- regalos: tu pareja encontró el que escondiste ---
+  // --- regalos: la otra persona encontró el que escondiste ---
   const gifts = useGame((s) => s.gifts);
   const knownGifts = useRef(null);
   useEffect(() => {
     if (!loaded.gifts) return;
     const found = new Set(Object.values(gifts).filter((g) => g.from === user.uid && g.foundBy).map((g) => g.id));
     if (knownGifts.current === null) { knownGifts.current = found; return; }
-    for (const id of found) if (!knownGifts.current.has(id)) { knownGifts.current.add(id); useGame.getState().toast(t("🎁 ¡{0} ha encontrado tu regalo!", [useGame.getState().partner.name])); sfx('love'); notify(t("🎁 Regalo encontrado"), t("Tu pareja ha encontrado tu regalo escondido")); }
+    for (const id of found) if (!knownGifts.current.has(id)) { knownGifts.current.add(id); useGame.getState().toast(t("🎁 ¡{0} ha encontrado tu regalo!", [useGame.getState().partner.name])); sfx('love'); notify(t("🎁 Regalo encontrado"), t("Han encontrado tu regalo escondido")); }
   }, [gifts, loaded.gifts]);
 
   // --- taller: avisa cuando termina un trabajo tuyo ---
@@ -248,25 +223,23 @@ function Game() {
     }
   }, [chat, loaded.chat]);
   useEffect(() => {
-    const letters = Object.values(mailbox).filter((m) => m.to === user.uid && !m.readAt).length;
-    const msgs = Object.values(chat).filter((m) => m.from !== user.uid && m.at > chatSeen).length;
-    const n = letters + msgs;
+    const n = Object.values(chat).filter((m) => m.from !== user.uid && m.at > chatSeen).length;
     document.title = n ? t("({0}) Nuestra Casita", [n]) : t("Nuestra Casita");
-  }, [mailbox, chat, chatSeen]);
+  }, [chat, chatSeen]);
 
-  // --- tu pareja llega ---
+  // --- llega la otra persona ---
   const pOnline = useGame((s) => s.partner.online);
   const pName = useGame((s) => s.partner.name);
   const wasOnline = useRef(null);
   useEffect(() => {
-    if (wasOnline.current === false && pOnline) { useGame.getState().toast(t("💗 {0} está en la casita", [pName])); notify(t("💗 Tu pareja está en línea"), `${pName} acaba de entrar a la casita`); }
+    if (wasOnline.current === false && pOnline) { useGame.getState().toast(t("👋 {0} está en la casita", [pName])); notify(t("👋 {0} está en la casita", [pName]), t("Nuestra Casita")); }
     wasOnline.current = pOnline;
   }, [pOnline]);
 
-  // Propuesta de bebé de la pareja
+  // Propuesta de que la familia crezca (solo en partidas que ya tienen hijos)
   const plan = couple?.family?.plan;
   useEffect(() => {
-    if (plan && plan.by !== user.uid) { useGame.getState().toast(t("💌 Tu pareja quiere que tengáis un bebé. Abre Familia para responder.")); notify(t("💌 Propuesta"), t("Tu pareja quiere que tengáis un bebé")); }
+    if (plan && plan.by !== user.uid) { useGame.getState().toast(t("👶 {0} propone que la familia crezca. Abre Familia para responder.", [useGame.getState().partner.name])); notify(t("👶 Propuesta de familia"), useGame.getState().partner.name); }
   }, [plan?.at]);
 
   // Abrazo: ambas personas reaccionan cuando cambia couple.lastHug
@@ -274,7 +247,7 @@ function Game() {
     if (lastHug && lastHug !== prevHug.current && serverNow() - lastHug < 10000) {
       doAnim('love', 2200);
       const g = useGame.getState();
-      g.addFx('💗', me.x, me.z); setTimeout(() => g.addFx('💞', me.x, me.z), 500);
+      g.addFx('🤗', me.x, me.z); setTimeout(() => g.addFx('✨', me.x, me.z), 500);
     }
     prevHug.current = lastHug;
   }, [lastHug]);

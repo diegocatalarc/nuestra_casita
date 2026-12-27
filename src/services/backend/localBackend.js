@@ -109,7 +109,7 @@ const backend = {
     },
     async join(user, code) {
       db = load();
-      if (!db?.couple) throw new Error(t("No hay ninguna casita demo en ESTE navegador. El modo demo no se comparte entre dispositivos: para jugar con tu pareja, entrad los dos con Google."));
+      if (!db?.couple) throw new Error(t("No hay ninguna casita demo en ESTE navegador. El modo demo no se comparte entre dispositivos: para jugar con otra persona, entrad con Google."));
       if (db.couple.inviteCode !== code.trim().toUpperCase()) throw new Error(t("Código no encontrado"));
       if (db.couple.members.length >= 2 && !db.couple.members.includes(user.uid)) throw new Error(t("La casita ya tiene dos habitantes"));
       if (!db.couple.members.includes(user.uid)) {

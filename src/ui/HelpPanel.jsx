@@ -52,7 +52,7 @@ export default function HelpPanel({ onSignOut, onSwitchHouse, onStartOver }) {
   const report = () => [
     t("Nuestra Casita · modo {0} · {1}", [s.mode, location.hostname]),
     t("Usuario: {0} · Casita: {1} · Miembros: {2}", [s.user?.uid, s.coupleId, members]),
-    t("Pareja en línea: {0}", [partner.online ? t("sí") : t("no")]),
+    t("Otra persona en línea: {0}", [partner.online ? t("sí") : t("no")]),
     res ? t("Firestore: {0} (escribir {1} ms, leer {2} ms) · Realtime DB: {3}", [res.firestore, res.writeMs ?? '-', res.readMs ?? '-', res.rtdb ? t('conectada') : t("SIN conexión")]) : t("Prueba no ejecutada"),
     res?.error ? `Error: ${res.error.code || ''} ${String(res.error.message || '').slice(0, 200)}` : '',
     `Versión: ${BUILD}`,
@@ -69,8 +69,8 @@ export default function HelpPanel({ onSignOut, onSwitchHouse, onStartOver }) {
       <h3>{t("Estado")}</h3>
       <ul className="checks">
         <Row ok={s.mode === 'cloud' ? true : undefined} label={t('Modo')}>{s.mode === 'cloud' ? t("Firebase (online)") : t("Demo local (solo este navegador)")}</Row>
-        <Row ok={members >= 2} label={t('Pareja unida')}>{members >= 2 ? '' : t("Comparte el código {0}", [s.couple?.inviteCode])}</Row>
-        <Row ok={partner.online} label={t('Pareja en línea ahora')}>{partner.online ? '' : t("Si ella/él está jugando y no se ve, probad la conexión de abajo")}</Row>
+        <Row ok={members >= 2 || undefined} label={t("Quién vive aquí")}>{members >= 2 ? Object.values(s.couple.players || {}).map((p) => p.name).join(', ') : t("Solo tú. Si quieres compañía, comparte el código {0}", [s.couple?.inviteCode])}</Row>
+        {members >= 2 && <Row ok={partner.online || undefined} label={t("{0} en línea ahora", [partner.name])}>{partner.online ? '' : t("No. Si está jugando y no se ve, probad la conexión de abajo")}</Row>}
       </ul>
 
       <BackupSection />
@@ -79,7 +79,7 @@ export default function HelpPanel({ onSignOut, onSwitchHouse, onStartOver }) {
         <>
           <h3>{t('Casita actual')}</h3>
           <p className="sub">{t('Código: {0} · Personas: {1}/2', [s.couple?.inviteCode, members])}</p>
-          <p className="sub">{members < 2 ? t('Si tu pareja ya creó su propia casita, escribe aquí su código para pasar a ella. Dejarás esta casita.') : t('Esta casita ya tiene dos personas. Solo cambiéis de casita si de verdad queréis separaros de ella.')}</p>
+          <p className="sub">{members < 2 ? t("Si otra persona ya tiene su casita, escribe aquí su código para pasar a ella. Dejarás esta.") : t('Esta casita ya tiene dos personas. Solo cambiéis de casita si de verdad queréis separaros de ella.')}</p>
           <div className="row">
             <input placeholder={t('CÓDIGO')} value={code} maxLength={6} onChange={(e) => { setCode(e.target.value.toUpperCase()); setConfirm(false); }} />
             {!confirm
@@ -92,8 +92,8 @@ export default function HelpPanel({ onSignOut, onSwitchHouse, onStartOver }) {
 
       {onStartOver && (<>
         <h3>{t("Empezar una casita nueva")}</h3>
-        <p className="sub">{t("Sales de esta casita y creas una nueva desde cero (con la pantalla limpia y la historia desde el principio). La partida actual no se borra del servidor, pero dejarás de verla. Tu pareja tendrá que unirse a la casita nueva con su código (⚙️ → Casita actual).")}</p>
-        <p className="sub">{members < 2 ? t("Ojo: eres la única persona en esta casita. Si sales, la partida quedará guardada pero inaccesible: nadie podrá volver a entrar.") : t("Tu pareja se queda en la casita actual hasta que se una a la nueva; mientras tanto, tú podrías volver con el código si ella sigue dentro.")}</p>
+        <p className="sub">{t("Sales de esta casita y creas una nueva desde cero (con la pantalla limpia y la historia desde el principio). La partida actual no se borra del servidor, pero dejarás de verla. Quien viva contigo tendrá que unirse a la nueva con su código (⚙️ → Casita actual).")}</p>
+        <p className="sub">{members < 2 ? t("Ojo: eres la única persona en esta casita. Si sales, la partida quedará guardada pero inaccesible: nadie podrá volver a entrar.") : t("La otra persona se queda aquí hasta que se una a la nueva. Mientras siga dentro, podrías volver con el código.")}</p>
         {startOverStep === 0
           ? <div className="row"><button className="btn ghost" onClick={() => setStartOverStep(1)}>{t("🧹 Empezar una casita nueva")}</button></div>
           : <div className="row"><button className="btn rec" disabled={joining} onClick={doStartOver}>{t("Sí, dejar esta casita y empezar de cero")}</button><button className="btn ghost" onClick={() => setStartOverStep(0)}>{t("Cancelar")}</button></div>}
@@ -115,7 +115,7 @@ export default function HelpPanel({ onSignOut, onSwitchHouse, onStartOver }) {
       )}
 
       <h3>{t("Avisos")}</h3>
-      <p className="sub">{t("Con la pestaña en segundo plano te avisamos de cartas nuevas, de que tu pareja llega y de propuestas. (Con la app cerrada no es posible sin un servidor de notificaciones.)")}</p>
+      <p className="sub">{t("Con la pestaña en segundo plano te avisamos de mensajes, regalos encontrados y de cuándo llega alguien. Con la app cerrada no es posible.")}</p>
       <div className="row">
         {notif === 'granted' ? <span className="chip">{t("🔔 Avisos activados")}</span>
           : notif === 'unsupported' ? <span className="hint">{t("Tu navegador no admite avisos.")}</span>
