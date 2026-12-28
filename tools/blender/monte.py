@@ -1,8 +1,8 @@
-"""Muebles de montaña (src/assets/places/monte.glb): estufa de pizarra, banco de alerce para dos y mesita del té.
+"""Muebles de montaña (src/assets/places/monte.glb): estufa de pizarra, banco de alerce para dos, mesita del té y compostador.
 
     python tools/blender/monte.py [--blend carpeta]
 
-Los dibuja scene/Monte.jsx. `estufa.fuego` va aparte porque se enciende y se apaga. Origen en el centro de la huella, frente hacia +Z.
+Los dibuja scene/Monte.jsx. `estufa.fuego` va aparte porque se enciende y se apaga; del compostador, `.monton` (se escala en altura), `.tapa` y `.listo`. Origen en el centro de la huella, frente hacia +Z.
 La altura del cojín del banco y sus dos sitios están en game/monte.js: si se mueven aquí, cambiarlos allí. Unos 4 s.
 """
 import math
@@ -89,10 +89,64 @@ def te(p, f):
     for i in range(3): p.ball((.01 + .05 * i, .635, .1 + .03 * (i % 2)), (.035, .018, .035), '#e0a458', 7, 3)
 
 
+def corazon(p, r, colors, y, seed, h=.1, tops=None, w=1.0, d=.84):
+    """Relleno del cajón: bloque por capas que se ve entre los listones, y encima una loma."""
+    n = len(colors)
+    for i, c in enumerate(colors): p.box((-.04, .06 + (y - .06) * (i + .5) / n, 0), (w, (y - .06) / n, d), c, skip=((1, -1), (1, 1)))
+    q = lambda u, v: (-.04 + (u - .5) * w, y + h * (math.sin(u * PI) * math.sin(v * PI)) ** .7 + (.022 * math.sin(u * 23 + v * 17 + seed) if 0 < u < 1 and 0 < v < 1 else 0), (v - .5) * d)
+    p.cloth(q, 7, 6, lambda u, v: (r.choice(tops or colors), .85 + .3 * r.random()))
+    return q
+
+
+def compostador(p, m, t, l):
+    X, Z = .52, .43  # semiejes del cajón; centro en x = −0,04 para dejar sitio a la horca
+    r = p.rnd
+    for i in range(10):  # piedras de la base
+        a = i / 10 * TAU + .2; c, s = math.cos(a), math.sin(a); k = .93 / max(abs(c), abs(s))
+        p.puff((-.04 + max(-1, min(1, c * k)) * .52, .05, max(-1, min(1, s * k)) * .44), (.27 + r.uniform(-.04, .04), .13, .2), (I.ST, I.ST2, I.ST3)[i % 3], 4, 8, 4, (0, -a, 0), r.uniform(.92, 1.08), wob=.04)
+    for x in (-1, 1):
+        for z in (-1, 1): p.tube([(-.04 + x * X, 0, z * Z), (-.04 + x * X, .87 - (z > 0) * .1, z * Z)], [.055, .047], A3, 6); p.ball((-.04 + x * X, .87 - (z > 0) * .1, z * Z), (.05, .025, .05), A1, 6, 3)
+    for j in range(4):  # listones con huecos; delante, uno menos: por ahí se echa y se remueve
+        y = .16 + j * .185; tn = lambda: r.uniform(.9, 1.1)
+        p.box((-.04, y, -Z), (1.12, .115, .045), (A2, A1)[j % 2], (0, 0, r.uniform(-.015, .015)), tn(), .007)
+        if j < 3: p.box((-.04, y, Z), (1.12, .115, .045), (A1, A2)[j % 2], (0, 0, r.uniform(-.025, .025)), tn(), .007)
+        for s in (-1, 1): p.box((-.04 + s * X, y - .01, 0), (.045, .115, .94), (A2, A1)[(j + (s > 0)) % 2], (r.uniform(-.02, .02), 0, 0), tn(), .007)
+        if j < 3:
+            for s in (-1, 1): p.ball((-.04 + s * .5, y, Z + .026), .014, IRON, 5, 2)
+    a, b = V(.63, .1, .4), V(.55, 1.12, .0); e = (b - a) / np.linalg.norm(b - a); side = V(0, -e[2], e[1])  # horca apoyada en el costado
+    p.tube([a + e * .2, b], [.021, .019], '#c89a62', 6); p.tube([b - side * .07, b + side * .07], .021, A3, 6)
+    p.tube([a + e * .27, a + e * .18], .027, IRON, 6); p.tube([a + e * .2 - side * .085, a + e * .2 + side * .085], .015, IRON, 4)
+    for k in (-1, 0, 1): p.tube([a + e * .2 + side * .08 * k, a + e * .06 + side * .085 * k, a - e * .05 + side * .07 * k], [.014, .012, .006], IRON, 4)
+
+    q = corazon(m, m.rnd, ('#5a3d27', '#75592f', '#654a2c', '#7a6234'), .62, 0, .2, ('#5f4329', '#6b5230', '#74602f', '#574a26'))  # hojas, restos y alguna cáscara
+    LEAF = ('#7fa94c', '#d08a35', '#b5562f', '#9bbf5a', '#e0b04a', '#8a6a3a')
+    for i in range(44):
+        u, v = .1 + .8 * m.rnd.random(), .1 + .8 * m.rnd.random(); c = V(*q(u, v)) + V(0, .02, 0); a = m.rnd.random() * TAU; d = V(math.cos(a), .12, math.sin(a)) * .085; w = V(-math.sin(a), .25, math.cos(a)) * .045
+        m.tri([c - d, c + w, c + d + V(0, .03, 0), c - w], LEAF[i % 6], [.85, 1, 1.15, 1], (0, 1, 0), 0)
+    for u, v, c, a in ((.3, .68, '#f1e6d2', .4), (.66, .4, '#ecdcc4', 2)): o = V(*q(u, v)) + V(0, .015, 0); m.ball(o, (.052, .045, .052), c, 7, 3, y0=0.0); m.ball(o + V(math.cos(a) * .09, .0, math.sin(a) * .06), (.035, .03, .035), c, 6, 2, y0=0.0)  # cáscaras de huevo
+    o = V(*q(.6, .78)) + V(0, .03, 0); m.tube([o + V(-.08, 0, 0), o + V(-.03, .03, .02), o + V(.04, .025, .02), o + V(.09, -.01, 0)], [.012, .024, .024, .01], '#e8c23e', 5)  # piel de plátano
+    o = V(*q(.38, .36)) + V(0, .03, 0); m.tube([o, o + V(.05, .05, .02), o + V(.12, .055, .0)], [.03, .022, .008], '#e2742f', 6)  # punta de zanahoria
+
+    for i in range(5): t.box((-.04, .885 - .028 * i, -.4 + .2 * i), (1.2, .04, .19), (A2, A1, A2, A3, A1)[i], (.14, 0, t.rnd.uniform(-.01, .01)), t.rnd.uniform(.93, 1.08), .006)
+    for s in (-1, 1): t.beam((-.04 + s * .4, .925, -.46), (-.04 + s * .4, .81, .46), .07, .035, A3)
+    t.tube([(-.13, .85, .33), (-.11, .9, .345), (.03, .9, .345), (.05, .85, .33)], .016, IRON, 5); t.puff((.12, .945, -.08), (.24, .13, .19), I.ST2, 3.4, 8, 5, (.14, .5, 0), wob=.04)
+
+    q = corazon(l, l.rnd, ('#3d2616', '#4c301d', '#3d2616'), .6, 2, .17, ('#4a2f1d', '#543622', '#402818'))  # compost hecho: oscuro, suelto y con un brote
+    for i in range(16): u, v = .1 + .8 * l.rnd.random(), .12 + .76 * l.rnd.random(); s = l.rnd.uniform(.022, .045); l.ball(V(*q(u, v)) + V(0, .006, 0), (s, s * .8, s), ('#6b4529', '#3a2413', '#7a5232')[i % 3], 5, 2, y0=0.0)
+    o = V(*q(.5, .5)); l.tube([o - V(0, .03, 0), o + V(.012, .1, 0), o + V(0, .2, .01)], [.017, .014, .011], '#86b84e', 5)
+    for s, k in ((1, 1), (-1, .85)): l.leaf2(o + V(0, .19, .01), o + V(s * .17 * k, .27, .07 * s), .06, '#8fcb55' if s > 0 else '#7dbb48', .25)
+
+
+def compost():
+    P = [Monte('compostador' + s, 7) for s in ('', '.monton', '.tapa', '.listo')]; compostador(*P)
+    for q in P: q.ao(.4, .55 if q is P[0] else .4, False)
+    return P
+
+
 def one(fn):
     P = [Monte(fn.__name__, 7), Monte(fn.__name__ + '.fuego', 1)]; fn(*P); P[0].ao(.55, .62, True); return [q for q in P if q.f]
 
 
 if __name__ == '__main__':
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    K.save([q for fn in (estufa, banco, te) for q in one(fn)], 'monte', sys.argv)
+    K.save([q for fn in (estufa, banco, te) for q in one(fn)] + compost(), 'monte', sys.argv)

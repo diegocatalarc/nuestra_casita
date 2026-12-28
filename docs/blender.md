@@ -71,7 +71,7 @@ Con Blender instalado: `blender -b -P tools/blender/animales.py -- --blend ~/ble
 `interior.py` genera `interior.glb` (unos 3 s): `int.house` e `int.kitchen`, con `.lam` (se enciende de noche) y `.fuego` (color propio, sin luces; la llama se mueve en `Inner`, `Buildings.jsx`). La cama debe coincidir con `bedSpots` y el armario con el clic de `Wardrobe`. Topes en `tests/interior.test.js`.
 
 ## Muebles de montaña
-`monte.py` genera `monte.glb` (unos 4 s, 126 KB): `estufa` (1391 triángulos), `estufa.fuego` (144, aparte porque se apaga), `banco` (1332) y `te` (1454). El juego lo descarga al ver o colocar el primero. Una llamada de dibujo por mueble; la estufa encendida, dos. El tope de 1500 está en `tests/monte.test.js`. Si se mueve el cojín del banco, cambiar también `BENCH_Y` y `benchSeat` en `game/monte.js`.
+`monte.py` genera `monte.glb` (unos 4 s, 191 KB): `estufa` (1391 triángulos), `estufa.fuego` (144, aparte porque se apaga), `banco` (1332), `te` (1454) y `compostador` (1022), con `.monton` (371, se escala en altura según lo lleno que esté), `.tapa` (184) y `.listo` (419). El juego lo descarga al ver o colocar el primero. Una llamada de dibujo por mueble; la estufa encendida, dos; el compostador, de una a cuatro. El tope de 1500 está en `tests/monte.test.js`. Si se mueve el cojín del banco, cambiar también `BENCH_Y` y `benchSeat` en `game/monte.js`.
 
 ## Mesa de fabricar
 `mesa.py` genera `mesa.glb` (unos 4 s, 409 KB): `mesa`, `mesa.tinta` (dibujos del libro, se ocultan de cerca), `mesa.lam` (farol) y una pieza `pz.<id>` por ingrediente de `game/patterns.js` (34; 7.304 triángulos en total, 360 como mucho cada una).

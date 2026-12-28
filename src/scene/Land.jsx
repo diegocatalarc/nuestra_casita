@@ -1,46 +1,110 @@
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
+import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import { useGame } from '../store/gameStore';
 import { ZONES, MAP, GRID, TILE } from '../game/constants';
 import { idx } from '../game/worldGen';
+import { isPlantable } from '../game/logic';
+import { isRepeat, landLevel, landNow, tiresLand } from '../game/soil';
 import { rbGeo } from './rb';
+import { TILE_GEO } from './soilGeo';
 import { zoneAvailable, zoneOwned } from '../game/actions';
 
 /** Terrón de caballón: media esfera facetada (7×3 segmentos, 21 triángulos). Se escala por instancia (largo, alto, ancho). */
 const ridgeGeo = new THREE.SphereGeometry(1, 7, 3, 0, Math.PI * 2, 0, Math.PI / 2);
 
+/** Nivel con el que se dibuja una parcela: 0 cansada · 1 buena (también sin estrenar, y los hongos, que no notan la tierra) · 2 rica. */
+export const lookOf = (c, now) => (!c || (c.type && !tiresLand(c.type)) ? 1 : landLevel(landNow(c, now)));
+
+const MAX_TILES = 1200, O = new THREE.Object3D(), K = new THREE.Color();
+const H = (x, z, k) => (((x * 73856093) ^ (z * 19349663) ^ (k * 83492791)) >>> 0) % 1000 / 1000;
+/** Los seis terrones de la casilla `n`. En la cansada se esconden: los sustituyen las placas agrietadas. */
+function furrowTile(m, n, x, z, lv) {
+  for (let r = 0; r < 3; r++) {
+    for (let s = 0; s < 2; s++) {
+      const i = n * 6 + r * 2 + s, h = H(x, z, r * 2 + s + 1), h2 = H(z, x, r * 2 + s + 7);
+      // el central queda más bajo: las plantas nacen en el centro de la casilla (y≈0.08)
+      const hh = (r === 1 ? 0.055 : 0.085) * (0.85 + h * 0.3);
+      O.position.set(x + 0.25 + s * 0.5 + (h2 - 0.5) * 0.06, 0.03, z + 0.17 + r * 0.33 + (h - 0.5) * 0.025);
+      O.rotation.set(0, (h2 - 0.5) * 0.12, 0);
+      if (lv) O.scale.set(0.34 + h * 0.06, hh, 0.13 + h2 * 0.02); // 0,34 de semilargo: solapa con el terrón vecino
+      else O.scale.setScalar(0.0001);
+      O.updateMatrix();
+      m.setMatrixAt(i, O.matrix);
+      const c = lv === 2 ? (r === 1 ? '#3f2617' : '#4b2d1b') : r === 1 ? '#6c4632' : '#7a5139';
+      m.setColorAt(i, K.set(c).offsetHSL((h - 0.5) * 0.015, -0.03, (h2 - 0.5) * (lv === 2 ? 0.03 : 0.06)));
+    }
+  }
+}
+
 /**
  * Surcos: 3 caballones por casilla, cada uno hecho de 2 terrones alargados que se solapan con algo de variación de
  * altura, giro y tono: se lee como tierra removida (no como tablones). Sombreado facetado y mate.
+ * `looks`: un dígito por casilla (nivel de la tierra). Al cambiar, solo se reescriben las casillas que cambian.
  */
-function Furrows({ tiles }) {
-  const ref = useRef();
+function Furrows({ tiles, looks }) {
+  const ref = useRef(), drawn = useRef({});
   useEffect(() => {
     const m = ref.current; if (!m) return;
-    const d = new THREE.Object3D(), c = new THREE.Color();
-    let i = 0;
-    const H = (x, z, k) => (((x * 73856093) ^ (z * 19349663) ^ (k * 83492791)) >>> 0) % 1000 / 1000;
-    for (const [x, z] of tiles) {
-      for (let r = 0; r < 3; r++) {
-        for (let s = 0; s < 2; s++) {
-          const h = H(x, z, r * 2 + s + 1), h2 = H(z, x, r * 2 + s + 7);
-          // el central queda más bajo: las plantas nacen en el centro de la casilla (y≈0.08)
-          const hh = (r === 1 ? 0.055 : 0.085) * (0.85 + h * 0.3);
-          d.position.set(x + 0.25 + s * 0.5 + (h2 - 0.5) * 0.06, 0.03, z + 0.17 + r * 0.33 + (h - 0.5) * 0.025);
-          d.rotation.set(0, (h2 - 0.5) * 0.12, 0);
-          d.scale.set(0.34 + h * 0.06, hh, 0.13 + h2 * 0.02); // 0,34 de semilargo: solapa con el terrón vecino
-          d.updateMatrix();
-          m.setMatrixAt(i, d.matrix);
-          m.setColorAt(i, c.set(r === 1 ? '#6c4632' : '#7a5139').offsetHSL((h - 0.5) * 0.015, -0.03, (h2 - 0.5) * 0.06)); i++;
-        }
-      }
+    const old = drawn.current, all = old.tiles !== tiles, n = Math.min(tiles.length, MAX_TILES);
+    for (const a of [m.instanceMatrix, m.instanceColor]) if (all) a?.clearUpdateRanges();
+    for (let i = 0; i < n; i++) {
+      if (!all && old.looks[i] === looks[i]) continue;
+      furrowTile(m, i, tiles[i][0], tiles[i][1], +looks[i]);
+      if (!all) { m.instanceMatrix.addUpdateRange(i * 96, 96); m.instanceColor.addUpdateRange(i * 18, 18); }
     }
-    m.count = i; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
-  }, [tiles]);
+    drawn.current = { tiles, looks };
+    m.count = n * 6; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
+  }, [tiles, looks]);
   return (
-    <instancedMesh ref={ref} args={[ridgeGeo, null, 6 * 1200]} frustumCulled={false} castShadow receiveShadow>
+    <instancedMesh ref={ref} args={[ridgeGeo, null, 6 * MAX_TILES]} frustumCulled={false} castShadow receiveShadow>
       <meshStandardMaterial roughness={1} flatShading />
+    </instancedMesh>
+  );
+}
+
+const lookMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true });
+/** Lo que distingue de un vistazo la tierra cansada (placas y grietas) o rica (paja y hojas): una llamada por nivel, y ninguna si no hay. */
+function LandLook({ tiles, looks, level }) {
+  const ref = useRef(), n = useMemo(() => looks.split(String(level)).length - 1, [looks, level]);
+  useEffect(() => {
+    const m = ref.current; if (!m) return;
+    let i = 0;
+    tiles.forEach(([x, z], j) => {
+      if (+looks[j] !== level || i >= MAX_TILES) return;
+      O.position.set(x + 0.5, 0, z + 0.5); O.rotation.set(0, Math.floor(H(x, z, 3) * 4) * Math.PI / 2, 0); O.scale.setScalar(1); O.updateMatrix(); m.setMatrixAt(i, O.matrix);
+      m.setColorAt(i, K.setScalar(0.94 + H(z, x, 5) * 0.12)); i++;
+    });
+    m.count = i; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
+  }, [tiles, looks, level, n > 0]);
+  return n > 0 && <instancedMesh ref={ref} args={[TILE_GEO[level], lookMat, MAX_TILES]} frustumCulled={false} receiveShadow />;
+}
+
+const RINGS = 400, ringGeo = new THREE.RingGeometry(0.36, 0.45, 28).rotateX(-Math.PI / 2);
+/** Con una semilla en la mano: aro ámbar donde se repetiría cultivo. Con compost: aro verde en la tierra cansada. */
+function PlantMarks() {
+  const seed = useGame((s) => (s.tool === 'plant' ? s.seedSel : null));
+  return seed && (seed === 'compost' || tiresLand(seed)) ? <Marks seed={seed} /> : null;
+}
+function Marks({ seed }) {
+  const ref = useRef(), mat = useRef();
+  const crops = useGame((s) => s.crops), world = useGame((s) => s.world), buildings = useGame((s) => s.buildings), soil = useGame((s) => s.soil);
+  const now = useGame((s) => Math.floor(s.now / 10000) * 10000);
+  useEffect(() => {
+    const m = ref.current; if (!m) return;
+    let i = 0;
+    for (const c of Object.values(crops)) {
+      const on = seed === 'compost' ? lookOf(c, now) === 0 : c.harvested && isRepeat(c, seed);
+      if (!on || i >= RINGS || !isPlantable(world, buildings, c.x, c.z, null, soil)) continue;
+      m.setMatrixAt(i++, O.matrix.makeTranslation(c.x + 0.5, 0.17, c.z + 0.5));
+    }
+    m.count = i; m.instanceMatrix.needsUpdate = true;
+  }, [seed, crops, world, buildings, soil, now]);
+  useFrame((s) => { mat.current.opacity = 0.75 + Math.sin(s.clock.elapsedTime * 3) * 0.15; });
+  return (
+    <instancedMesh ref={ref} args={[ringGeo, null, RINGS]} frustumCulled={false}>
+      <meshBasicMaterial ref={mat} color={seed === 'compost' ? '#8fe08a' : '#ffb63d'} transparent depthWrite={false} toneMapped={false} />
     </instancedMesh>
   );
 }
@@ -53,6 +117,9 @@ export function TilledSoil() {
   const list = useMemo(() => Object.values(soil), [soil]);
   const base = useMemo(() => { const o = []; if (!world) return o; for (let z = 0; z < MAP; z++) for (let x = 0; x < MAP; x++) if (world.tiles[idx(x, z)] === TILE.SOIL) o.push([x, z]); return o; }, [world]);
   const all = useMemo(() => [...base, ...list.map((o) => [o.x, o.z])], [base, list]);
+  // Reloj grueso: una parcela que descansa cambia de nivel sola. `looks` es un texto: si nada cambia, no se redibuja nada.
+  const crops = useGame((s) => s.crops), now = useGame((s) => Math.floor(s.now / 10000) * 10000);
+  const looks = useMemo(() => all.map(([x, z]) => lookOf(crops[`${x}_${z}`], now)).join(''), [all, crops, now]);
   useEffect(() => {
     const m = ref.current; if (!m) return;
     const d = new THREE.Object3D(), c = new THREE.Color();
@@ -67,7 +134,10 @@ export function TilledSoil() {
       <instancedMesh ref={ref} args={[null, null, 2500]} frustumCulled={false} receiveShadow>
         <boxGeometry args={[0.99, 0.05, 0.99]} /><meshStandardMaterial roughness={1} />
       </instancedMesh>
-      <Furrows tiles={all} />
+      <Furrows tiles={all} looks={looks} />
+      <LandLook tiles={all} looks={looks} level={0} />
+      <LandLook tiles={all} looks={looks} level={2} />
+      <PlantMarks />
     </group>
   );
 }

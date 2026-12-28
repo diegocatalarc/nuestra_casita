@@ -182,7 +182,8 @@ function PartsModel({ def, variant }) {
   return <PartsGroup parts={def.parts} c={c} />;
 }
 
-export function DecorModel({ type, variant = 0, off = false }) {
+/** `live`: colocado en la casita (enseña su estado real); sin él, fantasma, retrato o vista previa. */
+export function DecorModel({ type, variant = 0, off = false, live = false }) {
   const c = DECOR[type].colors[variant % 3];
   const fire = useRef(), ember = useRef();
   useFrame((s) => {
@@ -190,7 +191,7 @@ export function DecorModel({ type, variant = 0, off = false }) {
     if (fire.current) { fire.current.scale.y = 1 + Math.sin(t * 11) * 0.15 + Math.sin(t * 7) * 0.1; fire.current.rotation.z = Math.sin(t * 5) * 0.06; }
     if (ember.current) ember.current.material.opacity = 0.6 + Math.sin(t * 9) * 0.3;
   });
-  if (DECOR[type].blender) return <Monte key={type} k={DECOR[type].blender} off={off} />;
+  if (DECOR[type].blender) return <Monte key={type} k={DECOR[type].blender} off={off} live={live} />;
   if (DECOR[type].model) return <KModel name={DECOR[type].model} scale={DECOR[type].scale} />;
   if (DECOR[type].parts) return <PartsModel key={type} def={DECOR[type]} variant={variant} />;
   switch (type) {
@@ -340,7 +341,7 @@ function DecorItem({ o }) {
       onPointerOut={() => { document.body.style.cursor = ''; }}
     >
       {!DECOR[o.type].flat && <ContactShadow w={DECOR[o.type].w} d={DECOR[o.type].d} />}
-      <DecorModel type={o.type} variant={o.variant || 0} off={!!o.off} />
+      <DecorModel type={o.type} variant={o.variant || 0} off={!!o.off} live />
     </group>
   );
 }

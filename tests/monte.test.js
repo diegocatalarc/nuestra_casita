@@ -70,7 +70,7 @@ describe('materiales de la Sierra', () => {
   it('modelos: hasta unos 1500 triángulos por mueble y caben en su huella', () => {
     const b = fs.readFileSync('src/assets/places/monte.glb'), j = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()), out = {};
     for (const n of j.nodes) { const p = j.meshes[n.mesh].primitives[0], a = j.accessors[p.attributes.POSITION], k = (n.scale?.[0] ?? 1) / 32767; out[n.name] = { tris: j.accessors[p.indices].count / 3, max: a.max.map((v) => v * k), min: a.min.map((v) => v * k) }; }
-    expect(Object.keys(out).sort()).toEqual(['banco', 'estufa', 'estufa.fuego', 'te']); expect(b.length).toBeLessThan(15e4);
+    expect(Object.keys(out).sort()).toEqual(['banco', 'compostador', 'compostador.listo', 'compostador.monton', 'compostador.tapa', 'estufa', 'estufa.fuego', 'te']); expect(b.length).toBeLessThan(2e5);
     for (const d of Object.values(DECOR).filter((q) => q.blender)) { const g = out[d.blender]; expect(g.tris).toBeLessThan(1500); expect(g.max[0] - g.min[0]).toBeLessThan(d.w + 0.1); expect(g.max[2] - g.min[2]).toBeLessThan(d.d + 0.1); expect(g.min[1]).toBeGreaterThan(-0.04); }
     expect(out['estufa.fuego'].tris).toBeLessThan(150);
   });
