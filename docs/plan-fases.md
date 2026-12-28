@@ -29,6 +29,15 @@ La persona dueña aprobó este plan a **ritmo equilibrado**: 6 sesiones hasta el
 - [x] Tierra viva, rotación y compost (v59)
 - [x] Calidad en la cocina (v60)
 
+### Fase 2: propuesta enseñada, SIN aprobar (28-12-2026)
+Presentación «Nuestra Casita: propuesta de la fase 2» (artefacto `123472f9-f524-480b-b50f-a99caf90755e`). Son 6 sesiones, no 4. No construir hasta tener el visto bueno.
+1. Pueblo: las 25 historias de `STORIES_NEW` (la 5ª es hoy inalcanzable: `neighbors.js`), panadería, tienda y café. `shop:bakery` y `shop:store` se guardan y nada los lee.
+2. Semillas: agrupar antes el dibujo de `Crops.jsx`; 4 variedades en `game/varieties.js`, fuera de `CROPS`.
+3. Costa y Lago: 10 sitios. No van en `POIS` (`worldGen.js` despeja alrededor): buscar hueco como `ensureMesa`.
+4. Olla y fragua con gesto; de memoria tras tres buenos.
+5. Bosque y Pico: 10 sitios más. Fallo actual: los árboles encierran el Corro de setas en 41 de 200 semillas.
+6. Expediente de estación, escuela, molino y torre.
+
 ## Decisiones tomadas
 - Corazones → **Renombre del Valle**, de toda la casita. Reutiliza `heartsTotal`; ventajas y escenas de nivel se conservan.
 - Buzón, citas, misiones de pareja, besos e ir de la mano se quitan. Las cartas ya enviadas se pueden leer. Se quedan abrazo, saludo, baile y chocar las manos. El menú «Pareja» pasa a «Juntos».
