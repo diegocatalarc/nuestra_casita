@@ -10,7 +10,7 @@ import { ISLE } from '../game/austral';
 import { SIERRA, groundY, hitGround, onSierra } from '../game/sierra';
 import { me } from '../game/runtime';
 import { isPlantable, validateBuilding, validateDecor, decorSize } from '../game/logic';
-import { walkTo, plantAt, placeBuilding, moveBuilding, placeDecor, moveDecor, removeDecor, hug, wave, tillAt, untillAt, rotateDecor, recolorDecor, deleteSelectedDecor, castLine, reelIn, cancelFish, leaveBoat } from '../game/actions';
+import { walkTo, plantAt, placeBuilding, moveBuilding, placeDecor, moveDecor, removeDecor, hug, wave, tillAt, untillAt, spreadCompost, rotateDecor, recolorDecor, deleteSelectedDecor, castLine, reelIn, cancelFish, leaveBoat } from '../game/actions';
 import { serverNow } from '../game/time';
 import { isTyping } from '../game/input';
 import { Ghost } from './Decor';
@@ -91,7 +91,7 @@ export default function Interaction() {
     const water = tileAt(g.world, tx, tz) === TILE.WATER;
     if (g.tool === 'fish') { if (water) castLine(tx, tz); else if (me.boat) walkTo(tx, tz); else { g.toast(t("🎣 Lanza la caña al agua 🌊")); walkTo(tx, tz); } }
     else if (g.tool === 'interact') { if (water && !me.boat) castLine(tx, tz); else walkTo(tx, tz); }
-    else if (g.tool === 'plant') { if (g.seedSel === 'till') tillAt(tx, tz); else if (g.seedSel === 'untill') untillAt(tx, tz); else plantAt(tx, tz, g.seedSel); }
+    else if (g.tool === 'plant') { if (g.seedSel === 'till') tillAt(tx, tz); else if (g.seedSel === 'untill') untillAt(tx, tz); else if (g.seedSel === 'compost') spreadCompost(tx, tz); else plantAt(tx, tz, g.seedSel); }
     else if (g.tool === 'build' && g.buildSel) {
       const def = BUILDINGS[g.buildSel];
       const ox = tx - Math.floor(def.w / 2), oz = tz - Math.floor(def.d / 2);
@@ -110,6 +110,7 @@ export default function Interaction() {
       const tkey = `${hover.tx}_${hover.tz}`, ttile = tileAt(world, hover.tx, hover.tz);
       const ok = seedSel === 'till' ? (ttile === TILE.GRASS || ttile === TILE.MEADOW) && !s.soil[tkey] && !world.byTile.has(tkey)
         : seedSel === 'untill' ? !!s.soil[tkey]
+        : seedSel === 'compost' ? isPlantable(world, s.buildings, hover.tx, hover.tz, null, s.soil)
         : isPlantable(world, s.buildings, hover.tx, hover.tz, seedSel, s.soil) && !(s.crops[`${hover.tx}_${hover.tz}`] && !s.crops[`${hover.tx}_${hover.tz}`].harvested);
       overlay = <Tile x={hover.tx} z={hover.tz} c={ok ? '#4ade80' : '#ff5a5a'} />;
     } else if (tool === 'build' && buildSel) {

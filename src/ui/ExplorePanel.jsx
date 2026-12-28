@@ -1,7 +1,7 @@
 import { useUnlocked } from './useUnlocked';
 import { useState } from 'react';
 import { useGame } from '../store/gameStore';
-import { COLLECT, COLLECT_PAGES, FISH, DIG, NEIGHBORS, STORIES, FRIEND_LEVELS, NEIGHBOR_LINES, ITEMS, SIERRA_RES, AVATAR_OPTS, PET_CONTEST } from '../game/constants';
+import { COLLECT, COLLECT_PAGES, FISH, DIG, NEIGHBORS, STORIES, FRIEND_LEVELS, NEIGHBOR_LINES, ITEMS, FARM_RES, SIERRA_RES, AVATAR_OPTS, PET_CONTEST } from '../game/constants';
 import { dayUTC, albumProgress, digSpots, chestReady, friendPts, friendLevel } from '../game/logic';
 import { hashStr } from '../game/rng';
 import { claimAlbum, talkNeighbor, giftNeighbor, claimChapter, zoneOwned } from '../game/actions';
@@ -46,7 +46,7 @@ function Neighbors() {
       const pts = friendPts(couple, n.id), lvl = friendLevel(pts), next = FRIEND_LEVELS[lvl];
       const fr = couple.friends?.[n.id] || {}, done = fr.ch || 0;
       const line = NEIGHBOR_LINES[n.id][hashStr(n.id + day) % NEIGHBOR_LINES[n.id].length];
-      const favs = [...n.likes, ...Object.keys(inv).filter((k) => !n.likes.includes(k))].filter((k) => (inv[k] || 0) > 0 && ITEMS[k] && !['wood', 'stone', 'clay', 'cloth'].includes(k) && !SIERRA_RES[k]).slice(0, 14);
+      const favs = [...n.likes, ...Object.keys(inv).filter((k) => !n.likes.includes(k))].filter((k) => (inv[k] || 0) > 0 && ITEMS[k] && !['wood', 'stone', 'clay', 'cloth'].includes(k) && !SIERRA_RES[k] && !FARM_RES[k]).slice(0, 14);
       const sel = pick[n.id] || favs[0];
       return (
         <div className="evcard" key={n.id}>

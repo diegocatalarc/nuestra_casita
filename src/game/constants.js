@@ -53,6 +53,11 @@ export const RESOURCES = {
   crystal: { label: t("Cristales"), emoji: '💎' },
   flower: { label: t("Flores"), emoji: '🌸' },
 };
+/** Lo del huerto que ni se vende ni se regala: restos de cosechar y compost (game/soil.js). */
+export const FARM_RES = {
+  scraps: { label: t("Restos verdes"), emoji: '🍂', from: t("Quedan al cosechar") },
+  compost: { label: t("Compost"), emoji: '🌿', from: t("Se hace en el compostador") },
+};
 /** Materiales que solo salen en la Sierra (`from`: dónde, para la mochila). Aparte de RESOURCES y sin precio: ni se venden, ni se piden, ni se regalan; solo sirven para los muebles de montaña. */
 export const SIERRA_RES = {
   larch: { label: t("Alerce"), emoji: '🌲', from: t("Pinos dorados de la Laguna Espejo") },
@@ -351,6 +356,7 @@ export const VISITORS = [
 export const ITEMS = {
   ...RESOURCES,
   ...SIERRA_RES,
+  ...FARM_RES,
   ...WORK_ITEMS,
   ...Object.fromEntries(Object.entries(CROPS).map(([k, v]) => [k, { label: v.label, emoji: v.emoji }])),
   egg: { label: t("Huevos"), emoji: '🥚' },
@@ -454,6 +460,7 @@ Object.assign(DECOR, {
   // muebles de montaña: `blender` es su pieza de monte.glb (scene/Monte.jsx) y se usan al tocarlos (actions/monte.js)
   d_slatestove: CR(t("Estufa de pizarra"), '🔥', 1.6, 0.9, [], ['#fff'], { blender: 'estufa', light: true }),
   d_larchbench: CR(t("Banco de alerce para dos"), '🪑', 1.7, 0.8, [], ['#fff'], { blender: 'banco' }),
+  d_composter: CR(t("Compostador"), '🍂', 1.3, 1.1, [], ['#fff'], { blender: 'compostador' }),
   d_teatable: CR(t("Mesita del té de montaña"), '🍵', 1.1, 1.1, [], ['#fff'], { blender: 'te' }),
   d_vane: CR(t("Veleta"), '🐓', 0.5, 0.5, [['c', [0, 1.0, 0], [0.04, 2.0], '#3a3a46'], ['b', [0, 2.05, 0], [0.7, 0.05, 0.05], 'v'], ['b', [0.35, 2.05, 0], [0.18, 0.18, 0.04], 'v'], ['o', [-0.3, 2.15, 0], [0.14, 1, 1, 0.3], 'v']], ['#c9a46a', '#e86a6a', '#8fb8de']),
   d_ironbench: CR(t("Banco de hierro"), '🪑', 1.6, 0.6, [['b', [0, 0.45, 0], [1.5, 0.08, 0.45], W], ['b', [0, 0.8, -0.2], [1.5, 0.4, 0.06], W], ['b', [-0.7, 0.22, 0], [0.08, 0.44, 0.45], 'v'], ['b', [0.7, 0.22, 0], [0.08, 0.44, 0.45], 'v']], ['#3a3a46', '#6a5a4a', '#5a6a7a']),
@@ -483,6 +490,7 @@ export const SIMPLE_RECIPES = {
   s_catears: SR({ unlock: 'hat:4' }, { cloth: 4, flower: 2 }, 40, { label: t("Orejas de gato"), emoji: '🐱', desc: t("Prenda para el Vestidor (cabeza).") }),
   s_bunnyears: SR({ unlock: 'hat:5' }, { cloth: 4, flower: 2 }, 40, { label: t("Orejas de conejo"), emoji: '🐰', desc: t("Prenda para el Vestidor (cabeza).") }),
   s_heartglasses: SR({ unlock: 'glasses:3' }, { crystal: 2, cloth: 2 }, 50, { label: t("Gafas de corazón"), emoji: '🕶️', desc: t("Prenda para el Vestidor (gafas).") }),
+  s_composter: SR({ d_composter: 1 }, { wood: 8, stone: 1 }, 30, { note: t("Convierte los restos de las cosechas en compost para la tierra.") }),
   // muebles de montaña: con materiales de la Sierra (`note` se lee en la tarjeta)
   s_slatestove: SR({ d_slatestove: 1 }, { slate: 8, larch: 4 }, 60, { note: t("Alumbra de noche. Tócala para encenderla o apagarla.") }),
   s_larchbench: SR({ d_larchbench: 1 }, { larch: 8, heather: 4, cloth: 2 }, 60, { note: t("Tócalo para sentarte: caben dos.") }),

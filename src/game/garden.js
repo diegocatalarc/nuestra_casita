@@ -3,6 +3,7 @@
 import { CROPS, PRICES } from './constants';
 import { cropInfo, skillLv, tierOf } from './logic';
 import { lovePerk } from './love';
+import { landFx, tiresLand } from './soil';
 
 export const SEED_RATIO = 0.36; // la semilla vale alrededor de un tercio de la cosecha
 export const SEED_PACK = { n: 10, off: 0.1 };
@@ -27,7 +28,10 @@ export function cropTrouble(c, now) {
 }
 
 export const PREMIUM = 0.5; // una cosecha ⭐ se vende un 50 % más cara
-/** Probabilidad de cosecha ⭐: regar durante el crecimiento, la habilidad de cultivo y estar los dos en el huerto. */
-export const premiumChance = (couple, crop, together) => 0.05 + 0.1 * Math.min(3, crop?.waters || 0) + 0.02 * (skillLv(couple, 'farm') - 1) + (together ? lovePerk(couple, 'harvest') : 0);
+const fxOf = (c) => landFx(tiresLand(c?.type) ? c.land : undefined);
+/** Probabilidad de cosecha ⭐: regar durante el crecimiento, la habilidad de cultivo, estar los dos en el huerto y cómo está la tierra. */
+export const premiumChance = (couple, crop, together) => (0.05 + 0.1 * Math.min(3, crop?.waters || 0) + 0.02 * (skillLv(couple, 'farm') - 1) + (together ? lovePerk(couple, 'harvest') : 0)) * fxOf(crop).starK + fxOf(crop).star;
+/** Probabilidad de una unidad de más por la tierra rica (se suma a la de siempre). */
+export const extraChance = (crop) => fxOf(crop).extra;
 /** Unidades ⭐ que quedan de un producto (nunca más de las que hay en la mochila). */
 export const premiumCount = (couple, id) => Math.min(Math.max(0, couple?.premium?.[id] || 0), Math.max(0, couple?.inventory?.[id] || 0));

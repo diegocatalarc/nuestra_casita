@@ -30,6 +30,7 @@ import { useUnlocked } from './useUnlocked';
 import { loveProgress } from '../game/love';
 import LovePanel from './LovePanel';
 import { seedCount, seedPrice } from '../game/garden';
+import { compostCount } from '../game/soil';
 import { FEATURE_CHAPTER, progressiveMode } from '../game/unlocks';
 import Tutorial from './Tutorial';
 import AwayModal from './AwayModal';
@@ -133,9 +134,10 @@ function ModeBar() {
             </button>
           );
         })}
+        {(compostCount(couple) > 0 || seed === 'compost') && <button className={`seed ${seed === 'compost' ? 'on' : ''}`} onClick={() => g().set({ seedSel: 'compost' })} title={t("Enriquece una parcela")}>🌿<small>{t("Compost")}</small><small className="stock">×{compostCount(couple)}</small></button>}
         <button className={`seed ${seed === 'till' ? 'on' : ''}`} onClick={() => g().set({ seedSel: 'till' })} title={t("Convierte hierba y pradera en tierra de cultivo")}>⛏️<small>{t("Arar")}</small></button>
         <button className={`seed ${seed === 'untill' ? 'on' : ''}`} onClick={() => g().set({ seedSel: 'untill' })} title={t("Deshace la tierra arada")}>↩️<small>{t("Quitar")}</small></button>
-        <small className="hint">{seed === 'till' ? t("Clic en hierba o pradera para arar") : seed === 'untill' ? t("Clic en tierra arada para quitarla") : CROPS[seed]?.shade ? t("Hongos: suelo del bosque o Cobertizo de hongos") : (seedCount(couple, seed) ? t("Clic en tierra labrada") : t("Sin semillas: cada una se compra al plantar"))} {t("· Esc para salir")}</small>
+        <small className="hint">{seed === 'till' ? t("Clic en hierba o pradera para arar") : seed === 'untill' ? t("Clic en tierra arada para quitarla") : seed === 'compost' ? t("Clic en una parcela para echarle compost, vacía o sembrada") : CROPS[seed]?.shade ? t("Hongos: suelo del bosque o Cobertizo de hongos") : (seedCount(couple, seed) ? t("Clic en tierra labrada") : t("Sin semillas: cada una se compra al plantar"))} {t("· Esc para salir")}</small>
       </div>
     );
   }

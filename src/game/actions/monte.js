@@ -11,6 +11,7 @@ import { goAndDo } from './base';
 import { doAnim, fx, once, st, toast, vitalsPatch } from './core';
 import { endDuo } from './duo';
 import { leaveMount } from './mounts';
+import { touchComposter } from './soil';
 
 // =====================================================================
 //  MUEBLES DE MONTAÑA: estufa de pizarra, banco de alerce y mesita del té
@@ -71,4 +72,4 @@ export function drinkTea(o) {
 }
 
 /** Lo que hace cada mueble al tocarlo (scene/Decor.jsx). */
-export const DECOR_USE = { d_slatestove: toggleStove, d_larchbench: sitBench, d_teatable: drinkTea };
+export const DECOR_USE = { d_slatestove: toggleStove, d_larchbench: sitBench, d_teatable: drinkTea, d_composter: touchComposter };

@@ -1,5 +1,5 @@
 import { useGame } from '../store/gameStore';
-import { CROPS, ITEMS, RESOURCES, SIERRA_RES } from '../game/constants';
+import { CROPS, FARM_RES, ITEMS, RESOURCES, SIERRA_RES } from '../game/constants';
 import { premiumCount, seedCount } from '../game/garden';
 import Modal from './Modal';
 import MiniMesa from './MiniMesa';
@@ -20,7 +20,7 @@ export default function InventoryPanel() {
           <div key={k} className={`inv-cell ${(inv[k] || 0) === 0 ? 'zero' : ''}`}>
             <span className="emoji">{ITEMS[k].emoji}</span>
             <b>{inv[k] || 0}</b><small>{ITEMS[k].label}{premiumCount(couple, k) ? ` ⭐${premiumCount(couple, k)}` : ''}</small>
-            {SIERRA_RES[k] ? <small className="inv-from">{SIERRA_RES[k].from}</small> : k in RESOURCES ? null : <i className="tag">{t("cosecha")}</i>}
+            {SIERRA_RES[k] || FARM_RES[k] ? <small className="inv-from">{(SIERRA_RES[k] || FARM_RES[k]).from}</small> : k in RESOURCES ? null : <i className="tag">{t("cosecha")}</i>}
           </div>
         ))}
       </div>

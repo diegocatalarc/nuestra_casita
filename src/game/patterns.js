@@ -16,7 +16,7 @@ const ROWS = {
   ingot: 'SSS/S.S/WWW', d_gate: 'III', d_ironlamp: 'G/I', d_vane: 'I.I/.P.', d_ironbench: 'P.P/III', pick: 'III/IP./.P.', hook: 'H./H./II',
   glass: 'SXS', d_crystal_lamp: 'XX/GG', d_terrarium: 'GGG/FFF/S.S', d_vitrine: 'PGP/G.G/PGP', d_aquarium: 'G.G/msm/GGG', hearts_glasses: 'GIT', pearls: 'H.H/.o.', wings: 'KHK/GHG/.G.', crown: '4G5/I.I',
   s_stool: 'WW/WW', s_fence: 'W.W/WWW', s_shelf: 'WWW/WCW/WWW', s_rug: 'CFC/CFC', s_plush: 'C.C/CFC/.C.', s_lamp: 'XX/SS', s_terrarium: 'X.X/FFF/S.S',
-  s_catears: 'C.C/CFC/.F.', s_bunnyears: 'C.C/C.C/F.F', s_heartglasses: 'C.C/X.X', s_slatestove: 'Z.Z/ZEZ/.E.', s_larchbench: 'E.E/NCN/E.E', s_teatable: 'ZZZ/NNN/E.E',
+  s_catears: 'C.C/CFC/.F.', s_bunnyears: 'C.C/C.C/F.F', s_heartglasses: 'C.C/X.X', s_slatestove: 'Z.Z/ZEZ/.E.', s_larchbench: 'E.E/NCN/E.E', s_teatable: 'ZZZ/NNN/E.E', s_composter: 'W.W/W.W/WSW',
   r_wp_pipe: 'SAS/SAS', r_wp_seal: 'AFA/.A.', r_wp_garland: 'F.F/.C./F.F', r_wp_peel: 'WWW/.W./.W.', r_wp_starter: 'ce/ec', r_wp_basket: 'CC/WW', r_wp_envelope: 'CFC', r_wp_wax: 'AXA', r_wp_box: 'WWW/v.w/WWW',
   r_wp_rope: 'C/C/C', r_wp_seat: 'WWW/WWW', r_wp_frame: 'WSW/SrS/WSW', r_wp_pigment: '.f./FFF', r_wp_fishoil: 'tk', r_wp_canvas: 'WaW/CCC', r_wp_glass: 'XS/SX', r_wp_gear: 'SAS/.S./SAS', r_wp_coil: 'gCq',
   r_wp_paper: 'FC/CF', r_wp_wick: 'C/e', r_wp_lantern: 'W/p/i',
