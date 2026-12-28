@@ -1,21 +1,18 @@
 import { memo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { useGame } from '../store/gameStore';
 import { cropInfo } from '../game/logic';
 import { cropTrouble } from '../game/garden';
 import { cropInteract } from '../game/actions';
 import { place, usePlaces } from './placeGeo';
+import { MOUND, MOUND_GEO } from './soilGeo';
+import { lookOf } from './Land';
 
 const plantMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide });
-// Montículo con sus tres surcos: una sola malla
-const MOUND = mergeGeometries([
-  new THREE.CylinderGeometry(0.4, 0.44, 0.08, 8).toNonIndexed().translate(0, 0.03, 0),
-  ...[-0.2, 0, 0.2].map((x) => new THREE.BoxGeometry(0.07, 0.05, 0.62).toNonIndexed().translate(x, 0.07, 0)),
-]);
 const soil = (color) => new THREE.MeshStandardMaterial({ color, roughness: 1, flatShading: true });
 const SOIL = { dry: soil('#8a5e3c'), wet: soil('#52361f'), done: soil('#6b4630') };
+const LAND_MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true });
 
 const G = ({ r = 0.1, p, c, s = [1, 1, 1], d = 0 }) => (
   <mesh position={p} scale={s} castShadow><icosahedronGeometry args={[r, d]} /><meshStandardMaterial color={c} roughness={0.9} flatShading /></mesh>
@@ -66,7 +63,7 @@ const Crop = memo(function Crop({ crop, now }) {
     if (spark.current) { const t = s.clock.elapsedTime; spark.current.position.y = 1.15 + Math.sin(t * 3) * 0.08; spark.current.rotation.y = t * 2; }
   });
   const trouble = cropTrouble(crop, now), lost = trouble === 'lost';
-  const wet = crop.wateredAt && !crop.harvested;
+  const state = crop.harvested ? 'done' : crop.wateredAt ? 'wet' : 'dry', land = MOUND_GEO[lookOf(crop, now)];
   return (
     <group
       position={[crop.x + 0.5, 0.02, crop.z + 0.5]}
@@ -74,7 +71,7 @@ const Crop = memo(function Crop({ crop, now }) {
       onPointerOver={() => { if (useGame.getState().tool === 'interact') document.body.style.cursor = 'pointer'; }}
       onPointerOut={() => { document.body.style.cursor = ''; }}
     >
-      <mesh geometry={MOUND} material={crop.harvested ? SOIL.done : wet ? SOIL.wet : SOIL.dry} castShadow receiveShadow />
+      <mesh geometry={land ? land[state] : MOUND} material={land ? LAND_MAT : SOIL[state]} castShadow receiveShadow />
       {!crop.harvested && !lost && <group ref={sway} position={[0, 0.06, 0]}><Plant crop={crop} stage={info.stage} p={info.p} /></group>}
       {lost && [-0.12, 0.02, 0.13].map((x, i) => <Stem key={x} p={[x, 0.17, 0.05 * (i - 1)]} h={0.26} c="#8a6b45" rot={[0.5 - i * 0.5, 0, 0.7 - i * 0.7]} />)}
       {trouble && !lost && <Trouble kind={trouble} />}
