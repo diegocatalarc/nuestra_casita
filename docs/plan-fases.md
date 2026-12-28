@@ -29,9 +29,9 @@ La persona dueña aprobó este plan a **ritmo equilibrado**: 6 sesiones hasta el
 - [x] Tierra viva, rotación y compost (v59)
 - [x] Calidad en la cocina (v60)
 
-### Fase 2: propuesta enseñada, SIN aprobar (28-12-2026)
-Presentación «Nuestra Casita: propuesta de la fase 2» (artefacto `123472f9-f524-480b-b50f-a99caf90755e`). Son 6 sesiones, no 4. No construir hasta tener el visto bueno.
-1. Pueblo: las 25 historias de `STORIES_NEW` (la 5ª es hoy inalcanzable: `neighbors.js`), panadería, tienda y café. `shop:bakery` y `shop:store` se guardan y nada los lee.
+### Fase 2: aprobada (28-12-2026)
+Presentación «Nuestra Casita: propuesta de la fase 2» (artefacto `123472f9-f524-480b-b50f-a99caf90755e`). Son 6 sesiones, no 4. Visto bueno con las seis recomendaciones de la última diapositiva (incluidas las cartas de Tomás para otros rincones; los sitios secretos no se marcan en el mapa). Enseñar imagen antes de las variedades, la olla, la fragua y los sitios.
+1. ✅ Pueblo (v61): las 25 historias, panadería, tienda y café.
 2. Semillas: agrupar antes el dibujo de `Crops.jsx`; 4 variedades en `game/varieties.js`, fuera de `CROPS`.
 3. Costa y Lago: 10 sitios. No van en `POIS` (`worldGen.js` despeja alrededor): buscar hueco como `ensureMesa`.
 4. Olla y fragua con gesto; de memoria tras tres buenos.

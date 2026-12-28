@@ -1,8 +1,9 @@
-import { ANIMALS, ITEMS, FARM_RES, SIERRA_RES, COLLECT, COLLECT_ITEMS, NEIGHBORS, FRIEND, STORIES, PET, PET_HELP, PET_CONTEST, lockKey } from '../constants';
+import { ANIMALS, ITEMS, FARM_RES, SIERRA_RES, COLLECT, COLLECT_ITEMS, FRIEND, PET, PET_HELP, PET_CONTEST, lockKey } from '../constants';
 import { serverNow, fmtDuration } from '../time';
-import { animalStats, friendPts, friendLevel, petTrait, bondLevel, dayUTC, ownsCosmetic } from '../logic';
+import { animalStats, petTrait, bondLevel, dayUTC, ownsCosmetic } from '../logic';
 import { sfx } from '../audio';
 import { mulberry32, hashStr } from '../rng';
+import { FRIENDS, FRIEND_STORIES, friendStory } from '../story/friendship';
 import { t } from '../../i18n';
 import { wave } from './base';
 import { asCoins } from '../love';
@@ -23,7 +24,8 @@ export async function talkNeighbor(id) {
 
 export async function giftNeighbor(id, item) {
   if (SIERRA_RES[item] || FARM_RES[item]) return;
-  const s = st(), day = dayUTC(serverNow()), n = NEIGHBORS.find((x) => x.id === id);
+  const s = st(), day = dayUTC(serverNow()), n = FRIENDS.find((x) => x.id === id);
+  if (!n) return;
   if (s.couple.friends?.[id]?.giftDay === day) return toast(t("Hoy ya le habéis hecho un regalo"));
   if ((s.couple.inventory?.[item] || 0) < 1) return toast(t("No tenéis de eso"));
   const likes = n.likes.includes(item);
@@ -34,15 +36,15 @@ export async function giftNeighbor(id, item) {
   toast(likes ? t("😍 ¡Le encanta! +{0} de amistad", [pts]) : t("🙂 Lo agradece: +{0} de amistad", [pts]));
 }
 
+/** Escuchar el siguiente capítulo de un vecino (uno al día). Devuelve el número de capítulo escuchado, o -1. */
 export async function claimChapter(id) {
-  const s = st(), n = NEIGHBORS.find((x) => x.id === id);
-  const lvl = friendLevel(friendPts(s.couple, id)), done = s.couple.friends?.[id]?.ch || 0;
-  if (lvl - 1 <= done) return;
-  const rw = STORIES[id][done].reward;
+  const s = st(), n = FRIENDS.find((x) => x.id === id), day = dayUTC(serverNow()), now = friendStory(s.couple, id, day);
+  if (!now.ready) return -1;
+  const done = now.done, rw = FRIEND_STORIES[id][done].reward;
   let extra;
   const ok = await once(`chapter.${id}`, (c) => {
-    if ((c.friends?.[id]?.ch || 0) !== done) return 'done';
-    const ops = [{ op: 'patch', data: { [`friends.${id}.ch`]: done + 1 } }];
+    if ((c.friends?.[id]?.ch || 0) !== done || !friendStory(c, id, day).ready) return 'done';
+    const ops = [{ op: 'patch', data: { [`friends.${id}.ch`]: done + 1, [`friends.${id}.chDay`]: day } }];
     extra = '';
     if (rw.coins) ops.push({ op: 'inc', field: 'coins', by: rw.coins });
     if (rw.hearts) ops.push({ op: 'inc', field: 'coins', by: asCoins(rw.hearts) });
@@ -52,10 +54,11 @@ export async function claimChapter(id) {
     }
     return ops;
   }, taken());
-  if (!ok) return;
+  if (!ok) return -1;
   logActivity('story', n.name);
   sfx('love');
   toast(t("📖 Nuevo capítulo de {0}{1}", [n.name, extra]));
+  return done;
 }
 
 // =====================================================================

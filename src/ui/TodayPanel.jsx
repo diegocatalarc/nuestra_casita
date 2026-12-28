@@ -1,8 +1,11 @@
 import { useGame } from '../store/gameStore';
 import { weeklyGoals, weekKey, eventsFor, dayUTC } from '../game/logic';
 import { currentGoal, ordersStatus, todayEvent, craftSuggestion, recipeName } from '../game/today';
-import { ITEMS } from '../game/constants';
-import { openMesa, ordersFor } from '../game/actions';
+import { CROPS, DISHES, ITEMS } from '../game/constants';
+import { goAndDo, openMesa, ordersFor } from '../game/actions';
+import { SHOPS, SHOP_IDS, dishOfDay, seedOfDay, shopPending } from '../game/town';
+import { FRIENDS, friendStory } from '../game/story/friendship';
+import { TOWN_BUILDINGS } from '../game/exploreData';
 import { currentChapter, nextStep, chapterStatus, canClaim } from '../game/story/engine';
 import Modal from './Modal';
 import { goalPrize } from '../game/love';
@@ -79,6 +82,23 @@ export default function TodayPanel() {
   })();
   const workshop = <Card icon={craft.icon} title={craft.title} go={goCraft} label={craft.label} doText={craft.doText} state={craft.state} cls={craft.cls} />;
 
+  // 3c) El pueblo: tiendas abiertas con algo para hoy y vecinos con una historia que contar
+  const shops = SHOP_IDS.filter((id) => shopPending(couple, id, uid, day));
+  const tellers = FRIENDS.filter((n) => friendStory(couple, n.id, day).ready);
+  const shopText = { bakery: () => t("Pan del día"), store: () => t("Semilla del día: {0}", [CROPS[seedOfDay(couple, day, env.season)].label]), cafe: () => t("Plato del día: {0}", [DISHES[dishOfDay(couple, day)].label]) };
+  const goTown = () => {
+    open(null);
+    const q = TOWN_BUILDINGS.find((b) => b.id === shops[0]);
+    goAndDo(q.x + q.w / 2, q.z + q.d + 1.8, () => useGame.getState().set({ panel: 'shop', shopId: shops[0] }), 2.6);
+  };
+  const town = (shops.length > 0 || tellers.length > 0) && (
+    <Card icon="🏘️" title={t("El pueblo")} cls={tellers.length ? 'hot' : ''}
+      go={shops.length ? goTown : () => useGame.getState().set({ panel: 'explore', exploreTab: 'neighbors', neighborFocus: tellers[0].id })}
+      label={shops.length ? t("Ir andando") : t("Ver vecinos")}
+      doText={tellers.length ? t("Con una historia que contar: {0}.", [tellers.map((n) => n.name).join(', ')]) : t("Las tiendas tienen algo para hoy.")}
+      state={shops.map((id) => `${SHOPS[id].emoji} ${shopText[id]()}`).join(' · ') || null} />
+  );
+
   // 4) Evento de hoy
   const e = todayEvent(eventsFor(couple.seed, now, env.season), env.hour, couple.events?.[day]?.wish?.[uid]);
   let ev = null;
@@ -94,6 +114,7 @@ export default function TodayPanel() {
         {goal}
         {orders}
         {workshop}
+        {town}
         {ev ? <Card icon={ev.icon} title={ev.title} to="events" label={ev.label} doText={ev.doText} state={ev.state} cls={ev.cls} />
           : <div className="t-card"><div className="t-top"><b>🎪 {t("Evento de hoy")}</b></div><p className="t-none">{t("Nada hoy")}</p></div>}
       </div>

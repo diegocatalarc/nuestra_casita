@@ -469,6 +469,16 @@ export const NEWS = [
       { emoji: '🪙', text: t("Tú decides: en 🍽️ Comer › Cocinar puedes guardar la cosecha ⭐ para venderla más cara.") },
     ],
   },
+  {
+    v: 61, title: t("El pueblo cumple"),
+    items: [
+      { emoji: '📖', text: t("Remedios, Rosa, Íñigo, Celia y Tomás tienen historia propia: 25 capítulos nuevos. Charla con ellos y hazles un regalo al día; con ❗ hay algo que escuchar.") },
+      { emoji: '🥖', text: t("La panadería de Rosa ya vende pan: un huevo y {0} 🪙 por {1} ⚡, una vez al día cada persona.", [15, 25]) },
+      { emoji: '🏪', text: t("Tomás saca cada día una semilla un 30 % más barata, hasta 10.") },
+      { emoji: '🍵', text: t("El Café del Puente compra el plato del día. Cuantas más ⭐, más paga: hasta el doble que en el Mercado.") },
+      { emoji: '🔧', text: t("Cada tienda abre al terminar su obra. Si ya la tenías reparada, ya está abierta: toca el edificio.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 

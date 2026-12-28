@@ -70,7 +70,7 @@ export const useGame = create((set, get) => ({
   sleeping: false,
   chatOpen: false,
   discoverFx: null,
-  newsOpen: false, giftFound: null, exploreTab: null, neighborFocus: null, projectId: null,
+  newsOpen: false, giftFound: null, exploreTab: null, neighborFocus: null, projectId: null, shopId: null,
   fishState: 'idle', // idle | wait | bite
   boating: 0, // 0 a pie · 1 remando · 2 pasajera/o
   away: null, // resumen "mientras no estabas"

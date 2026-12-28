@@ -526,7 +526,6 @@ export default {
   "Cada pieza nueva da +2 💗. Al completar una página hay premio. Se encuentran excavando en la arena (✨), en el cofre de la isla, en la mina y gracias a las mascotas.": "Each new piece gives +2 💗. Completing a page earns a prize. Find them by digging in the sand (✨), in the island chest, in the mine and thanks to your pets.",
   "✅ Página completada": "✅ Page completed",
   "🎁 Reclamar premio": "🎁 Claim prize",
-  "Los vecinos viven al otro lado del puente. Charlad y hacedles regalos para subir la amistad y descubrir su historia.": "The neighbors live across the bridge. Chat and give them gifts to raise friendship and discover their story.",
   "Amistad nivel {0}/5": "Friendship level {0}/5",
   "💬 Ya charlasteis hoy": "💬 You already chatted today",
   "💬 Charlar": "💬 Chat",

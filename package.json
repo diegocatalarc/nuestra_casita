@@ -34,6 +34,7 @@
     "laguna": "node tests/e2e/laguna.mjs",
     "mesa": "node tests/e2e/mesa.mjs",
     "tierra": "node tests/e2e/tierra.mjs",
+    "pueblo": "node tests/e2e/pueblo.mjs",
     "cocina": "node tests/e2e/cocina.mjs",
     "monte": "node tests/e2e/monte.mjs",
     "solo": "node tests/e2e/solo.mjs",

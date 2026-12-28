@@ -1,9 +1,11 @@
 import { useUnlocked } from './useUnlocked';
 import { useState } from 'react';
 import { useGame } from '../store/gameStore';
-import { COLLECT, COLLECT_PAGES, FISH, DIG, NEIGHBORS, STORIES, FRIEND_LEVELS, NEIGHBOR_LINES, ITEMS, FARM_RES, SIERRA_RES, AVATAR_OPTS, PET_CONTEST } from '../game/constants';
+import { COLLECT, COLLECT_PAGES, FISH, DIG, FRIEND_LEVELS, NEIGHBOR_LINES, ITEMS, FARM_RES, SIERRA_RES, AVATAR_OPTS, PET_CONTEST } from '../game/constants';
 import { dayUTC, albumProgress, digSpots, chestReady, friendPts, friendLevel } from '../game/logic';
 import { hashStr } from '../game/rng';
+import { FRIENDS, FRIEND_STORIES, friendStory, isMemory } from '../game/story/friendship';
+import { lineFor } from '../game/story/dialogue';
 import { claimAlbum, talkNeighbor, giftNeighbor, claimChapter, zoneOwned } from '../game/actions';
 import Modal from './Modal';
 import { t } from '../i18n';
@@ -36,17 +38,18 @@ function Neighbors() {
   const couple = useGame((s) => s.couple);
   const now = useGame((s) => s.now);
   const focus = useGame((s) => s.neighborFocus);
+  const [env] = useState(() => useGame.getState().env);
   const inv = couple.inventory || {};
   const day = dayUTC(now);
   const [open, setOpen] = useState(focus || null);
   const [pick, setPick] = useState({});
   return (<>
-    <p className="sub">{t("Los vecinos viven al otro lado del puente. Charlad y hacedles regalos para subir la amistad y descubrir su historia.")}</p>
-    {NEIGHBORS.map((n) => {
+    <p className="sub">{t("Al otro lado del puente y en el pueblo. Charlad y hacedles regalos para subir la amistad y descubrir su historia.")}</p>
+    {FRIENDS.map((n) => {
       const pts = friendPts(couple, n.id), lvl = friendLevel(pts), next = FRIEND_LEVELS[lvl];
-      const fr = couple.friends?.[n.id] || {}, done = fr.ch || 0;
-      const line = NEIGHBOR_LINES[n.id][hashStr(n.id + day) % NEIGHBOR_LINES[n.id].length];
-      const favs = [...n.likes, ...Object.keys(inv).filter((k) => !n.likes.includes(k))].filter((k) => (inv[k] || 0) > 0 && ITEMS[k] && !['wood', 'stone', 'clay', 'cloth'].includes(k) && !SIERRA_RES[k] && !FARM_RES[k]).slice(0, 14);
+      const fr = couple.friends?.[n.id] || {}, story = friendStory(couple, n.id, day), done = story.done, tales = FRIEND_STORIES[n.id];
+      const mine = NEIGHBOR_LINES[n.id], line = mine ? mine[hashStr(n.id + day) % mine.length] : lineFor(n.id, { day, n: 0, hour: env.hour, weather: env.weather, season: env.season, friendLevel: lvl, chapter: couple.story?.chapter || 1, couple }).text;
+      const favs = [...n.likes, ...Object.keys(inv).filter((k) => !n.likes.includes(k))].filter((k) => (inv[k] || 0) > 0 && ITEMS[k] && (n.likes.includes(k) || !['wood', 'stone', 'clay', 'cloth'].includes(k)) && !SIERRA_RES[k] && !FARM_RES[k]).slice(0, 14);
       const sel = pick[n.id] || favs[0];
       return (
         <div className="evcard" key={n.id}>
@@ -63,9 +66,11 @@ function Neighbors() {
               <button className="btn ghost" disabled={fr.giftDay === day || !sel} onClick={() => giftNeighbor(n.id, sel)}>{fr.giftDay === day ? t("Hoy ya le regalasteis algo") : t("Regalar {0}", [ITEMS[sel]?.emoji || ''])}</button>
               <small className="hint">{t("♥ = le encanta (+6 de amistad); otros regalos dan +2. Uno por día.")}</small>
             </>) : <small className="hint">{t("No tenéis objetos para regalar.")}</small>}
-            {lvl - 1 > done && <button className="btn primary" onClick={() => claimChapter(n.id)}>{t("📖 Nuevo capítulo disponible: {0}", [STORIES[n.id][done].title])}</button>}
-            {STORIES[n.id].slice(0, done).map((c, i) => <div className="chapter" key={i}><b>{t("Capítulo {0}: {1}", [i + 1, c.title])}</b><p>{c.text}</p></div>)}
-            {done < 4 && lvl - 1 <= done && <small className="hint">{t("Próximo capítulo con {0} ♥ de amistad. Recompensa final: {1}", [FRIEND_LEVELS[Math.min(4, done + 1)], prizeName(n.prize)])}</small>}
+            {story.ready && <button className="btn primary" onClick={() => claimChapter(n.id)}>{t("📖 Nuevo capítulo disponible: {0}", [story.next])}</button>}
+            {tales.slice(0, done).map((c, i) => <div className="chapter" key={i}><b>{t("Capítulo {0}: {1}", [i + 1, c.title])}</b>{isMemory(couple, n.id, i) && <small> · {t("Recuerdo de entonces")}</small>}<p>{c.text}</p></div>)}
+            {story.why === 'points' && <small className="hint">{n.prize && done < 3 ? t("Próximo capítulo con {0} ♥ de amistad. Recompensa final: {1}", [story.need, prizeName(n.prize)]) : t("Próximo capítulo con {0} ♥ de amistad.", [story.need])}</small>}
+            {story.why === 'day' && <small className="hint">{t("Hay otro capítulo, pero mañana: hoy ya ha contado bastante.")}</small>}
+            {story.why === 'chapter' && <small className="hint">{t("Tiene algo más que contar cuando avance la Historia del Valle.")}</small>}
           </>)}
         </div>
       );

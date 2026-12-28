@@ -3,7 +3,7 @@
 // a cada vecino en el mismo sitio a la misma hora. Las rutas se calculan UNA vez con findPath (A* de game/movement.js)
 // y después solo se interpola a lo largo de la polilínea: cero pathfinding por fotograma.
 import { CAST } from './characters';
-import { friendLevel, friendPts } from '../logic';
+import { friendStory } from './friendship';
 import { currentChapter, nextStep, canClaim } from './engine';
 
 /** Velocidad de paseo: casillas por segundo real. 1 hora de juego = 60 s reales (game/time.js). */
@@ -193,7 +193,7 @@ export function positionAt(npc, hour, raining, out = {}) {
 /**
  * ¿Tiene este vecino algo que decir? Conectar con el motor de misiones aquí (una sola función):
  *  · couple.story.pending: array de ids de vecino, u objeto {id: true} (cartas pendientes de recoger/entregar).
- *  · amistad: hay un capítulo de su historia de amistad por reclamar (solo Marta, Pablo y Luna, STORIES).
+ *  · amistad: hay un capítulo de su historia de amistad por reclamar.
  */
 export function hasNews(npcId, state) {
   const couple = state?.couple;
@@ -207,6 +207,5 @@ export function hasNews(npcId, state) {
     if (ns?.step?.cond?.type === 'talk' && ns.step.cond.npc === npcId) return true;
     if (ch.from === npcId && canClaim(state, ch)) return true;
   }
-  if (OLD[npcId]) return friendLevel(friendPts(couple, npcId)) - 1 > (couple.friends?.[npcId]?.ch || 0);
-  return false;
+  return friendStory(couple, npcId).ready;
 }

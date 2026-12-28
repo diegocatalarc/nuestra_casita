@@ -6,10 +6,13 @@ import { create } from 'zustand';
 import { useGame } from '../store/gameStore';
 import { castById } from '../game/story/characters';
 import { lineFor as stubLine } from '../game/story/dialogueStub'; // ← cambiar por '../game/story/dialogue' para fijar el diálogo real
-import { NEIGHBORS, FRIEND_LEVELS } from '../game/constants';
+import { FRIEND_LEVELS } from '../game/constants';
+import { FRIENDS, FRIEND_STORIES, friendStory, isMemory } from '../game/story/friendship';
+import { SHOPS, SHOP_BY_NPC, shopOpen } from '../game/town';
+import { PROJECTS } from '../game/story/projects';
 import { friendLevel, friendPts, dayUTC } from '../game/logic';
 import { serverNow } from '../game/time';
-import { talkNeighbor, doAnim, storyTalk, completeStep } from '../game/actions';
+import { talkNeighbor, claimChapter, doAnim, storyTalk, completeStep } from '../game/actions';
 import { objectiveFor, enqueueScenes } from '../game/story/director';
 import { ITEMS } from '../game/constants';
 import { playEmote } from '../game/emotes';
@@ -22,9 +25,9 @@ const real = Object.values(import.meta.glob('../game/story/dialogue.js', { eager
 const lineSource = !FORCE_STUB && typeof real?.lineFor === 'function' ? real.lineFor : stubLine;
 export const DIALOGUE_SOURCE = lineSource === stubLine ? 'stub' : 'real';
 
-const useDialogue = create(() => ({ npc: null, n: 0 }));
-export const openDialogue = (npc) => useDialogue.setState({ npc, n: 0 });
-export const closeDialogue = () => useDialogue.setState({ npc: null, n: 0 });
+const useDialogue = create(() => ({ npc: null, n: 0, told: -1 }));
+export const openDialogue = (npc) => useDialogue.setState({ npc, n: 0, told: -1 });
+export const closeDialogue = () => useDialogue.setState({ npc: null, n: 0, told: -1 });
 export const dialogueNpc = () => useDialogue.getState().npc;
 export { useDialogue };
 /** Hasta cuándo mueve la boca el vecino (según lo largo de la frase). Lo lee scene/Npcs.jsx. */
@@ -38,7 +41,7 @@ function text(npc, n) {
 }
 
 export default function DialogueModal() {
-  const { npc, n } = useDialogue();
+  const { npc, n, told } = useDialogue();
   const couple = useGame((s) => s.couple);
   const open = !!npc;
   // Charlar cuenta para la amistad una vez al día (misma lógica que el panel de vecinos, sin duplicarla)
@@ -49,7 +52,8 @@ export default function DialogueModal() {
     if (useGame.getState().couple?.friends?.[npc]?.talkDay !== day) talkNeighbor(npc);
     else { sfx('pop'); doAnim('wave', 900); }
   }, [npc]);
-  useEffect(() => { speech.until = npc ? performance.now() + Math.min(6000, 1000 + text(npc, n).length * 55) : 0; }, [npc, n]);
+  const tale = npc && told >= 0 ? FRIEND_STORIES[npc]?.[told] : null; // el capítulo que está contando
+  useEffect(() => { speech.until = npc ? performance.now() + Math.min(9000, 1000 + (tale?.text || text(npc, n)).length * 55) : 0; }, [npc, n, tale]);
   if (!open) return null;
   const c = castById[npc];
   const obj = objectiveFor({ couple });
@@ -60,10 +64,13 @@ export default function DialogueModal() {
   const claim = obj?.ready && obj.npc === npc;
   if (!c) return null;
   const pts = friendPts(couple, npc), lvl = friendLevel(pts);
-  const canGift = NEIGHBORS.some((x) => x.id === npc); // el selector de regalos vive en el panel de vecinos
+  const canGift = FRIENDS.some((x) => x.id === npc); // el selector de regalos vive en el panel de vecinos
   const next = FRIEND_LEVELS[lvl];
   const gift = () => { closeDialogue(); useGame.getState().set({ panel: 'explore', exploreTab: 'neighbors', neighborFocus: npc }); };
-  const again = () => { sfx('pop'); useDialogue.setState({ n: n + 1 }); };
+  const again = () => { sfx('pop'); useDialogue.setState({ n: n + 1, told: -1 }); };
+  const story = friendStory(couple, npc, dayUTC(serverNow()));
+  const listen = async () => { const i = await claimChapter(npc); if (i >= 0 && useDialogue.getState().npc === npc) useDialogue.setState({ told: i }); };
+  const shop = SHOP_BY_NPC[npc], openShop = () => { closeDialogue(); useGame.getState().set({ panel: 'shop', shopId: shop }); };
   const big = { minHeight: 52, fontSize: 17, flex: '1 1 140px' };
   return (
     <div style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 40, display: 'flex', justifyContent: 'center', padding: '0 12px calc(env(safe-area-inset-bottom, 0px) + 14px)', pointerEvents: 'none' }}>
@@ -76,7 +83,8 @@ export default function DialogueModal() {
             <small style={{ color: 'var(--ink-l, #8a6f5a)' }}>{t("Amistad nivel {0}/5", [lvl])} · {pts}{next ? `/${next}` : ''} ♥</small>
           </div>
         </div>
-        <p className="say" style={{ margin: 0, fontSize: 18, lineHeight: 1.35, fontStyle: 'italic', minHeight: 48 }}>{text(npc, n)}</p>
+        {tale && <b data-tale={told + 1}>📖 {t("Capítulo {0}: {1}", [told + 1, tale.title])}{isMemory(couple, npc, told) && <small> · {t("Recuerdo de entonces")}</small>}</b>}
+        <p className="say" style={{ margin: 0, fontSize: 18, lineHeight: 1.35, fontStyle: 'italic', minHeight: 48 }}>{tale ? tale.text : text(npc, n)}</p>
         {mission && (
           <div style={{ background: '#fff3c9', border: '2px dashed #e0b84a', borderRadius: 14, padding: '8px 12px', fontSize: 15 }}>
             🎯 <b>{t("Ahora")}:</b> {mission.text}
@@ -94,8 +102,10 @@ export default function DialogueModal() {
           </div>
         )}
         {claim && <button className="btn primary" style={big} onClick={() => { closeDialogue(); enqueueScenes([`${obj.chapter.id}.outro`]); }}>{t("🎁 Recibir recompensa")}</button>}
+        {story.ready && <button className="btn primary" style={big} onClick={listen}>{t("📖 Escuchar: {0}", [story.next])}</button>}
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <button className="btn primary" style={big} onClick={again}>{t("💬 Hablar de nuevo")}</button>
+          {shop && shopOpen(couple, shop) && <button className="btn" style={big} onClick={openShop}>{SHOPS[shop].emoji} {PROJECTS[shop].label}</button>}
           {canGift && <button className="btn" style={big} onClick={gift}>{t("🎁 Regalar")}</button>}
           <button className="btn ghost" style={big} onClick={closeDialogue}>{t("Cerrar")}</button>
         </div>

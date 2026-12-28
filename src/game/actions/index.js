@@ -29,3 +29,4 @@ export * from './laguna';
 export * from './monte';
 export * from './mesa';
 export * from './soil';
+export * from './town';

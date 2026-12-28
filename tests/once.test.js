@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 vi.mock('../src/services/backend', async (f) => ({ ...(await f()), getBackend: vi.fn() }));
 import { generateWorld, ISLAND } from '../src/game/worldGen';
-import { ALL_RECIPES, DECOR, FESTIVAL_TIERS, NEIGHBORS, PET_HELP, WISH, COLLECT_PAGES, COLLECT, PRICES, STARS_COINS } from '../src/game/constants';
+import { ALL_RECIPES, DISHES, DECOR, FESTIVAL_TIERS, NEIGHBORS, PET_HELP, WISH, COLLECT_PAGES, COLLECT, PRICES, STARS_COINS } from '../src/game/constants';
 import { SPOT, EDEL } from '../src/game/sierra';
 import { eventsFor, weeklyStatus, dayUTC, weekKey } from '../src/game/logic';
 import { WORKS } from '../src/game/story/works';
@@ -57,6 +57,9 @@ describe('recompensas: los dos a la vez', () => {
     ['charla con un vecino', {}, () => A.talkNeighbor(nb), {}, (d) => d.couple.friends[nb].pts],
     ['regalo a un vecino', { inventory: { tomato: 5 } }, () => A.giftNeighbor(nb, 'tomato'), {}, (d) => d.couple.friends[nb].pts],
     ['capítulo de un vecino', { friends: { [nb]: { pts: 9999 } } }, () => A.claimChapter(nb), {}, (d) => d.couple.friends[nb].ch],
+    ['capítulo de un vecino del pueblo', { friends: { rosa: { pts: 9999 } } }, () => A.claimChapter('rosa'), {}, coins],
+    ['regalo a un vecino del pueblo', { inventory: { egg: 5 } }, () => A.giftNeighbor('rosa', 'egg'), {}, (d) => d.couple.friends.rosa.pts],
+    ['plato del día del café', { projects: { cafe: { done: true } }, inventory: Object.fromEntries(Object.keys(DISHES).map((k) => [k, 3])) }, () => A.sellDishOfDay(), {}, coins],
     ['ayuda de una mascota', {}, () => A.petHelp('a1'), { cols: { animals: { a1: { id: 'a1', type: Object.keys(PET_HELP)[0], name: 'Pía', bond: 9999, bornAt: 0 } } } }, (d) => Object.keys(d.couple.inventory).length],
     ['baúl de la Sierra', {}, () => A.openTrunk(), { at: SPOT.chest }, coins],
     ['flor de nieve', {}, () => A.pickEdel(0), { at: EDEL[0] }, coins],

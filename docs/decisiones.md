@@ -320,3 +320,11 @@ Se enseñaron dos muestras y se eligió fabricar sobre el propio tablero en luga
 
 ## Estrellas de la cocina: las mismas que a dúo (28-12-2026)
 Se reutilizan las ⭐⭐/⭐⭐⭐ de cocinar a dúo en lugar de crear otra escala: un solo número que entender y ningún dato nuevo en las partidas. La cosecha ⭐ se usa por defecto y una casilla permite guardarla, porque venderla vale un 50 % más y la elección es parte del juego.
+
+## Las tiendas y las historias del pueblo (v61)
+- **Los cinco vecinos del pueblo no se añaden a `NEIGHBORS`:** esa lista dibuja casas, bloquea casillas y firma pedidos. La lista de amistad es `FRIENDS` (`story/friendship.js`).
+- **Las tiendas abren con `projectDone`,** no con las banderas `shop:*`: así valen también las partidas que ya tenían la obra hecha.
+- **Todo cabe en campos opcionales** (`couple.services`, `friends.<id>.chDay`): sin migración ni cambios de reglas.
+- **El café nunca pide el producto con demanda del día,** para que siempre pague más que el Mercado.
+- **Precios sin telemetría:** pan 15 🪙, semilla −30 %, café ×1,25/1,6/2. Las 25 historias reparten monedas con las mismas cantidades que las tres antiguas. Revisar al acabar la fase.
+- **Dos textos hacían falta retocar por sonar a pareja a distancia** (Rosa 4, Celia 4) y uno porque contradecía jugar a solas (Íñigo 4, ahora «La segunda llave», que enlaza con el capítulo 7).

@@ -6,6 +6,8 @@ import { Html } from '@react-three/drei';
 import { useGame } from '../store/gameStore';
 import { PLAZA_PARTS } from '../game/worldParts';
 import { PROJECTS, PROJECT_BY_SITE, projectDone } from '../game/story/projects';
+import { SHOPS, shopPending } from '../game/town';
+import { dayUTC } from '../game/logic';
 import { goAndDo } from '../game/actions';
 import { PartsList } from './Decor';
 import Facade from './Facades';
@@ -18,6 +20,8 @@ const PI = Math.PI, W2 = '#8a5e3c', W3 = '#d9b384', WH = '#f6efe6';
 export const useProjectDone = (id) => useGame((s) => !!id && projectDone(s.couple, id));
 
 export const openProject = (id) => useGame.getState().set({ panel: 'project', projectId: id });
+
+export const openShop = (id) => useGame.getState().set({ panel: 'shop', shopId: id });
 
 /** Lo que se mueve en cada edificio abierto: humo del horno y banderas. */
 const flag = (x, y, z, c) => ['b', [x, y, z], [0.8, 0.48, 0.03], c, { anim: 'flutter', amp: 0.18 }];
@@ -50,9 +54,9 @@ export function SiteBuilding({ q }) {
   const done = useProjectDone(id);
   const open = !id || done;
   const click = (e) => {
-    if (!id || done || useGame.getState().tool !== 'interact') return;
+    if (!id || (done && !SHOPS[id]) || useGame.getState().tool !== 'interact') return;
     e.stopPropagation();
-    goAndDo(q.x + q.w / 2, q.z + q.d + 1.8, () => openProject(id), 2.6);
+    goAndDo(q.x + q.w / 2, q.z + q.d + 1.8, () => (done ? openShop(id) : openProject(id)), 2.6);
   };
   return (
     <group onClick={click}>
@@ -60,7 +64,20 @@ export function SiteBuilding({ q }) {
       {q.style === 'clock' && <ClockHands q={q} done={done} />}
       {open && MOVING[q.style] && <PartsList parts={MOVING[q.style]} />}
       {id && !done && <ConstructionSign id={id} y={q.style === 'clock' ? 2.3 : 2.35} z={q.d / 2 + 0.8} />}
+      {done && SHOPS[id] && <ShopSign id={id} z={q.d / 2 + 0.8} go={click} />}
     </group>
+  );
+}
+
+/** Cartel de la tienda: solo se ve mientras quede algo por hacer hoy en ella. */
+function ShopSign({ id, z, go }) {
+  const on = useGame((s) => shopPending(s.couple, id, s.user?.uid, dayUTC(s.now)));
+  return on && (
+    <Html position={[0, 2.35, z]} center zIndexRange={[4, 0]} style={{ pointerEvents: 'none' }}>
+      <button className="btn" style={{ pointerEvents: 'auto', padding: '4px 10px', fontSize: 13, borderRadius: 12, whiteSpace: 'nowrap' }} onClick={go}>
+        {SHOPS[id].emoji} {t("Abierto")}
+      </button>
+    </Html>
   );
 }
 

@@ -404,3 +404,11 @@ En ⚙️ se guarda la partida entera en un archivo (`game/backup.js`, `game/sav
 - **Elección:** la casilla de Comer › Cocinar (`cookBest`, no se guarda) reserva la cosecha ⭐ para venderla. Si no queda cosecha normal se usa la ⭐, y cuenta.
 - **Datos:** usa `premium.<cultivo>` y `dishStars.<plato>`, que ya existían. Tortilla, queso y trucha asada no llevan huerto y solo ganan estrellas a dúo.
 - `cook()` pasa por `once()` y devuelve las estrellas del plato (0 si no se cocinó). Prueba: `npm run cocina`.
+
+## El pueblo cumple (v61)
+- **Historias:** Remedios, Rosa, Íñigo, Celia y Tomás tienen cinco capítulos cada uno (`story/friendship.js`). Se escuchan en la conversación («📖 Escuchar») o en 🧭 Explorar › Vecinos, uno al día por vecino. Piden 6, 18, 36 y 60 ♥; el quinto, además, el Libro I terminado. Algunos esperan a su momento de la trama; si la trama ya ha pasado, salen como «Recuerdo de entonces».
+- **Regalos:** ahora también a esos cinco vecinos (uno al día).
+- **Panadería** (obra terminada): 1 huevo y 15 🪙 por 25 ⚡, una vez al día por persona.
+- **Tienda:** una semilla del día un 30 % más barata, hasta 10 al día entre toda la casita.
+- **Café:** compra un plato del día a ×1,25, ×1,6 o ×2 según sus estrellas.
+- **Dónde:** tocando el edificio (cartel «Abierto» mientras quede algo hoy), hablando con quien lo lleva o desde ☀️ Hoy.
