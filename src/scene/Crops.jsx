@@ -1,6 +1,7 @@
-import { memo, useRef } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { useGame } from '../store/gameStore';
 import { cropInfo } from '../game/logic';
 import { cropTrouble } from '../game/garden';
@@ -14,79 +15,100 @@ const soil = (color) => new THREE.MeshStandardMaterial({ color, roughness: 1, fl
 const SOIL = { dry: soil('#8a5e3c'), wet: soil('#52361f'), done: soil('#6b4630') };
 const LAND_MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true });
 
-const G = ({ r = 0.1, p, c, s = [1, 1, 1], d = 0 }) => (
-  <mesh position={p} scale={s} castShadow><icosahedronGeometry args={[r, d]} /><meshStandardMaterial color={c} roughness={0.9} flatShading /></mesh>
-);
-const Ball = ({ d = 1, ...p }) => <G d={d} {...p} />;
-const ring = (n, rad, fn) => Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2; return fn(Math.cos(a) * rad, Math.sin(a) * rad, i); });
-
-const Stem = ({ p, h = 0.4, r = 0.025, c = '#5f9a4a', rot = [0, 0, 0] }) => (
-  <mesh position={p} rotation={rot} castShadow><cylinderGeometry args={[r * 0.7, r, h, 6]} /><meshStandardMaterial color={c} roughness={0.9} /></mesh>
-);
-
 /** Fase del modelo: 0 brote (recién sembrado), 1 joven, 2 con flor o fruto verde, 3 maduro. */
 export const cropPhase = (stage, p) => (stage === 4 ? 3 : stage < 2 || p < 0.1 ? 0 : p < 0.5 ? 1 : 2);
 
-/** Planta de Blender (tools/blender/huerto.py): una malla por cultivo y fase. Crece un poco dentro de cada fase. */
-function Plant({ crop, stage, p }) {
-  const ready = usePlaces('huerto'), ph = cropPhase(stage, p), geo = ready && place(crop.type + ph, 'huerto');
-  if (!geo) return <mesh position={[0, 0.06, 0]}><icosahedronGeometry args={[0.06, 1]} /><meshStandardMaterial color="#86c556" /></mesh>; // mientras carga
-  const [a, b] = [[0, 0.1], [0.1, 0.5], [0.5, 1], [1, 2]][ph], k = ph === 3 ? 1.12 : 0.92 + 0.2 * Math.min(1, Math.max(0, (p - a) / (b - a)));
-  // cada mata mira a un lado; los girasoles, hacia la cámara
-  const turn = crop.type === 'sunflower' ? Math.PI / 4 + ((crop.x * 7 + crop.z * 3) % 5 - 2) * 0.12 : crop.x * 2.4 + crop.z * 1.7;
-  return <mesh geometry={geo} material={plantMat} scale={k} rotation={[0, turn, 0]} castShadow receiveShadow />;
-}
+// ---------- Piezas pequeñas: un color por vértice para que todas compartan material ----------
+const paint = (g, c) => { const k = new THREE.Color(c), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([k.r, k.g, k.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g.index ? g.toNonIndexed() : g; };
+const at = (g, p, rot = [0, 0, 0]) => g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...p), new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)), new THREE.Vector3(1, 1, 1)));
+const ring = (n, rad, fn) => Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2; return fn(Math.cos(a) * rad, Math.sin(a) * rad, i); });
+const flat = (o) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, flatShading: true, ...o });
+const SMALL = {
+  bud: [paint(at(new THREE.IcosahedronGeometry(0.06, 1), [0, 0.12, 0]), '#86c556'), flat()], // mientras carga el modelo
+  pest: [mergeGeometries(ring(3, 0.24, (x, z, i) => mergeGeometries([-0.07, -0.02, 0.03, 0.08].map((k, j) => at(paint(new THREE.IcosahedronGeometry(0.036, 1), j === 3 ? '#7a4a2a' : j % 2 ? '#a7c93a' : '#d6df4f'), [k, j % 2 ? 0.02 : 0, 0]))).applyMatrix4(new THREE.Matrix4().makeRotationY(i * 2.1).setPosition(x, 0.2 + i * 0.08, z)))), flat()],
+  frost: [mergeGeometries(ring(5, 0.27, (x, z, i) => at(paint(new THREE.OctahedronGeometry(0.07, 0), '#d3efff'), [x, 0.16 + (i % 2) * 0.12, z], [0.3 * i, i, 0.2]))), flat({ roughness: 0.2, emissive: '#8fd0ff', emissiveIntensity: 0.35 })],
+  lost: [mergeGeometries([-0.12, 0.02, 0.13].map((x, i) => at(paint(new THREE.CylinderGeometry(0.0175, 0.025, 0.26, 6), '#8a6b45'), [x, 0.17, 0.05 * (i - 1)], [0.5 - i * 0.5, 0, 0.7 - i * 0.7]))), flat({ flatShading: false })],
+};
+const basic = (color) => new THREE.MeshBasicMaterial({ color, toneMapped: false });
+const cone = new THREE.ConeGeometry(0.07, 0.18, 5).translate(0, 1.02, 0);
+Object.assign(SMALL, { pestTip: [cone, basic('#e8553f')], frostTip: [cone, basic('#5fb4f0')], drop: [new THREE.SphereGeometry(0.03, 6, 4).translate(0, 0.2, 0), new THREE.MeshBasicMaterial({ color: '#8ad0ff' })], spark: [new THREE.OctahedronGeometry(0.07, 0), basic('#ffe27a')] });
+const SHADOW = new Set(['pest', 'frost', 'lost', 'bud']);
+// Lo que recibe el toque: una caja por parcela, sin dibujar
+const HIT = [new THREE.BoxGeometry(0.92, 0.62, 0.92).translate(0, 0.31, 0), new THREE.MeshBasicMaterial({ visible: false })];
 
-/** Problemas a la vista: orugas en la planta, escarcha azulada o planta marchita. */
-function Trouble({ kind }) {
-  if (kind === 'frost') return <>{ring(5, 0.27, (x, z, i) => <mesh key={i} position={[x, 0.16 + (i % 2) * 0.12, z]} rotation={[0.3 * i, i, 0.2]}><octahedronGeometry args={[0.07, 0]} /><meshStandardMaterial color="#d3efff" emissive="#8fd0ff" emissiveIntensity={0.35} roughness={0.2} flatShading /></mesh>)}</>;
-  return <>{ring(3, 0.24, (x, z, i) => (
-    <group key={i} position={[x, 0.2 + i * 0.08, z]} rotation={[0, i * 2.1, 0]}>
-      {[-0.07, -0.02, 0.03, 0.08].map((k, j) => <Ball key={k} r={0.036} p={[k, j % 2 ? 0.02 : 0, 0]} c={j === 3 ? '#7a4a2a' : j % 2 ? '#a7c93a' : '#d6df4f'} />)}
-    </group>
-  ))}</>;
+const O = new THREE.Object3D(), M = new THREE.Matrix4(), SC = new THREE.Vector3(), POP = new Map(); // POP: «salto» de escala en curso, por parcela
+/** Mismo dibujo repetido en muchas parcelas: una sola llamada. `move`: 'plant' se mece con el viento y salta al crecer; 'spark' flota. */
+function Batch({ geo, mat, list, move, shadow, ...on }) {
+  const ref = useRef(), cap = Math.max(16, 2 ** Math.ceil(Math.log2(list.length)));
+  const write = (t, dt) => {
+    const m = ref.current; if (!m) return;
+    list.forEach((e, i) => {
+      O.position.set(e.x + 0.5, 0.02, e.z + 0.5); O.rotation.set(0, 0, 0); O.scale.setScalar(1);
+      if (move === 'spark') { O.position.y += 1.15 + Math.sin(t * 3) * 0.08; O.rotation.y = t * 2; }
+      if (move === 'plant') {
+        const a = 0.012 + e.stage * 0.012;
+        O.position.y += 0.06; O.rotation.set(Math.cos(t * 1.2 + e.z * 0.9) * a * 0.7, 0, Math.sin(t * 1.5 + e.x * 0.7 + e.z) * a);
+        const pop = POP.get(e.id);
+        if (pop > 0) { if (dt) POP.set(e.id, Math.max(0, pop - dt * 2.4)); const k = 1 - pop; O.scale.setScalar(1 + 0.28 * Math.sin(k * Math.PI) * (1 - k * 0.3)); }
+        O.updateMatrix(); M.makeRotationY(e.turn).scale(SC.setScalar(e.k)); O.matrix.multiply(M);
+      } else O.updateMatrix();
+      m.setMatrixAt(i, O.matrix);
+    });
+    m.count = list.length; m.instanceMatrix.needsUpdate = true;
+  };
+  useLayoutEffect(() => { write(0, 0); ref.current?.computeBoundingSphere(); });
+  useFrame((s, dt) => { if (move) write(s.clock.elapsedTime, dt); });
+  return <instancedMesh key={cap} ref={ref} args={[geo, mat, cap]} frustumCulled={false} castShadow={!!shadow} receiveShadow={shadow === 2} raycast={on.onClick ? undefined : noRay} {...on} />;
 }
+const noRay = () => null;
 
-const Crop = memo(function Crop({ crop, now }) {
-  const info = cropInfo(crop, now);
-  const spark = useRef(), sway = useRef();
-  // «pop» de escala al nacer (plantado tras la carga inicial) y al pasar a la siguiente fase de crecimiento
-  const pop = useRef(crop.plantedAt && now - crop.plantedAt < 8000 ? 1 : 0), prevStage = useRef(info.stage);
-  if (info.stage > prevStage.current) pop.current = 1;
-  prevStage.current = info.stage;
-  useFrame((s, dt) => {
-    if (sway.current) {
-      if (pop.current > 0) { pop.current = Math.max(0, pop.current - dt * 2.4); const k = 1 - pop.current; sway.current.scale.setScalar(1 + 0.28 * Math.sin(k * Math.PI) * (1 - k * 0.3)); }
-      else if (sway.current.scale.x !== 1) sway.current.scale.setScalar(1);
+/** Reparte las parcelas en montones que se dibujan igual: clave → { geo, mat, list, move, shadow }. */
+function useBatches(crops, now, ready) {
+  const stages = useRef(new Map());
+  return useMemo(() => {
+    const out = new Map(), seen = stages.current;
+    const add = (key, geo, mat, e, move, shadow) => { if (!out.has(key)) out.set(key, { key, geo, mat, list: [], move, shadow }); out.get(key).list.push(e); };
+    const small = (k, e, move) => add(k, ...SMALL[k], e, move, SHADOW.has(k) ? 1 : 0);
+    for (const c of crops) {
+      const info = cropInfo(c, now), trouble = cropTrouble(c, now), lost = trouble === 'lost', e = { id: c.id, x: c.x, z: c.z, stage: info.stage };
+      const was = seen.get(c.id);
+      if (was === undefined ? c.plantedAt && now - c.plantedAt < 8000 : info.stage > was) POP.set(c.id, 1);
+      seen.set(c.id, info.stage);
+      const state = c.harvested ? 'done' : c.wateredAt ? 'wet' : 'dry', look = lookOf(c, now), land = MOUND_GEO[look];
+      add(`m${land ? look : ''}${state}`, land ? land[state] : MOUND, land ? LAND_MAT : SOIL[state], e, null, 2);
+      if (info.stage === 1) small('drop', e);
+      if (lost) { small('lost', e); continue; }
+      if (trouble) { small(trouble, e); small(`${trouble}Tip`, e); }
+      if (info.stage === 4) small('spark', e, 'spark');
+      if (c.harvested) continue;
+      // Planta de Blender (tools/blender/huerto.py): una malla por cultivo y fase. Crece un poco dentro de cada fase.
+      const ph = cropPhase(info.stage, info.p), geo = ready && place(c.type + ph, 'huerto');
+      if (!geo) { small('bud', e); continue; }
+      const [a, b] = [[0, 0.1], [0.1, 0.5], [0.5, 1], [1, 2]][ph];
+      e.k = ph === 3 ? 1.12 : 0.92 + 0.2 * Math.min(1, Math.max(0, (info.p - a) / (b - a)));
+      // cada mata mira a un lado; los girasoles, hacia la cámara
+      e.turn = c.type === 'sunflower' ? Math.PI / 4 + ((c.x * 7 + c.z * 3) % 5 - 2) * 0.12 : c.x * 2.4 + c.z * 1.7;
+      add(c.type + ph, geo, plantMat, e, 'plant', 2);
     }
-    if (sway.current) { const t = s.clock.elapsedTime, a = 0.012 + info.stage * 0.012; sway.current.rotation.z = Math.sin(t * 1.5 + crop.x * 0.7 + crop.z) * a; sway.current.rotation.x = Math.cos(t * 1.2 + crop.z * 0.9) * a * 0.7; }
-    if (spark.current) { const t = s.clock.elapsedTime; spark.current.position.y = 1.15 + Math.sin(t * 3) * 0.08; spark.current.rotation.y = t * 2; }
-  });
-  const trouble = cropTrouble(crop, now), lost = trouble === 'lost';
-  const state = crop.harvested ? 'done' : crop.wateredAt ? 'wet' : 'dry', land = MOUND_GEO[lookOf(crop, now)];
+    for (const id of seen.keys()) if (!crops.some((c) => c.id === id)) { seen.delete(id); POP.delete(id); }
+    return [...out.values()];
+  }, [crops, now, ready]);
+}
+
+const canTouch = () => useGame.getState().tool === 'interact';
+export default function Crops() {
+  const map = useGame((s) => s.crops), crops = useMemo(() => Object.values(map), [map]);
+  // Reloj grueso: el aspecto solo cambia cada varios segundos; con `s.now` se rehacía todo cada segundo.
+  const now = useGame((s) => Math.floor(s.now / 3000) * 3000), ready = usePlaces('huerto');
+  const batches = useBatches(crops, now, ready);
+  if (!crops.length) return null;
   return (
-    <group
-      position={[crop.x + 0.5, 0.02, crop.z + 0.5]}
-      onClick={(e) => { if (useGame.getState().tool !== 'interact') return; e.stopPropagation(); cropInteract(crop.id); }}
-      onPointerOver={() => { if (useGame.getState().tool === 'interact') document.body.style.cursor = 'pointer'; }}
-      onPointerOut={() => { document.body.style.cursor = ''; }}
-    >
-      <mesh geometry={land ? land[state] : MOUND} material={land ? LAND_MAT : SOIL[state]} castShadow receiveShadow />
-      {!crop.harvested && !lost && <group ref={sway} position={[0, 0.06, 0]}><Plant crop={crop} stage={info.stage} p={info.p} /></group>}
-      {lost && [-0.12, 0.02, 0.13].map((x, i) => <Stem key={x} p={[x, 0.17, 0.05 * (i - 1)]} h={0.26} c="#8a6b45" rot={[0.5 - i * 0.5, 0, 0.7 - i * 0.7]} />)}
-      {trouble && !lost && <Trouble kind={trouble} />}
-      {trouble && !lost && <mesh position={[0, 1.02, 0]}><coneGeometry args={[0.07, 0.18, 5]} /><meshBasicMaterial color={trouble === 'pest' ? '#e8553f' : '#5fb4f0'} toneMapped={false} /></mesh>}
-      {info.stage === 4 && !lost && (
-        <mesh ref={spark} position={[0, 1.15, 0]}><octahedronGeometry args={[0.07, 0]} /><meshBasicMaterial color="#ffe27a" toneMapped={false} /></mesh>
-      )}
-      {info.stage === 1 && <mesh position={[0, 0.2, 0]}><sphereGeometry args={[0.03, 6, 4]} /><meshBasicMaterial color="#8ad0ff" /></mesh>}
+    <group>
+      {batches.map(({ key, ...b }) => <Batch key={key} {...b} />)}
+      <Batch geo={HIT[0]} mat={HIT[1]} list={crops}
+        onClick={(e) => { if (!canTouch() || !crops[e.instanceId]) return; e.stopPropagation(); cropInteract(crops[e.instanceId].id); }}
+        onPointerOver={() => { if (canTouch()) document.body.style.cursor = 'pointer'; }}
+        onPointerOut={() => { document.body.style.cursor = ''; }} />
     </group>
   );
-});
-
-export default function Crops() {
-  const crops = useGame((s) => s.crops);
-// Reloj grueso: el aspecto solo cambia cada varios segundos; con `s.now` se re-renderizaba todo cada segundo.
-  const now = useGame((s) => Math.floor(s.now / 3000) * 3000);
-  return <group>{Object.values(crops).map((c) => <Crop key={c.id} crop={c} now={now} />)}</group>;
 }

@@ -328,3 +328,8 @@ Se reutilizan las ⭐⭐/⭐⭐⭐ de cocinar a dúo en lugar de crear otra esca
 - **El café nunca pide el producto con demanda del día,** para que siempre pague más que el Mercado.
 - **Precios sin telemetría:** pan 15 🪙, semilla −30 %, café ×1,25/1,6/2. Las 25 historias reparten monedas con las mismas cantidades que las tres antiguas. Revisar al acabar la fase.
 - **Dos textos hacían falta retocar por sonar a pareja a distancia** (Rosa 4, Celia 4) y uno porque contradecía jugar a solas (Íñigo 4, ahora «La segunda llave», que enlaza con el capítulo 7).
+
+## El huerto se dibuja por montones (28-12-2026)
+- **Una llamada por cultivo y fase,** no por planta: `useBatches` reparte las parcelas y `Batch` las pinta con instancias. El viento, el salto al crecer y los destellos se escriben por instancia en cada fotograma.
+- **El toque lo recibe una caja invisible por parcela,** no la malla de la planta: la misma zona para todas y sin recorrer miles de triángulos.
+- **Una planta nueva = un `add(...)` más** en `useBatches`; no volver a poner mallas sueltas dentro de un `map`.
