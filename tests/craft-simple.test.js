@@ -6,9 +6,9 @@ import { craftSuggestion } from '../src/game/today';
 
 describe('Taller sencillo', () => {
   const list = Object.entries(SIMPLE_RECIPES);
-  it('hay entre 8 y 13 recetas con ids nuevos', () => {
+  it('hay entre 8 y 14 recetas con ids nuevos', () => {
     expect(list.length).toBeGreaterThanOrEqual(8);
-    expect(list.length).toBeLessThanOrEqual(13);
+    expect(list.length).toBeLessThanOrEqual(14);
     for (const [id] of list) expect(RECIPES[id]).toBeUndefined();
   });
   it('solo usan recursos crudos, en la mesa de trabajo y sin nivel', () => {

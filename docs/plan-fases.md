@@ -26,7 +26,8 @@ La persona dueña aprobó este plan a **ritmo equilibrado**: 6 sesiones hasta el
 - [x] Fuera lo de pareja: Renombre y menú «Juntos» (v57)
 - [x] 10 pasos adaptados e historia en solitario (v57)
 - [x] Mesa de 3×3 sobre el tablero, libro de recetas y 2×2 en la mochila (v58)
-- [ ] Tierra viva, rotación, compost y calidad en la cocina
+- [x] Tierra viva, rotación y compost (v59)
+- [ ] Calidad en la cocina
 
 ## Decisiones tomadas
 - Corazones → **Renombre del Valle**, de toda la casita. Reutiliza `heartsTotal`; ventajas y escenas de nivel se conservan.

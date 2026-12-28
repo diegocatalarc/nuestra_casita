@@ -10,7 +10,6 @@ import { doAnim, fx, gain, once, st, toast, xpOp } from './core';
 // =====================================================================
 //  TIERRA VIVA Y COMPOST (reglas en game/soil.js)
 // =====================================================================
-export const LAND_NAME = [t("cansada"), t("buena"), t("rica")];
 /** Qué se lee al tocar una parcela vacía. */
 export function landText(c, now) {
   const v = landNow(c, now), lv = landLevel(v), last = CROPS[c?.type]?.label;

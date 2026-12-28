@@ -314,3 +314,6 @@ Restaurar sobre la partida real borra lo que haya hecho la otra persona desde la
 
 ## Mesa de 3×3 sobre el tablero (27-12-2026)
 Se enseñaron dos muestras y se eligió fabricar sobre el propio tablero en lugar de un panel. **Un toque en el libro coloca la receta:** el crafteo avanzado ya falló antes por pesado, así que la forma solo hay que acertarla una vez. Recetas de más de 9 unidades: cada casilla gasta varias (`amountsFor`). La mesa se abre en el capítulo 1 porque hay Obras desde entonces.
+
+## Tierra viva en la parcela, no en `soil` (28-12-2026)
+`soil/` solo tiene la tierra arada a mano, y crear ahí un documento para el huerto original lo haría parecer arado (se podría «quitar»). El estado va en `crops/`, que ya conserva el último cultivo tras cosechar. La tierra buena funciona exactamente como antes, así que nadie sale perdiendo al actualizar. Cambiar de cultivo no gasta nada: quien solo quiera alternar no necesita el compost.

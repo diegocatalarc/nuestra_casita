@@ -169,3 +169,6 @@ Hecho: Renombre en lugar de corazones, menú «Juntos», historia en solitario, 
 
 ## Mesa de trabajo (v58, fase 1 del plan)
 Hecha; ver docs/03. **Sin probar:** iPad real (fluidez y arrastre con el dedo) y Firebase real. Al abrir una página del libro se ve un momento el emoji antes del dibujo. Sigue en la fase 1: tierra viva, rotación, compost y calidad en la cocina.
+
+## Tierra viva y compost (v59, fase 1 del plan)
+Hecho; ver docs/03. **Sin probar:** iPad real y Firebase real. Los números (cansancio, compost) son estimaciones: ajustar en `game/soil.js` según cómo se note al jugar. Para cerrar la fase 1 falta la calidad en la cocina.

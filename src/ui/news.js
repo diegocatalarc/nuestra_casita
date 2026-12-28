@@ -451,6 +451,15 @@ export const NEWS = [
       { emoji: '🎒', text: t("Lo pequeño, de 2×2 casillas, también se fabrica desde la mochila, estés donde estés.") },
     ],
   },
+  {
+    v: 59, title: t("Tierra viva y compost"),
+    items: [
+      { emoji: '🟫', text: t("La tierra está viva: repetir el mismo cultivo la cansa y crece más despacio. Alterna, siembra flores o déjala descansar y se recupera. Las plantas nunca mueren por esto.") },
+      { emoji: '🍂', text: t("Al cosechar quedan restos. Con el compostador, que se fabrica en la mesa de trabajo, se convierten en compost. Tócalo para removerlo: acaba antes y da más.") },
+      { emoji: '🌿', text: t("Esparce el compost desde 🌱 Plantar: en tierra rica todo crece más rápido y salen más ⭐ y más cosecha.") },
+      { emoji: '👀', text: t("El color de la tierra dice cómo está, y al tocar una parcela vacía lo lees. La de vuestra partida empieza buena.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 

@@ -389,3 +389,11 @@ En ⚙️ se guarda la partida entera en un archivo (`game/backup.js`, `game/sav
 - **Pantalla:** `scene/Mesa.jsx` (3D), `ui/MesaUI.jsx`, `MesaBook.jsx`, `MesaJobs.jsx`, `game/mesaView.js` (encuadres). Se abre siempre con `openMesa()`. En la mochila, `ui/MiniMesa.jsx` (2×2).
 - `CraftPanel` y `WorksSection` ya no existen. Las estaciones siguen siendo muebles y se piden para sus recetas.
 - Piezas 3D: `python tools/blender/mesa.py` (`pz.<id>`); sin pieza, sale el emoji. Prueba: `npm run mesa`.
+
+## Tierra viva y compost (v59)
+- **Estado:** `crops/<x_z>.land` (0-100) y `landAt`. Sin esos campos la parcela vale 70 (buena): tierra sin estrenar y partidas anteriores. Reglas y números en `game/soil.js`.
+- **Al sembrar:** repetir el cultivo resta 25; cambiar no gasta (solo la parte «rica», 15); una flor suma 10. Vacía, recupera 5 por hora hasta 70. Los hongos no participan.
+- **Niveles:** cansada (<40) crece a 0,75 y da la mitad de ⭐; buena funciona como siempre; rica (≥80) crece a 1,15, suma 20 % de ⭐ y 20 % de una unidad de más. Ninguna planta muere por la tierra.
+- **Restos:** 1 por cosecha, 2 por planta perdida (`inventory.scraps`). Ni los restos ni el compost se venden o se regalan.
+- **Compostador:** mueble `d_composter`, receta `s_composter`. El contenido es de la casita (`couple.compost`), aunque se coloquen varios. Se tapa con 3-12 cosas, tarda 90 min y cada remover quita 12; con tres, una ración de más. Todo pasa por `once()`.
+- **Esparcir:** desde Plantar, en parcela vacía o sembrada (+40). Prueba: `npm run tierra`.

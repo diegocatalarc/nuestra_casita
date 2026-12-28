@@ -54,6 +54,7 @@ const panelLoaders = {
   MailboxPanel: () => import('./MailboxPanel'),
   HelpPanel: () => import('./HelpPanel'),
   FishingPanel: () => import('./FishingPanel'),
+  CompostPanel: () => import('./CompostPanel'),
   OrdersPanel: () => import('./OrdersPanel'),
   MarketPanel: () => import('./MarketPanel'),
   EventsPanel: () => import('./EventsPanel'),
@@ -69,7 +70,7 @@ const panelLoaders = {
   AvatarPanel: () => import('./AvatarPanel'),
 };
 const L = Object.fromEntries(Object.entries(panelLoaders).map(([k, f]) => [k, lazy(() => retryImport(f))]));
-const { AlbumPanel, BuildPanel, DecorPanel, AnimalsPanel, QuestsPanel, InventoryPanel, FoodPanel, FamilyPanel, MailboxPanel, HelpPanel, FishingPanel, OrdersPanel, MarketPanel, EventsPanel, LandPanel, MinigamesPanel, GiftsPanel, ExplorePanel, MinePanel, MapPanel, TodayPanel, ProjectPanel, AvatarPanel } = L;
+const { AlbumPanel, BuildPanel, DecorPanel, AnimalsPanel, QuestsPanel, InventoryPanel, FoodPanel, FamilyPanel, MailboxPanel, HelpPanel, FishingPanel, CompostPanel, OrdersPanel, MarketPanel, EventsPanel, LandPanel, MinigamesPanel, GiftsPanel, ExplorePanel, MinePanel, MapPanel, TodayPanel, ProjectPanel, AvatarPanel } = L;
 let prefetched = false;
 function prefetchPanels() {
   if (prefetched) return; prefetched = true;
@@ -409,6 +410,7 @@ export default function HUD({ onSignOut, onSwitchHouse, onStartOver }) {
       {panel === 'food' && <FoodPanel />}
       {panel === 'mailbox' && <MailboxPanel />}
       {panel === 'fishing' && <FishingPanel />}
+      {panel === 'compost' && <CompostPanel />}
       {panel === 'orders' && <OrdersPanel />}
       {panel === 'market' && <MarketPanel />}
       {panel === 'events' && <EventsPanel />}

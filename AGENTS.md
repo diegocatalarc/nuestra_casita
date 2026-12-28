@@ -27,6 +27,7 @@ npm run emotes                   # e2e con dos jugadores: presencia, emotes, cha
 npm run austral                  # e2e: transbordador, isla austral, fauna y mapa
 npm run sierra                   # e2e: la Sierra entera (paso, puente, cuerda, farol, cueva, escala, flor, mapa)
 npm run laguna                   # e2e con dos jugadores: la Laguna Espejo (compuerta, piedra diaria, baño, escala, trineo; ~5 min)
+npm run tierra                   # e2e: tierra viva y compost (repetir cansa, compostador, esparcir; ~1 min)
 npm run monte                    # e2e con dos jugadores: materiales de la Sierra y muebles de montaña (~7 min)
 npm run solo                     # e2e con una sola persona: capítulo 3 y «La maleta» en solitario, con el vecino que acompaña
 npm run juntos                   # e2e: menú Juntos a solas y con partida antigua, todos los paneles sin textos de pareja
