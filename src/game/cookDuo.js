@@ -1,6 +1,8 @@
 // Cocinar a dúo: partitura, puntuación por ritmo y platos con estrellas. Puro (sin React ni red).
 // Quien invita corta (toques 🔪) y quien acepta remueve (mantener pulsado 🥄). Los dos ven la misma partitura.
 import { hashStr, mulberry32 } from './rng';
+import { CROPS } from './constants';
+import { premiumCount } from './garden';
 
 export const BEAT = 600; // ms por tiempo (100 pulsaciones por minuto)
 const CUT = [[0, 1, 2, 3], [0, 1, 2, 2.5, 3], [0, 0.5, 1, 2, 3], [0, 1, 1.5, 2, 3]];
@@ -58,7 +60,7 @@ export function cookScorer(notes) {
 }
 
 // ---------- Platos con estrellas ----------
-/** Energía extra al comer un plato cocinado a dúo. */
+/** Energía extra al comer un plato con estrellas (por cosecha ⭐, por cocinar a dúo o por las dos cosas). */
 export const STAR_ENERGY = { 2: 8, 3: 15 };
 /** Estrellas del plato según la media de los dos. Nunca sale peor que cocinando a solas. */
 export const cookStars = (a, b) => { const m = (a + b) / 2; return m >= 0.8 ? 3 : m >= 0.5 ? 2 : 1; };
@@ -78,3 +80,18 @@ export function starsAfter(couple, id, stars, n) {
   else if (!couple?.dishStars?.[id]) return null;
   return s;
 }
+
+/** Cocinar con cosecha ⭐: cada una sube el plato una estrella, hasta tres. `base`: las que ya trae (2-3 a dúo).
+ *  Con `best`, usa las justas para llegar arriba; sin él, solo las que no se pueden evitar (no queda cosecha normal), que también cuentan.
+ *  Devuelve las estrellas, cuántas ⭐ se gastan (`used`) y el recuento nuevo de las que quedan (`left`). */
+export function cookPlan(couple, need, base = 1, best = true) {
+  const use = {}, left = {};
+  let used = 0;
+  const crops = Object.keys(need).filter((k) => CROPS[k]);
+  for (const k of crops) { use[k] = Math.min(need[k], Math.max(0, need[k] - ((couple?.inventory?.[k] || 0) - premiumCount(couple, k)))); used += use[k]; }
+  if (best) for (const k of crops) { const n = Math.max(0, Math.min(3 - base - used, need[k] - use[k], premiumCount(couple, k) - use[k])); use[k] += n; used += n; }
+  for (const k of crops) if (couple?.premium?.[k]) left[k] = Math.max(0, premiumCount(couple, k) - use[k]);
+  return { stars: Math.min(3, base + used), used, left };
+}
+/** ¿Lleva algo del huerto? (solo esos platos pueden mejorar con cosecha ⭐) */
+export const hasCrop = (need) => Object.keys(need).some((k) => CROPS[k]);

@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useGame } from '../store/gameStore';
 import { DISHES, FOOD_VALUE, ITEMS } from '../game/constants';
-import { STAR_ENERGY, nextStars } from '../game/cookDuo';
+import { STAR_ENERGY, cookPlan, hasCrop, nextStars, starred } from '../game/cookDuo';
 import { eatItem, cook, proposePlay } from '../game/actions';
+import { premiumCount } from '../game/garden';
 import { vitals, canAfford } from '../game/logic';
 import Modal, { Cost } from './Modal';
 import { t } from '../i18n';
@@ -15,6 +16,7 @@ export default function FoodPanel() {
   const buildings = useGame((s) => s.buildings);
   const me = useGame((s) => s.couple?.players?.[s.user.uid]);
   const now = useGame((s) => s.now);
+  const best = useGame((s) => s.cookBest);
   const v = vitals(me, now);
   const kitchen = Object.values(buildings).some((b) => b.type === 'kitchen');
   const raw = Object.keys(FOOD_VALUE).filter((k) => (inv[k] || 0) > 0);
@@ -34,13 +36,13 @@ export default function FoodPanel() {
           <p className="sub">{t("Los platos saben mejor junto a una mesa o dentro de casa (+20 %).")}</p>
           <div className="grid">
             {[...dishes, ...raw].map((k) => {
-              const dish = DISHES[k], stars = dish ? nextStars(couple, k) : 1;
+              const dish = DISHES[k], stars = dish ? nextStars(couple, k) : 1, sc = dish && starred(couple, k);
               return (
                 <div className="item" key={k}>
                   <div className="emoji">{ITEMS[k].emoji}</div>
                   <h3>{ITEMS[k].label} <small>×{inv[k]}</small></h3>
                   <p>{dish ? t("+{0} saciedad · +{1} energía{2}", [dish.food, dish.energy, '']) : `+${FOOD_VALUE[k]} saciedad`}</p>
-                  {stars > 1 && <p>{t("{0} hecho a dúo: +{1} ⚡ extra", ['⭐'.repeat(stars), STAR_ENERGY[stars]])}</p>}
+                  {stars > 1 && <p>{t("{0} ×{1}: +{2} ⚡ extra", ['⭐'.repeat(stars), sc[`s${stars}`], STAR_ENERGY[stars]])}</p>}
                   <button className="btn primary" onClick={() => eatItem(k)}>{t("Comer")}</button>
                 </div>
               );
@@ -53,17 +55,22 @@ export default function FoodPanel() {
         <>
           <p className="sub">{kitchen ? t("Cocinad platos con vuestra cosecha. Se guardan en la mochila compartida.") : t("⚠️ Necesitáis construir la Cocina para cocinar.")}</p>
           {kitchen && online && <p className="hint">{t("👥 A dúo: una persona corta y la otra remueve, al compás. Si os sale bien, el plato da hasta +{0} ⚡ extra.", [STAR_ENERGY[3]])}</p>}
+          {kitchen && (
+            <label className="sub cook-best"><input type="checkbox" checked={best} onChange={(e) => useGame.setState({ cookBest: e.target.checked })} /> {t("Usar cosecha ⭐: cada una da una estrella más al plato (hasta tres) y más ⚡ al comerlo. Si no, se guarda para vender.")}</label>
+          )}
           <div className="grid">
-            {Object.entries(DISHES).map(([k, d]) => (
+            {Object.entries(DISHES).map(([k, d]) => { const p = kitchen && canAfford(inv, d.need) && hasCrop(d.need) ? cookPlan(couple, d.need, 1, best) : null; return (
               <div className="item" key={k}>
                 <div className="emoji">{d.emoji}</div>
                 <h3>{d.label}</h3>
                 <Cost cost={d.need} inv={inv} />
                 <p>+{d.food} {t("saciedad · +")}{d.energy} {t("energía")}</p>
+                {hasCrop(d.need) && <p className="cook-stock">{Object.keys(d.need).filter((i) => premiumCount(couple, i)).map((i) => `${ITEMS[i].emoji}⭐${premiumCount(couple, i)}`).join(' ')}</p>}
+                {p?.stars > 1 && <p className="cook-out" data-stars={p.stars}><b>{t("Saldrá {0}: +{1} ⚡ extra", ['⭐'.repeat(p.stars), STAR_ENERGY[p.stars]])}</b></p>}
                 <button className="btn primary" disabled={!kitchen || !canAfford(inv, d.need)} onClick={() => cook(k)}>{t("Cocinar")}</button>
                 {online && <button className="btn" disabled={!kitchen || !canAfford(inv, d.need)} onClick={() => proposePlay('cook', k)}>{t("👥 A dúo")}</button>}
               </div>
-            ))}
+            ); })}
           </div>
         </>
       )}

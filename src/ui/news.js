@@ -460,6 +460,15 @@ export const NEWS = [
       { emoji: '👀', text: t("El color de la tierra dice cómo está, y al tocar una parcela vacía lo lees. La de vuestra partida empieza buena.") },
     ],
   },
+  {
+    v: 60, title: t("Cocina con calidad"),
+    items: [
+      { emoji: '⭐', text: t("La cosecha ⭐ mejora los platos: cada una les da una estrella más, hasta ⭐⭐⭐.") },
+      { emoji: '⚡', text: t("Un plato con estrellas da más energía al comerlo: +{0} con ⭐⭐ y +{1} con ⭐⭐⭐.", [8, 15]) },
+      { emoji: '👥', text: t("Las estrellas de cocinar a dúo se suman a las de la cosecha.") },
+      { emoji: '🪙', text: t("Tú decides: en 🍽️ Comer › Cocinar puedes guardar la cosecha ⭐ para venderla más cara.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 

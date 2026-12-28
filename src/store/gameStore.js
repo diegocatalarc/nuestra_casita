@@ -54,6 +54,7 @@ export const useGame = create((set, get) => ({
   // ---- UI ----
   tool: 'interact', // interact | plant | build | decor
   seedSel: 'lettuce',
+  cookBest: true, // cocinar con cosecha ⭐ si la hay
   buildSel: null,
   moveBuildId: null, // edificio que se está cambiando de sitio (tool 'build')
   decorSel: null, decorRot: 0, decorVariant: 0,

@@ -27,7 +27,7 @@ La persona dueña aprobó este plan a **ritmo equilibrado**: 6 sesiones hasta el
 - [x] 10 pasos adaptados e historia en solitario (v57)
 - [x] Mesa de 3×3 sobre el tablero, libro de recetas y 2×2 en la mochila (v58)
 - [x] Tierra viva, rotación y compost (v59)
-- [ ] Calidad en la cocina
+- [x] Calidad en la cocina (v60)
 
 ## Decisiones tomadas
 - Corazones → **Renombre del Valle**, de toda la casita. Reutiliza `heartsTotal`; ventajas y escenas de nivel se conservan.

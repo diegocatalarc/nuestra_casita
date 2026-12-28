@@ -317,3 +317,6 @@ Se enseñaron dos muestras y se eligió fabricar sobre el propio tablero en luga
 
 ## Tierra viva en la parcela, no en `soil` (28-12-2026)
 `soil/` solo tiene la tierra arada a mano, y crear ahí un documento para el huerto original lo haría parecer arado (se podría «quitar»). El estado va en `crops/`, que ya conserva el último cultivo tras cosechar. La tierra buena funciona exactamente como antes, así que nadie sale perdiendo al actualizar. Cambiar de cultivo no gasta nada: quien solo quiera alternar no necesita el compost.
+
+## Estrellas de la cocina: las mismas que a dúo (28-12-2026)
+Se reutilizan las ⭐⭐/⭐⭐⭐ de cocinar a dúo en lugar de crear otra escala: un solo número que entender y ningún dato nuevo en las partidas. La cosecha ⭐ se usa por defecto y una casilla permite guardarla, porque venderla vale un 50 % más y la elección es parte del juego.

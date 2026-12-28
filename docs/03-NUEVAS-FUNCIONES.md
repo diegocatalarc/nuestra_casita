@@ -397,3 +397,10 @@ En ⚙️ se guarda la partida entera en un archivo (`game/backup.js`, `game/sav
 - **Restos:** 1 por cosecha, 2 por planta perdida (`inventory.scraps`). Ni los restos ni el compost se venden o se regalan.
 - **Compostador:** mueble `d_composter`, receta `s_composter`. El contenido es de la casita (`couple.compost`), aunque se coloquen varios. Se tapa con 3-12 cosas, tarda 90 min y cada remover quita 12; con tres, una ración de más. Todo pasa por `once()`.
 - **Esparcir:** desde Plantar, en parcela vacía o sembrada (+40). Prueba: `npm run tierra`.
+
+## Calidad en la cocina (v60)
+- **Regla:** cada cosecha ⭐ que entra en un plato le suma una estrella, hasta ⭐⭐⭐. Se suma a las de cocinar a dúo. Nunca se gastan más ⭐ de las necesarias. Lógica pura en `cookPlan` (`game/cookDuo.js`).
+- **Efecto:** +8 ⚡ con ⭐⭐ y +15 ⚡ con ⭐⭐⭐ (`STAR_ENERGY`, los mismos valores que a dúo). Se come primero el mejor.
+- **Elección:** la casilla de Comer › Cocinar (`cookBest`, no se guarda) reserva la cosecha ⭐ para venderla. Si no queda cosecha normal se usa la ⭐, y cuenta.
+- **Datos:** usa `premium.<cultivo>` y `dishStars.<plato>`, que ya existían. Tortilla, queso y trucha asada no llevan huerto y solo ganan estrellas a dúo.
+- `cook()` pasa por `once()` y devuelve las estrellas del plato (0 si no se cocinó). Prueba: `npm run cocina`.

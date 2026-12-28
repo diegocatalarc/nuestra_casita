@@ -172,3 +172,6 @@ Hecha; ver docs/03. **Sin probar:** iPad real (fluidez y arrastre con el dedo) y
 
 ## Tierra viva y compost (v59, fase 1 del plan)
 Hecho; ver docs/03. **Sin probar:** iPad real y Firebase real. Los números (cansancio, compost) son estimaciones: ajustar en `game/soil.js` según cómo se note al jugar. Para cerrar la fase 1 falta la calidad en la cocina.
+
+## Calidad en la cocina (v60, cierra la fase 1 del plan)
+Hecha; ver docs/03. **Sin probar:** iPad real y Firebase real. La fase 1 queda completa; sigue la fase 2 (proponer antes de construir). Posible ampliación: huevos y leche ⭐ según el cariño a los animales.

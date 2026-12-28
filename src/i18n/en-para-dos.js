@@ -21,7 +21,6 @@ export default {
   "El plato está en la mochila.": "The dish is in the backpack.",
   "Faltaban ingredientes: no se ha gastado nada.": "Ingredients were missing: nothing was used.",
   "¡A la mesa!": "Dinner's ready!",
-  "{0} hecho a dúo: +{1} ⚡ extra": "{0} cooked together: +{1} ⚡ extra",
   "💞 A dúo: uno corta y el otro remueve, al compás. Si os sale bien, el plato da hasta +{0} ⚡ extra.": "💞 Together: one chops and the other stirs, to the beat. If it goes well, the dish gives up to +{0} ⚡ extra.",
   "💞 Cuando tu pareja esté conectada podréis cocinar a dúo: el plato da hasta +{0} ⚡ extra.": "💞 When your partner is online you can cook together: the dish gives up to +{0} ⚡ extra.",
   "💞 A dúo": "💞 Together",

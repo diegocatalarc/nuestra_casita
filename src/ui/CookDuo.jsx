@@ -86,13 +86,13 @@ export default function CookDuo({ play }) {
       const f = sc.quality(true), endAt = performance.now();
       const at = { t0, q: f, f }; sendPlay(at);
       over = true;
-      const wait = () => { // se espera la nota final de la pareja (si no llega, vale la última que mandó)
+      const wait = async () => { // se espera la nota final de la pareja (si no llega, vale la última que mandó)
         if (net.current.f === null && performance.now() - endAt < 5000) { raf = requestAnimationFrame(wait); return; }
         const other = net.current.f ?? net.current.q, stars = cookStars(f, other);
         donePlay();
-        const ok = !cutter || cook(play.arg, stars) === true;
+        const got = cutter ? await cook(play.arg, stars) : 1, ok = got > 0; // la cosecha ⭐ puede subirlo más
         sfx(stars > 1 ? 'love' : 'harvest');
-        setResult({ stars, f, other, ok });
+        setResult({ stars, f, other, ok, got: Math.max(stars, got) });
       };
       raf = requestAnimationFrame(wait);
     };
@@ -137,7 +137,8 @@ export default function CookDuo({ play }) {
           <div className="cook-stars">{[1, 2, 3].map((i) => <span key={i} className={i <= result.stars ? 'on' : ''}>⭐</span>)}</div>
           <h3>{result.stars === 3 ? t("¡Os ha salido exquisito!") : result.stars === 2 ? t("¡Os ha salido muy rico!") : t("Está bueno. ¡A la próxima, más al compás!")}</h3>
           <p>{cutter ? t("Tú {0} % · {1} {2} %", [Math.round(result.f * 100), name, Math.round(result.other * 100)]) : t("{1} {2} % · Tú {0} %", [Math.round(result.f * 100), name, Math.round(result.other * 100)])}</p>
-          {result.ok ? <p>{result.stars > 1 ? t("Al comerlo da +{0} ⚡ extra. Está en la mochila.", [STAR_ENERGY[result.stars]]) : t("El plato está en la mochila.")}</p> : <p>{t("Faltaban ingredientes: no se ha gastado nada.")}</p>}
+          {result.got > result.stars && <p>{t("Con vuestra cosecha ⭐ sube a {0}", ['⭐'.repeat(result.got)])}</p>}
+          {result.ok ? <p>{result.got > 1 ? t("Al comerlo da +{0} ⚡ extra. Está en la mochila.", [STAR_ENERGY[result.got]]) : t("El plato está en la mochila.")}</p> : <p>{t("Faltaban ingredientes: no se ha gastado nada.")}</p>}
           <button className="btn primary big" onClick={endPlay}>{t("¡A la mesa!")}</button>
         </div>
       )}

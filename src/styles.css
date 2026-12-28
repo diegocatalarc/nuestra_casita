@@ -542,3 +542,5 @@ body.cover.cover-out .game::after { opacity: 0; }
 @media (min-aspect-ratio: 1/1) { .screen.login { justify-items: end; padding-inline: 5vw; } .screen.login .cover-title { justify-self: center; } .screen.login .card { max-width: min(350px, 38vw); } .screen.login .cover-art { object-position: 40% 60%; } }
 @media (max-aspect-ratio: 1/1) { .screen.login .cover-art { height: 60%; object-position: 46% 100%; } .screen.login { background: #4f2f31; } .screen.login .cover-title { margin-top: 6vh; } }
 @media (max-height: 520px) { .screen.login { align-content: center; gap: 8px; } .cover-title, .loading-screen .cover-title { font-size: 34px; margin-top: 0; } }
+.cook-best { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+.cook-best input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: #d9607e; }
