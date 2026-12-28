@@ -1,7 +1,9 @@
 import { CROPS, ITEMS } from '../constants';
 import { fmtDuration, serverNow } from '../time';
-import { buildingAt, isPlantable, rateAt } from '../logic';
-import { COMPOST, COMPOSTABLE, LAND, compostCount, compostState, landFx, landLevel, landNow, rebase, restLeft, tiresLand } from '../soil';
+import { buildingAt, isPlantable } from '../logic';
+import { growRate } from '../garden';
+import { varietyOf } from '../varieties';
+import { COMPOST, COMPOSTABLE, LAND, compostCount, compostState, landLevel, landNow, rebase, restLeft, tiresLand } from '../soil';
 import { sfx } from '../audio';
 import { t } from '../../i18n';
 import { goAndDo } from './base';
@@ -32,7 +34,7 @@ export function spreadCompost(tx, tz) {
       if (v >= LAND.max) return 'full';
       const land = Math.min(LAND.max, v + LAND.compost), data = { land, landAt: now };
       if (!c) Object.assign(data, { x: tx, z: tz, type: null, harvested: true, harvestedAt: now }); // parcela sin estrenar
-      else if (!c.harvested && c.wateredAt && tiresLand(c.type)) { const rate = rateAt(c.type, season, s.buildings, tx, tz) * landFx(land).rate; if (rate > (c.rate || 1)) Object.assign(data, { rate, wateredAt: rebase(c, rate, now) }); }
+      else if (!c.harvested && c.wateredAt && tiresLand(c.type)) { const rate = growRate(c.type, varietyOf(c), season, s.buildings, tx, tz, land); if (rate > (c.rate || 1)) Object.assign(data, { rate, wateredAt: rebase(c, rate, now) }); }
       return [gain('compost', -1), { op: 'set', col: 'crops', id: key, data }];
     }, { none: t("No queda compost: se hace en el compostador con los restos de las cosechas"), full: t("Esta tierra ya no puede estar mejor") }, { at: ['crops', key] });
     if (!ok) return;

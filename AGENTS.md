@@ -28,6 +28,7 @@ npm run austral                  # e2e: transbordador, isla austral, fauna y map
 npm run sierra                   # e2e: la Sierra entera (paso, puente, cuerda, farol, cueva, escala, flor, mapa)
 npm run laguna                   # e2e con dos jugadores: la Laguna Espejo (compuerta, piedra diaria, baño, escala, trineo; ~5 min)
 npm run tierra                   # e2e: tierra viva y compost (repetir cansa, compostador, esparcir; ~1 min)
+npm run semillas                 # e2e: guardar semilla, cruzar, las variedades y el cuaderno (~1,5 min)
 npm run cocina                   # e2e: platos con cosecha ⭐ (estrellas, guardar la ⭐, comer; ~1 min)
 npm run pueblo                   # e2e: historias de los vecinos, panadería, tienda y café (~1 min)
 npm run monte                    # e2e con dos jugadores: materiales de la Sierra y muebles de montaña (~7 min)
@@ -43,6 +44,7 @@ python tools/blender/lugares.py  # regenera los lugares especiales (faro, molino
 python tools/blender/fachadas.py # regenera los edificios del pueblo y las casas de los vecinos
 python tools/blender/valle.py    # regenera el paisaje del borde y el río (puente, barca, muelle)
 python tools/blender/huerto.py   # regenera las plantas del huerto (4 fases por cultivo)
+python tools/blender/semillas.py # regenera las cuatro variedades del huerto (fases 2 y 3, y la luz del Tomate Farol)
 python tools/blender/casita.py   # regenera la casita y todo lo que se construye
 python tools/blender/interior.py # regenera los muebles de la casita y la cocina
 python tools/blender/monte.py    # regenera los muebles de montaña (estufa, banco y mesita del té)

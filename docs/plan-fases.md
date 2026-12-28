@@ -32,8 +32,8 @@ La persona dueña aprobó este plan a **ritmo equilibrado**: 6 sesiones hasta el
 ### Fase 2: aprobada (28-12-2026)
 Presentación «Nuestra Casita: propuesta de la fase 2» (artefacto `123472f9-f524-480b-b50f-a99caf90755e`). Son 6 sesiones, no 4. Visto bueno con las seis recomendaciones de la última diapositiva (incluidas las cartas de Tomás para otros rincones; los sitios secretos no se marcan en el mapa). Enseñar imagen antes de las variedades, la olla, la fragua y los sitios.
 1. ✅ Pueblo (v61): las 25 historias, panadería, tienda y café.
-2. Semillas: ✅ dibujo del huerto agrupado (`Crops.jsx`, +228 → +47 llamadas con 40 plantas). Muestra de las 4 variedades enseñada, **sin aprobar** (`tools/blender/semillas.py`; el `.glb` aún no está en el juego). Queda: 4 variedades en `game/varieties.js`, fuera de `CROPS`.
-3. Costa y Lago: 10 sitios. No van en `POIS` (`worldGen.js` despeja alrededor): buscar hueco como `ensureMesa`.
+2. Semillas: ✅ (v62): el huerto se dibuja agrupado, se guarda semilla y se cruzan cultivos vecinos; cuatro variedades con aspecto, efecto, nombre propio y cuaderno (`game/varieties.js`, fuera de `CROPS`).
+3. **Sigue.** Costa y Lago: 10 sitios. No van en `POIS` (`worldGen.js` despeja alrededor): buscar hueco como `ensureMesa`.
 4. Olla y fragua con gesto; de memoria tras tres buenos.
 5. Bosque y Pico: 10 sitios más. Fallo actual: los árboles encierran el Corro de setas en 41 de 200 semillas.
 6. Expediente de estación, escuela, molino y torre.

@@ -14,14 +14,16 @@ export function rootUpdate(ops, clean = (x) => x) {
 }
 
 /** `plan(pareja, documento)` devuelve las ops o un texto con el motivo para no escribir ('done', 'poor'); puede repetirse si alguien
- *  se cruza. `at` = [colección, id] si además depende de un documento suelto (un trabajo, un regalo…). @returns 'ok' o ese motivo. Necesita conexión. */
+ *  se cruza. `at` = [colección, id] si además depende de un documento suelto (un trabajo, un regalo…); con una lista de pares, `plan` recibe
+ *  la lista de documentos (cruzar dos plantas). @returns 'ok' o ese motivo. Necesita conexión. */
 export async function transact(fs, coupleId, plan, clean = (x) => x, at = null) {
   const ref = doc(fs, 'couples', coupleId);
   // la transacción no ve lo que este aparato aún está enviando (p. ej. lo recién cosechado): se le da un momento para llegar
   await Promise.race([waitForPendingWrites(fs), new Promise((r) => { setTimeout(r, 4000); })]).catch(() => {});
   return runTransaction(fs, async (tx) => {
-    const couple = (await tx.get(ref)).data(), one = at && await tx.get(doc(ref, ...at));
-    const r = plan(couple, one?.exists() ? { id: at[1], ...one.data() } : null);
+    const couple = (await tx.get(ref)).data(), many = Array.isArray(at?.[0]);
+    const docs = await Promise.all((many ? at : at ? [at] : []).map(async (p) => { const d = await tx.get(doc(ref, ...p)); return d.exists() ? { id: p[1], ...d.data() } : null; }));
+    const r = plan(couple, many ? docs : docs[0] || null);
     if (typeof r === 'string') return r;
     for (const o of r) {
       if (o.op === 'set') tx.set(doc(ref, o.col, o.id), clean(o.data), { merge: true });

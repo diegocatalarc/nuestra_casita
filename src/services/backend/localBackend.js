@@ -143,7 +143,8 @@ const backend = {
     const run = async () => {
       const last = +localStorage.getItem(SEQ) || 0;
       for (let i = 0; seen < last && i < 100; i++) await new Promise((r) => { setTimeout(r, 15); });
-      const o = at && db[at[0]]?.[at[1]], r = plan(clone(db.couple), o ? { id: at[1], ...clone(o) } : null);
+      const one = ([col, id]) => { const o = db[col]?.[id]; return o ? { id, ...clone(o) } : null; };
+      const r = plan(clone(db.couple), !at ? null : Array.isArray(at[0]) ? at.map(one) : one(at));
       if (typeof r === 'string') return r;
       seen = last + 1; localStorage.setItem(SEQ, seen);
       applyOps(r); save();

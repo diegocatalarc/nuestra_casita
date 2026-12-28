@@ -5,12 +5,17 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { useGame } from '../store/gameStore';
 import { cropInfo } from '../game/logic';
 import { cropTrouble } from '../game/garden';
-import { cropInteract } from '../game/actions';
+import { varietyOf } from '../game/varieties';
+import { cropInteract, openSeeds } from '../game/actions';
 import { place, usePlaces } from './placeGeo';
 import { MOUND, MOUND_GEO } from './soilGeo';
 import { lookOf } from './Land';
 
 const plantMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide });
+// Frutos del Tomate Farol: el color de cada vértice también da la luz. La intensidad la pone la hora.
+const lampMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: THREE.DoubleSide, emissive: '#ff8a2a', emissiveIntensity: 0 });
+lampMat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= vColor.rgb * 1.5;'); };
+export const lampGlow = (hour) => (hour < 6 || hour > 20 ? 0.9 : hour > 18.5 ? 0.5 : 0);
 const soil = (color) => new THREE.MeshStandardMaterial({ color, roughness: 1, flatShading: true });
 const SOIL = { dry: soil('#8a5e3c'), wet: soil('#52361f'), done: soil('#6b4630') };
 const LAND_MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true });
@@ -63,7 +68,7 @@ function Batch({ geo, mat, list, move, shadow, ...on }) {
 const noRay = () => null;
 
 /** Reparte las parcelas en montones que se dibujan igual: clave → { geo, mat, list, move, shadow }. */
-function useBatches(crops, now, ready) {
+function useBatches(crops, now, ready, vrReady) {
   const stages = useRef(new Map());
   return useMemo(() => {
     const out = new Map(), seen = stages.current;
@@ -82,31 +87,38 @@ function useBatches(crops, now, ready) {
       if (info.stage === 4) small('spark', e, 'spark');
       if (c.harvested) continue;
       // Planta de Blender (tools/blender/huerto.py): una malla por cultivo y fase. Crece un poco dentro de cada fase.
-      const ph = cropPhase(info.stage, info.p), geo = ready && place(c.type + ph, 'huerto');
+      // Las variedades (tools/blender/semillas.py) tienen planta propia en las dos últimas fases; antes, y mientras carga su fichero, se ve la madre.
+      const ph = cropPhase(info.stage, info.p), vr = ph > 1 && vrReady ? varietyOf(c) : null, own = vr && place(vr + ph, 'semillas');
+      const key = own ? vr + ph : c.type + ph, geo = own || (ready && place(key, 'huerto'));
       if (!geo) { small('bud', e); continue; }
       const [a, b] = [[0, 0.1], [0.1, 0.5], [0.5, 1], [1, 2]][ph];
       e.k = ph === 3 ? 1.12 : 0.92 + 0.2 * Math.min(1, Math.max(0, (info.p - a) / (b - a)));
       // cada mata mira a un lado; los girasoles, hacia la cámara
       e.turn = c.type === 'sunflower' ? Math.PI / 4 + ((c.x * 7 + c.z * 3) % 5 - 2) * 0.12 : c.x * 2.4 + c.z * 1.7;
-      add(c.type + ph, geo, plantMat, e, 'plant', 2);
+      add(key, geo, plantMat, e, 'plant', 2);
+      const lamp = own && place(`${key}.luz`, 'semillas');
+      if (lamp) add(`${key}.luz`, lamp, lampMat, e, 'plant', 1);
     }
     for (const id of seen.keys()) if (!crops.some((c) => c.id === id)) { seen.delete(id); POP.delete(id); }
     return [...out.values()];
-  }, [crops, now, ready]);
+  }, [crops, now, ready, vrReady]);
 }
 
-const canTouch = () => useGame.getState().tool === 'interact';
+const saving = (g) => g.tool === 'plant' && g.seedSel === 'save';
+const canTouch = () => { const g = useGame.getState(); return g.tool === 'interact' || saving(g); };
 export default function Crops() {
   const map = useGame((s) => s.crops), crops = useMemo(() => Object.values(map), [map]);
   // Reloj grueso: el aspecto solo cambia cada varios segundos; con `s.now` se rehacía todo cada segundo.
   const now = useGame((s) => Math.floor(s.now / 3000) * 3000), ready = usePlaces('huerto');
-  const batches = useBatches(crops, now, ready);
+  const any = useMemo(() => crops.some((c) => !c.harvested && varietyOf(c)), [crops]), vrReady = usePlaces(any ? 'semillas' : null) && any;
+  const batches = useBatches(crops, now, ready, vrReady);
+  useFrame(() => { lampMat.emissiveIntensity = lampGlow(useGame.getState().env.hour); });
   if (!crops.length) return null;
   return (
     <group>
       {batches.map(({ key, ...b }) => <Batch key={key} {...b} />)}
       <Batch geo={HIT[0]} mat={HIT[1]} list={crops}
-        onClick={(e) => { if (!canTouch() || !crops[e.instanceId]) return; e.stopPropagation(); cropInteract(crops[e.instanceId].id); }}
+        onClick={(e) => { if (!canTouch() || !crops[e.instanceId]) return; e.stopPropagation(); (saving(useGame.getState()) ? openSeeds : cropInteract)(crops[e.instanceId].id); }}
         onPointerOver={() => { if (canTouch()) document.body.style.cursor = 'pointer'; }}
         onPointerOut={() => { document.body.style.cursor = ''; }} />
     </group>

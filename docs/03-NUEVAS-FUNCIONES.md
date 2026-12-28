@@ -412,3 +412,20 @@ En ⚙️ se guarda la partida entera en un archivo (`game/backup.js`, `game/sav
 - **Tienda:** una semilla del día un 30 % más barata, hasta 10 al día entre toda la casita.
 - **Café:** compra un plato del día a ×1,25, ×1,6 o ×2 según sus estrellas.
 - **Dónde:** tocando el edificio (cartel «Abierto» mientras quede algo hoy), hablando con quien lo lleva o desde ☀️ Hoy.
+
+## Semillas y variedades (v62)
+- **Guardar semilla:** 🌱 Plantar › 🫙 Semillas y tocar una planta madura que alguien regara mientras crecía (`waters` ≥ 1) y que no se haya perdido. En lugar de cosecha da 2 semillas de lo mismo y los restos de siempre.
+- **Cruzar:** desde la misma ventana, con una vecina de los cuatro lados en iguales condiciones. Se gastan las dos plantas y dan 2 semillas de la variedad. Sin sorteos. Una variedad cuenta como su cultivo madre, también para cruzar.
+
+| Variedad (`id`) | Cruce | Cuenta como | Efecto |
+|---|---|---|---|
+| Zanahoria Miel (`miel`) | zanahoria + fresa | zanahoria | +25 puntos de probabilidad de ⭐ (tope 95 %) |
+| Tomate Farol (`farol`) | tomate + calabaza | tomate | un tomate más; brilla de noche |
+| Fresa de Nieve (`nieve`) | fresa + lechuga | fresa | el invierno es su estación y no se hiela |
+| Lechuga Rosada (`rosada`) | lechuga + rosa | lechuga | además, una flor |
+
+- **Datos (opcionales):** `crops/<x_z>.vr` = `{ id, at }`, válido solo si `at === plantedAt`; `couple.varSeeds.<id>`; `couple.varBook.<id>` = `{ at, by, name? }`. Reglas y planes en `game/varieties.js`; acciones en `game/actions/seeds.js`.
+- **Plantar:** las semillas de variedad salen en la barra cuando las hay (`seedSel` `'vr:<id>'`). No se compran. Si la planta se pierde, se recupera su semilla.
+- **Cuaderno 📔:** silueta y pista de las que faltan; nombre, efecto, padres y semillas de las descubiertas. El nombre (20 letras) se pide la primera vez y se cambia ahí.
+- **Dibujo:** `semillas.glb` (`python tools/blender/semillas.py`), solo las dos últimas fases; antes se ve la planta madre. Se descarga con la primera variedad plantada o al abrir un retrato del cuaderno.
+- Prueba: `npm run semillas`.

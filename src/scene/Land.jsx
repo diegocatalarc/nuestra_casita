@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
+import { pickedCrop, seedBlock } from '../game/varieties';
 import { useGame } from '../store/gameStore';
 import { ZONES, MAP, GRID, TILE } from '../game/constants';
 import { idx } from '../game/worldGen';
@@ -82,10 +83,10 @@ function LandLook({ tiles, looks, level }) {
 }
 
 const RINGS = 400, ringGeo = new THREE.RingGeometry(0.36, 0.45, 28).rotateX(-Math.PI / 2);
-/** Con una semilla en la mano: aro ámbar donde se repetiría cultivo. Con compost: aro verde en la tierra cansada. */
+/** Con una semilla en la mano: aro ámbar donde se repetiría cultivo. Aro verde: con compost, la tierra cansada; con 🫙, las plantas que dan semilla. */
 function PlantMarks() {
-  const seed = useGame((s) => (s.tool === 'plant' ? s.seedSel : null));
-  return seed && (seed === 'compost' || tiresLand(seed)) ? <Marks seed={seed} /> : null;
+  const seed = useGame((s) => (s.tool === 'plant' ? pickedCrop(s.seedSel) : null));
+  return seed && (seed === 'compost' || seed === 'save' || tiresLand(seed)) ? <Marks seed={seed} /> : null;
 }
 function Marks({ seed }) {
   const ref = useRef(), mat = useRef();
@@ -95,7 +96,7 @@ function Marks({ seed }) {
     const m = ref.current; if (!m) return;
     let i = 0;
     for (const c of Object.values(crops)) {
-      const on = seed === 'compost' ? lookOf(c, now) === 0 : c.harvested && isRepeat(c, seed);
+      const on = seed === 'compost' ? lookOf(c, now) === 0 : seed === 'save' ? !seedBlock(c, now) : c.harvested && isRepeat(c, seed);
       if (!on || i >= RINGS || !isPlantable(world, buildings, c.x, c.z, null, soil)) continue;
       m.setMatrixAt(i++, O.matrix.makeTranslation(c.x + 0.5, 0.17, c.z + 0.5));
     }
@@ -104,7 +105,7 @@ function Marks({ seed }) {
   useFrame((s) => { mat.current.opacity = 0.75 + Math.sin(s.clock.elapsedTime * 3) * 0.15; });
   return (
     <instancedMesh ref={ref} args={[ringGeo, null, RINGS]} frustumCulled={false}>
-      <meshBasicMaterial ref={mat} color={seed === 'compost' ? '#8fe08a' : '#ffb63d'} transparent depthWrite={false} toneMapped={false} />
+      <meshBasicMaterial ref={mat} color={seed === 'compost' || seed === 'save' ? '#8fe08a' : '#ffb63d'} transparent depthWrite={false} toneMapped={false} />
     </instancedMesh>
   );
 }

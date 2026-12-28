@@ -1,6 +1,6 @@
 import { CROPS, NODE_DEFS, BUILDINGS, DECOR, ANIMALS, FOOD, ITEMS, PASTURE, HOUSE, PET, STARS_COINS } from '../constants';
 import { serverNow, dateKey, daysBetween, TIME_SCALE, fmtDuration } from '../time';
-import { cropInfo, isPlantable, nodeAlive, nodeAmount, animalStats, animalPos, validateBuilding, validateDecor, canAfford, newId, petTrait, doubleHarvestChance, tierOf, rareCrop, rateAt, animalCapacity, buildingAt } from '../logic';
+import { cropInfo, isPlantable, nodeAlive, nodeAmount, animalStats, animalPos, validateBuilding, validateDecor, canAfford, newId, petTrait, doubleHarvestChance, tierOf, rareCrop, animalCapacity, buildingAt } from '../logic';
 import { findPath } from '../movement';
 import { getUp, me } from '../runtime';
 import { HOUSE_DOC } from '../initialState';
@@ -8,14 +8,15 @@ import { localZone } from '../tz';
 import { t } from '../../i18n';
 import { coinOp, commit, doAnim, fx, gain, logActivity, once, spend, partnerNear, st, statOp, toast, xpOp } from './core';
 import { seasonAt } from '../austral';
-import { cropTrouble, extraChance, premiumChance, rollRisk, seedCount, seedPrice } from '../garden';
-import { landAfter, landFx, landLevel, landNow, tiresLand } from '../soil';
+import { cropTrouble, extraChance, growRate, premiumChance, rollRisk, seedCount, seedPrice } from '../garden';
+import { landAfter, landLevel, landNow, tiresLand } from '../soil';
+import { cropName, pickedCrop, pickedVariety, samePlant, VARIETIES, varietyName, varietyOf, varSeedCount } from '../varieties';
 import { cancelFish } from './fishing';
 import { wake } from './vitals';
 import { landText } from './soil';
 
-/** Velocidad de un cultivo donde está plantado, contando cómo está la tierra. */
-const growRate = (s, type, x, z, land) => rateAt(type, s.env.season, s.buildings, x, z) * (tiresLand(type) ? landFx(land).rate : 1);
+/** Velocidad de lo que hay en una parcela, contando la variedad y cómo está la tierra. */
+const rateFor = (s, c) => growRate(c.type, varietyOf(c), s.env.season, s.buildings, c.x, c.z, c.land);
 
 export function goAndDo(tx, tz, fn, reach = 1.5) {
   if (!getUp()) return false;
@@ -81,7 +82,7 @@ export function rainWater() {
   const t0 = s.env.slot * 8 * 60 * 1000;
   const ops = Object.values(s.crops)
     .filter((c) => !c.harvested && !c.wateredAt && !buildingAt(s.buildings, c.x, c.z))
-    .map((c) => ({ op: 'set', col: 'crops', id: c.id, data: { wateredAt: t0, lastWaterAt: t0, rate: growRate(s, c.type, c.x, c.z, c.land) } }));
+    .map((c) => ({ op: 'set', col: 'crops', id: c.id, data: { wateredAt: t0, lastWaterAt: t0, rate: rateFor(s, c) } }));
   if (ops.length) { commit(ops); toast(t("🌧️ La lluvia ha regado el huerto")); }
 }
 
@@ -112,7 +113,36 @@ export function gardenNotices() {
   if (fresh) toast(fresh === 'pest' ? t("🐛 ¡Hay una plaga en el huerto! Toca la planta para quitarla antes de que madure.") : t("❄️ ¡Una planta se hiela! Tócala para abrigarla antes de que madure."));
 }
 
-export function plantAt(tx, tz, cropId) {
+/** Lo que se escribe en una parcela al sembrar. `ex`: lo que había. `vr` va siempre, también a null: borra el de la siembra anterior. */
+function sowing(s, ex, x, z, type, vr, now, r) {
+  const auto = tierOf(s.couple, 'auto') > 0, land = landAfter(ex, type, now);
+  return {
+    type, x, z, plantedAt: now, vr: vr ? { id: vr, at: now } : null, wateredAt: auto ? now : null, lastWaterAt: auto ? now : 0, harvested: false, by: s.user.uid,
+    rate: auto ? growRate(type, vr, s.env.season, s.buildings, x, z, land) : 1, waters: 0, cured: false, land, landAt: now,
+    risk: rollRisk(type, seasonAt(s.env.season, x), !!buildingAt(s.buildings, x, z), s.couple, r, vr),
+  };
+}
+function tiredNotice(ex, data, now) {
+  if (tiresLand(data.type) && landLevel(data.land) === 0 && landLevel(landNow(ex, now)) > 0) toast(t("🟫 La tierra se ha cansado de {0}: crecerá más despacio. Alterna cultivos, échale compost o déjala descansar.", [CROPS[data.type].label.toLowerCase()]));
+}
+/** Las semillas de variedad no se compran: solo se gasta una si la siembra entra de verdad. */
+async function plantVariety(key, tx, tz, vr) {
+  const s = st(), r = Math.random(), none = t("No quedan semillas de {0}. Guarda la de una planta madura o vuelve a cruzarla.", [varietyName(s.couple, vr)]);
+  if (!varSeedCount(s.couple, vr)) return toast(none);
+  let ex, data;
+  if (!await once(`crop.${key}`, (couple, c) => {
+    if (c && !c.harvested) return 'used';
+    if (!varSeedCount(couple, vr)) return 'none';
+    const now = serverNow(); ex = c; data = sowing(s, c, tx, tz, VARIETIES[vr].crop, vr, now, r);
+    return [{ op: 'set', col: 'crops', id: key, data }, { op: 'inc', field: `varSeeds.${vr}`, by: -1 }];
+  }, { none, used: t("Ya hay algo plantado ahí") }, { at: ['crops', key] })) return undefined;
+  doAnim('dig'); fx(`🌱 ${VARIETIES[vr].emoji}${VARIETIES[vr].mark}`, tx + 0.5, tz + 0.5);
+  return tiredNotice(ex, data, data.plantedAt);
+}
+
+/** `pick`: lo elegido en la barra (un cultivo o 'vr:<variedad>'). */
+export function plantAt(tx, tz, pick) {
+  const vr = pickedVariety(pick), cropId = pickedCrop(pick);
   goAndDo(tx + 0.5, tz + 0.5, () => {
     const s = st();
     const key = `${tx}_${tz}`;
@@ -120,41 +150,42 @@ export function plantAt(tx, tz, cropId) {
     if (!isPlantable(s.world, s.buildings, tx, tz, cropId, s.soil)) return toast(CROPS[cropId]?.shade ? t("Los hongos crecen en el suelo del bosque o en el Cobertizo de hongos") : t("Aquí no se puede plantar"));
     const ex = s.crops[key];
     if (ex && !ex.harvested) return toast(t("Ya hay algo plantado ahí"));
+    if (vr) return plantVariety(key, tx, tz, vr);
     // la semilla sale de la mochila; si no quedan, se compra al momento
     const have = seedCount(s.couple, cropId) > 0, price = seedPrice(cropId, s.couple), now = serverNow();
     if (!have && (s.couple.coins || 0) < price) { if (!seedGift()) toast(t("Una semilla de {0} cuesta {1} 🪙 y no os llega. Vended algo en el 🏪 Mercado.", [CROPS[cropId].label.toLowerCase(), price])); return; }
-    const auto = tierOf(s.couple, 'auto') > 0, indoors = !!buildingAt(s.buildings, tx, tz);
-    const land = landAfter(ex, cropId, now), before = landLevel(landNow(ex, now));
+    const data = sowing(s, ex, tx, tz, cropId, null, now, Math.random());
     doAnim('dig');
     commit([
-      { op: 'set', col: 'crops', id: key, data: {
-        type: cropId, x: tx, z: tz, plantedAt: now, wateredAt: auto ? now : null, lastWaterAt: auto ? now : 0, rate: auto ? growRate(s, cropId, tx, tz, land) : 1, harvested: false, by: s.user.uid,
-        waters: 0, cured: false, risk: rollRisk(cropId, seasonAt(s.env.season, tx), indoors, s.couple, Math.random()), land, landAt: now,
-      } },
+      { op: 'set', col: 'crops', id: key, data },
       have ? { op: 'inc', field: `seeds.${cropId}`, by: -1 } : coinOp(-price),
     ]);
     fx(have ? '🌱' : `🌱 −${price} 🪙`, tx + 0.5, tz + 0.5);
-    if (tiresLand(cropId) && landLevel(land) === 0 && before > 0) toast(t("🟫 La tierra se ha cansado de {0}: crecerá más despacio. Alterna cultivos, échale compost o déjala descansar.", [CROPS[cropId].label.toLowerCase()]));
+    tiredNotice(ex, data, now);
   }, 1.6);
 }
 
 /** El cobertizo y el suelo del bosque son de hongos: ahí la tierra no se cansa. */
 const tiresLandAt = (s, c) => isPlantable(s.world, s.buildings, c.x, c.z, null, s.soil);
 
+const reaped = () => ({ done: t("🤝 Esa planta ya no está: alguien se te ha adelantado.") });
 export function cropInteract(key) {
   const c = st().crops[key];
   if (!c) return;
-  goAndDo(c.x + 0.5, c.z + 0.5, () => {
+  goAndDo(c.x + 0.5, c.z + 0.5, async () => {
     const s = st();
     const c2 = s.crops[key];
     if (!c2 || c2.harvested) return toast(c2 && tiresLandAt(s, c2) ? landText(c2, serverNow()) : t("La parcela está vacía. Elige 🌱 para plantar."));
     const now = serverNow();
     const info = cropInfo(c2, now);
-    const def = CROPS[c2.type];
+    const def = CROPS[c2.type], vr = varietyOf(c2), mark = VARIETIES[vr]?.mark || '';
     const trouble = cropTrouble(c2, now);
+    // Lo que da algo pasa por `once`: la misma planta no puede dar cosecha a uno y semillas a otro. Sin conexión se guarda y se envía al volver.
+    const reap = (ops) => once(`crop.${key}`, (couple, d) => (samePlant(d, c2) && cropInfo(d, now).stage === 4 && (cropTrouble(d, now) === 'lost') === (trouble === 'lost')
+      ? [{ op: 'set', col: 'crops', id: key, data: { harvested: true, harvestedAt: now } }, ...ops(couple, d)] : 'done'), reaped(), { at: ['crops', key], keep: true });
     if (trouble === 'lost') {
       doAnim('harvest');
-      commit([{ op: 'set', col: 'crops', id: key, data: { harvested: true, harvestedAt: now } }, { op: 'inc', field: `seeds.${c2.type}`, by: 1 }, gain('scraps', 2)]);
+      if (!await reap(() => [{ op: 'inc', field: vr ? `varSeeds.${vr}` : `seeds.${c2.type}`, by: 1 }, gain('scraps', 2)])) return;
       fx('🥀 +🌱 +2 🍂', c2.x + 0.5, c2.z + 0.5);
       toast(c2.risk === 'pest' ? t("🥀 La plaga se comió esta planta, pero habéis salvado la semilla. La próxima vez, toca los bichos en cuanto salgan.") : t("🥀 La helada pudo con esta planta, pero habéis salvado la semilla. El invernadero protege del frío."));
       return;
@@ -166,22 +197,23 @@ export function cropInteract(key) {
       return;
     }
     if (info.stage === 4) {
-      const dbl = Math.random() < doubleHarvestChance(s.couple) + extraChance(c2);
-      const star = Math.random() < premiumChance(s.couple, c2, partnerNear());
-      const ops = [
-        { op: 'set', col: 'crops', id: key, data: { harvested: true, harvestedAt: now } },
-        gain(c2.type, dbl ? 2 : 1), statOp('harvest', 1), xpOp('farm', 2), gain('scraps', 1),
-        ...Object.entries(def.bonus || {}).map(([k, v]) => gain(k, v)),
-        ...(star ? [{ op: 'inc', field: `premium.${c2.type}`, by: dbl ? 2 : 1 }] : []),
-      ];
+      const r = [Math.random(), Math.random()], near = partnerNear(), more = VARIETIES[vr]?.more || {};
+      let dbl, star, n;
       doAnim('harvest');
-      commit(ops); logActivity('harvest', def.label);
-      fx(`+${dbl ? 2 : 1} ${def.emoji}${dbl ? '✨' : ''}${star ? ' ⭐' : ''} +🍂`, c2.x + 0.5, c2.z + 0.5);
+      if (!await reap((couple, d) => {
+        dbl = r[0] < doubleHarvestChance(couple) + extraChance(d); star = r[1] < premiumChance(couple, d, near);
+        n = (dbl ? 2 : 1) + (more[c2.type] || 0);
+        return [gain(c2.type, n), statOp('harvest', 1), xpOp('farm', 2), gain('scraps', 1),
+          ...Object.entries({ ...def.bonus, ...more }).filter(([k]) => k !== c2.type).map(([k, v]) => gain(k, v)),
+          ...(star ? [{ op: 'inc', field: `premium.${c2.type}`, by: n }] : [])];
+      })) return;
+      logActivity('harvest', cropName(s.couple, c2));
+      fx(`+${n} ${def.emoji}${mark}${dbl ? '✨' : ''}${star ? ' ⭐' : ''}${more.flower ? ' +🌸' : ''} +🍂`, c2.x + 0.5, c2.z + 0.5);
       return;
     }
     if (!c2.wateredAt) {
       doAnim('water');
-      commit([{ op: 'set', col: 'crops', id: key, data: { wateredAt: now, lastWaterAt: now, rate: growRate(s, c2.type, c2.x, c2.z, c2.land) } }]);
+      commit([{ op: 'set', col: 'crops', id: key, data: { wateredAt: now, lastWaterAt: now, rate: rateFor(s, c2) } }]);
       fx('💧', c2.x + 0.5, c2.z + 0.5);
       return;
     }
@@ -192,7 +224,7 @@ export function cropInteract(key) {
       fx(t("💧 ¡crece más rápido!{0}", [(c2.waters || 0) < 3 ? ' +⭐' : '']), c2.x + 0.5, c2.z + 0.5);
       return;
     }
-    toast(t('{0} {1}: listo en {2}', [def.emoji, def.label, fmtDuration(info.remaining)]));
+    toast(t('{0} {1}: listo en {2}', [def.emoji + mark, cropName(s.couple, c2), fmtDuration(info.remaining)]));
   }, 1.6);
 }
 

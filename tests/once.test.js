@@ -24,7 +24,7 @@ const write = async (_, ops) => { for (const o of clone(ops)) {
   else if (o.op === 'del') delete db[o.col]?.[o.id];
   else if (o.col !== 'activity') (db[o.col] ||= {})[o.id] = merge(db[o.col]?.[o.id] || { id: o.id }, o.data);
 } };
-const transact = async (_, plan, at) => { const r = plan(clone(db.couple), at ? clone(db[at[0]]?.[at[1]] || null) : null); if (typeof r === 'string') return r; await write(_, r); return 'ok'; };
+const transact = async (_, plan, at) => { const one = ([c, id]) => clone(db[c]?.[id] || null), r = plan(clone(db.couple), !at ? null : Array.isArray(at[0]) ? at.map(one) : one(at)); if (typeof r === 'string') return r; await write(_, r); return 'ok'; };
 const COLS = { decor: {}, crafts: {}, gifts: {}, animals: {}, questLog: {}, buildings: {}, crops: {}, memories: {} };
 const start = (couple, cols = {}) => { db = clone({ couple: { seed: 'abc', startedAt: Date.now() - 40 * 864e5, members: ['ana', 'beto'], players: { ana: { name: 'Ana' }, beto: { name: 'Beto' } }, inventory: {}, coins: 0, heartsTotal: 0, ...couple }, ...COLS, ...cols }); };
 const be = (uid, seen, env = {}) => useGame.setState({ ...COLS, ...clone(seen), user: { uid }, coupleId: 'c', world, loaded: {}, env: { hour: 12, season: 0, ...env }, partner: { uid: uid === 'ana' ? 'beto' : 'ana', name: 'X', online: true }, toast: (m) => says.push(m), addFx: () => {}, discoverFx: null, giftFound: null });
@@ -114,6 +114,35 @@ describe('recompensas: los dos a la vez', () => {
     const ch = CHAPTERS[0], steps = Object.fromEntries(ch.steps.map((x) => [x.id, { done: true }]));
     const [a, b] = await both({ story: { ...story(1), steps: { [ch.id]: steps } } }, () => { A.resetStoryInflight?.(); A.claimStoryChapter(ch.id); });
     expect(a.couple.story.chapter).toBe(2); delete a.couple.story.base; delete b.couple.story.base; expect(b).toEqual(a);
+  });
+
+  const plot = (type, x, o = {}) => ({ id: `${x}_30`, type, x, z: 30, plantedAt: 1000, wateredAt: 1000, rate: 1, waters: 1, harvested: false, cured: false, risk: null, ...o });
+  const beds = (...l) => ({ crops: Object.fromEntries(l.map((c) => [c.id, c])) });
+  it('huerto: la misma planta se cosecha una vez, también si se había perdido', async () => {
+    let [a, b] = await both({}, () => A.cropInteract('30_30'), { cols: beds(plot('carrot', 30)) }); expect(a.couple.inventory.carrot).toBeGreaterThan(0); expect(b).toEqual(a); expect(says.at(-1)).toContain('se te ha adelantado');
+    [a, b] = await both({}, () => A.cropInteract('30_30'), { cols: beds(plot('carrot', 30, { risk: 'pest', vr: { id: 'miel', at: 1000 } })) }); expect(a.couple.varSeeds).toEqual({ miel: 1 }); expect(b).toEqual(a);
+  });
+  it('huerto: cosechar, guardar semilla y cruzar a la vez no se pagan dos veces', async () => {
+    const two = () => beds(plot('carrot', 30), plot('strawberry', 31));
+    let [a, b] = await both({}, () => A.saveSeed('30_30'), { cols: two() }); expect(a.couple.seeds.carrot).toBe(2); expect(a.couple.inventory).toEqual({ scraps: 1 }); expect(b).toEqual(a);
+    [a, b] = await both({}, () => A.crossSeeds('30_30', '31_30'), { cols: two() }); expect(a.couple.varSeeds).toEqual({ miel: 2 }); expect(a.couple.varBook.miel.by).toBe('ana'); expect(a.couple.inventory.scraps).toBe(2); expect(b).toEqual(a);
+    // cada persona hace una cosa distinta con la misma planta: solo vale la primera, y la otra planta no se toca
+    [a, b] = await both({}, (u) => (u === 'ana' ? A.cropInteract('31_30') : A.crossSeeds('30_30', '31_30')), { cols: two() }); expect(a.couple.inventory.strawberry).toBeGreaterThan(0); expect(b).toEqual(a); expect(b.crops['30_30'].harvested).toBe(false);
+    [a, b] = await both({}, (u) => (u === 'ana' ? A.crossSeeds('30_30', '31_30') : A.cropInteract('30_30')), { cols: two() }); expect(a.couple.varSeeds.miel).toBe(2); expect(b).toEqual(a);
+    [a, b] = await both({}, (u) => (u === 'ana' ? A.crossSeeds('30_30', '31_30') : A.crossSeeds('31_30', '30_30')), { cols: two() }); expect(b).toEqual(a);
+    [a, b] = await both({}, (u) => (u === 'ana' ? A.saveSeed('30_30') : A.cropInteract('30_30')), { cols: two() }); expect(b).toEqual(a);
+  });
+  it('huerto: con una sola semilla de variedad se planta una', async () => {
+    const soil = {}; for (const x of [30, 31]) soil[`${x}_30`] = { x, z: 30 };
+    const [a, b] = await both({ varSeeds: { nieve: 1 } }, (u) => A.plantAt(u === 'ana' ? 30 : 31, 30, 'vr:nieve'), { cols: { soil }, env: { season: 3 } });
+    expect(a.couple.varSeeds.nieve).toBe(0); const c = a.crops['30_30']; expect([c.type, c.vr.id, c.vr.at === c.plantedAt]).toEqual(['strawberry', 'nieve', true]); expect(a.couple.coins).toBe(0); expect(b).toEqual(a); expect(says.at(-1)).toContain('No quedan semillas');
+    const [d] = await both({ seeds: { lettuce: 2 } }, () => A.plantAt(30, 30, 'lettuce'), { cols: { soil, ...beds(plot('carrot', 30, { harvested: true, vr: { id: 'miel', at: 1000 } })) } }); expect(d.crops['30_30'].vr).toBe(null);
+  });
+  it('sin conexión se puede cosechar; guardar semilla y cruzar avisan y no tocan nada', async () => {
+    const fail = vi.fn(async () => { throw Object.assign(new Error('x'), { code: 'unavailable' }); }); getBackend.mockReturnValue({ write, transact: fail }); vi.spyOn(console, 'error').mockImplementation(() => {});
+    start({}, beds(plot('carrot', 30), plot('strawberry', 31))); be('ana', db); const old = clone(db.crops);
+    await A.crossSeeds('30_30', '31_30'); await A.saveSeed('30_30'); await settle(); expect(db.crops).toEqual(old); expect(says.at(-1)).toContain('No se pudo guardar');
+    A.cropInteract('30_30'); await settle(); expect(db.couple.inventory.carrot).toBeGreaterThan(0); expect(db.crops['30_30'].harvested).toBe(true);
   });
 
   it('muchos toques seguidos en «Vender 1» venden uno cada vez', async () => {

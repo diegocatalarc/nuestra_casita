@@ -31,6 +31,7 @@ import { loveProgress } from '../game/love';
 import LovePanel from './LovePanel';
 import { seedCount, seedPrice } from '../game/garden';
 import { compostCount } from '../game/soil';
+import { VARIETIES, pickedVariety, varietyName, varSeedCount } from '../game/varieties';
 import { FEATURE_CHAPTER, progressiveMode } from '../game/unlocks';
 import Tutorial from './Tutorial';
 import AwayModal from './AwayModal';
@@ -55,6 +56,8 @@ const panelLoaders = {
   HelpPanel: () => import('./HelpPanel'),
   FishingPanel: () => import('./FishingPanel'),
   CompostPanel: () => import('./CompostPanel'),
+  SeedsPanel: () => import('./SeedsPanel'),
+  SeedBookPanel: () => import('./SeedBookPanel'),
   OrdersPanel: () => import('./OrdersPanel'),
   MarketPanel: () => import('./MarketPanel'),
   EventsPanel: () => import('./EventsPanel'),
@@ -71,7 +74,7 @@ const panelLoaders = {
   AvatarPanel: () => import('./AvatarPanel'),
 };
 const L = Object.fromEntries(Object.entries(panelLoaders).map(([k, f]) => [k, lazy(() => retryImport(f))]));
-const { AlbumPanel, BuildPanel, DecorPanel, AnimalsPanel, QuestsPanel, InventoryPanel, FoodPanel, FamilyPanel, MailboxPanel, HelpPanel, FishingPanel, CompostPanel, OrdersPanel, MarketPanel, EventsPanel, LandPanel, MinigamesPanel, GiftsPanel, ExplorePanel, MinePanel, MapPanel, TodayPanel, ProjectPanel, ShopPanel, AvatarPanel } = L;
+const { AlbumPanel, BuildPanel, DecorPanel, AnimalsPanel, QuestsPanel, InventoryPanel, FoodPanel, FamilyPanel, MailboxPanel, HelpPanel, FishingPanel, CompostPanel, SeedsPanel, SeedBookPanel, OrdersPanel, MarketPanel, EventsPanel, LandPanel, MinigamesPanel, GiftsPanel, ExplorePanel, MinePanel, MapPanel, TodayPanel, ProjectPanel, ShopPanel, AvatarPanel } = L;
 let prefetched = false;
 function prefetchPanels() {
   if (prefetched) return; prefetched = true;
@@ -124,6 +127,7 @@ function ModeBar() {
   const selType = useGame((s) => s.decor[s.selId]?.type);
   const g = useGame.getState;
   if (tool === 'plant') {
+    const vr = pickedVariety(seed);
     return (
       <div className="modebar">
         <b>{t("🌱 Semillas")}</b>
@@ -136,10 +140,20 @@ function ModeBar() {
             </button>
           );
         })}
+        {Object.keys(VARIETIES).filter((id) => varSeedCount(couple, id) > 0 || seed === `vr:${id}`).map((id) => {
+          const v = VARIETIES[id], c = CROPS[v.crop], good = c.seasons.includes(season) || (v.winter && season === 3);
+          return (
+            <button key={id} className={`seed ${seed === `vr:${id}` ? 'on' : ''}`} onClick={() => g().set({ seedSel: `vr:${id}` })} title={`${varietyName(couple, id)} · ${v.effect}`} aria-label={varietyName(couple, id)}>
+              {v.emoji}{v.mark}<small>{c.growMin}′{good ? '' : ' ⚠'}</small><small className="stock">×{varSeedCount(couple, id)}</small>
+            </button>
+          );
+        })}
+        <button className={`seed ${seed === 'save' ? 'on' : ''}`} onClick={() => g().set({ seedSel: 'save' })} title={t("Guarda la semilla de una planta madura o crúzala con su vecina")}>🫙<small>{t("Semillas")}</small></button>
+        <button className="seed" onClick={() => g().set({ panel: 'seedbook', seedNew: null })} title={t("Cuaderno de variedades")}>📔<small>{t("Cuaderno")}</small></button>
         {(compostCount(couple) > 0 || seed === 'compost') && <button className={`seed ${seed === 'compost' ? 'on' : ''}`} onClick={() => g().set({ seedSel: 'compost' })} title={t("Enriquece una parcela")}>🌿<small>{t("Compost")}</small><small className="stock">×{compostCount(couple)}</small></button>}
         <button className={`seed ${seed === 'till' ? 'on' : ''}`} onClick={() => g().set({ seedSel: 'till' })} title={t("Convierte hierba y pradera en tierra de cultivo")}>⛏️<small>{t("Arar")}</small></button>
         <button className={`seed ${seed === 'untill' ? 'on' : ''}`} onClick={() => g().set({ seedSel: 'untill' })} title={t("Deshace la tierra arada")}>↩️<small>{t("Quitar")}</small></button>
-        <small className="hint">{seed === 'till' ? t("Clic en hierba o pradera para arar") : seed === 'untill' ? t("Clic en tierra arada para quitarla") : seed === 'compost' ? t("Clic en una parcela para echarle compost, vacía o sembrada") : CROPS[seed]?.shade ? t("Hongos: suelo del bosque o Cobertizo de hongos") : (seedCount(couple, seed) ? t("Clic en tierra labrada") : t("Sin semillas: cada una se compra al plantar"))} {t("· Esc para salir")}</small>
+        <small className="hint">{seed === 'till' ? t("Clic en hierba o pradera para arar") : seed === 'untill' ? t("Clic en tierra arada para quitarla") : seed === 'compost' ? t("Clic en una parcela para echarle compost, vacía o sembrada") : seed === 'save' ? t("Clic en una planta madura para guardar su semilla o cruzarla") : vr ? (varSeedCount(couple, vr) ? t("{0}: clic en tierra labrada", [varietyName(couple, vr)]) : t("No quedan semillas de esta variedad")) : CROPS[seed]?.shade ? t("Hongos: suelo del bosque o Cobertizo de hongos") : (seedCount(couple, seed) ? t("Clic en tierra labrada") : t("Sin semillas: cada una se compra al plantar"))} {t("· Esc para salir")}</small>
       </div>
     );
   }
@@ -412,6 +426,8 @@ export default function HUD({ onSignOut, onSwitchHouse, onStartOver }) {
       {panel === 'mailbox' && <MailboxPanel />}
       {panel === 'fishing' && <FishingPanel />}
       {panel === 'compost' && <CompostPanel />}
+      {panel === 'seeds' && <SeedsPanel />}
+      {panel === 'seedbook' && <SeedBookPanel />}
       {panel === 'orders' && <OrdersPanel />}
       {panel === 'market' && <MarketPanel />}
       {panel === 'events' && <EventsPanel />}

@@ -333,3 +333,12 @@ Se reutilizan las ⭐⭐/⭐⭐⭐ de cocinar a dúo en lugar de crear otra esca
 - **Una llamada por cultivo y fase,** no por planta: `useBatches` reparte las parcelas y `Batch` las pinta con instancias. El viento, el salto al crecer y los destellos se escriben por instancia en cada fotograma.
 - **El toque lo recibe una caja invisible por parcela,** no la malla de la planta: la misma zona para todas y sin recorrer miles de triángulos.
 - **Una planta nueva = un `add(...)` más** en `useBatches`; no volver a poner mallas sueltas dentro de un `map`.
+
+## Semillas y variedades (28-12-2026)
+- **Las variedades no están en `CROPS`:** serían ids nuevos en mochila, pedidos, recetas y precios. Son su cultivo madre con una marca en la parcela.
+- **La marca lleva la hora de siembra** (`vr.at === plantedAt`): las escrituras se mezclan con lo que había, y alguien con la versión anterior abierta podría sembrar encima sin borrarla.
+- **Cosechar pasa por `once()`,** no por `commit()`. Si no, una persona podía cosechar y otra guardar la semilla de la misma planta. Con `keep`: sin conexión se cosecha igual y se envía al volver. Guardar semilla, cruzar y plantar una variedad sí necesitan conexión.
+- **`at` admite una lista de documentos** en `once` y `transact`: cruzar lee y escribe las dos parcelas en la misma transacción, así que se gastan las dos o ninguna. Con un solo par funciona como antes.
+- **Lo que queda abierto:** una cosecha hecha sin conexión se envía sin volver a mirar. Si mientras tanto otra persona usó esa planta, se cobra dos veces. Es lo que ya pasaba con cualquier cosecha.
+- **«Regada» es haberla regado mientras crecía** (`waters`), no solo al sembrar: toda planta madura ha tenido el primer riego.
+- **`usePlaces` puede empezar en null y pasar a un fichero:** antes se quedaba en «cargado» y no descargaba nada.

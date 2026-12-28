@@ -73,12 +73,13 @@ const busy = new Set();
 let line = Promise.resolve();
 /** Algo que solo puede pasar una vez entre los dos (cobrar una obra, entregar un pedido, recoger una caja): `plan(pareja, documento)` decide
  *  con lo que hay en el servidor y devuelve las ops o el motivo para no hacer nada (si está en `why`, se avisa). true si se ha hecho ahora.
- *  `key` evita el doble toque (null: cada toque cuenta y espera su turno). `at`: [colección, id] de lo que se recoge, si es un documento.
+ *  `key` evita el doble toque (null: cada toque cuenta y espera su turno). `at`: [colección, id] de lo que se recoge, si es un documento (o una lista de pares: se leen y se escriben todos o ninguno).
  *  Necesita conexión; con `keep` (lo que se perdería sin remedio, p. ej. un pez), si no la hay se guarda con `commit` y se envía al volver. */
 export async function once(key, plan, why = {}, { at = null, keep = false } = {}) {
   if (key && busy.has(key)) return false;
   if (key) busy.add(key);
-  const local = () => { const r = plan(st().couple, at && st()[at[0]]?.[at[1]]); if (typeof r === 'string') return r; commit(r); return 'ok'; };
+  const seen = ([col, id]) => st()[col]?.[id];
+  const local = () => { const r = plan(st().couple, at && (Array.isArray(at[0]) ? at.map(seen) : seen(at))); if (typeof r === 'string') return r; commit(r); return 'ok'; };
   try {
     // de una en una: las propias no se estorban entre sí
     const turn = line.then(() => (keep && globalThis.navigator?.onLine === false ? local() : getBackend().transact(st().coupleId, plan, at)));

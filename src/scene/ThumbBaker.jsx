@@ -5,7 +5,8 @@ import { DECOR } from '../game/constants';
 import { thumbQueue, useThumbs } from '../ui/thumbs';
 import { DecorModel } from './Decor';
 import { SNOW_U } from './snow';
-import { place, usePlaces } from './placeGeo';
+import { VARIETIES } from '../game/varieties';
+import { place, placeAll, usePlaces } from './placeGeo';
 
 const PX = 160, WAIT = 180;
 export const PIECE = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: THREE.DoubleSide });
@@ -20,8 +21,14 @@ export function boxOf(g, out) {
   });
   return out;
 }
-const hasModel = (id) => !!DECOR[id] || !!place('pz.' + id, 'mesa');
-const ItemModel = ({ id }) => (DECOR[id] ? <DecorModel type={id} /> : <mesh geometry={place('pz.' + id, 'mesa')} material={PIECE} />);
+/** Una variedad del huerto (`vr.<id>`), madura. Su fichero se pide aquí, solo cuando hace falta un retrato. */
+function Variety({ id }) {
+  const geo = usePlaces('semillas') && placeAll([`${id}3`, `${id}3.luz`], 'semillas');
+  return geo ? <mesh geometry={geo} material={PIECE} /> : null;
+}
+const variety = (id) => (id.startsWith('vr.') && VARIETIES[id.slice(3)] ? id.slice(3) : null);
+const hasModel = (id) => !!DECOR[id] || !!variety(id) || !!place('pz.' + id, 'mesa');
+const ItemModel = ({ id }) => (DECOR[id] ? <DecorModel type={id} /> : variety(id) ? <Variety id={variety(id)} /> : <mesh geometry={place('pz.' + id, 'mesa')} material={PIECE} />);
 
 /** Dibuja, de uno en uno, los retratos que pide la interfaz. Sin nada pendiente no hace nada. */
 export default function ThumbBaker() {

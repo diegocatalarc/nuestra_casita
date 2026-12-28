@@ -221,6 +221,15 @@ describe('Pago único entre los dos (src/services/backend/transact.js)', () => {
     const claim = (uid) => transact(fsOf(uid), CID, (c) => (c.invest?.week === 1 ? [inc('coins', 60), patch({ invest: null })] : 'done'));
     assert.deepEqual((await Promise.all([claim(A), claim(B)])).sort(), ['done', 'ok']); d = await now(); assert.equal(d.coins, 460); assert.equal(d.invest, null);
   });
+  test('cruzar dos plantas y cosechar una, a la vez: o se gastan las dos o ninguna', async () => {
+    const inc = (field, by) => ({ op: 'inc', field, by }), bed = (id, on) => setDoc(sub(fsOf(A), 'crops', id), { type: 'carrot', x: 1, z: 1, harvested: on }), cut = (id) => ({ op: 'set', col: 'crops', id, data: { harvested: true } });
+    const cross = (uid) => transact(fsOf(uid), CID, (_, d) => (d.every((c) => c && !c.harvested) ? [cut('8_1'), cut('8_2'), inc('varSeeds.miel', 2)] : 'done'), undefined, [['crops', '8_1'], ['crops', '8_2']]);
+    const reap = (uid) => transact(fsOf(uid), CID, (_, c) => (c && !c.harvested ? [cut('8_1'), inc('inventory.carrot', 1)] : 'done'), undefined, ['crops', '8_1']);
+    await bed('8_1', false); await bed('8_2', false); const n0 = (await now()).inventory?.carrot || 0;
+    assert.deepEqual((await Promise.all([cross(A), reap(B), cross(B)])).sort(), ['done', 'done', 'ok']);
+    const d = await now(), other = (await getDoc(sub(fsOf(A), 'crops', '8_2'))).data(), got = d.varSeeds?.miel || 0; assert.equal(got / 2 + ((d.inventory?.carrot || 0) - n0), 1); assert.equal(other.harvested, got === 2);
+    assert.equal(await transact(fsOf(A), CID, (_, x) => (x[1] === null ? 'nada' : []), undefined, [['crops', '8_1'], ['crops', 'zz']]), 'nada');
+  });
   test('recoger algo que es un documento (trabajo del Taller, regalo), los dos a la vez: uno; ventas cruzadas: no se vende lo que no hay', async () => {
     const inc = (field, by) => ({ op: 'inc', field, by }), T = (uid, plan, at) => transact(fsOf(uid), CID, plan, undefined, at);
     await setDoc(sub(fsOf(A), 'crafts', 'k9'), { recipe: 'x', by: A, state: 'work', end: 1 });

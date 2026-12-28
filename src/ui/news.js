@@ -479,6 +479,16 @@ export const NEWS = [
       { emoji: '🔧', text: t("Cada tienda abre al terminar su obra. Si ya la tenías reparada, ya está abierta: toca el edificio.") },
     ],
   },
+  {
+    v: 62, title: t("Semillas y variedades"),
+    items: [
+      { emoji: '🫙', text: t("Guarda semilla: en 🌱 Plantar elige 🫙 Semillas y toca una planta madura que hayas regado mientras crecía. Da {0} semillas en lugar de cosecha.", [2]) },
+      { emoji: '🌼', text: t("Cruza dos cultivos vecinos y maduros: si se entienden, sale una variedad nueva. Hay cuatro por descubrir.") },
+      { emoji: '✏️', text: t("La primera vez que sale una variedad puedes ponerle nombre.") },
+      { emoji: '📔', text: t("El cuaderno, en la misma barra, guarda las que has descubierto y da pistas de las demás.") },
+      { emoji: '🎒', text: t("Las variedades cuentan como su cultivo de siempre en pedidos y recetas.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 

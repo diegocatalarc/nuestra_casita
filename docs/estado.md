@@ -13,8 +13,13 @@
 - Calidad: 23 tests Vitest pasan, `npm run lint` sin errores (12 avisos de directivas eslint-disable sin uso), build OK, test de humo manual con Playwright OK en la última sesión.
 - `game/actions/` dividido por dominio; datos de exploración en `game/exploreData.js`.
 
+## Semillas y variedades (v62, 28-12-2026)
+Fase 2, sesión 2: guardar semilla, cruzar cultivos vecinos y las cuatro variedades (Zanahoria Miel, Tomate Farol, Fresa de Nieve y Lechuga Rosada), con cuaderno y nombre propio. Desde ahora cosechar también pasa por `once()`. Probado en modo demo (`npm run semillas`); la escritura de dos plantas a la vez, contra el emulador de Firestore. Falta verlo en el iPad y con Firebase real. **Sigue:** sesión 3, Costa y Lago.
+
+**Fallo anterior, sin tocar:** en `npm run test:rules` falla «recoger algo que es un documento…» con `permission-denied` (ya fallaba en la v61).
+
 ## El pueblo cumple (v61, 28-12-2026)
-Fase 2, sesión 1: las 25 historias de los cinco vecinos del pueblo y tres tiendas que sirven para algo. Probado en modo demo (`npm run pueblo`). Falta verlo en el iPad y con Firebase real. **Sigue:** sesión 2, semillas (antes, agrupar el dibujo de `Crops.jsx` y enseñar una imagen de las cuatro variedades).
+Fase 2, sesión 1: las 25 historias de los cinco vecinos del pueblo y tres tiendas que sirven para algo. Probado en modo demo (`npm run pueblo`). Falta verlo en el iPad y con Firebase real.
 
 ## La casita ya no es «de una pareja» (27-12-2026)
 Renombre del Valle en lugar de corazones, menú «Juntos», sin buzón, citas, misiones de pareja, besos ni ir de la mano (cifras en `docs/decisiones.md`). Probado en modo demo (`npm run juntos`).
