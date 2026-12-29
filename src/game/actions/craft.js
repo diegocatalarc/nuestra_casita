@@ -11,6 +11,7 @@ import { loot } from './explore';
 import { WORK_BY_ID, workOpen } from '../story/works';
 import { CHAPTERS } from '../story/chapters';
 import { knowsRecipe } from '../patterns';
+import { pinDone } from '../../store/pinStore';
 
 // =====================================================================
 //  CRAFTEO
@@ -31,6 +32,7 @@ export function startCraft(id, fromRequest = null) {
   const ops = [...spend(r.in), { op: 'set', col: 'crafts', id: newId('k'), data: { recipe: id, by: s.user.uid, start: now, dur, end: now + dur * 1000, state: 'work', assisted: false } }];
   if (fromRequest) { ops.push({ op: 'del', col: 'crafts', id: fromRequest }); }
   commit(ops);
+  pinDone('recipe', id);
   sfx('build'); doAnim('build', 1200);
   toast(r.station === 'forge' ? t("🛠️ Fabricando {0} ({1}). En la fragua puedes terminarlo antes", [recipeLabel(id), fmtDuration(dur * 1000)]) : t("🛠️ Fabricando {0} ({1})", [recipeLabel(id), fmtDuration(dur * 1000)]));
 }

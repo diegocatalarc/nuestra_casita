@@ -17,6 +17,7 @@ import MesaBook from './MesaBook';
 import MesaJobs from './MesaJobs';
 import { LearnButton, MesaLesson } from './Lesson';
 import { useLesson } from '../store/lessonStore';
+import { PinButton } from './Pinned';
 import './mesa.css';
 
 const at = (r) => ({ left: r.x, top: r.y, width: r.w, height: r.h });
@@ -166,7 +167,7 @@ function Mesa() {
 
       {f.book ? <MesaBook {...book} /> : f.bookTap && <button className="mesa-booktap" style={at(f.bookTap)} onClick={() => set({ sheet: true })}><span>📖 {t("Abrir el libro")}</span></button>}
       <MesaLesson f={f} />
-      {!lesson && <Status r={f.status} text={shown} bad={!!problem} ask={canAsk ? () => requestCraft(id) : null} />}
+      {!lesson && <Status r={f.status} text={shown} bad={!!problem} ask={canAsk ? () => requestCraft(id) : null} pin={id && !['owned', 'closed'].includes(problem?.kind) ? id : null} />}
       {dragging && <div className="mesa-fly" ref={(el) => { fly.current = el; if (el && press.current) el.style.transform = `translate(${press.current.lx}px, ${press.current.ly}px)`; }} style={{ '--s': `${Math.max(64, f.cells[0].w)}px` }}><Thing id={dragging.k} /></div>}
 
       {sheet && !f.book && <Sheet title={t("📖 Libro de recetas")} close={() => set({ sheet: false })}><MesaBook {...book} sheet /></Sheet>}
@@ -176,13 +177,13 @@ function Mesa() {
 }
 const hasDecor = (id) => !!DECOR[Object.keys(ALL_RECIPES[id].out)[0]];
 
-function Status({ r, text, bad, ask }) {
+function Status({ r, text, bad, ask, pin }) {
   const msg = useGame((s) => s.toastMsg), [on, setOn] = useState(null), first = useRef(msg);
   useEffect(() => {
     if (!msg || msg === first.current) return undefined;
     setOn(msg.text); const id = setTimeout(() => setOn(null), 3200); return () => clearTimeout(id);
   }, [msg]);
-  return <div className={`mesa-status ${on ? 'news' : bad ? 'bad' : ''}`} style={at(r)}><p role="status" aria-live="polite">{on || text}</p>{ask && !on && <button onClick={ask}>🙏 {t("Pedírselo")}</button>}</div>;
+  return <div className={`mesa-status ${on ? 'news' : bad ? 'bad' : ''}`} style={at(r)}><p role="status" aria-live="polite">{on || text}</p>{ask && !on && <button onClick={ask}>🙏 {t("Pedírselo")}</button>}{pin && !on && <PinButton kind="recipe" id={pin} />}</div>;
 }
 
 function Sheet({ title, close, slate, children }) {

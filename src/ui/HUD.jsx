@@ -13,6 +13,7 @@ import InstallPrompt from './InstallPrompt';
 import Objective from './Objective';
 import { LessonHud } from './Lesson';
 import Emotes from './Emotes';
+import Pinned, { PinWatch } from './Pinned';
 import { DuoBar } from './Duo';
 import Play from './Play';
 import PhotoMode from './PhotoMode';
@@ -376,6 +377,7 @@ export default function HUD({ onSignOut, onSwitchHouse, onStartOver }) {
         {unlocked('events') && <EventChip />}
         {unlocked('gifts') && <GiftChip />}
         {unlocked('craft') && <CraftChip />}
+        <Pinned />
       </div>
 
       <div className="top-right">
@@ -460,6 +462,7 @@ export default function HUD({ onSignOut, onSwitchHouse, onStartOver }) {
       <ChatFab />
       {unlocked('emotes') && <Emotes />}
       <Objective />
+      <PinWatch />
       <DialogueModal />
       <TouchControls />
       <button className="signout gear" onClick={open('help')} title={t("Ajustes y ayuda")}>⚙️</button>

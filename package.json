@@ -42,6 +42,7 @@
     "pueblo": "node tests/e2e/pueblo.mjs",
     "ayudas": "node tests/e2e/ayudas.mjs",
     "lecciones": "node tests/e2e/lecciones.mjs",
+    "seguir": "node tests/e2e/seguir.mjs",
     "cocina": "node tests/e2e/cocina.mjs",
     "monte": "node tests/e2e/monte.mjs",
     "solo": "node tests/e2e/solo.mjs",

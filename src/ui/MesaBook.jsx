@@ -12,21 +12,25 @@ import { castById } from '../game/story/characters';
 import { BOOK_TABS, bookSections, bookSpreads, nextWork, problemOf } from '../game/mesa';
 import { t } from '../i18n';
 import { RecipeThing, itemName } from './Thing';
+import { usePin } from '../store/pinStore';
+import { PinButton } from './Pinned';
 
 const at = (r) => ({ left: r.x, top: r.y, width: r.w, height: r.h });
 const TABS = { basic: ['🔨', t("Básicas"), t("Básicas")], works: ['📜', t("Obras"), t("Obras del Valle")], adv: ['🪚', t("Taller"), t("Recetas de cada estación")], find: ['❔', t("Descubrir"), t("Por descubrir")] };
 const chapterNo = (w) => CHAPTERS.findIndex((c) => c.id === w.chapter) + 1;
 
 /** Una receta conocida: al tocarla se coloca sola. */
-function Row({ id, st, on, fill, need }) {
+function Row({ id, st, on, fill, need, sheet }) {
+  const pinned = usePin((s) => s.pin?.kind === 'recipe' && s.pin.id === id);
   const inv = st.couple?.inventory, p = problemOf(st, id), lock = p && ['station', 'locked', 'closed'].includes(p.kind);
-  return (
+  const row = (
     <button className={`mesa-row ${on ? 'on' : ''} ${p && p.kind !== 'slots' ? 'lack' : ''}`} data-recipe={id} aria-pressed={on} onClick={() => fill(id)}>
       <RecipeThing id={id} />
-      <span className="tx"><b>{lock ? '🔒 ' : p?.kind === 'owned' ? '✅ ' : ''}{recipeInfo(id).label}{need ? <u>{Math.min(inv?.[need[0]] || 0, need[1])}/{need[1]}</u> : null}</b>
+      <span className="tx"><b>{pinned && !sheet ? '📌 ' : ''}{lock ? '🔒 ' : p?.kind === 'owned' ? '✅ ' : ''}{recipeInfo(id).label}{need ? <u>{Math.min(inv?.[need[0]] || 0, need[1])}/{need[1]}</u> : null}</b>
         <small>{Object.entries(ALL_RECIPES[id].in).map(([k, n]) => <i key={k} title={itemName(k)}>{ITEMS[k]?.emoji}{(inv?.[k] || 0) < n ? <em>{inv?.[k] || 0}/{n}</em> : n}</i>)}</small></span>
     </button>
   );
+  return sheet && !['owned', 'closed'].includes(p?.kind) ? <div className="pin-wrap">{row}<PinButton kind="recipe" id={id} /></div> : row; // en el libro abierto, 📌 está en la línea de abajo al tocar la receta
 }
 /** Una por descubrir: qué casillas y con qué, sin decir dónde va cada cosa. */
 function Riddle({ id, guess, on }) {
@@ -73,7 +77,7 @@ export default function MesaBook({ st, f, id, fill, guess, sheet }) {
     const j = i >= 0 ? i : spreads.findIndex((x) => x.ids.some((r) => ALL_RECIPES[r].station === want));
     set({ want: null, page: Math.max(0, j) });
   }, [want, spreads]);
-  const row = (r, w) => (tab === 'find' ? <Riddle key={r} id={r} guess={guess} on={hint?.id === r} /> : <Row key={r} id={r} st={st} on={id === r} fill={fill} need={w && partNeed(w, r)} />);
+  const row = (r, w) => (tab === 'find' ? <Riddle key={r} id={r} guess={guess} on={hint?.id === r} /> : <Row key={r} id={r} st={st} on={id === r} fill={fill} need={w && partNeed(w, r)} sheet={sheet} />);
   const go = (k) => set({ tab: k, page: 0 });
   const tabs = BOOK_TABS.map((k, i) => <button key={k} role="tab" data-tab={k} aria-selected={tab === k} aria-label={TABS[k][2]} className={`mesa-tab ${tab === k ? 'on' : ''}`} style={sheet ? undefined : at(f.tabs[i])} onClick={() => go(k)}><span>{TABS[k][0]}</span>{TABS[k][1]}</button>);
   const title = (x) => (x.work ? `${x.work.emoji} ${x.work.label}` : x.station ? `${STATIONS[x.station].emoji} ${STATIONS[x.station].label}` : TABS[tab][2]);

@@ -23,7 +23,7 @@ const PANEL_LABEL = {
   orders: () => t("Ver pedidos"), story: () => t("Abrir el diario"), market: () => t("Ir al Mercado"), build: () => t("Construir"), animals: () => t("Ver animales"), food: () => t("Comer o cocinar"),
   memories: () => t("Abrir Recuerdos"), project: () => t("Ver el proyecto"), today: () => t("Ver Hoy"), fishing: () => t("Pescar"), decor: () => t("Decorar"), land: () => t("Ver terrenos"),
 };
-const LABEL = { mesa: () => t("Ir a la mesa"), pot: () => t("Ir a la olla"), plant: () => t("Plantar"), hand: () => t("Usar la mano"), sleep: () => t("Dormir") };
+const LABEL = { build: () => t("Construir"), mesa: () => t("Ir a la mesa"), pot: () => t("Ir a la olla"), plant: () => t("Plantar"), hand: () => t("Usar la mano"), sleep: () => t("Dormir") };
 export const hintLabel = (a) => (a.type === 'panel' ? PANEL_LABEL[a.panel]?.() || t("Abrir") : LABEL[a.type]?.() || t("Llévame"));
 
 /** Con esto delante no se ofrece nada: paneles, escenas, minijuegos, gestos, fotos, chat, sueño, pesca, conversación, tutorial, novedades… */

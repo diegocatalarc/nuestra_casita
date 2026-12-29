@@ -5,6 +5,7 @@ import Modal, { Cost } from './Modal';
 import { canAfford } from '../game/logic';
 import { itemHint, lackOf } from '../game/hintNeeds';
 import { hintContext } from './hintActions';
+import { PinButton } from './Pinned';
 import { t } from '../i18n';
 
 export default function BuildPanel() {
@@ -25,7 +26,8 @@ export default function BuildPanel() {
         {Object.entries(BUILDINGS).filter(([, d]) => !d.fixed).map(([id, d]) => {
           const ok = canAfford(inv, d.cost);
           return (
-            <div key={id} className="item">
+            <div key={id} className="item pinnable">
+              <PinButton kind="build" id={id} />
               <div className="emoji">{d.emoji}</div>
               <h3>{d.label} <small>{d.w}×{d.d}</small></h3>
               <p>{d.desc}</p>

@@ -10,6 +10,7 @@ import { vitals, canAfford } from '../game/logic';
 import Modal, { Cost } from './Modal';
 import { useUnlocked } from './useUnlocked';
 import { waiting } from '../store/lessonStore'; // la primera vez, «Cocinar» lleva a la olla con Rosa
+import { PinButton } from './Pinned';
 import { t } from '../i18n';
 
 export default function FoodPanel() {
@@ -73,7 +74,8 @@ export default function FoodPanel() {
           )}
           <div className="grid">
             {Object.entries(DISHES).map(([k, d]) => { const p = kitchen && canAfford(inv, d.need) && hasCrop(d.need) ? cookPlan(couple, d.need, 1, best) : null; return (
-              <div className="item" key={k}>
+              <div className="item pinnable" key={k}>
+                <PinButton kind="dish" id={k} />
                 <div className="emoji">{d.emoji}</div>
                 <h3>{d.label}</h3>
                 <Cost cost={d.need} inv={inv} />

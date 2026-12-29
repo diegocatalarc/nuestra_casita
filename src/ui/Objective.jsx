@@ -6,6 +6,7 @@ import { chapterLabel } from '../game/story/chapters';
 import { castById } from '../game/story/characters';
 import { me, cam, npcPos, goal } from '../game/runtime';
 import Hints, { HintButton } from './Hints';
+import Pinned from './Pinned';
 import { t } from '../i18n';
 
 export default function Objective() {
@@ -46,6 +47,7 @@ export default function Objective() {
         <span className="ob-side">{who ? <span className="ob-face">{who.emoji}</span> : <span className="ob-face">🎯</span>}<small ref={dist} /></span>
       </button>}
       <HintButton label={!obj} />
+      <Pinned under />
       <Hints />
     </div>
   );

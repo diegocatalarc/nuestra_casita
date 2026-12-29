@@ -83,10 +83,12 @@ const NODE_HOW = {
   crystal: () => t("Los cristales asoman entre las rocas, lejos de la casita. También se compran y se ganan en la historia."),
   larch: () => t("El alerce crece en la Sierra."), slate: () => t("La pizarra está en la Sierra."), heather: () => t("El brezo crece en la Sierra."),
 };
+/** Todos los recursos de un tipo. Las setas del bosque y los árboles y piedras de la Sierra no van en `world.nodes`: los trae `ctx.extra` (ui/hintActions.js). */
+export const nodesFor = (st, ctx, type) => [...(st.world?.nodes || []).filter((n) => !type || n.type === type), ...((type && ctx.extra?.(type)) || [])];
 /** El recurso vivo más cercano de un tipo en la región donde se está. */
 export function nearNode(st, ctx, type) {
   const here = regionOf(ctx.me.x, ctx.me.z);
-  return nearest(ctx, (st.world?.nodes || []).filter((n) => (!type || n.type === type) && regionOf(n.x, n.z) === here && nodeAlive(n, st.nodes || {}, ctx.now)));
+  return nearest(ctx, nodesFor(st, ctx, type).filter((n) => regionOf(n.x, n.z) === here && nodeAlive(n, st.nodes || {}, ctx.now)));
 }
 function nodeHint(st, ctx, item) {
   const n = nearNode(st, ctx, NODE_OF[item]), how = NODE_HOW[item]();

@@ -16,6 +16,7 @@ import { cancelFish } from './fishing';
 import { wake } from './vitals';
 import { landText } from './soil';
 import { useLesson } from '../../store/lessonStore';
+import { pinDone } from '../../store/pinStore';
 
 /** Velocidad de lo que hay en una parcela, contando la variedad y cómo está la tierra. */
 const rateFor = (s, c) => growRate(c.type, varietyOf(c), s.env.season, s.buildings, c.x, c.z, c.land);
@@ -256,6 +257,7 @@ export function placeBuilding(type, x, z) {
   const id = newId('b');
   doAnim('build', 1400);
   commit([...spend(def.cost), { op: 'set', col: 'buildings', id, data: { type, x, z, w: def.w, d: def.d, builtAt: now, by: s.user.uid } }, statOp('build', 1)]);
+  pinDone('build', type);
   logActivity('build', def.label);
   fx(`¡${def.label}!`, x + def.w / 2, z + def.d / 2);
   s.setTool('interact');

@@ -15,6 +15,7 @@ import { compostState } from './soil';
 import { crossesFor, seedBlock, varietyName } from './varieties';
 import { nooksPending } from './nooks';
 import { SITE } from './sites';
+import { pinHint } from './pinned';
 import { t } from '../i18n';
 
 const near = (ctx, list) => list.reduce((a, b) => (!a || Math.hypot(b.x - ctx.me.x, b.z - ctx.me.z) < Math.hypot(a.x - ctx.me.x, a.z - ctx.me.z) ? b : a), null);
@@ -107,6 +108,7 @@ const same = (a, b) => !!a && !!b && a.type === b.type && (a.key || a.id || a.pa
 export function hintsFor(st, ctx) {
   if (!st?.couple || !st.world) return [];
   const out = [], add = (kind) => (id, emoji, title, h) => { if (h && !out.some((o) => same(o.action, h.action))) out.push({ id, kind, emoji, title, ...h }); };
+  const pin = ctx.pin && pinHint(st, ctx, ctx.pin); if (pin) out.push(pin); // con una receta seguida 📌, lo primero es lo que falta
   urgent(st, ctx, add('urgent'));
   const s = currentChapter(st) || !hasStory(st) ? storyHint(st, ctx) : null;
   if (s && !out.some((o) => same(o.action, s.action))) out.push(s);

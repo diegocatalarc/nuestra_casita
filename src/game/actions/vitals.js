@@ -9,6 +9,7 @@ import { animalStats, canAfford, dishBoost, doubleCookChance, skillLv, buildingA
 import { me, others } from '../runtime';
 import { sfx } from '../audio';
 import { t } from '../../i18n';
+import { pinDone } from '../../store/pinStore';
 import { goAndDo } from './base';
 import { leaveMount } from './mounts';
 import { commit, doAnim, fx, gain, logActivity, myVitals, once, spend, st, toast, vitalsPatch, xpOp } from './core';
@@ -130,6 +131,7 @@ export async function cook(id, base = 1, hand = null) {
     return [...spend(d.need), ...(salt ? [gain('salt', -1)] : []), gain(id, n), xpOp('cook', 4), ...(Object.keys(data).length ? [{ op: 'patch', data }] : [])];
   }, { poor: t("Faltan ingredientes") }, { keep: true });
   if (!ok) return 0;
+  pinDone('dish', id);
   fx(t("{0} ¡listo!{1}", [d.emoji, p.stars > 1 ? ` ${'⭐'.repeat(p.stars)}` : '']) + (n > 1 ? ' ×2✨' : ''), me.x, me.z);
   toast(p.stars > 1 ? `${d.emoji} ${d.label} ${'⭐'.repeat(p.stars)} · ${t("+{0} ⚡ extra al comerlo", [STAR_ENERGY[p.stars]])}` : `${d.emoji} ${d.label} cocinada`);
   logActivity('cook', d.label);
