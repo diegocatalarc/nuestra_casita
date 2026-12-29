@@ -12,7 +12,7 @@ export default function Objective() {
   const couple = useGame((s) => s.couple);
   const obj = useMemo(() => objectiveFor({ couple }), [couple]);
   const cinematic = useScene((s) => !!s.cur);
-  const arrow = useRef(), dist = useRef();
+  const arrow = useRef(), dist = useRef(), wrap = useRef();
   useEffect(() => { goal.npc = obj?.npc || null; return () => { goal.npc = null; }; }, [obj?.npc]);
   useEffect(() => {
     if (!obj) return;
@@ -26,11 +26,16 @@ export default function Objective() {
     }, 150);
     return () => clearInterval(id);
   }, [obj?.npc, obj?.place, obj?.text]);
+  useEffect(() => { // hasta dónde llega, para que los avisos salgan justo debajo (styles.css, .toast)
+    const el = wrap.current; if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(() => document.documentElement.style.setProperty('--ob-end', `${Math.round(el.getBoundingClientRect().bottom)}px`));
+    ro.observe(el); return () => ro.disconnect();
+  }, [cinematic]);
   if (cinematic) return null;
   const who = obj?.npc && castById[obj.npc];
   const open = () => useGame.getState().set({ panel: 'story' });
   return (
-    <div className={`ob-wrap ${obj ? '' : 'bare'}`}>
+    <div ref={wrap} className={`ob-wrap ${obj ? '' : 'bare'}`}>
       {obj && <button className={`objective ${obj.ready ? 'ready' : ''}`} onClick={open} title={t("Abrir el diario")}>
         <span className="ob-arrow" ref={arrow} style={{ display: 'none' }}>➤</span>
         <span className="ob-main">

@@ -6,7 +6,7 @@ export default {
   "{0} ¡Ya tenéis {1}! Tócalo para montar. +5 💗": "{0} You have a {1}! Tap it to ride. +5 💗",
   "Baja del bote primero": "Get off the boat first",
   "{0} Vas detrás de tu pareja 💗": "{0} Riding behind your partner 💗",
-  "{0} A lomos: haz clic para ir · «Bajar» para desmontar": "{0} Riding: click to go · «Get off» to dismount",
+  "{0} A lomos: toca el suelo para ir · «Bajar» para desmontar": "{0} Riding: tap the ground to go · «Get off» to dismount",
   "Ya vais dos encima 💗": "There are already two riders 💗",
   "Has bajado de la montura": "You got off your mount",
   "🎵 ¡Fiuuu! {0} viene hacia ti": "🎵 Whistle! {0} is coming to you",

@@ -25,7 +25,7 @@ export default {
   "🍂 Removido: ahora faltan {0}.": "🍂 Turned: {0} left now.",
   "🌿 +{0} de compost. Espárcelo desde 🌱 Plantar.": "🌿 +{0} compost. Spread it from 🌱 Plant.",
   "Enriquece una parcela": "Enriches a plot",
-  "Clic en una parcela para echarle compost, vacía o sembrada": "Click a plot to add compost, empty or planted",
+  "Toca una parcela para echarle compost, vacía o sembrada": "Tap a plot to add compost, empty or planted",
   "🍂 Compostador": "🍂 Composter",
   "El compost está listo: toca el compostador para recogerlo.": "The compost is ready: tap the composter to collect it.",
   "Está tapado: faltan {0}. Tócalo de vez en cuando para removerlo.": "It's covered: {0} left. Tap it now and then to turn it.",

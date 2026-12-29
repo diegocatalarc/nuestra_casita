@@ -15,11 +15,12 @@ export default function Modal({ title, children, wide, onClose }) {
   );
 }
 
-export const Cost = ({ cost, inv }) => (
+/** `have`: dice también cuánto hay de cada cosa. */
+export const Cost = ({ cost, inv, have = false }) => (
   <div className="costs">
     {Object.entries(cost).map(([k, v]) => {
       const ok = (inv?.[k] || 0) >= v;
-      return <span key={k} className={`chip ${ok ? '' : 'lack'}`}>{ITEM_EMOJI[k]} {v}</span>;
+      return <span key={k} className={`chip ${ok ? '' : 'lack'}`}>{ITEM_EMOJI[k]} {have ? `${inv?.[k] || 0}/${v}` : v}</span>;
     })}
   </div>
 );

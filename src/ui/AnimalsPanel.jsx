@@ -18,7 +18,7 @@ export default function AnimalsPanel() {
   const cap = animalCapacity(buildings), hasBarn = Object.values(buildings).some((b) => b.type === 'barn');
   return (
     <Modal title={t("🐾 Animales")} wide>
-      <p className="sub">{t("Plazas:")} <b>{list.length}/{cap}</b>{hasBarn ? t(" · 🛖 el granero da de comer solo a los hambrientos") : t(" · un Granero da +6 plazas, vacas y ovejas")}{t(". Haz clic en ellos para recoger, alimentar o acariciar.")}</p>
+      <p className="sub">{t("Plazas:")} <b>{list.length}/{cap}</b>{hasBarn ? t(" · 🛖 el granero da de comer solo a los hambrientos") : t(" · un Granero da +6 plazas, vacas y ovejas")}{t(". Tócalos para recoger, alimentar o acariciar.")}</p>
       <div className="grid">
         {Object.entries(ANIMALS).map(([id, d]) => {
           return (

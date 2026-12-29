@@ -60,7 +60,8 @@ h2 { margin: 0 0 6px; } h3 { margin: 0; }
 .tb { border: 2px solid transparent; background: transparent; border-radius: 14px; padding: 6px 10px; display: flex; flex-direction: column; align-items: center; min-width: 62px; }
 .tb span { font-size: 24px; } .tb small { font-size: 11px; font-weight: 700; color: var(--ink-l); }
 .tb:hover { background: var(--cream); } .tb.on { background: var(--peach); border-color: var(--rose); }
-.toast { position: absolute; top: 76px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 14px; box-shadow: var(--shadow); font-weight: 700; animation: slideIn .25s ease-out; max-width: 80vw; text-align: center; }
+.toast { position: absolute; z-index: 7; top: 76px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 14px; box-shadow: var(--shadow); font-weight: 700; animation: slideIn .25s ease-out; max-width: 80vw; text-align: center; }
+@media (min-width: 901px) { .hud:has(.ob-wrap:not(.bare)) .toast { top: calc(var(--ob-end, 118px) + 10px); } } /* debajo del objetivo, que mide según el texto */
 @keyframes slideIn { from { opacity: 0; transform: translate(-50%, -10px); } }
 .modebar { position: absolute; bottom: 92px; left: 50%; transform: translateX(-50%); background: var(--paper); border-radius: 16px; padding: 8px 14px; box-shadow: var(--shadow); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; max-width: 94vw; }
 @media (max-width: 480px) { .modebar { width: max-content; } }
@@ -170,6 +171,7 @@ h2 { margin: 0 0 6px; } h3 { margin: 0; }
 .goals { display: flex; flex-direction: column; gap: 12px; } .goal { background: #fff; border: 2px solid var(--line); border-radius: var(--r); padding: 12px; display: flex; flex-direction: column; gap: 8px; } .goal.done { border-color: var(--sage); opacity: .8; }
 .g-top, .g-bot { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .tutorial { position: absolute; left: 12px; bottom: 100px; width: min(310px, calc(100vw - 24px)); background: var(--paper); border-radius: 18px; padding: 12px 14px; box-shadow: var(--shadow); border: 2px solid var(--rose); }
+.modebar { z-index: 1; } @media (min-height: 600px) { .hud:has(.modebar) .tutorial { bottom: calc(166px + env(safe-area-inset-bottom, 0px)) !important; } } /* la barra de lo que se está haciendo (y su ✕), siempre a la vista */
 .tutorial h4 { margin: 4px 0; } .tutorial p { margin: 0 0 4px; font-size: 14px; color: var(--ink-l); }
 .t-dots { display: flex; gap: 5px; } .t-dots i { width: 22px; height: 6px; border-radius: 99px; background: var(--line); } .t-dots i.done { background: var(--sage); } .t-dots i.cur { background: var(--rose); }
 .away-list { margin: 4px 0 12px; padding-left: 4px; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 16px; }

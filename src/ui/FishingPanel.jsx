@@ -3,6 +3,7 @@ import { FISH, BOAT, ITEMS } from '../game/constants';
 import { canAfford } from '../game/logic';
 import { buyBoat, boardBoat, leaveBoat } from '../game/actions';
 import Modal, { Cost } from './Modal';
+import { isTouchDevice } from './TouchControls';
 import { t } from '../i18n';
 
 /** Pesca y bote: empezar a pescar, comprar/usar el bote y diario de capturas. */
@@ -20,7 +21,7 @@ export default function FishingPanel() {
       <div className="fish-top">
         <div className="box">
           <h3>{t("🎣 Pescar")}</h3>
-          <p>{t("Pulsa el agua para lanzar la caña. Cuando aparezca ❗ pulsa de nuevo (o Espacio) para tirar. Pica más al amanecer, al atardecer y con lluvia.")}</p>
+          <p>{isTouchDevice() ? t("Toca el agua para lanzar la caña. Cuando aparezca ❗, toca de nuevo para tirar. Pica más al amanecer, al atardecer y con lluvia.") : t("Pulsa el agua para lanzar la caña. Cuando aparezca ❗ pulsa de nuevo (o Espacio) para tirar. Pica más al amanecer, al atardecer y con lluvia.")}</p>
           <button className="btn primary" onClick={() => { useGame.getState().setTool('fish', { panel: null }); }}>{t("Empezar a pescar")}</button>
         </div>
         <div className="box">

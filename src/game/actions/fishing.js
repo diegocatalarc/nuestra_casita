@@ -123,7 +123,7 @@ export function boardBoat() {
     me.path = []; me.pending = null;
     useGame.setState({ boating: kind });
     sfx('splash');
-    toast(kind === 1 ? t("⛵ Navegando: clic en el agua para ir · ⚓ para bajar") : t("⛵ Vas de pasajera/o: disfruta del paseo"));
+    toast(kind === 1 ? t("⛵ Navegando: toca el agua para ir · ⚓ para bajar") : t("⛵ Vas de pasajera/o: disfruta del paseo"));
   }, 3.6);
   if (po?.online && po.boat === 1) go(po.x, po.z, 2);
   else if (po?.online && po.boat === 2) toast(t("El bote ya va lleno"));

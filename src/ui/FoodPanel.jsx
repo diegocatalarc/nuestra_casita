@@ -8,6 +8,7 @@ import { knack, knows, KNACK } from '../game/fogones';
 import { premiumCount } from '../game/garden';
 import { vitals, canAfford } from '../game/logic';
 import Modal, { Cost } from './Modal';
+import { useUnlocked } from './useUnlocked';
 import { t } from '../i18n';
 
 export default function FoodPanel() {
@@ -21,6 +22,7 @@ export default function FoodPanel() {
   const me = useGame((s) => s.couple?.players?.[s.user.uid]);
   const now = useGame((s) => s.now);
   const best = useGame((s) => s.cookBest), pinch = useGame((s) => s.cookSalt), salt = inv.salt || 0;
+  const unlocked = useUnlocked();
   const v = vitals(me, now);
   const kitchen = Object.values(buildings).some((b) => b.type === 'kitchen');
   const raw = Object.keys(FOOD_VALUE).filter((k) => (inv[k] || 0) > 0);
@@ -59,6 +61,7 @@ export default function FoodPanel() {
       {tab === 'cook' && (
         <>
           <p className="sub">{kitchen ? t("Cocinad platos con vuestra cosecha. Se guardan en la mochila compartida.") : t("⚠️ Necesitáis construir la Cocina para cocinar.")}</p>
+          {!kitchen && unlocked('build') && <button className="btn primary to-build" onClick={() => useGame.getState().set({ panel: 'build' })}>{t("🔨 Ir a Construir")}</button>}
           {kitchen && <p className="hint">{t("🍲 En la olla: remueves, sueltas a tiempo y tocas cuando el vapor se dora. Si sale bien, el plato gana una estrella; si no, sale el de siempre. Tras tres buenos, te lo sabes de memoria.")}</p>}
           {kitchen && online && <p className="hint">{t("👥 A dúo: una persona corta y la otra remueve, al compás. Si os sale bien, el plato da hasta +{0} ⚡ extra.", [STAR_ENERGY[3]])}</p>}
           {kitchen && (

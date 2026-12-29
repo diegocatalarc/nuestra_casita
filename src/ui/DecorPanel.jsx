@@ -2,6 +2,7 @@ import { useGame } from '../store/gameStore';
 import { DECOR } from '../game/constants';
 import Modal, { Cost } from './Modal';
 import { canAfford } from '../game/logic';
+import { isTouchDevice } from './TouchControls';
 import { t } from '../i18n';
 
 export default function DecorPanel() {
@@ -9,7 +10,7 @@ export default function DecorPanel() {
   const coins = useGame((s) => s.couple?.coins || 0);
   return (
     <Modal title={t("🛋️ Decorar")} wide>
-      <p className="sub">{t("Elige un objeto y colócalo.")} <b>R</b> {t("rota,")} <b>C</b> {t("cambia el color,")} <b>Esc</b> {t("cancela.")}</p>
+      <p className="sub">{t("Elige un objeto y colócalo.")} {isTouchDevice() ? t("Con los botones de abajo se gira, se cambia de color o se cancela.") : <><b>R</b> {t("rota,")} <b>C</b> {t("cambia el color,")} <b>Esc</b> {t("cancela.")}</>}</p>
       <div className="grid">
         {Object.entries(DECOR).filter(([id, d]) => !d.craft || (inv?.[id] || 0) > 0).map(([id, d]) => {
           const ok = canAfford(inv, d.cost) && (!d.coinCost || coins >= d.coinCost);

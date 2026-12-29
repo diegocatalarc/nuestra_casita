@@ -29,7 +29,7 @@ export default function MemoriesPanel() {
 
   return (
     <Modal title={t("🖼️ Sala de recuerdos")} wide>
-      <p className="sub">{hasRoom ? t("Cada recuerdo aparece como un objeto en la sala. Haz clic en él para abrirlo.") : t("⚠️ Construye la Sala de recuerdos para verlos en las estanterías. Mientras tanto se guardan junto a la casita.")}</p>
+      <p className="sub">{hasRoom ? t("Cada recuerdo aparece como un objeto en la sala. Tócalo para abrirlo.") : t("⚠️ Construye la Sala de recuerdos para verlos en las estanterías. Mientras tanto se guardan junto a la casita.")}</p>
       <div className="tabs">
         {Object.entries(MEMORY_KINDS).map(([k, d]) => <button key={k} className={kind === k ? 'on' : ''} onClick={() => setKind(k)}>{d.emoji} {d.label}</button>)}
       </div>

@@ -189,7 +189,7 @@ export const CRAFT_ITEMS = {
 /** Estaciones: la mesa portátil siempre está; las demás son objetos que se colocan con Decorar. */
 export const STATIONS = {
   bench: { label: t("Mesa de trabajo"), emoji: '🛠️', always: true, desc: t("Materiales básicos: tablones, ladrillos, hilo, cuerda y pintura.") },
-  carpentry: { label: t("Carpintería"), emoji: '🪚', decor: 'st_carpentry', desc: t("Muebles de madera y mejoras del bote.") },
+  carpentry: { label: t("Banco de carpintero"), emoji: '🪚', decor: 'st_carpentry', desc: t("Muebles de madera y mejoras del bote.") },
   loom: { label: t("Telar"), emoji: '🧶', decor: 'st_loom', desc: t("Tela fina, alfombras, cortinas y una capa.") },
   forge: { label: t("Herrería"), emoji: '⚒️', decor: 'st_forge', desc: t("Lingotes, objetos de hierro y herramientas mejores.") },
   glass: { label: t("Cristalería y joyas"), emoji: '💎', decor: 'st_glass', desc: t("Vidrio, lámparas, vitrinas y joyas para el Vestidor.") },

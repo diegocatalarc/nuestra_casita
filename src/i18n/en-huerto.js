@@ -31,7 +31,7 @@ export default {
   "🐛 Una de cada {0} plantas coge plaga: tócala antes de que madure o solo recuperaréis la semilla. ❄️ En invierno, lo que no es de temporada puede helarse. Dentro del invernadero no pasa nada de esto.": "🐛 One in {0} plants gets pests: tap it before it ripens or you will only get the seed back. ❄️ In winter, out-of-season plants may freeze. None of this happens inside the greenhouse.",
   "Si los dos aportáis algo": "If you both contribute something",
   "Completad los 4 y ganad +{0} 🪙": "Complete all 4 and earn +{0} 🪙",
-  "Pulsa 🌱 Plantar, elige una semilla de la mochila y haz clic en la tierra marrón del huerto. Cuando se acaben, se compran.": "Press 🌱 Plant, pick a seed from your bag and click the brown soil in the garden. When you run out, you buy more.",
-  "Vuelve a ✋ Mano y haz clic en la planta para regarla. Si la riegas también mientras crece, saldrá más cosecha ⭐.": "Go back to ✋ Hand and click the plant to water it. If you also water it while it grows, you will get more ⭐ crops.",
+  "Pulsa 🌱 Plantar, elige una semilla de la mochila y toca la tierra marrón del huerto. Cuando se acaben, se compran.": "Press 🌱 Plant, pick a seed from your bag and tap the brown soil in the garden. When you run out, you buy more.",
+  "Vuelve a ✋ Mano y toca la planta para regarla. Si la riegas también mientras crece, saldrá más cosecha ⭐.": "Go back to ✋ Hand and tap the plant to water it. If you also water it while it grows, you will get more ⭐ crops.",
   "Entrega lo que piden los vecinos en 📋 Pedidos (Comercio): pagan más que el Mercado.": "Deliver what neighbours ask for in 📋 Orders (Trade): they pay more than the Market.",
 };

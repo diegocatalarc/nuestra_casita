@@ -27,8 +27,6 @@ export default {
   "Cocinar sin gesto {0}": "Cook without the gesture {0}",
   "Sin gesto: que termine a su hora": "No gesture: let it finish on time",
   "Al comerlo da +{0} ⚡ extra": "Gives +{0} extra ⚡ when eaten",
-  "Sale igual de bueno que siempre, con su cosecha ⭐": "It turns out as good as ever, thanks to its ⭐ harvest",
-  "Sale el plato de siempre": "You get the usual dish",
   "Estará lista un {0} % antes": "It'll be ready {0}% sooner",
   "La pieza ya estaba lista": "The piece was already done",
   "Esta pieza ya estaba forjada": "This piece was already forged",

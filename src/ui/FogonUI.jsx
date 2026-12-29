@@ -25,7 +25,7 @@ export default function FogonUI() {
 }
 
 function Fogon({ kind }) {
-  const item = useFogon((s) => s.item), frame = useFogon((s) => s.frame), root = useRef(), [side, setSide] = useState(0), [done, setDone] = useState(null);
+  const item = useFogon((s) => s.item), frame = useFogon((s) => s.frame), root = useRef(), [side, setSide] = useState(0), [done, setDone] = useState(null), [turn, setTurn] = useState(0);
   useEffect(() => {
     const fit = () => useFogon.getState().set({ frame: fogonFrame(kind, window.innerWidth, window.innerHeight, side) });
     fit(); window.addEventListener('resize', fit); return () => window.removeEventListener('resize', fit);
@@ -40,10 +40,11 @@ function Fogon({ kind }) {
     return () => { delete document.documentElement.dataset.fogon; window.removeEventListener('keydown', key, true); };
   }, []);
   const back = (msg) => { calmRun(); setSide(0); setDone(msg || null); if (kind === 'fragua' && !forgeJobs(useGame.getState().crafts, serverNow()).length) closeFogon(); else useFogon.getState().set({ item: null }); };
+  const again = () => { calmRun(); setSide(0); setTurn((n) => n + 1); }; // un gesto nuevo desde cero: del fallido no se ha escrito nada
   return (
     <div className={`fogon ${kind}`} ref={root} role="dialog" aria-modal="true" aria-label={kind === 'olla' ? t("Olla") : t("Fragua")}>
       <button className="fogon-pill exit" onClick={closeFogon}>← {t("Volver")}</button>
-      {frame && (item ? <Play key={item.id || item} kind={kind} item={item} f={frame} toAnvil={() => setSide(1)} back={back} /> : kind === 'olla' ? <PickDish done={done} /> : <PickJob done={done} />)}
+      {frame && (item ? <Play key={`${item.id || item}.${turn}`} kind={kind} item={item} f={frame} again={again} toAnvil={() => setSide(1)} back={back} /> : kind === 'olla' ? <PickDish done={done} /> : <PickJob done={done} />)}
       <Toast />
     </div>
   );
@@ -63,7 +64,7 @@ const spot = (g, q) => { const an = (g.a + (g.b - g.a) * q) * Math.PI / 180; ret
 const arc = (g, q0, q1) => { const [x0, y0] = spot(g, q0), [x1, y1] = spot(g, q1); return `M${x0} ${y0}A${g.rx} ${g.ry} 0 0 1 ${x1} ${y1}`; };
 
 /** El gesto. El juego corre con tiempo acotado por fotograma: si el aparato se atasca, no se pierde por eso. */
-function Play({ kind, item, f, toAnvil, back }) {
+function Play({ kind, item, f, toAnvil, back, again }) {
   const pot = kind === 'olla', recipe = pot ? item : item.recipe, name = pot ? DISHES[item].label : recipeInfo(recipe).label;
   const game = useRef(null); game.current ||= pot ? potGame({ calm: still(), wait: 1300 + Math.random() * 1200 }) : forgeGame({ calm: still() });
   const [ui, setUi] = useState({ phase: 'hold', dots: 0 }), [res, setRes] = useState(null), busy = useRef(false), main = useRef();
@@ -124,6 +125,8 @@ function Play({ kind, item, f, toAnvil, back }) {
       : ui.last === 'hit' && ui.n < 3 ? (ui.n === 2 ? t("¡Uno más!") : t("¡Otro!")) : t("Toca al cerrarse el aro");
   const hot = (ui.down && ui.zone) || ui.gold || ui.last === 'hit';
   const bad = { over: pot ? t("Ha rebosado un poco") : t("Demasiado calor"), early: t("El vapor aún no era dorado"), late: t("El vapor dorado ya se fue"), miss: t("Casi") }[ui.why];
+  const tip = { over: t("Suelta antes, en lo amarillo."), early: t("Toca cuando el vapor sea dorado."), late: t("Toca en cuanto el vapor se ponga dorado."), miss: t("Toca cuando el aro blanco llegue al amarillo.") }[ui.why];
+  const retry = end && !ui.good && (pot || res === 'miss'); // la olla gasta al servir y una pieza mal golpeada sigue sin forjar: repetir sale gratis
   const size = Math.max(26, Math.min(54, f.u * 0.16)), [tx, ty] = pot ? project(f, [0, 0.95, 0.05]) : ui.phase === 'hold' ? [gauge.x, gauge.y + f.u * 0.42] : [ax, ay - f.u * 0.32];
   return (
     <>
@@ -149,9 +152,10 @@ function Play({ kind, item, f, toAnvil, back }) {
           <button key="juega" ref={main} className={`fogon-main ${hot ? 'hot' : ''} ${ui.down ? 'down' : ''}`} onContextMenu={(e) => e.preventDefault()}><span role="status">{label}</span></button>
           {ui.phase === 'hold' && <button className="fogon-skip" onClick={() => (pot ? serve(null) : back())}>{pot ? t("Cocinar sin gesto") : t("Sin gesto: que termine a su hora")}</button>}
         </> : <>
-          <p className="fogon-say" role="status">{pot ? (ui.good ? (stars > 1 ? t("Al comerlo da +{0} ⚡ extra", [STAR_ENERGY[stars]]) : '') : stars > 1 ? t("Sale igual de bueno que siempre, con su cosecha ⭐") : t("Sale el plato de siempre"))
+          <p className="fogon-say" role="status">{retry ? <>{tip} <small>{pot ? t("Aún no se ha gastado nada.") : t("La pieza sigue en marcha, a su hora de siempre.")}</small></> : pot ? (stars > 1 ? t("Al comerlo da +{0} ⚡ extra", [STAR_ENERGY[stars]]) : '')
             : typeof res === 'number' ? t("Estará lista un {0} % antes", [pct(res)]) : res === 'late' ? t("La pieza ya estaba lista") : res === 'twice' ? t("Esta pieza ya estaba forjada") : res ? t("Estará lista a la hora de siempre") : '…'}</p>
-          <button key="fin" className="fogon-main hot" autoFocus disabled={!pot && !res} onClick={() => (pot ? serve(ui.good ? 'good' : null) : back(typeof res === 'number' ? `⚒️ ${name} · ${t("Estará lista un {0} % antes", [pct(res)])}` : null))}>{pot ? t("Servir") : t("Listo")}</button>
+          {retry && <button className="fogon-again" autoFocus onClick={again}>{t("Repetir")}</button>}
+          <button key="fin" className={`fogon-main ${retry ? 'plain' : 'hot'}`} autoFocus={!retry} disabled={!pot && !res} onClick={() => (pot ? serve(ui.good ? 'good' : null) : back(typeof res === 'number' ? `⚒️ ${name} · ${t("Estará lista un {0} % antes", [pct(res)])}` : null))}>{pot ? (retry ? t("Servir así") : t("Servir")) : retry ? t("Dejarlo así") : t("Listo")}</button>
         </>}
       </div>
     </>

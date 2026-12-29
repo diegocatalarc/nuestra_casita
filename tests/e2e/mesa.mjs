@@ -56,7 +56,7 @@ try {
   for (let i = 0; i < 4 && !(await mat('plank').count()); i++) await page.locator('[aria-label="Más materiales"]').click();
   await mat('plank').click(); await cell(3).click(); await cell(4).click();
   check(await until(() => window.__nc.useGame.getState().couple.recipes?.d_stool === true), 'acertar una forma desconocida la apunta en el libro');
-  check(await page.locator('.mesa-status').innerText().then((x) => /Receta nueva|Carpintería/.test(x)), 'y lo dice');
+  check(await page.locator('.mesa-status').innerText().then((x) => /Receta nueva|Banco de carpintero/.test(x)), 'y lo dice');
   await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
   check(await page.waitForSelector('.mesa-ui', { state: 'detached', timeout: 5000 }).then(() => true, () => false) && await page.locator('.toolbar').isVisible(), 'Escape sale y vuelve la interfaz');
 

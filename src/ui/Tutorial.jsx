@@ -9,9 +9,9 @@ import { t } from '../i18n';
 /** Pasos del tutorial. `done` se calcula del estado del mundo: no escribe nada. */
 const STEPS = [
   { id: 'move', hl: null, title: t("Muévete"), text: isTouchDevice() ? t("Toca el suelo para caminar. Pellizca para acercar o alejar, y gira dos dedos para mover la cámara.") : t("Usa WASD o haz clic en el suelo para caminar. Q/E giran la cámara y la rueda hace zoom."), done: (s, ctx) => ctx.moved },
-  { id: 'plant', hl: 'plant', title: t("Siembra algo"), text: t("Pulsa 🌱 Plantar, elige una semilla de la mochila y haz clic en la tierra marrón del huerto. Cuando se acaben, se compran."), done: (s) => Object.values(s.crops).some((c) => c.by === s.user.uid) },
-  { id: 'water', hl: 'hand', title: t("Riega tu cultivo"), text: t("Vuelve a ✋ Mano y haz clic en la planta para regarla. Si la riegas también mientras crece, saldrá más cosecha ⭐."), done: (s) => Object.values(s.crops).some((c) => c.wateredAt) },
-  { id: 'gather', hl: 'hand', title: t("Recoge recursos"), text: t("Haz clic en un árbol o una roca: tu personaje irá solo y los recogerá."), done: (s) => Object.keys(s.nodes).length > 0 },
+  { id: 'plant', hl: 'plant', title: t("Siembra algo"), text: t("Pulsa 🌱 Plantar, elige una semilla de la mochila y toca la tierra marrón del huerto. Cuando se acaben, se compran."), done: (s) => Object.values(s.crops).some((c) => c.by === s.user.uid) },
+  { id: 'water', hl: 'hand', title: t("Riega tu cultivo"), text: t("Vuelve a ✋ Mano y toca la planta para regarla. Si la riegas también mientras crece, saldrá más cosecha ⭐."), done: (s) => Object.values(s.crops).some((c) => c.wateredAt) },
+  { id: 'gather', hl: 'hand', title: t("Recoge recursos"), text: t("Toca un árbol o una roca: tu personaje irá solo y los recogerá."), done: (s) => Object.keys(s.nodes).length > 0 },
   { id: 'build', hl: 'build', title: t("Construye"), text: t("Pulsa 🔨 Construir y levanta tu primera habitación (la Terraza es barata)."), done: (s) => Object.values(s.buildings).some((b) => b.type !== 'house') },
   // Pasos de economía: se completan con los datos que ya guarda el juego (couple.orders, couple.fishLog, couple.stats…).
   { id: 'sell', hl: 'market', title: t("Vende tu cosecha"), text: t("En 🏪 Mercado (Comercio) vende tu cosecha. Las 🪙 monedas compran semillas, mejoras y terreno."), done: (s) => Object.values(s.couple?.stats || {}).some((w) => (w?.sell || 0) > 0) },
