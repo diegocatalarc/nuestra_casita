@@ -82,7 +82,7 @@ function Need({ r }) {
       <Thing id={r.k} />
       <span><b>{itemName(r.k)}{r.star > 0 && <u> ⭐{r.star}</u>}</b>
         {!ok && <i className="pin-bar"><i style={{ width: `${(r.have / r.need) * 100}%` }} /></i>}
-        {r.maker && <small>{makerText(r.maker)}</small>}{!r.left && !ok && <small>{t("⏳ haciéndose en la mesa")}</small>}{r.saved && <small>{t("Las ⭐ se guardan para vender")}</small>}</span>
+        {r.maker && <small>{makerText(r.maker)}</small>}{!r.left && !ok && <small>{t("⏳ haciéndose en la mesa")}</small>}{r.spend > 0 && <small>{t("Se gastarían {0} ⭐", [r.spend])}</small>}</span>
       <em key={r.have}>{ok ? '✓' : `${r.have}/${r.need}`}</em>
     </div>
   );

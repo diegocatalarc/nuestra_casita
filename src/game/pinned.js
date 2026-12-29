@@ -30,13 +30,14 @@ export const makerOf = (item) => MAKER[item] || null;
 /**
  * Lo que hace falta, contra lo que hay. Lo que la receta pide tal cual se aparta antes que lo que gastarán sus piezas intermedias, para no contar
  * dos veces la misma madera. Fila: { k, need, have, coming (haciéndose en la mesa), eta, left (lo que queda por conseguir), star, maker }.
+ * spend: cosechas ⭐ que habría que gastar aunque se prefiera guardarlas (como hace la olla, cookPlan).
  * maker: { id, station, runs, known, parts (filas de lo que gasta) }.
  */
 export function needRows(st, need, { keepStars = false, pool = { ...(st.couple?.inventory || {}) }, jobs = jobList(st.crafts).map((j) => ({ ...j })), deep = 0 } = {}) {
   const rows = Object.entries(need).map(([k, n]) => {
-    const star = CROPS[k] ? premiumCount(st.couple, k) : 0, have = Math.min(n, Math.max(0, (pool[k] || 0) - (keepStars ? star : 0)));
+    const star = CROPS[k] ? premiumCount(st.couple, k) : 0, all = pool[k] || 0, have = Math.min(n, all);
     pool[k] = (pool[k] || 0) - have;
-    return { k, need: n, have, star, saved: keepStars && have < n && star > 0, coming: 0, eta: 0, left: n - have, maker: null };
+    return { k, need: n, have, star, spend: keepStars ? Math.min(have, Math.max(0, n - Math.max(0, all - star))) : 0, coming: 0, eta: 0, left: n - have, maker: null };
   });
   for (const r of rows) {
     if (!r.left || !MAKER[r.k]) continue;

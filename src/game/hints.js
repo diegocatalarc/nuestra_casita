@@ -103,13 +103,13 @@ function explore(st, ctx, add) {
   if (ctx.unlocked('today')) add('today', '☀️', t("Mira lo que hay para hoy"), { how: t("En ☀️ Hoy están la meta de la semana, los pedidos y lo que pasa en el pueblo."), action: panel('today') });
 }
 
-const same = (a, b) => !!a && !!b && a.type === b.type && (a.key || a.id || a.panel || a.x) === (b.key || b.id || b.panel || b.x);
+const same = (a, b) => !!a && !!b && a.type === b.type && (a.key || a.id || a.panel || a.x) === (b.key || b.id || b.panel || b.x) && a.dish === b.dish && JSON.stringify(a.opts) === JSON.stringify(b.opts);
 /** Todas las pistas, de más a menos importante. ctx: { now, hour, uid, me, unlocked(id), npcPos, sites (ids a la vista), company } */
 export function hintsFor(st, ctx) {
   if (!st?.couple || !st.world) return [];
   const out = [], add = (kind) => (id, emoji, title, h) => { if (h && !out.some((o) => same(o.action, h.action))) out.push({ id, kind, emoji, title, ...h }); };
-  const pin = ctx.pin && pinHint(st, ctx, ctx.pin); if (pin) out.push(pin); // con una receta seguida 📌, lo primero es lo que falta
   urgent(st, ctx, add('urgent'));
+  const pin = ctx.pin && pinHint(st, ctx, ctx.pin); if (pin) out.push(pin); // con una receta seguida 📌, lo primero es lo que falta (salvo hambre, sueño y demás urgencias)
   const s = currentChapter(st) || !hasStory(st) ? storyHint(st, ctx) : null;
   if (s && !out.some((o) => same(o.action, s.action))) out.push(s);
   ready(st, ctx, add('ready')); untried(st, ctx, add('try')); explore(st, ctx, add('explore'));

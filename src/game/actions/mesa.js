@@ -33,7 +33,7 @@ export function openMesa({ tab, station, recipe, jobs = false } = {}) {
   const f = mesaFront(site), far = Math.hypot(me.x - f.x, me.z - f.z);
   const ok = goAndDo(f.x, f.z, () => {
     me.rot = Math.PI; me.path = []; me.moving = false;
-    const m = useMesa.getState(), patch = { open: true, jobs, sheet: false, held: null, hint: null, order: {} };
+    const m = useMesa.getState(), patch = { open: true, jobs, sheet: false, held: null, hint: null, asked: !!recipe, order: {} };
     if (recipe) Object.assign(patch, { cells: gridFor(recipe), tab: tabOf(recipe), page: 0, want: recipe });
     if (tab || station) Object.assign(patch, { tab: tab || 'adv', page: 0, want: station || null });
     m.set(patch); sfx('pop');

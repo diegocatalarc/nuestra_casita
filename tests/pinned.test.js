@@ -40,10 +40,10 @@ describe('cuentas', () => {
     const st = game({}, { crafts: { j: { id: 'j', recipe: makerOf('plank'), state: 'work', end: now + 60000, start: now } } }), v = needRows(st, { plank: 2 })[0];
     expect(v).toMatchObject({ coming: 2, left: 0, have: 0, maker: null });
   });
-  it('las ⭐ no se cuentan si se guardan para vender', () => {
+  it('si solo quedan ⭐ se puede cocinar igual, y se avisa', () => {
     const st = game({ inventory: { lettuce: 3, tomato: 3 }, premium: { lettuce: 3 } }), d = Object.keys(DISHES).find((k) => DISHES[k].need.lettuce);
     expect(row(pinRows(st, pin('dish', d)), 'lettuce').have).toBeGreaterThan(0);
-    const kept = row(pinRows({ ...st, cookBest: false }, pin('dish', d)), 'lettuce'); if (kept.star) expect(kept).toMatchObject({ have: 0, saved: true });
+    const kept = row(pinRows({ ...st, cookBest: false }, pin('dish', d)), 'lettuce'); expect(kept.have).toBe(kept.need); expect(kept.spend).toBe(kept.need);
   });
 });
 describe('qué toca ahora', () => {

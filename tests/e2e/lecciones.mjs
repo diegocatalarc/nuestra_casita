@@ -105,6 +105,16 @@ try {
     check(!g.errors.length, `sin errores de página ${g.errors.slice(0, 3).join(' | ')}`); await g.ctx.close();
   }
 
+  // 5. Si se va a la mesa a por otra receta, la lección no la quita; y quien ya fabrica no la necesita
+  if (part(5)) {
+    const g = await game({ lessons: true }), { page } = g;
+    await g.write([{ op: 'patch', data: { 'inventory.wood': 30 } }]);
+    await g.get(() => window.__nc.actions.openMesa({ recipe: 's_fence' })); await g.seen('.mesa-ui .mesa-fab', 30000); await page.waitForTimeout(1200);
+    check(!(await page.locator('.les-say').count()) && await g.get(() => document.querySelectorAll('.mesa-cell.full').length) === 5, 'la receta pedida sigue en la mesa y no sale la lección');
+    await page.click('.mesa-fab'); check(await g.until((u) => window.__nc.useGame.getState().couple.lessons?.[u]?.mesa === 'skip', g.uid), 'al fabricarla queda claro que ya sabe');
+    check(!g.errors.length, `sin errores de página ${g.errors.slice(0, 3).join(' | ')}`); await g.ctx.close();
+  }
+
   // 3. Quién no la ve, y tamaños de pantalla
   if (part(3)) {
     const g = await game({ lessons: true, hasTouch: true }), { page } = g;

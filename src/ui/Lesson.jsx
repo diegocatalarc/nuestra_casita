@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useGame } from '../store/gameStore';
 import { useMesa } from '../store/mesaStore';
 import { useFogon } from '../store/fogonStore';
-import { endLesson, record, startLesson, useLesson } from '../store/lessonStore';
+import { endLesson, record, startLesson, useLesson, waiting } from '../store/lessonStore';
 import { LESSONS, MESA_STEPS, SEAT, STOOL, WOOD, WOOD_NEED, lessonOf, mesaStep, squareFor, potStep } from '../game/lessons';
 import { zoneOf } from '../game/fogones';
 import { ITEMS } from '../game/constants';
@@ -78,10 +78,16 @@ export function MesaLesson({ f }) {
   const wood = useGame((s) => s.couple?.inventory?.[WOOD] || 0), seats = useGame((s) => s.couple?.inventory?.[SEAT] || 0), stools = useGame((s) => myStools(s).join()), kept = useGame(recorded);
   const carry = useRef(), before = useRef(''), msg = useNews(), slate = useSlate(f, madeNow);
   useEffect(() => { // al sentarse a la mesa, si toca; al levantarse a medias, se olvida y volverá a salir
-    if (!useMesa.getState().jobs) startLesson('mesa');
-    return () => { const s = useLesson.getState(); if (s.id === 'mesa' && !s.made) { const wait = (G().couple?.inventory?.[WOOD] || 0) < WOOD_NEED; endLesson(); if (wait) useLesson.setState({ next: 'mesa' }); } };
+    const m = useMesa.getState(), due = waiting(G(), 'mesa'), had = new Set(Object.keys(G().crafts || {}));
+    if (!m.jobs && (!m.asked || useLesson.getState().next === 'mesa')) startLesson('mesa'); // si viene a por una receta (📌, 💡), se le deja hacerla
+    const off = due && useGame.subscribe((s) => { // ya sabe: ha fabricado otra cosa por su cuenta
+      const mine = Object.entries(s.crafts || {}).find(([k, j]) => !had.has(k) && j.state === 'work' && j.by === s.user?.uid); if (!mine || lessonOf(s.couple, s.user.uid, 'mesa')) return;
+      had.add(mine[0]); if (mine[1].recipe === STOOL && useLesson.getState().id === 'mesa') return;
+      if (useLesson.getState().id === 'mesa' && !useLesson.getState().made) endLesson('skip'); else if (!useLesson.getState().made) record('mesa', 'skip');
+    });
+    return () => { off && off(); const s = useLesson.getState(); if (s.id === 'mesa' && !s.made) { const wait = (G().couple?.inventory?.[WOOD] || 0) < WOOD_NEED; endLesson(); if (wait) useLesson.setState({ next: 'mesa' }); } };
   }, []);
-  useEffect(() => { if (!on) return; before.current = myStools(G()).join(); useMesa.setState({ cells: Array(9).fill(null), held: null, hint: null, sheet: false, jobs: false, bag: 0, tab: 'basic', page: 0 }); }, [on]);
+  useEffect(() => { if (!on || useLesson.getState().made) return; before.current = myStools(G()).join(); useMesa.setState({ cells: Array(9).fill(null), held: null, hint: null, sheet: false, jobs: false, bag: 0, tab: 'basic', page: 0 }); }, [on]);
   useEffect(() => { // ha pulsado «Fabricar»: a partir de aquí ya no se le olvida, ni en otro aparato
     if (!on || madeNow || !stools.split(',').some((k) => k && !before.current.split(',').includes(k))) return;
     const { note } = useLesson.getState(); useLesson.setState({ made: true }); if (note) record('mesa', 'made');

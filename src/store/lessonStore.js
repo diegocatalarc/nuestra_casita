@@ -10,8 +10,8 @@ export const useLesson = create(() => ({
   ...START, // id: 'mesa' | 'olla' · note: se apunta en la casita (la primera vez, no al repetirla) · made: taburete hecho en esta lección
   // placing: se está eligiendo sitio para el taburete · next: la que se ha pedido desde Ajustes y empieza al llegar
 }));
-const last = { id: null, at: -Infinity }; // la última que salió sola en esta visita
-export const resetLesson = () => { useLesson.setState(START); Object.assign(last, { id: null, at: -Infinity }); };
+const last = { id: null, at: -Infinity, skipped: false }; // la última que salió sola en esta visita: si se saltó, la otra espera un rato
+export const resetLesson = () => { useLesson.setState(START); Object.assign(last, { id: null, at: -Infinity, skipped: false }); };
 
 const G = useGame.getState, uid = () => G().user?.uid;
 const quiet = () => { try { return localStorage.getItem('nc_nolessons') === '1'; } catch { return false; } }; // pruebas
@@ -23,8 +23,8 @@ export const waiting = (s, id) => !quiet() && mayAuto(s.couple, s.user?.uid, id,
 export function startLesson(id, { ask = false } = {}) {
   const s = G(), due = mayAuto(s.couple, uid(), id, s.crafts), asked = ask || useLesson.getState().next === id, sc = useScene.getState();
   if (useLesson.getState().id === id) return true;
-  if (!asked && (!due || quiet() || sc.cur || sc.queue.length || s.play || s.duo || (last.id && last.id !== id && performance.now() - last.at < GAP))) return false;
-  if (!asked) Object.assign(last, { id, at: performance.now() });
+  if (!asked && (!due || quiet() || sc.cur || sc.queue.length || s.play || s.duo || (last.skipped && last.id !== id && performance.now() - last.at < GAP))) return false;
+  if (!asked) Object.assign(last, { id, at: performance.now(), skipped: false });
   useLesson.setState({ ...START, id, note: due });
   return true;
 }
@@ -32,6 +32,6 @@ export function startLesson(id, { ask = false } = {}) {
 export function endLesson(how) {
   const { id, note } = useLesson.getState();
   if (how && id && (note || lessonOf(G().couple, uid(), id) === 'made')) record(id, how);
-  if (how && last.id === id) last.at = performance.now();
+  if (how && last.id === id) Object.assign(last, { at: performance.now(), skipped: how === 'skip' });
   useLesson.setState(START);
 }

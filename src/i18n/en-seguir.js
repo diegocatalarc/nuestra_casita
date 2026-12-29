@@ -60,7 +60,7 @@ export default {
   "A la mesa": "To the workbench",
   "A la olla": "To the pot",
   "⏳ haciéndose en la mesa": "⏳ being made at the workbench",
-  "Las ⭐ se guardan para vender": "The ⭐ ones are saved for selling",
+  "Se gastarían {0} ⭐": "This would use {0} ⭐",
   "Con lo que llevas": "With what you have",
   "Falta poco": "Almost there",
   "Por reunir": "Still to gather",
