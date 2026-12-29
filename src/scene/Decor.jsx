@@ -8,7 +8,8 @@ import { useKGeo } from '../game/models';
 import { rbGeo } from './rb';
 import { applySnow, ROOF_SNOW } from './snow';
 import { shape } from './shapes';
-import { DECOR_USE, openMesa, sleepAt } from '../game/actions';
+import { DECOR_USE, openMesa, sleepAt, tapForge } from '../game/actions';
+import { Forge } from './Fogones';
 import ContactShadow from './shadow';
 import Monte from './Monte';
 import { usePlaces } from './placeGeo';
@@ -183,7 +184,7 @@ function PartsModel({ def, variant }) {
 }
 
 /** `live`: colocado en la casita (enseña su estado real); sin él, fantasma, retrato o vista previa. */
-export function DecorModel({ type, variant = 0, off = false, live = false }) {
+export function DecorModel({ type, variant = 0, off = false, live = false, id = null }) {
   const c = DECOR[type].colors[variant % 3];
   const fire = useRef(), ember = useRef();
   useFrame((s) => {
@@ -193,6 +194,7 @@ export function DecorModel({ type, variant = 0, off = false, live = false }) {
   });
   if (DECOR[type].blender) return <Monte key={type} k={DECOR[type].blender} off={off} live={live} />;
   if (DECOR[type].model) return <KModel name={DECOR[type].model} scale={DECOR[type].scale} />;
+  if (type === 'st_forge') return <Forge variant={variant} id={id} live={live} old={<PartsModel key={type} def={DECOR[type]} variant={variant} />} />;
   if (DECOR[type].parts) return <PartsModel key={type} def={DECOR[type]} variant={variant} />;
   switch (type) {
     case 'sofa': return (
@@ -335,13 +337,13 @@ function DecorItem({ o }) {
   return (
     <group
       position={[o.x, 0.0, o.z]} rotation={[0, (o.rot || 0) * Math.PI / 2, 0]}
-      onClick={(e) => { if (editing) { e.stopPropagation(); return; } const st = DECOR[o.type].station; if (useGame.getState().tool !== 'interact') return; if (st) { e.stopPropagation(); openMesa({ station: st }); } else if (o.type === 'bed') { e.stopPropagation(); sleepAt({ id: o.id, x: o.x, z: o.z, rot: o.rot || 0 }); } else if (DECOR_USE[o.type]) { e.stopPropagation(); DECOR_USE[o.type](o); } }}
+      onClick={(e) => { if (editing) { e.stopPropagation(); return; } const st = DECOR[o.type].station; if (useGame.getState().tool !== 'interact') return; if (st) { e.stopPropagation(); if (st === 'forge') tapForge(o); else openMesa({ station: st }); } else if (o.type === 'bed') { e.stopPropagation(); sleepAt({ id: o.id, x: o.x, z: o.z, rot: o.rot || 0 }); } else if (DECOR_USE[o.type]) { e.stopPropagation(); DECOR_USE[o.type](o); } }}
       onPointerDown={(e) => { if (editing) { e.stopPropagation(); useGame.getState().set({ selId: o.id, dragId: o.id, moveMode: false, dragStart: { x: e.nativeEvent.clientX, y: e.nativeEvent.clientY }, decorRot: o.rot || 0, decorVariant: o.variant || 0 }); } }}
       onPointerOver={() => { if (editing) document.body.style.cursor = 'grab'; else if ((DECOR[o.type].station || o.type === 'bed' || DECOR_USE[o.type]) && useGame.getState().tool === 'interact') document.body.style.cursor = 'pointer'; }}
       onPointerOut={() => { document.body.style.cursor = ''; }}
     >
       {!DECOR[o.type].flat && <ContactShadow w={DECOR[o.type].w} d={DECOR[o.type].d} />}
-      <DecorModel type={o.type} variant={o.variant || 0} off={!!o.off} live />
+      <DecorModel type={o.type} variant={o.variant || 0} off={!!o.off} live id={o.id} />
     </group>
   );
 }

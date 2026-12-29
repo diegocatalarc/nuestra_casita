@@ -34,8 +34,8 @@ Presentación «Nuestra Casita: propuesta de la fase 2» (artefacto `123472f9-f5
 1. ✅ Pueblo (v61): las 25 historias, panadería, tienda y café.
 2. Semillas: ✅ (v62): el huerto se dibuja agrupado, se guarda semilla y se cruzan cultivos vecinos; cuatro variedades con aspecto, efecto, nombre propio y cuaderno (`game/varieties.js`, fuera de `CROPS`).
 3. ✅ Costa y Lago (v63): 10 sitios con su actividad (`game/sites.js` dónde, `game/nooks.js` qué se hace). No van en `POIS`.
-4. **Sigue.** Olla y fragua con gesto; de memoria tras tres buenos.
-5. Bosque y Pico: 10 sitios más. Fallo actual: los árboles encierran el Corro de setas en 41 de 200 semillas.
+4. ✅ Olla y fragua (v65): los dos gestos y las recetas de memoria (`game/fogones.js`).
+5. **Sigue.** Bosque y Pico: 10 sitios más. Fallo actual: los árboles encierran el Corro de setas en 41 de 200 semillas.
 6. Expediente de estación, escuela, molino y torre.
 
 ## Decisiones tomadas

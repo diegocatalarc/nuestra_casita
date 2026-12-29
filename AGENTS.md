@@ -33,6 +33,7 @@ npm run rincones                 # e2e: lo que se hace en esos diez rincones, bo
 npm run costa                    # e2e: los diez rincones de Costa y Lago (con SHOTS=carpeta, fotos en dos semillas; ~2,5 min)
 node tools/sitios.mjs 200 4      # dónde caen esos rincones en 200 semillas: colocados, terreno y acceso (~5 s)
 npm run cocina                   # e2e: platos con cosecha ⭐ (estrellas, guardar la ⭐, comer; ~1 min)
+npm run fogones                  # e2e: la olla y la fragua (gesto bueno y malo, sin gesto, de memoria, teclado, móvil; con SHOTS=carpeta, fotos)
 npm run pueblo                   # e2e: historias de los vecinos, panadería, tienda y café (~1 min)
 npm run monte                    # e2e con dos jugadores: materiales de la Sierra y muebles de montaña (~7 min)
 npm run solo                     # e2e con una sola persona: capítulo 3 y «La maleta» en solitario, con el vecino que acompaña
@@ -53,6 +54,7 @@ python tools/blender/casita.py   # regenera la casita y todo lo que se construye
 python tools/blender/interior.py # regenera los muebles de la casita y la cocina
 python tools/blender/monte.py    # regenera los muebles de montaña (estufa, banco y mesita del té)
 python tools/blender/mesa.py     # regenera la mesa de fabricar y las piezas de los ingredientes (pz.<id>)
+python tools/blender/olla.py     # regenera la olla y la fragua (olla.glb)
 python tools/blender/persona.py  # regenera el cuerpo y la ropa de los personajes
 python tools/blender/sierra.py   # regenera la Sierra: modelos y alturas/casillas (src/game/sierraData.js, no editar a mano; ver docs/sierra.md)
 python tools/blender/sierra2.py  # regenera el segundo tramo, la Laguna Espejo (src/game/sierra2Data.js; el primero queda congelado)

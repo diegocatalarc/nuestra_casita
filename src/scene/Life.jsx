@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { mesaAt } from '../game/mesaSite';
+import { bareKey, bareList, isBare } from '../game/fogones';
 import { useGame } from '../store/gameStore';
 import { TILE, MAP, HOUSE } from '../game/constants';
 import { idx } from '../game/worldGen';
@@ -164,6 +165,7 @@ function Birds() {
 function Plants() {
   const world = useGame((s) => s.world);
   const buildings = useGame((s) => s.buildings);
+  const bk = useGame(bareKey);
   const mesa = useGame((s) => s.couple?.mesa), mk = mesa ? `${mesa.x},${mesa.z}` : '';
   const season = useGame((s) => s.env.season);
   const refs = useRef([]);
@@ -189,8 +191,9 @@ function Plants() {
       if (!near) continue;
       if (f.length < FLOWER_N) f.push([x, z, 0.8 + r() * 0.5, r()]);
     }
-    return { f: f.filter(([x, z]) => !mesaAt({ mesa }, x, z, 0.7)) };
-  }, [world, buildings, mk]);
+    const bare = bareList(bk);
+    return { f: f.filter(([x, z]) => !mesaAt({ mesa }, x, z, 0.7) && !isBare(bare, x, z, 0.5)) };
+  }, [world, buildings, mk, bk]);
   const mat = useMemo(() => tintMaterial(windMaterial(0.25, { roughness: 0.85, side: THREE.DoubleSide })), []);
   const kinds = useMemo(() => ['daisy', 'poppy', 'tulip'].map((k, j) => ({ k, list: spots.f.filter((_, i) => i % 3 === j) })), [spots]); // jardín mezclado junto a la casa
   useLayoutEffect(() => {

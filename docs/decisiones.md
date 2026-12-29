@@ -369,3 +369,12 @@ Se reutilizan las ⭐⭐/⭐⭐⭐ de cocinar a dúo en lugar de crear otra esca
 - **Rápido:** de 5 min a 4 s para llenar la energía. A cambio, las comidas y el pan pesan menos como fuente de ⚡; si se nota, el ajuste natural es que la siesta no llene del todo.
 - **El reloj no se adelanta al dormir:** sale de `startedAt` y lo comparten todas las personas de la casita; saltarlo le cambiaría la hora a quien esté jugando.
 - **Fin del día desde las 18:00:** antes salía a cualquier hora, incluso recién pasada la medianoche, y daba por cerrado un día que acababa de empezar.
+
+## Olla y fragua con gesto (v65)
+- **La fragua adelanta entre un 25 y un 50 %:** es lo que decía la propuesta aprobada. De memoria da el 35 %, lo mismo que un gesto con tres golpes: jugarlo entero sigue compensando.
+- **La olla no reserva sitio:** su lugar se calcula de lo construido (`potSpot`) y no se guarda, así que todas las personas la ven igual y nunca impide construir. Se atraviesa andando.
+- **De cerca no hay un modelo más grande:** es el mismo del jardín con más zum. Una fragua a tamaño real se habría metido en lo que hubiera al lado.
+- **Sin sitio en el mundo** (olla tapada, o cocinar lejos de casa) se dibuja 16 casillas por encima, sobre un suelo de cocina: la misma escena sin obligar a caminar.
+- **El gesto corre con un máximo de 50 ms por fotograma:** si el aparato se atasca, el arco se frena en vez de saltarse la zona.
+- **Fallar no gasta el intento de la fragua:** se puede repetir mientras la pieza no esté lista. Lo que solo pasa una vez es adelantar el trabajo.
+- **Echar una mano (`assistCraft`) pasa por `once`:** las dos cosas cambian `end`, y con la hora antigua una borraba la otra.

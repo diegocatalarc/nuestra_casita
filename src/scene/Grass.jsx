@@ -10,6 +10,7 @@ import { WIND } from './wind';
 import { applyCloudShade } from './clouds';
 import { PAVED } from './paving';
 import { mesaAt } from '../game/mesaSite';
+import { bareKey, bareList, isBare } from '../game/fogones';
 import { activeSites } from '../game/sites';
 import { hash2, relief, reliefMask, reliefSlope, reliefTone, sampleGround, buildAO, aoAt, footprintKey } from './ground';
 
@@ -113,6 +114,7 @@ export default function Grass() {
   const buildings = useGame((s) => s.buildings);
   const decor = useGame((s) => s.decor);
   const soil = useGame((s) => s.soil);
+  const bk = useGame(bareKey); // olla y fraguas
   const mesa = useGame((s) => s.couple?.mesa), mk = mesa ? `${mesa.x},${mesa.z}` : ''; // la pareja cambia a menudo; el sitio de la mesa, no
   const sites = useGame(activeSites);
   const geo = useMemo(clumpGeometry, []);
@@ -163,10 +165,10 @@ export default function Grass() {
       return false;
     };
     const near = new Set(nearKey ? nearKey.split(';') : []);
-    const winter = season === 3, desk = { mesa };
+    const winter = season === 3, desk = { mesa }, bare = bareList(bk);
     const S = set.current;
     spots.forEach(([x, z, r], i) => {
-      const hide = winter || blocked(x, z) || mesaAt(desk, x, z, 0.35) || near.has(`${Math.floor(x)},${Math.floor(z)}`);
+      const hide = winter || blocked(x, z) || mesaAt(desk, x, z, 0.35) || isBare(bare, x, z) || near.has(`${Math.floor(x)},${Math.floor(z)}`);
       const h = HEIGHT[0] + (HEIGHT[1] - HEIGHT[0]) * r;
       q.setFromAxisAngle(up, r * 40);
       m4.compose(v3.set(x, ground.ys[i] - 0.01, z), q, hide ? s3.set(0.0001, 0.0001, 0.0001) : s3.set(1, h, 1));
@@ -175,7 +177,7 @@ export default function Grass() {
       S.setColorAt(i, col);
     });
     S.instanceMatrix.needsUpdate = true; S.instanceColor.needsUpdate = true; S.refresh();
-  }, [spots, set, ground, world, season, fpKey, nearKey, mk]);
+  }, [spots, set, ground, world, season, fpKey, nearKey, mk, bk]);
 
   useFrame(() => { GRASS_U.uPlayer.value.set(me.x, me.z); });
 

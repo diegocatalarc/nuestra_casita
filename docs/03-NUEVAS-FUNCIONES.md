@@ -457,3 +457,23 @@ Se abren tocándolos (`ui/SitePanel.jsx`, `store.siteId`). Dónde están: `game/
 
 ## Dormir en un momento (v64)
 La energía se llena en 4 s como mucho y el personaje se levanta solo (`VITALS.sleepGainMs`, `sleepMinMs`). El resumen «Fin del día» solo sale si se acuesta desde las 18:00 (`canEndDay`); se despierta al cerrarlo. Antes de esa hora, también después de medianoche, es una siesta y el día sigue. El reloj del Valle no salta: es el mismo para toda la casita.
+
+## La olla y la fragua (v65)
+Gestos opcionales de unos diez segundos, con el dedo, el ratón o el teclado (Espacio o Intro). Reglas en `game/fogones.js` (puro), acciones en `game/actions/fogones.js`, dibujo en `scene/Fogones.jsx`, pantalla en `ui/FogonUI.jsx`.
+
+| | Olla | Fragua |
+|---|---|---|
+| Se abre | tocándola, o en Comer › Cocinar › «En la olla» | tocándola con algo de Herrería en marcha (si no, abre la mesa, como siempre), o en la pizarra de la mesa › «Forjar» |
+| Primero | mantener para remover y soltar entre el 70 y el 90 % (4,2 s hasta arriba) | mantener el fuelle y soltar entre el 70 y el 90 % (3,7 s hasta arriba) |
+| Después | tocar mientras el vapor es dorado (sale entre 1,3 y 2,5 s después y dura 1,1 s) | cuatro golpes al cerrarse el aro (uno cada 1,25 s, ±0,18 s) |
+| Sale bien | el plato parte de ⭐⭐ (`cookPlan` con base 2): con una cosecha ⭐, ⭐⭐⭐. La sal cuenta igual | el tiempo que quedaba baja un 25 % (2 golpes), un 35 % (3) o un 50 % (4), una vez por trabajo |
+| Sale mal | el plato de siempre | el tiempo de siempre |
+| De memoria | tras tres buenos de esa receta: ⭐⭐ con un toque | tras tres con 3 o 4 golpes: −35 % con un toque |
+
+- **Soltar antes de la zona** no estropea nada: se enfría y se puede seguir. Pasar del 90 % sí.
+- **Más fácil** (zona del 60 al 93 %, vapor dorado 2,6 s, aro ±0,38 s) con movimiento reducido o si se juega con el teclado.
+- **Ingredientes:** se gastan al servir; salir antes no gasta nada.
+- **Sitio de la olla:** junto a la primera Cocina que tenga un lado libre. No reserva casillas ni choca: si algo la tapa, cambia de lado; si no cabe, no se dibuja y se cocina igual desde el panel.
+- **Fragua:** mismo id, huella y colores que la de siempre; el modelo nuevo va encogido a su huella y se ve grande solo de cerca.
+- **Datos (opcionales):** `couple.knack.<uid>.<receta>` (0-3) y `crafts.<id>.forged` (0,25-0,5).
+- Prueba: `npm run fogones`.

@@ -1,7 +1,8 @@
 import { useGame } from '../store/gameStore';
 import { ALL_RECIPES, CRAFT, ITEMS, SKILLS } from '../game/constants';
 import { canAfford, jobList, skillLv, stationPlaced } from '../game/logic';
-import { assistCraft, cancelRequest, collectCraft, recipeInfo, startCraft } from '../game/actions';
+import { assistCraft, cancelRequest, collectCraft, openForge, recipeInfo, startCraft } from '../game/actions';
+import { isForge } from '../game/fogones';
 import { fmtDuration } from '../game/time';
 import { t } from '../i18n';
 import { RecipeThing } from './Thing';
@@ -20,7 +21,8 @@ export default function MesaJobs({ st }) {
         return (
           <div className="mesa-job" key={j.id}>
             <RecipeThing id={j.recipe} />
-            <div><b>{recipeInfo(j.recipe).label}</b><small>{players[j.by]?.name || ''} · {left ? fmtDuration(left) : t("¡Listo!")}{j.assisted ? t(" · con ayuda 🤝") : ''}</small><i><i style={{ width: `${pct}%` }} /></i></div>
+            <div><b>{recipeInfo(j.recipe).label}</b><small>{players[j.by]?.name || ''} · {left ? fmtDuration(left) : t("¡Listo!")}{j.assisted ? t(" · con ayuda 🤝") : ''}{j.forged ? t(" · forjado ⚒️") : ''}</small><i><i style={{ width: `${pct}%` }} /></i></div>
+            {left > 0 && isForge(j) && !j.forged && stationPlaced(st.decor, 'forge') && <button onClick={() => openForge({ job: j.id })}>{t("⚒️ Forjar")}</button>}
             {!left ? <button onClick={() => collectCraft(j.id)}>{t("Recoger")}</button> : j.by !== uid && !j.assisted ? <button onClick={() => assistCraft(j.id)}>{t("🤝 Ayudar")}</button> : null}
           </div>
         );

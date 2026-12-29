@@ -4,6 +4,7 @@ import { ALPINE } from './alpine';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { mesaAt } from '../game/mesaSite';
+import { bareKey, bareList, isBare } from '../game/fogones';
 import { siteCleared } from '../game/sites';
 import { useGame } from '../store/gameStore';
 import { NODE_DEFS, TILE, MAP } from '../game/constants';
@@ -69,6 +70,7 @@ export default function Nature() {
   const world = useGame((s) => s.world);
   const nodesState = useGame((s) => s.nodes);
   const season = useGame((s) => s.env.season);
+  const bk = useGame(bareKey), bare = useMemo(() => bareList(bk), [bk]); // ni la olla y las fraguas
   const mesa = useGame((s) => s.couple?.mesa), mk = mesa ? `${mesa.x},${mesa.z}` : ''; // sin flores atravesando la mesa
   const tick = useGame((s) => Math.floor(s.now / 5000));
   // amp = balanceo por metro de altura: copas y pinos suaves, hierba y flores más
@@ -217,13 +219,13 @@ export default function Nature() {
     groups.wl.forEach((list, k) => {
       const set = r['w' + k].current, C = FLOWER_COLORS[FLOWER_KINDS[k]];
       list.forEach((t, i) => {
-        const sc = (0.95 + (t.n % 3) * 0.14) * (mesaAt({ mesa }, t.x, t.z, 0.35) ? 0.001 : season === 0 ? 1.3 : season === 3 ? 0.001 : 1);
+        const sc = (0.95 + (t.n % 3) * 0.14) * (mesaAt({ mesa }, t.x, t.z, 0.35) || isBare(bare, t.x, t.z, 0.3) ? 0.001 : season === 0 ? 1.3 : season === 3 ? 0.001 : 1);
         put(set, i, t.x + 0.07, 0, t.z, sc, sc, sc, t.n);
         set.setColorAt(i, col.set(C[t.n % 5]));
       });
       set.instanceMatrix.needsUpdate = true; set.instanceColor.needsUpdate = true; set.refresh();
     });
-  }, [groups, season, mk]);
+  }, [groups, season, mk, bare]);
 
   const L = (set, list, geo, mat, extra) => <ChunkLayer set={set} list={list} geo={geo} mat={mat} {...extra} />;
   const pick = { castShadow: true, receiveShadow: true, onPick: gatherNode };

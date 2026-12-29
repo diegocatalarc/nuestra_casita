@@ -10,7 +10,9 @@ import { groundY, trackAt } from '../game/sierra';
 import { frameRect } from '../game/photo';
 import { useGame } from '../store/gameStore';
 import { mesaRun, useMesa } from '../store/mesaStore';
-import { closeMesa } from '../game/actions';
+import { fogonRun, useFogon } from '../store/fogonStore';
+import { closeFogon, closeMesa } from '../game/actions';
+import { DIST as FOGON_DIST, PITCH as FOGON_PITCH, focusOf as fogonFocus } from '../game/fogones';
 import { mesaCenter } from '../game/mesaSite';
 import { DIST as MESA_DIST, PITCH as MESA_PITCH, focusOf } from '../game/mesaView';
 
@@ -137,6 +139,19 @@ export default function CameraRig() {
       const x = m(focus.x + px, at.x + qx), y = m(py, groundY(at.x, at.z) + qy), z = m(focus.z + pz, at.z + qz), yaw = m(cam.yaw, 0), pitch = m(PITCH, MESA_PITCH), dist = m(DIST, MESA_DIST);
       c.position.set(x + Math.sin(yaw) * Math.cos(pitch) * dist, y + Math.sin(pitch) * dist, z + Math.cos(yaw) * Math.cos(pitch) * dist);
       c.zoom = Math.exp(m(Math.log(c.zoom), Math.log(M.frame.u))); c.lookAt(x, y, z); camFocus.set(x, 0, z);
+    }
+    // la olla y la fragua, igual que la mesa; con su giro y su escala, y en pantallas estrechas pasa del fuelle al yunque
+    const G = useFogon.getState();
+    if (G.open && me.moving) closeFogon();
+    const on = G.open && G.frame && G.at ? 1 : 0, R = fogonRun;
+    if (on) { const f = fogonFocus(G.frame), kf = R.k > 0 && R.at === G.at && !still() ? Math.min(1, dt * 6) : 1; R.f = R.f && R.at === G.at ? R.f.map((v, i) => v + (f[i] - v) * kf) : f; R.at = G.at; R.u = G.frame.u; }
+    if (R.k !== on) R.k = still() ? on : on ? Math.min(1, R.k + dt / 0.6) : Math.max(0, R.k - dt / 0.6);
+    if (R.k > 0 && R.f && R.at) {
+      const e = R.k * R.k * (3 - 2 * R.k), m = (a, b) => a + (b - a) * e, A = R.at, [fx, fy, fz] = R.f, cs = Math.cos(A.yaw), sn = Math.sin(A.yaw);
+      const turn = Math.atan2(Math.sin(A.yaw - cam.yaw), Math.cos(A.yaw - cam.yaw));
+      const x = m(focus.x + px, A.x + (fx * cs + fz * sn) * A.s), y = m(py, A.y + fy * A.s), z = m(focus.z + pz, A.z + (fz * cs - fx * sn) * A.s), yaw = cam.yaw + turn * e, pitch = m(PITCH, FOGON_PITCH), dist = m(DIST, FOGON_DIST * A.s);
+      c.position.set(x + Math.sin(yaw) * Math.cos(pitch) * dist, y + Math.sin(pitch) * dist, z + Math.cos(yaw) * Math.cos(pitch) * dist);
+      c.zoom = Math.exp(m(Math.log(c.zoom), Math.log(R.u / A.s))); c.lookAt(x, y, z); camFocus.set(x, A.float ? A.y : 0, z);
     }
     c.updateProjectionMatrix();
   });

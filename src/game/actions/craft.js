@@ -32,16 +32,22 @@ export function startCraft(id, fromRequest = null) {
   if (fromRequest) { ops.push({ op: 'del', col: 'crafts', id: fromRequest }); }
   commit(ops);
   sfx('build'); doAnim('build', 1200);
-  toast(t("🛠️ Fabricando {0} ({1})", [recipeLabel(id), fmtDuration(dur * 1000)]));
+  toast(r.station === 'forge' ? t("🛠️ Fabricando {0} ({1}). En la fragua puedes terminarlo antes", [recipeLabel(id), fmtDuration(dur * 1000)]) : t("🛠️ Fabricando {0} ({1})", [recipeLabel(id), fmtDuration(dur * 1000)]));
 }
 
 /** La otra persona acelera un trabajo (−30 % del tiempo restante, una vez por trabajo) */
-export function assistCraft(jobId) {
+export async function assistCraft(jobId) {
   const s = st(), j = s.crafts[jobId], now = serverNow();
   if (!j || j.state !== 'work' || now >= j.end) return;
   if (j.by === s.user.uid) return toast(t("Este trabajo es tuyo: solo otra persona puede echarte una mano"));
   if (j.assisted) return toast(t("Ya le ayudaron con este trabajo"));
-  commit([{ op: 'set', col: 'crafts', id: jobId, data: { assisted: true, end: now + (j.end - now) * (1 - CRAFT.assist) } }]);
+  // con lo que hay en el servidor: el gesto de la fragua también cambia la hora de terminar
+  const ok = await once(`craft.help.${jobId}`, (_, q) => {
+    const at = serverNow();
+    if (!q || q.state !== 'work' || at >= q.end || q.assisted) return 'done';
+    return [{ op: 'set', col: 'crafts', id: jobId, data: { assisted: true, end: at + (q.end - at) * (1 - CRAFT.assist) } }];
+  }, {}, { at: ['crafts', jobId] });
+  if (!ok) return;
   sfx('love'); doAnim('build', 1000);
   toast(t("🤝 ¡Ayuda enviada! El trabajo va más rápido"));
 }

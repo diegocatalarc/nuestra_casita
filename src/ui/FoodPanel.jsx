@@ -1,16 +1,19 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useGame } from '../store/gameStore';
 import { DISHES, FOOD_VALUE, ITEMS } from '../game/constants';
 import { STAR_ENERGY, cookPlan, hasCrop, nextStars, starred } from '../game/cookDuo';
 import { SALT, salted } from '../game/nooks';
-import { eatItem, cook, proposePlay } from '../game/actions';
+import { eatItem, cook, openPot, proposePlay } from '../game/actions';
+import { knack, knows, KNACK } from '../game/fogones';
 import { premiumCount } from '../game/garden';
 import { vitals, canAfford } from '../game/logic';
 import Modal, { Cost } from './Modal';
 import { t } from '../i18n';
 
 export default function FoodPanel() {
-  const [tab, setTab] = useState('eat');
+  const [tab, setTab] = useState(() => useGame.getState().foodTab || 'eat'); // la olla lleva directamente a las recetas
+  useEffect(() => { useGame.getState().set({ foodTab: null }); }, []);
+  const uid = useGame((s) => s.user.uid);
   const couple = useGame((s) => s.couple);
   const online = useGame((s) => s.partner.online);
   const inv = useGame((s) => s.couple?.inventory) || {};
@@ -56,6 +59,7 @@ export default function FoodPanel() {
       {tab === 'cook' && (
         <>
           <p className="sub">{kitchen ? t("Cocinad platos con vuestra cosecha. Se guardan en la mochila compartida.") : t("⚠️ Necesitáis construir la Cocina para cocinar.")}</p>
+          {kitchen && <p className="hint">{t("🍲 En la olla: remueves, sueltas a tiempo y tocas cuando el vapor se dora. Si sale bien, el plato gana una estrella; si no, sale el de siempre. Tras tres buenos, te lo sabes de memoria.")}</p>}
           {kitchen && online && <p className="hint">{t("👥 A dúo: una persona corta y la otra remueve, al compás. Si os sale bien, el plato da hasta +{0} ⚡ extra.", [STAR_ENERGY[3]])}</p>}
           {kitchen && (
             <label className="sub cook-best"><input type="checkbox" checked={best} onChange={(e) => useGame.setState({ cookBest: e.target.checked })} /> {t("Usar cosecha ⭐: cada una da una estrella más al plato (hasta tres) y más ⚡ al comerlo. Si no, se guarda para vender.")}</label>
@@ -73,6 +77,9 @@ export default function FoodPanel() {
                 {hasCrop(d.need) && <p className="cook-stock">{Object.keys(d.need).filter((i) => premiumCount(couple, i)).map((i) => `${ITEMS[i].emoji}⭐${premiumCount(couple, i)}`).join(' ')}</p>}
                 {p?.stars > 1 && <p className="cook-out" data-stars={p.stars}><b>{t("Saldrá {0}: +{1} ⚡ extra", ['⭐'.repeat(p.stars), STAR_ENERGY[p.stars]])}</b></p>}
                 <button className="btn primary" disabled={!kitchen || !canAfford(inv, d.need)} onClick={() => cook(k)}>{t("Cocinar")}</button>
+                {knows(couple, uid, k)
+                  ? <button className="btn" data-pot={k} disabled={!kitchen || !canAfford(inv, d.need)} onClick={() => cook(k, 1, 'memory')}>{t("🧠 De memoria ⭐⭐")}</button>
+                  : <button className="btn" data-pot={k} disabled={!kitchen || !canAfford(inv, d.need)} onClick={() => openPot({ dish: k })}>{t("🍲 En la olla ⭐⭐")}{knack(couple, uid, k) > 0 && ` ${knack(couple, uid, k)}/${KNACK}`}</button>}
                 {online && <button className="btn" disabled={!kitchen || !canAfford(inv, d.need)} onClick={() => proposePlay('cook', k)}>{t("👥 A dúo")}</button>}
               </div>
             ); })}

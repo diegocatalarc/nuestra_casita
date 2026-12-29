@@ -21,6 +21,8 @@ import GameCanvas from './scene/GameCanvas';
 import HUD from './ui/HUD';
 import LoadingScreen from './ui/LoadingScreen';
 import MesaUI from './ui/MesaUI';
+import FogonUI from './ui/FogonUI';
+import { useFogon } from './store/fogonStore';
 import { useMesa } from './store/mesaStore';
 import { inPractice, leavePractice } from './game/backup';
 import { t } from './i18n';
@@ -63,7 +65,7 @@ async function startAuth(mode) {
 
 /** Otra casita, otro valle: se empieza en la puerta, de pie, no donde se estaba en la anterior. */
 function goHome() {
-  useMesa.getState().reset();
+  useMesa.getState().reset(); useFogon.getState().reset();
   Object.assign(me, { x: SPAWN.x, z: SPAWN.z, rot: 0, path: [], pending: null, moving: false, act: null, sled: null, soak: null, bench: null, climb: null, mount: null, mountPassenger: null, boat: false, passenger: null, duo: null, play: null, fish: null });
 }
 
@@ -95,7 +97,7 @@ async function startOver() {
 async function signOut() {
   if (inPractice()) { leavePractice(); return; } // salir de la prueba es volver a la partida de verdad
   try { await getBackend().auth.signOut(); } catch { /* noop */ }
-  localStorage.removeItem('nc_cloud'); useMesa.getState().reset();
+  localStorage.removeItem('nc_cloud'); useMesa.getState().reset(); useFogon.getState().reset();
   unsubWorld?.();
   useGame.getState().resetSession();
 }
@@ -261,6 +263,7 @@ function Game() {
       <GameCanvas />
       <HUD onSignOut={signOut} onSwitchHouse={switchHouse} onStartOver={startOver} />
       <MesaUI />
+      <FogonUI />
       <LoadingScreen />
       {inPractice() && <button className="practice" onClick={leavePractice}>{t("🧪 Partida de prueba")} · {t("Volver a mi partida")}</button>}
       <button className="signout" onClick={signOut} title={t("Salir")}>⏏</button>

@@ -79,6 +79,8 @@ Con Blender instalado: `blender -b -P tools/blender/animales.py -- --blend ~/ble
 - Las piezas se modelan a ojo: `fit` las centra, las apoya en y = 0 y las escala para que llenen la casilla vistas con la cámara de cerca (`PITCH`). Colocarlas en el centro de la casilla, a escala 1 y sin desplazar; en la bandeja caben a escala 1,2.
 - Las que se parecen se separan por forma y color: madera (troncos en diagonal), alerce (dorado, con ramita), tablón (claro, con clavos); cuerda (rollo) y cuerda trenzada (tres cabos de color).
 
+`olla.py` genera `olla.glb` (540 KB): `olla` (cuerpo, `.caldo`, `.cuchara`, `.fuego`) y `fragua` (cuerpo, `.brasa`, `.fuelle`, `.cuero`, `.pieza`, `.tenaza`, `.martillo`). Las piezas que se mueven tienen su eje en `scene/Fogones.jsx`: cambiar medidas aquí obliga a mirarlo allí y en el encuadre de `game/fogones.js`.
+
 ## Personajes
 `persona.py` genera `src/assets/animals/persona.glb` (unos 5 s): un esqueleto de 18 huesos y 15 prendas sueltas.
 - **Color:** cada vértice lleva su tono y, en el alfa, la zona que se tiñe (0 color propio, 1 piel, 2 arriba, 3 abajo, 4 zapato, 5 suela, 6 camiseta interior; se guarda dividida entre 10).

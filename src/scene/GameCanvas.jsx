@@ -47,6 +47,8 @@ import { activeSites, stepOut } from '../game/sites';
 import { me } from '../game/runtime';
 import ThumbBaker from './ThumbBaker';
 import { useMesa } from '../store/mesaStore';
+import { useFogon } from '../store/fogonStore';
+import Fogones from './Fogones';
 import CameraRig from './CameraRig';
 import PhotoCapture from './PhotoCapture';
 import Interaction from './Interaction';
@@ -94,7 +96,7 @@ function Prewarm() {
 // memo: App se vuelve a renderizar cada segundo (reloj); sin memo se reconciliaba toda la escena 3D cada vez.
 export default memo(function GameCanvas() {
   const fx = useGame((s) => s.quality);
-  const free = useMesa((s) => !s.open); // en la mesa: sin gente, mariposas, pétalos ni lluvia tapando el tablero
+  const calm = useFogon((s) => !s.open), free = useMesa((s) => !s.open) && calm; // en la mesa: sin gente, mariposas, pétalos ni lluvia tapando el tablero
   const tier = useGame((s) => s.qualityTier);
   const paused = useGame((s) => !!s.miniPlaying); // con un minijuego abierto el mundo deja de dibujarse (todo el rendimiento para Godot)
   useEffect(() => { if (paused) landSled(true); }, [paused]); // sin fotogramas el trineo no avanza: se baja ya, y la pareja no se queda esperando
@@ -126,6 +128,7 @@ export default memo(function GameCanvas() {
         <Props />
         <Buildings />
         <Mesa />
+        <Fogones />
         <Sites />
         <TilledSoil />
         <LockedZones />

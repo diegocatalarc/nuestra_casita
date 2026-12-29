@@ -9,7 +9,7 @@ export const MESA_W = 3, MESA_D = 2;
 /** Preferidos, por orden: al lado de la casita, y si no, alrededor. Después se busca en anillos. */
 export const MESA_SITES = [[21, 17], [21, 14], [24, 16], [24, 13], [20, 11], [24, 10], [9, 17], [9, 14], [14, 12]];
 /** Adornos fijos de Props.jsx (buzón, poste, tablón, espantapájaros, farolas, toneles). */
-const FIXED = [[19.9, 21.4], [22.3, 22.3], [24.4, 21], [22.9, 25.1], [14.2, 22.35], [20.2, 22.35], [26.2, 22.35], [10.8, 22.2], [11.5, 22.9], [10.7, 23.7], [23, 31.2], [23.7, 31.9]];
+export const FIXED = [[19.9, 21.4], [22.3, 22.3], [24.4, 21], [22.9, 25.1], [14.2, 22.35], [20.2, 22.35], [26.2, 22.35], [10.8, 22.2], [11.5, 22.9], [10.7, 23.7], [23, 31.2], [23.7, 31.9]];
 const LAND = [TILE.GRASS, TILE.MEADOW];
 
 /** ¿Tocan la mesa (margen `m`) un rectángulo o un punto? */

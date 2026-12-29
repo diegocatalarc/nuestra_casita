@@ -13,6 +13,9 @@
 - Calidad: 23 tests Vitest pasan, `npm run lint` sin errores (12 avisos de directivas eslint-disable sin uso), build OK, test de humo manual con Playwright OK en la última sesión.
 - `game/actions/` dividido por dominio; datos de exploración en `game/exploreData.js`.
 
+## Olla y fragua con gesto (v65, 29-12-2026)
+Fase 2, sesión 4: la olla junto a la Cocina y la fragua nueva, con gesto, sin él y de memoria (tabla en `docs/03-NUEVAS-FUNCIONES.md`). Probado en modo demo (`npm run fogones`), también con pantallas de móvil e iPad. Falta el iPad de verdad, dos personas a la vez y Firebase real. **Sigue:** sesión 5, Bosque y Pico.
+
 ## Dormir en un momento (v64, 29-12-2026)
 Petición de la persona dueña: dormir pasa en 4 s y no cierra el día antes de las 18:00. Probado en modo demo (`npm run daysum`).
 

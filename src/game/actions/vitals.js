@@ -3,6 +3,7 @@ import { FOOD, ITEMS, DISHES, FOOD_VALUE, VITALS } from '../constants';
 import { canEndDay } from '../daySummary';
 import { STAR_ENERGY, cookPlan, nextStars, starsAfter } from '../cookDuo';
 import { SALT, salted } from '../nooks';
+import { knows, learnData } from '../fogones';
 import { serverNow } from '../time';
 import { animalStats, canAfford, dishBoost, doubleCookChance, skillLv, buildingAt, bedSpots } from '../logic';
 import { me, others } from '../runtime';
@@ -109,19 +110,21 @@ export function eatItem(item) {
 }
 
 /** Cocinar. `base` 2-3 solo a dúo (ui/CookDuo.jsx). La cosecha ⭐ suma estrellas. Devuelve las del plato, o 0 si no se cocinó. */
-export async function cook(id, base = 1) {
-  const s = st(), d = DISHES[id], best = s.cookBest, pinch = s.cookSalt;
+/** `hand`: 'good' (gesto de la olla bien hecho: dos estrellas de base y se apunta para la memoria) o 'memory' (de memoria: lo mismo, si de verdad se lo sabe). */
+export async function cook(id, base = 1, hand = null) {
+  const s = st(), d = DISHES[id], best = s.cookBest, pinch = s.cookSalt, uid = s.user.uid;
   if (!Object.values(s.buildings).some((b) => b.type === 'kitchen')) { toast(t("Necesitáis construir la Cocina")); return 0; }
   if (!canAfford(s.couple.inventory, d.need)) { toast(t("Faltan ingredientes")); return 0; }
   doAnim('harvest', 1200);
   const n = Math.random() < doubleCookChance(s.couple) ? 2 : 1;
   let p;
   // sin clave: se puede cocinar varias veces seguidas. Con lo que hay en el servidor: dos personas no gastan la misma cosecha
-  const ok = await once(null, (c) => {
+  const ok = await once(hand ? 'cook.hand' : null, (c) => {
     if (!canAfford(c.inventory, d.need)) return 'poor';
-    p = cookPlan(c, d.need, base, best);
+    p = cookPlan(c, d.need, hand === 'good' || (hand === 'memory' && knows(c, uid, id)) ? 2 : base, best);
     const sa = starsAfter(c, id, p.stars, n), data = Object.fromEntries(Object.entries(p.left).map(([k, v]) => [`premium.${k}`, v]));
     if (sa) data[`dishStars.${id}`] = sa;
+    if (hand === 'good') Object.assign(data, learnData(c, uid, id));
     const salt = pinch && c.inventory?.salt >= 1; // una pizca vale para todo lo que salga de la olla
     if (salt) data[`dishSalt.${id}`] = salted(c, id) + n;
     return [...spend(d.need), ...(salt ? [gain('salt', -1)] : []), gain(id, n), xpOp('cook', 4), ...(Object.keys(data).length ? [{ op: 'patch', data }] : [])];

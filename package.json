@@ -37,6 +37,7 @@
     "semillas": "node tests/e2e/semillas.mjs",
     "costa": "node tests/e2e/costa.mjs",
     "rincones": "node tests/e2e/rincones.mjs",
+    "fogones": "node tests/e2e/fogones.mjs",
     "pueblo": "node tests/e2e/pueblo.mjs",
     "cocina": "node tests/e2e/cocina.mjs",
     "monte": "node tests/e2e/monte.mjs",

@@ -32,3 +32,4 @@ export * from './soil';
 export * from './seeds';
 export * from './town';
 export * from './nooks';
+export * from './fogones';

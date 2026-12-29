@@ -1,4 +1,4 @@
-"""Muestra: olla y fragua (src/assets/places/olla.glb).
+"""Olla y fragua (src/assets/places/olla.glb).
 
     python tools/blender/olla.py
 
