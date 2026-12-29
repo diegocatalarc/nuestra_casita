@@ -19,7 +19,6 @@ export default {
   "Por descubrir": "To discover",
   "Receta por descubrir con {0} ({1})": "Undiscovered recipe with {0} ({1})",
   "Aquí saldrán las obras de cada capítulo": "Each chapter's work will show up here",
-  "Aquí se apuntan las recetas de la carpintería, el telar, la herrería y la cristalería. Mira «Descubrir» para dar con ellas.": "Carpentry, loom, forge and glassworks recipes are written down here. Look in “Discover” to find them.",
   "🎉 ¡Están todas descubiertas!": "🎉 Every recipe has been discovered!",
   "Piezas": "Pieces",
   "Para montarla": "To build it",

@@ -114,6 +114,12 @@ export function sourceHint(st, ctx, k, n = 1) {
 }
 
 const toMesa = (st, ctx, how, opts) => { const m = st.couple?.mesa, h = { how, action: { type: 'mesa', opts } }; return m ? across(st, ctx, { x: m.x, z: m.z }, h) : h; };
+/** Al tocar una estación en el libro: se puede colocar ya, lo que falta, o cuándo llega Decorar. */
+export function stationLine(st, ctx, id) {
+  const d = DECOR[STATIONS[id].decor], name = `${d.emoji} ${d.label}`, lack = lackOf(st.couple?.inventory, d.cost).map(([k, short]) => ({ k, short }));
+  if (!ctx.unlocked('decor')) return { text: t("{0} se coloca con 🛋️ Decorar, que llega en el capítulo {1}", [name, FEATURE_CHAPTER.decor]) };
+  return lack.length ? { lack } : { ready: true, text: t("Coloca aquí {0}: ya tienes los materiales", [name]) };
+}
 /** Una estación sin colocar: con su nombre de verdad, lo que cuesta y qué falta. */
 export function stationHint(st, ctx, id) {
   const d = DECOR[STATIONS[id].decor], name = `${d.emoji} ${d.label}`, lack = lackOf(st.couple?.inventory, d.cost);

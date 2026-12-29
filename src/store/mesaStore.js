@@ -3,7 +3,7 @@
 import { create } from 'zustand';
 
 const EMPTY = Array(9).fill(null);
-const START = { open: false, cells: EMPTY, held: null, bag: 0, tab: 'basic', page: 0, sheet: false, jobs: false, hint: null, want: null };
+const START = { open: false, cells: EMPTY, held: null, bag: 0, tab: 'basic', page: 0, sheet: false, jobs: false, hint: null, want: null, order: {} }; // order: cómo ha quedado repartida cada pestaña del libro desde que se abrió la mesa
 export const useMesa = create((set) => ({
   ...START,
   frame: null, // mesaView.mesaFrame de la pantalla actual

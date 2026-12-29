@@ -50,8 +50,8 @@ try {
   check(await until((w) => window.__nc.useGame.getState().couple.inventory.wood === w - 15, wood), 'la mesa queda puesta: se repite en un toque');
 
   // descubrir (taburete de tablones «PP»): hace falta tener tablones
-  await get(async () => { const { useGame, backend } = window.__nc; await backend.getBackend().write(useGame.getState().coupleId, [{ op: 'patch', data: { 'inventory.plank': 4 } }]); });
-  await page.locator('.mesa-pill.clear').click(); await page.locator('[data-tab="find"]').click(); await page.waitForTimeout(300);
+  await get(async () => { const { useGame, backend } = window.__nc; await backend.getBackend().write(useGame.getState().coupleId, [{ op: 'patch', data: { 'inventory.plank': 4 } }, { op: 'set', col: 'decor', id: 'e2e', data: { type: 'st_carpentry', x: 5, z: 5, rot: 0 } }]); });
+  await page.locator('.mesa-pill.clear').click(); await until(() => !!window.__nc.useGame.getState().decor.e2e); await page.locator('[data-tab="find"]').click(); await page.waitForTimeout(300);
   check((await page.locator('[data-riddle]').count()) > 0, 'hay recetas por descubrir, con su silueta');
   for (let i = 0; i < 4 && !(await mat('plank').count()); i++) await page.locator('[aria-label="Más materiales"]').click();
   await mat('plank').click(); await cell(3).click(); await cell(4).click();

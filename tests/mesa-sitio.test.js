@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { generateWorld } from '../src/game/worldGen';
-import { HOUSE, START_INVENTORY, TILE } from '../src/game/constants';
+import { ALL_RECIPES, HOUSE, START_INVENTORY, TILE } from '../src/game/constants';
 import { idx } from '../src/game/worldGen';
 import { MESA_SITES, blocksMesa, clearSpot, mesaCovered, mesaFits, pickMesa, touchesMesa } from '../src/game/mesaSite';
 import { validateBuilding, validateDecor } from '../src/game/logic';
-import { bagItems, bookSections, bookSpreads, canPut, ghostsOf, gridFor, leftOf, matchGrid, moveCell, problemOf, putAt, smallNow, unitsOf } from '../src/game/mesa';
+import { bagItems, bookSections, bookSpreads, groupOf, holdOrder, canPut, ghostsOf, gridFor, leftOf, matchGrid, moveCell, problemOf, putAt, smallNow, unitsOf } from '../src/game/mesa';
 import { mesaFrame } from '../src/game/mesaView';
 
 const world = generateWorld(4242, {});
@@ -70,11 +70,23 @@ describe('tablero y bandeja', () => {
     const job = (i) => [i, { id: i, state: 'work', end: 1 }]; expect(problemOf({ ...st, crafts: Object.fromEntries(['a', 'b', 'c', 'd'].map(job)) }, 's_fence').kind).toBe('slots');
     expect(smallNow(st)).toContain('s_stool'); expect(smallNow(st)).not.toContain('s_fence');
   });
-  it('el libro: lo que se puede hacer, delante; y nada se pierde al paginar', () => {
-    const st = { couple: { inventory: { wood: 5 }, recipes: {} }, decor: {}, crafts: {} }, [basic] = bookSections(st, 'basic');
-    const can = basic.ids.map((id) => !problemOf(st, id)); expect(can.lastIndexOf(true)).toBeLessThan(can.indexOf(false));
-    expect(bookSpreads([basic], 3).flatMap((s) => [...s.left, ...s.right])).toEqual(basic.ids);
-    expect(bookSections(st, 'adv')).toEqual([]); expect(bookSections(st, 'find')[0].ids.length).toBeGreaterThan(20);
+  it('el libro: con lo que llevas, falta poco y lo demás; y nada se pierde al paginar', () => {
+    const st = { couple: { inventory: { wood: 3 }, recipes: {} }, decor: {}, crafts: {} }, all = bookSections(st, 'basic'); expect(all.map((s) => s.key)).toEqual(['can', 'near', 'more']);
+    for (const s of all) for (const id of s.ids) expect(groupOf(st, id)).toBe(s.key);
+    expect(all[0].ids.every((id) => !problemOf(st, id))).toBe(true); expect(all[1].ids).toContain('s_fence'); // le faltan 2 de 5
+    for (const rows of [2, 3, 4, 999]) { const l = bookSpreads(all, rows); expect(l.flatMap((s) => [...s.left, ...s.right])).toEqual(all.flatMap((s) => s.ids)); for (const s of l) { expect(Math.max(s.left.length, s.right.length)).toBeLessThanOrEqual(rows); expect(s.heads[0].ids).toEqual(expect.arrayContaining(s.left)); if (s.right.length) expect(s.heads[1].ids).toEqual(expect.arrayContaining(s.right)); } }
+  });
+  it('mientras se mira, cada receta conserva su hueco; lo nuevo va al final de su apartado', () => {
+    const st = (inventory, recipes = {}, decor = {}) => ({ couple: { inventory, recipes }, decor, crafts: {} }), a = bookSections(st({ wood: 9, cloth: 9 }), 'basic'), later = holdOrder(a, bookSections(st({}), 'basic'));
+    expect(later).toBe(a); expect(holdOrder(undefined, a)).toBe(a);
+    const loom = { l: { type: 'st_loom', x: 1, z: 1 } }, f = bookSections(st({}, {}, loom), 'find'), one = f[0].ids[0], known = holdOrder(f, bookSections(st({}, { [one]: true }, loom), 'find')); expect(known[0].ids).toEqual(f[0].ids); // la descubierta no deja hueco
+    const more = holdOrder([{ key: 'can', ids: ['s_stool'] }], [{ key: 'can', ids: ['s_fence', 's_stool'] }, { key: 'near', ids: ['s_shelf'] }]); expect(more.map((s) => s.ids)).toEqual([['s_stool', 's_fence'], ['s_shelf']]);
+  });
+  it('«Descubrir» solo enseña lo que se puede probar, y «Taller» nunca está vacío', () => {
+    const st = (decor) => ({ couple: { inventory: {}, recipes: {} }, decor, crafts: {} }), lines = ['st:carpentry', 'st:loom', 'st:forge', 'st:glass'];
+    expect(bookSections(st({}), 'adv').flatMap((s) => s.ids)).toEqual(lines); expect(bookSections(st({}), 'find').at(-1).ids).toEqual(lines);
+    const f = bookSections(st({ l: { type: 'st_loom', x: 1, z: 1 } }), 'find'); expect(f[0].ids.length).toBeGreaterThan(3); expect(f[0].ids.every((id) => ['loom', 'bench'].includes(ALL_RECIPES[id].station))).toBe(true); expect(f[1].ids).not.toContain('st:loom');
+    expect(bookSections(st({ l: { type: 'st_loom', x: 1, z: 1 } }), 'adv').map((s) => s.key)).toEqual(['go', 'stations']);
   });
 });
 

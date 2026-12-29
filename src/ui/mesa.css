@@ -55,6 +55,7 @@ html[data-mesa] canvas ~ div { display: none !important; } /* nombres y globos d
 .mesa-row.on { background: #f9d9b8; border-radius: 10px; border-top-color: transparent; } .mesa-row .thing { width: 42px; height: 40px; flex: none; } .mesa-row .thing.emo { font-size: 26px; }
 .mesa-row .tx { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; } .mesa-row b { font-size: 13.5px; font-weight: 800; } .mesa-row u { text-decoration: none; margin-left: 5px; font-size: 12px; color: #6a7f4a; }
 .mesa-row small { display: flex; flex-wrap: wrap; gap: 0 6px; font-size: 12.5px; font-weight: 700; color: #7a6353; } .mesa-row i { font-style: normal; white-space: nowrap; } .mesa-row em { font-style: normal; color: #b8402f; margin-left: 2px; }
+.mesa-row.station .thing.emo { font-size: 26px; } .mesa-page h4 small { font-size: inherit; opacity: .75; margin-left: 4px; }
 .mesa-row.lack b { color: #8f7a68; } .mesa-row.lack .thing { opacity: .6; }
 .sil { flex: none; display: grid; grid-template-columns: repeat(3, 11px); gap: 2px; padding: 3px; } .sil i { height: 11px; border-radius: 3px; background: #ecdcbb; } .sil i.full { background: #8a5a35; }
 .mesa-tab { position: absolute; z-index: 3; border: 2px solid #cda676; border-bottom-width: 4px; border-radius: 13px; background: #f3e2c1; font-size: 12px; font-weight: 800; padding: 0; line-height: 1.1; } .mesa-tab span { display: block; font-size: 16px; } .mesa-tab.on { background: #fffaf0; border-color: #d9637c; }
