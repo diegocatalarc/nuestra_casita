@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { currentTutorialStep } from '../src/ui/Tutorial';
+import { currentTutorialStep, lateStep, tutorialSteps } from '../src/ui/Tutorial';
 
 // Estado mínimo de ejemplo: solo los campos que leen los pasos del tutorial.
 const ME = 'me';
@@ -19,9 +19,8 @@ const PROGRESS = {
   order: (s) => { s.couple.orders = { 20261119: { 1: ME } }; },
   fish: (s) => { s.couple.fishLog = { carp: 1 }; },
   eat: (s) => { s.couple.players[ME].lastEatAt = 123; },
-  craft: (s) => { s.couple.stats = { ...s.couple.stats, '2026-W47': { craft: 1 } }; },
 };
-const ORDER = ['move', 'plant', 'water', 'gather', 'build', 'sell', 'order', 'fish', 'eat', 'craft'];
+const ORDER = ['move', 'plant', 'water', 'gather', 'order', 'build', 'eat', 'sell', 'fish'];
 
 describe('currentTutorialStep', () => {
   it('empieza en "move" y pasa a "plant" cuando la persona se ha movido', () => {
@@ -37,9 +36,7 @@ describe('currentTutorialStep', () => {
       PROGRESS[ORDER[i]](s);
       expect(currentTutorialStep(s, true).id).toBe(ORDER[i + 1]);
     }
-    // El paso "Fabrica algo" es el último y opcional: al completarlo ya no hay pasos.
-    expect(currentTutorialStep(s, true).id).toBe('craft');
-    PROGRESS.craft(s);
+    PROGRESS[ORDER[ORDER.length - 1]](s);
     expect(currentTutorialStep(s, true)).toBeUndefined();
   });
 
@@ -49,7 +46,7 @@ describe('currentTutorialStep', () => {
     s.couple.stats = { '2026-W46': { sell: 0 } };
     expect(currentTutorialStep(s, true).id).toBe('plant');
     // Llegamos al paso de pedidos sin completar nada antes.
-    Object.assign(s, { crops: { c1: { by: ME, wateredAt: 1 } }, nodes: { n1: {} }, buildings: { b1: { type: 'terrace' } } });
+    Object.assign(s, { crops: { c1: { by: ME, wateredAt: 1 } }, nodes: { n1: {} } });
     s.couple.stats = { '2026-W46': { sell: 1 } };
     expect(currentTutorialStep(s, true).id).toBe('order');
     s.couple.orders = { 20261119: { 1: 'partner' } };
@@ -57,13 +54,23 @@ describe('currentTutorialStep', () => {
   });
 });
 
-describe('paso "Fabrica algo"', () => {
-  const ready = () => { const s = baseState(); for (const id of ORDER.slice(1, -1)) PROGRESS[id](s); return s; };
-  it('se da por hecho al empezar una fabricación propia, no con la de otra persona', () => {
-    const s = ready();
-    s.crafts = { k1: { by: 'partner', state: 'work' } };
-    expect(currentTutorialStep(s, true).id).toBe('craft');
-    s.crafts = { k1: { by: ME, state: 'work' } };
-    expect(currentTutorialStep(s, true)).toBeUndefined();
+describe('lo que se abre más tarde', () => {
+  const late = (chapter) => { const s = baseState(); s.couple.startedAt = Date.UTC(2027, 0, 1); s.couple.story = { chapter }; return s; };
+  it('en el capítulo 1 solo se enseña lo del capítulo 1, y fabricar lo enseña su lección', () => {
+    expect(tutorialSteps(late(1)).map((x) => x.id)).toEqual(['move', 'plant', 'water', 'gather', 'order']);
+    expect(lateStep(late(1))).toBeUndefined();
+  });
+  it('con el tutorial ya cerrado, cada cosa nueva espera a su capítulo y se puede quitar', () => {
+    const s = late(2);
+    expect(lateStep(s).id).toBe('build');
+    expect(lateStep(s, ['build']).id).toBe('eat');
+    PROGRESS.build(s); PROGRESS.eat(s);
+    expect(lateStep(s)).toBeUndefined();
+    s.couple.story.chapter = 3; expect(lateStep(s).id).toBe('sell');
+    PROGRESS.sell(s); s.couple.story.chapter = 5; expect(lateStep(s).id).toBe('fish');
+  });
+  it('a una casita de antes, con todo abierto, no le sale nada nuevo', () => {
+    const s = late(1); s.couple.startedAt = Date.UTC(2026, 0, 1);
+    expect(lateStep(s)).toBeUndefined();
   });
 });

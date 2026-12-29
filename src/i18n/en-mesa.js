@@ -60,7 +60,6 @@ export default {
   "Lo pequeño, de 2×2 casillas, se hace sin ir a la mesa.": "Small things, 2×2 squares, can be made without going to the workbench.",
   "Con lo que hay:": "With what you have:",
   "Ir a la mesa": "Go to the workbench",
-  "Toca la 🛠️ mesa de trabajo, junto a la casita. Elige una receta del libro (se coloca sola) y pulsa «Fabricar». Lo que hagas llega solo a la mochila.": "Tap the 🛠️ workbench, next to the cottage. Pick a recipe from the book (it lays itself out) and press “Craft”. What you make goes straight to the backpack.",
   "✅ Esta prenda ya está en el Vestidor": "✅ This item is already in the Wardrobe",
   "Hace falta «{0}»: se coloca en el jardín con 🛋️ Decorar": "“{0}” is needed: place it in the garden with 🛋️ Decorate",
   "🔒 Hace falta: {0}": "🔒 Needed: {0}",

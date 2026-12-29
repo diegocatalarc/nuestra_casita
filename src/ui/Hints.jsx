@@ -27,7 +27,7 @@ const LABEL = { mesa: () => t("Ir a la mesa"), pot: () => t("Ir a la olla"), pla
 export const hintLabel = (a) => (a.type === 'panel' ? PANEL_LABEL[a.panel]?.() || t("Abrir") : LABEL[a.type]?.() || t("Llévame"));
 
 /** Con esto delante no se ofrece nada: paneles, escenas, minijuegos, gestos, fotos, chat, sueño, pesca, conversación, tutorial, novedades… */
-const COVER = '.overlay, .modal, .mini-overlay, .cookduo, .story-scene, .install-prompt, .tutorial, .menu-pop, .loading-screen, .duobar, [role="menu"]';
+const COVER = '.overlay, .modal, .mini-overlay, .cookduo, .story-scene, .install-prompt, .tutorial, .les-say, .menu-pop, .loading-screen, .duobar, [role="menu"]';
 export function hintsBusy() {
   const s = G(), sc = useScene.getState();
   return !s.couple?.players?.[s.user?.uid]?.avatar || !s.world || !!s.panel || s.sleeping || s.chatOpen || s.photoMode || !!s.play || !!s.playAsk || !!s.duo || !!s.duoAsk || s.fishState !== 'idle' || s.boating > 0

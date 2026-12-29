@@ -11,6 +11,7 @@ import { hintMode, setHintMode } from '../store/hintStore';
 import Modal from './Modal';
 import LangSwitch from './LangSwitch';
 import BackupSection from './BackupSection';
+import { LessonList } from './Lesson';
 import { t } from '../i18n';
 
 const Row = ({ ok, label, children }) => <li className={ok === false ? t("no") : ok ? 'ok' : ''}>{ok === undefined ? '•' : ok ? '✅' : '❌'} <b>{label}</b> {children}</li>;
@@ -130,6 +131,8 @@ export default function HelpPanel({ onSignOut, onSwitchHouse, onStartOver }) {
         {[['auto', t("Sí")], ['ask', t("Solo si las pido")]].map(([m, label]) => <button key={m} data-hints={m} className={'btn ' + (hintMode() === m ? 'primary' : 'ghost')} aria-pressed={hintMode() === m} onClick={() => { setHintMode(m); s.set({ uiTick: Date.now() }); }}>{label}</button>)}
       </div>
 
+      <LessonList />
+
       <h3>{t("Calidad gráfica")}</h3>
       <p className="sub">{t("Alta: contorno fino, brillo y color de cine. Media: contorno ligero, mucho más fluida. Normal: la más rápida. Si no eliges tú, el juego baja un escalón solo cuando va a tirones y te avisa; a los 14 días vuelve a probar.")}</p>
       <div className="row">
@@ -165,7 +168,7 @@ export default function HelpPanel({ onSignOut, onSwitchHouse, onStartOver }) {
       <h3>{t("Más")}</h3>
       <div className="row">
         <button className="btn ghost" onClick={() => s.set({ newsOpen: true, panel: null })}>{t("🆕 Novedades")}</button>
-        <button className="btn ghost" onClick={() => { try { localStorage.removeItem(`nc_tut_${s.user.uid}`); } catch { /* noop */ } s.set({ tutorialSkip: false, panel: null }); }}>{t("🎓 Repetir tutorial")}</button>
+        <button className="btn ghost" onClick={() => { try { localStorage.removeItem(`nc_tut_${s.user.uid}`); localStorage.removeItem(`nc_tut_${s.user.uid}_no`); } catch { /* noop */ } s.set({ tutorialSkip: Date.now(), panel: null }); }}>{t("🎓 Repetir tutorial")}</button>
         <button className="btn ghost" onClick={onSignOut}>{t("⏏ Cerrar sesión")}</button>
       </div>
     </Modal>

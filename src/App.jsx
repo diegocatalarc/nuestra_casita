@@ -24,6 +24,7 @@ import MesaUI from './ui/MesaUI';
 import FogonUI from './ui/FogonUI';
 import { useFogon } from './store/fogonStore';
 import { useMesa } from './store/mesaStore';
+import { resetLesson } from './store/lessonStore';
 import { inPractice, leavePractice } from './game/backup';
 import { t } from './i18n';
 
@@ -65,7 +66,7 @@ async function startAuth(mode) {
 
 /** Otra casita, otro valle: se empieza en la puerta, de pie, no donde se estaba en la anterior. */
 function goHome() {
-  useMesa.getState().reset(); useFogon.getState().reset();
+  resetLesson(); useMesa.getState().reset(); useFogon.getState().reset();
   Object.assign(me, { x: SPAWN.x, z: SPAWN.z, rot: 0, path: [], pending: null, moving: false, act: null, sled: null, soak: null, bench: null, climb: null, mount: null, mountPassenger: null, boat: false, passenger: null, duo: null, play: null, fish: null });
 }
 
@@ -90,14 +91,14 @@ async function startOver() {
   await getBackend().leaveHouse(s.user, s.coupleId, { clearUser: true });   // si falla, no se pierde nada
   unsubWorld?.(); goHome();
   plot.chapter = null; resetTimezoneSync();
-  try { localStorage.removeItem(`nc_tut_${s.user.uid}`); } catch { /* noop */ }
+  try { localStorage.removeItem(`nc_tut_${s.user.uid}`); localStorage.removeItem(`nc_tut_${s.user.uid}_no`); } catch { /* noop */ }
   useGame.setState({ crops: {}, buildings: {}, decor: {}, animals: {}, memories: {}, nodes: {}, questLog: {}, children: {}, mailbox: {}, activity: {}, chat: {}, soil: {}, gifts: {}, crafts: {}, loaded: {}, panel: null, away: null, chatOpen: false, tool: 'interact', buildSel: null, moveBuildId: null, decorSel: null, fishState: 'idle', boating: 0, coupleId: null, inviteCode: null, phase: 'setup' }); // `couple` y `world` se dejan: la escena aún los lee un instante mientras se desmonta (si no, errores de null); se renuevan al entrar en la casita nueva
 }
 
 async function signOut() {
   if (inPractice()) { leavePractice(); return; } // salir de la prueba es volver a la partida de verdad
   try { await getBackend().auth.signOut(); } catch { /* noop */ }
-  localStorage.removeItem('nc_cloud'); useMesa.getState().reset(); useFogon.getState().reset();
+  localStorage.removeItem('nc_cloud'); resetLesson(); useMesa.getState().reset(); useFogon.getState().reset();
   unsubWorld?.();
   useGame.getState().resetSession();
 }

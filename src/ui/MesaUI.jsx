@@ -15,6 +15,8 @@ import { Thing, RecipeThing, itemName, outText } from './Thing';
 import { problemText } from './mesaText';
 import MesaBook from './MesaBook';
 import MesaJobs from './MesaJobs';
+import { LearnButton, MesaLesson } from './Lesson';
+import { useLesson } from '../store/lessonStore';
 import './mesa.css';
 
 const at = (r) => ({ left: r.x, top: r.y, width: r.w, height: r.h });
@@ -50,7 +52,7 @@ function Mesa() {
   const st = useMemo(() => ({ couple, decor, crafts }), [couple, decor, crafts]);
   const id = matchGrid(cells), problem = id && problemOf(st, id), units = unitsOf(cells, id), left = leftOf(inv, cells, id), ghosts = ghostsOf(inv, cells, id);
   const list = bagItems(inv, cells), pages = pagesOf(list, PER_BAG), page = Math.min(bag, pages - 1);
-  const [dragging, setDragging] = useState(null), [hits, setHits] = useState(0), press = useRef(null);
+  const [dragging, setDragging] = useState(null), [hits, setHits] = useState(0), press = useRef(null), lesson = useLesson((s) => s.id === 'mesa');
 
   // Una forma desconocida que resulta ser buena: al libro
   useEffect(() => { if (id && !knowsRecipe(couple, id)) discoverRecipe(id); if (id && hint) set({ hint: null }); }, [id]);
@@ -131,6 +133,7 @@ function Mesa() {
       <div className="mesa-bar" style={{ top: f.safe.t + (wide || f.book ? 18 : 8), left: f.safe.l + (f.book ? 18 : 8), right: f.safe.r + (f.book ? 18 : 8) }}>
         <button className="mesa-pill exit" onClick={closeMesa} aria-label={t("Volver al jardín")}>←{f.book && <span>{t("Volver al jardín")}</span>}</button>
         <span className="mesa-gap" />
+        <LearnButton id="mesa" className="mesa-pill" />
         {!f.book && <button className="mesa-pill recipes" onClick={() => set({ sheet: true })}>📖 {t("Recetas")}</button>}
         <button className={`mesa-pill slate ${asks ? 'ask' : ''}`} onClick={() => set({ jobs: true })} aria-label={t("Pizarra: {0} de {1} trabajos en marcha, {2} peticiones", [busy, CRAFT.slots, asks])}>⏳ {busy}/{CRAFT.slots}{asks ? ` · 🙏 ${asks}` : ''}</button>
         <button className="mesa-pill clear" onClick={clear} disabled={!cells.some(Boolean) && !hint} aria-label={t("Vaciar la mesa")}>{f.book ? t("Vaciar la mesa") : t("Vaciar")}</button>
@@ -162,7 +165,8 @@ function Mesa() {
       <button className={`mesa-fab ${id && !problem ? 'go' : ''}`} style={at(f.fab)} aria-disabled={!id || !!problem} onClick={make}><b>{t("Fabricar")}</b>{id && <small>⏱️ {fmtDuration(craftDur(couple, ALL_RECIPES[id]) * 1000)}</small>}</button>
 
       {f.book ? <MesaBook {...book} /> : f.bookTap && <button className="mesa-booktap" style={at(f.bookTap)} onClick={() => set({ sheet: true })}><span>📖 {t("Abrir el libro")}</span></button>}
-      <Status r={f.status} text={shown} bad={!!problem} ask={canAsk ? () => requestCraft(id) : null} />
+      <MesaLesson f={f} />
+      {!lesson && <Status r={f.status} text={shown} bad={!!problem} ask={canAsk ? () => requestCraft(id) : null} />}
       {dragging && <div className="mesa-fly" ref={(el) => { fly.current = el; if (el && press.current) el.style.transform = `translate(${press.current.lx}px, ${press.current.ly}px)`; }} style={{ '--s': `${Math.max(64, f.cells[0].w)}px` }}><Thing id={dragging.k} /></div>}
 
       {sheet && !f.book && <Sheet title={t("📖 Libro de recetas")} close={() => set({ sheet: false })}><MesaBook {...book} sheet /></Sheet>}

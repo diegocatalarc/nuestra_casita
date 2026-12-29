@@ -15,6 +15,7 @@ import { cropName, pickedCrop, pickedVariety, samePlant, VARIETIES, varietyName,
 import { cancelFish } from './fishing';
 import { wake } from './vitals';
 import { landText } from './soil';
+import { useLesson } from '../../store/lessonStore';
 
 /** Velocidad de lo que hay en una parcela, contando la variedad y cómo está la tierra. */
 const rateFor = (s, c) => growRate(c.type, varietyOf(c), s.env.season, s.buildings, c.x, c.z, c.land);
@@ -287,7 +288,7 @@ export function placeDecor(type, x, z, rot, variant) {
   if (!v.ok) return toast(v.reason);
   if (!canAfford(s.couple.inventory, def.cost)) { toast(t("Faltan recursos")); s.setTool('interact'); return; }
   if (def.coinCost && (s.couple.coins || 0) < def.coinCost) { toast(t("Faltan monedas 🪙")); s.setTool('interact'); return; }
-  commit([...spend(def.cost), ...(def.coinCost ? [coinOp(-def.coinCost)] : []), { op: 'set', col: 'decor', id: newId('d'), data: { type, x, z, rot, variant, by: s.user.uid, ...(def.coinCost ? { paid: def.coinCost } : {}) } }]);
+  commit([...spend(def.cost), ...(def.coinCost ? [coinOp(-def.coinCost)] : []), { op: 'set', col: 'decor', id: newId('d'), data: { type, x, z, rot, variant, by: s.user.uid, ...(def.coinCost ? { paid: def.coinCost } : {}), ...(useLesson.getState().placing ? { lesson: true } : {}) } }]); // `lesson`: el taburete de la lección, que no abre 🛋️ Decorar antes de tiempo
   fx('✨', x, z);
 }
 

@@ -43,6 +43,7 @@ import { TilledSoil, LockedZones } from './Land';
 import { MooredBoat, FishingGear, BiteMark } from './Boat';
 import { ParkedMounts, Waystones } from './Mount';
 import Mesa from './Mesa';
+import PlotHand from './PlotHand';
 import Sites from './Sites';
 import { activeSites, stepOut } from '../game/sites';
 import { me } from '../game/runtime';
@@ -129,6 +130,7 @@ export default memo(function GameCanvas() {
         <Props />
         <Buildings />
         <Mesa />
+        <PlotHand />
         <Fogones />
         <Sites />
         <TilledSoil />

@@ -12,7 +12,7 @@ function evidenceKey(s) {
   const c = s.couple || {};
   return [
     Object.keys(s.animals || {}).length, Object.keys(s.children || {}).length,
-    Object.values(s.buildings || {}).filter((b) => b.type !== 'house').length, Object.keys(s.decor || {}).length,
+    Object.values(s.buildings || {}).filter((b) => b.type !== 'house').length, Object.values(s.decor || {}).filter((o) => !o.lesson).length,
     Object.keys(s.memories || {}).length, Object.keys(s.questLog || {}).length, Object.keys(s.mailbox || {}).length,
     Object.keys(c.fishLog || {}).length, Object.keys(c.zones || {}).length, Object.keys(c.discovered || {}).length,
     totalStat(c, 'craft'), totalStat(c, 'sell'), totalStat(c, 'hug'), totalStat(c, 'date'), c.family?.plan || c.family?.due ? 1 : 0,

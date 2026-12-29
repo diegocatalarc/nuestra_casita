@@ -1,0 +1,199 @@
+// Lecciones guiadas (Íñigo, la mesa; Rosa, la olla). Los pasos salen de lo que hay delante (game/lessons.js): no bloquean nada, se puede tocar otra cosa,
+// saltarlas o irse a medias. La que se está dando, en store/lessonStore.js.
+import { useEffect, useRef, useState } from 'react';
+import { useGame } from '../store/gameStore';
+import { useMesa } from '../store/mesaStore';
+import { useFogon } from '../store/fogonStore';
+import { endLesson, record, startLesson, useLesson } from '../store/lessonStore';
+import { LESSONS, MESA_STEPS, SEAT, STOOL, WOOD, WOOD_NEED, lessonOf, mesaStep, squareFor } from '../game/lessons';
+import { closeMesa, openMesa } from '../game/actions';
+import { castById } from '../game/story/characters';
+import { useScene } from '../game/story/director';
+import { itemHint } from '../game/hintNeeds';
+import { sfx } from '../game/audio';
+import { hintContext, runHint } from './hintActions';
+import { dialogueNpc } from './DialogueModal';
+import { useThumb } from './thumbs';
+import { Thing } from './Thing';
+import { t } from '../i18n';
+import './lessons.css';
+
+const G = useGame.getState;
+const still = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+/** La mano que enseña el gesto. */
+export function Hand({ down }) {
+  const parts = <><rect x="21" y="3" width="15" height="42" rx="7.5" /><rect x="33" y="24" width="13" height="26" rx="6.5" /><rect x="43" y="27" width="12" height="25" rx="6" /><rect x="52" y="31" width="11" height="22" rx="5.5" /><rect x="21" y="34" width="42" height="34" rx="14" /><rect x="8" y="33" width="14" height="30" rx="7" transform="rotate(-32 15 48)" /></>;
+  return (
+    <svg className={`les-hand ${down ? 'down' : ''}`} viewBox="0 0 72 76" aria-hidden="true">
+      <g fill="#5a3b26" stroke="#5a3b26" strokeWidth="6" strokeLinejoin="round">{parts}</g><g fill="#fffaf0">{parts}</g>
+      <path d="M34.5 44v-12M44.5 45v-11M53.5 47v-9" stroke="#d9bd9a" strokeWidth="2.4" strokeLinecap="round" />
+    </svg>
+  );
+}
+function Teacher({ who }) { const url = useThumb(`npc.${who}`); return <span className="les-face">{url ? <img src={url} alt="" draggable={false} /> : castById[who].emoji}</span>; }
+
+/** Lo que dice quien enseña, con los pasos y la salida siempre a mano. `text` va entre comillas; `tip`, el gesto. */
+export function Say({ id, text, tip, step, of, style, kind = '', onSkip, children }) {
+  const who = LESSONS[id].who;
+  return (
+    <section className={`les-say ${kind}`} style={style} data-lesson={id} data-step={step} aria-label={t("Lección de {0}", [castById[who].name])}>
+      <Teacher who={who} />
+      <div className="les-tx"><b>{castById[who].name}</b><p role="status">{text}</p>{tip && <small>{tip}</small>}{children && <div className="les-acts">{children}</div>}</div>
+      <div className="les-side"><span className="les-dots" aria-hidden="true">{Array.from({ length: of }, (_, i) => <i key={i} className={i < step ? 'done' : i === step ? 'cur' : ''} />)}</span>{onSkip && <button className="les-skip" onClick={onSkip}>{t("Saltar")}</button>}</div>
+    </section>
+  );
+}
+/** Oscurece todo menos lo que toca. No captura toques: se puede hacer otra cosa. */
+function Focus({ w, h, holes }) {
+  const box = (r, i, o) => <rect key={i} x={r.x - 6} y={r.y - 6} width={r.w + 12} height={r.h + 12} rx="18" {...o} />;
+  return (
+    <svg className="les-focus" width={w} height={h} aria-hidden="true">
+      <mask id="les-m"><rect width={w} height={h} fill="#fff" />{holes.map((r, i) => box(r, i, { fill: '#000' }))}</mask>
+      <rect width={w} height={h} fill="#2b170a" opacity=".5" mask="url(#les-m)" />
+      {holes.map((r, i) => box(r, i, { fill: 'none', stroke: '#ffd36b', strokeWidth: 4 }))}
+    </svg>
+  );
+}
+const mid = (r) => [r.x + r.w / 2, r.y + r.h / 2];
+const around = (list) => { const x = Math.min(...list.map((r) => r.x)), y = Math.min(...list.map((r) => r.y)); return { x, y, w: Math.max(...list.map((r) => r.x + r.w)) - x, h: Math.max(...list.map((r) => r.y + r.h)) - y }; };
+
+/** Botón 🎓 de la mesa y la olla: repetir la lección cuando se quiera. */
+export function LearnButton({ id, className }) {
+  const on = useLesson((s) => s.id === id);
+  return on ? null : <button className={`${className} learn`} onClick={() => startLesson(id, { ask: true })} aria-label={t("🎓 Repetir la lección")} title={t("🎓 Repetir la lección")}>🎓</button>;
+}
+
+// ---------- Mesa ----------
+const myStools = (s) => Object.entries(s.crafts || {}).filter(([, j]) => j.state === 'work' && j.recipe === STOOL && j.by === s.user?.uid).map(([k]) => k);
+const recorded = (s) => lessonOf(s.couple, s.user?.uid, 'mesa') === 'made';
+/** El taburete ya está hecho (o puesto, o guardado): se acaba la lección. */
+function finish() { if (recorded(G())) record('mesa', 'done'); endLesson('done'); }
+
+/** Madera → cuatro casillas → Fabricar → esperar → al jardín. `f`: encuadre de la mesa (game/mesaView.js). */
+export function MesaLesson({ f }) {
+  const on = useLesson((s) => s.id === 'mesa'), madeNow = useLesson((s) => s.made), { cells, held, bag, sheet, jobs } = useMesa();
+  const wood = useGame((s) => s.couple?.inventory?.[WOOD] || 0), seats = useGame((s) => s.couple?.inventory?.[SEAT] || 0), stools = useGame((s) => myStools(s).join()), kept = useGame(recorded);
+  const carry = useRef(), before = useRef(''), msg = useNews(), slate = useSlate(f, madeNow);
+  useEffect(() => { // al sentarse a la mesa, si toca; al levantarse a medias, se olvida y volverá a salir
+    if (!useMesa.getState().jobs) startLesson('mesa');
+    return () => { const s = useLesson.getState(); if (s.id === 'mesa' && !s.made) { const wait = (G().couple?.inventory?.[WOOD] || 0) < WOOD_NEED; endLesson(); if (wait) useLesson.setState({ next: 'mesa' }); } };
+  }, []);
+  useEffect(() => { if (!on) return; before.current = myStools(G()).join(); useMesa.setState({ cells: Array(9).fill(null), held: null, hint: null, sheet: false, jobs: false, bag: 0, tab: 'basic', page: 0 }); }, [on]);
+  useEffect(() => { // ha pulsado «Fabricar»: a partir de aquí ya no se le olvida, ni en otro aparato
+    if (!on || madeNow || !stools.split(',').some((k) => k && !before.current.split(',').includes(k))) return;
+    const { note } = useLesson.getState(); useLesson.setState({ made: true }); if (note) record('mesa', 'made');
+  }, [on, madeNow, stools]);
+  const step = mesaStep({ cells, held, wood, made: madeNow || (kept && !on), job: !!stools, seats });
+  const square = squareFor(cells) || squareFor(Array(9).fill(null)), left = square.filter((i) => !cells[i]);
+  useEffect(() => { if (on && bag && ['take', 'place'].includes(step)) useMesa.setState({ bag: 0 }); }, [on, bag, step]);
+  const from = f.tray[0], [ax, ay] = mid(from), [bx, by] = mid(f.cells[left[0] ?? 0]), cx = (ax + bx) / 2, cy = Math.min(ay, by) - Math.abs(bx - ax) * 0.22;
+  useEffect(() => {
+    if (!on || step !== 'place') return undefined;
+    const put = (e) => { const u = 1 - e, x = u * u * ax + 2 * u * e * cx + e * e * bx, y = u * u * ay + 2 * u * e * cy + e * e * by; if (carry.current) carry.current.style.transform = `translate(${x}px, ${y}px)`; };
+    if (still()) { put(1); return undefined; } // con movimiento reducido, la mano espera en el sitio
+    let raf; const loop = (now) => { const q = Math.min(1, (now % 1900) / 1300); put(q * q * (3 - 2 * q)); raf = requestAnimationFrame(loop); };
+    raf = requestAnimationFrame(loop); return () => cancelAnimationFrame(raf);
+  }, [on, step, ax, ay, bx, by]);
+  if (sheet || jobs || !(on || (kept && step === 'seat'))) return null;
+  if (step === 'seat') return <SeatCard style={spot(f, step)} kind={kindOf(f)} />;
+
+  const box = square.map((i) => f.cells[i]), four = around(box);
+  const book = f.book ? around([f.pageL, f.pageR]) : null;
+  const holes = { take: [from], place: [from, four], make: [four, f.fab], wait: [...slate, ...(book ? [book] : [])], wrong: f.cells.filter((_, i) => cells[i]), gather: [from] }[step];
+  const talk = {
+    take: [t("«Buenas. Tic… perdón, buenas. Hoy las manos las pone usted. Coja la madera.»"), t("Toca la madera de la bandeja.")],
+    place: [t("«Cuatro maderas, en cuadrado. Aquí la forma manda: con la misma madera, otra forma da otra cosa.»"), t("Toca las casillas marcadas. Van {0} de 4.", [4 - left.length])],
+    make: [t("«¿Lo ve? Un taburete. Todavía no ha gastado nada: la madera se usa al fabricar.»"), t("Pulsa «Fabricar».")],
+    wait: [t("«Veinte segundos. Tic, tac… El trabajo sigue aunque se vaya: aquí se ve lo que falta.»"), t("Mientras tanto, toca otra receta del libro: se coloca sola.")],
+    wrong: [t("«Eso también vale para otra receta. Para el taburete, en cuadrado.»"), t("Toca las piezas que sobran para quitarlas.")],
+    gather: [t("«Para esto hacen falta cuatro maderas, y no le llegan. Los árboles no andan lejos; aquí le espero.»"), t("Madera: {0} de {1}.", [wood, WOOD_NEED])],
+  }[step];
+  const fetch = () => { const s = G(), h = itemHint(s, hintContext(), WOOD, WOOD_NEED - wood); closeMesa(); runHint(h); };
+  return (<>
+    <Focus w={f.w} h={f.h} holes={holes} />
+    {step === 'place' && <svg className="les-focus" width={f.w} height={f.h} aria-hidden="true"><path d={`M${ax} ${ay}Q${cx} ${cy} ${bx} ${by}`} fill="none" stroke="#fff3cf" strokeWidth="5" strokeLinecap="round" strokeDasharray="1 14" /></svg>}
+    {step === 'place' && <div className="les-carry" ref={carry} style={{ '--s': `${f.cells[0].w * 0.82}px` }}><Thing id={WOOD} /><Hand /></div>}
+    {step === 'take' && <div className="les-tap" style={{ left: ax, top: ay }}><Hand /></div>}
+    {step === 'make' && <div className="les-tap" style={{ left: f.fab.x + f.fab.w * 0.72, top: f.fab.y + f.fab.h * 0.6 }}><Hand /></div>}
+    <Say id="mesa" text={talk[0]} tip={(step !== 'wait' && msg) || talk[1]} step={{ wrong: 1, gather: 0 }[step] ?? MESA_STEPS.indexOf(step)} of={MESA_STEPS.length} style={spot(f, step)} kind={kindOf(f)} onSkip={() => endLesson('skip')}>
+      {step === 'gather' && <button className="btn primary" onClick={fetch}>{t("Ir a por madera")}</button>}
+    </Say>
+  </>);
+}
+const kindOf = (f) => (f.kind === 'wide' ? 'wide' : f.kind === 'short' ? 'short' : f.book ? 'tall big' : 'tall');
+/** Sitio de la tarjeta: nunca sobre lo que hay que tocar. */
+function spot(f, step) {
+  if (f.kind === 'wide') { const w = Math.min(880, f.w - 28); return { left: (f.w - w) / 2, width: w, bottom: 8 + f.safe.b }; }
+  if (f.kind === 'short') { const x0 = f.tray[1].x + f.tray[1].w + 8; return { left: x0, width: Math.min(620, f.w - f.safe.r - 8 - x0), top: f.safe.t + 59, height: f.cells[0].y - f.safe.t - 68 }; }
+  const w = Math.min(f.w - 16, 720), base = { left: (f.w - w) / 2, width: w };
+  if (step === 'wait' && f.book) return { ...base, top: f.status.y, height: f.panel.y + f.panel.h - f.status.y }; // el libro se usa: la tarjeta baja a la bandeja
+  const top = f.book ? f.pagePrev.y - 4 : f.safe.t + 62; // tapa el libro entero: nada asoma por detrás
+  return { ...base, top, height: f.cells[0].y - (f.book ? 16 : 10) - top };
+}
+/** Dónde han quedado los botones ⏳ y Recetas (depende de los textos de la barra). */
+function useSlate(f, on) {
+  const [r, set] = useState([]);
+  useEffect(() => { set([...document.querySelectorAll('.mesa-pill.slate, .mesa-pill.recipes')].map((b) => { const e = b.getBoundingClientRect(); return { x: e.x, y: e.y, w: e.width, h: e.height }; })); }, [f, on]);
+  return r;
+}
+/** El último aviso del juego, unos segundos (la tarjeta ocupa la línea de avisos de la mesa). */
+function useNews() {
+  const msg = useGame((s) => s.toastMsg), first = useRef(msg), [on, setOn] = useState(null);
+  useEffect(() => { if (!msg || msg === first.current) return undefined; setOn(msg.text); const id = setTimeout(() => setOn(null), 3000); return () => clearTimeout(id); }, [msg]);
+  return on;
+}
+
+/** Último paso: el taburete está en la mochila. Sale en la mesa o, si ya se ha ido, en el jardín. */
+function SeatCard({ style, kind }) {
+  const put = () => { sfx('pop'); closeMesa(); useLesson.setState({ placing: true }); G().setTool('decor', { decorSel: SEAT, decorRot: 0, decorVariant: 0, panel: null }); };
+  return (
+    <Say id="mesa" text={t("«Hecho. Un taburete guardado no sienta a nadie: póngalo donde quiera.»")} step={4} of={MESA_STEPS.length} style={style} kind={kind}>
+      <button className="btn primary" data-act="put" onClick={put}>{t("Ponerlo en el jardín")}</button><button className="btn ghost" data-act="keep" onClick={finish}>{t("Guardarlo")}</button>
+    </Say>
+  );
+}
+
+/** Nada delante: ni paneles, ni escenas, ni conversaciones. */
+function clear() {
+  const s = G(), sc = useScene.getState();
+  return !s.panel && !s.sleeping && !s.chatOpen && !s.photoMode && !s.play && !s.playAsk && !s.duo && !s.duoAsk && !s.newsOpen && !s.away && !s.giftFound && !s.ferry && !s.travelFrom && !s.viewMemory && s.fishState === 'idle' && s.tool === 'interact'
+    && !useMesa.getState().open && !useFogon.getState().open && !sc.cur && !sc.queue.length && !dialogueNpc();
+}
+/** Fuera de la mesa: espera a que el taburete esté hecho, ofrece ponerlo y se entera de que ya está puesto. */
+export function LessonHud() {
+  const placing = useLesson((s) => s.placing), pending = useGame(recorded), made = useLesson((s) => s.made) || pending;
+  const seats = useGame((s) => s.couple?.inventory?.[SEAT] || 0), busy = useGame((s) => myStools(s).length > 0), [free, setFree] = useState(false);
+  useEffect(() => {
+    if (!made) return undefined;
+    let none = 0; const id = setInterval(() => {
+      setFree(clear());
+      const s = G(), gone = s.loaded?.crafts && !(s.couple?.inventory?.[SEAT] > 0) && !myStools(s).length;
+      none = gone ? none + 1 : 0; if (none > 20 && !useLesson.getState().placing) finish(); // ya lo ha puesto o usado otra persona
+    }, 400);
+    return () => clearInterval(id);
+  }, [made]);
+  useEffect(() => {
+    if (!placing) return undefined;
+    const had = new Set(Object.keys(G().decor || {})); let over = false;
+    return useGame.subscribe((s) => {
+      if (over) return; // lo de abajo también cambia la partida
+      if (Object.entries(s.decor || {}).some(([k, o]) => !had.has(k) && o.type === SEAT && o.by === s.user?.uid)) { over = true; useLesson.setState({ placing: false }); finish(); s.setTool('interact'); } else if (s.tool !== 'decor' || s.decorSel !== SEAT) { over = true; useLesson.setState({ placing: false }); }
+    });
+  }, [placing]);
+  return made && !placing && seats > 0 && !busy && free ? <SeatCard kind="yard" /> : null;
+}
+
+/** ⚙️ Ajustes → Lecciones. */
+export function LessonList() {
+  const go = () => { G().set({ panel: null }); useLesson.setState({ next: 'mesa' }); openMesa(); };
+  return (
+    <>
+      <h3>{t("Lecciones")}</h3>
+      <p className="sub">{t("Un vecino te enseña el oficio paso a paso, con tus manos. También están en el botón 🎓 de cada sitio.")}</p>
+      <div className="row">
+        <button className="btn ghost" data-learn="mesa" onClick={go}>{t("🎓 La mesa de trabajo, con Íñigo")}</button>
+      </div>
+    </>
+  );
+}

@@ -11,6 +11,7 @@ import StoryPanel from './StoryPanel';
 import StoryScene from './StoryScene';
 import InstallPrompt from './InstallPrompt';
 import Objective from './Objective';
+import { LessonHud } from './Lesson';
 import Emotes from './Emotes';
 import { DuoBar } from './Duo';
 import Play from './Play';
@@ -470,6 +471,7 @@ export default function HUD({ onSignOut, onSwitchHouse, onStartOver }) {
       {panel === 'help' && <HelpPanel onSignOut={onSignOut} onSwitchHouse={onSwitchHouse} onStartOver={onStartOver} />}
       </Suspense>
       <Tutorial />
+      <LessonHud />
       <AwayModal />
       <Suspense fallback={null}>{panel === 'family' && <FamilyPanel />}</Suspense>
       <SleepOverlay />
