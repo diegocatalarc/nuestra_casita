@@ -14,7 +14,7 @@ export const GL_ARGS = ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '
 
 // Estado de localStorage que evita avisos y efectos en las pruebas.
 // nc_lang='es': los selectores de las pruebas son los textos en español.
-const TEST_STORAGE = { nc_fx: '0', nc_news: '99', nc_evday: '2099', nc_lang: 'es', nc_noscenes: '1', nc_noboot: '1', nc_showall: '1' }; // nc_showall: las pruebas ven todas las funciones (el modo progresivo se prueba aparte)
+const TEST_STORAGE = { nc_fx: '0', nc_news: '99', nc_evday: '2099', nc_lang: 'es', nc_noscenes: '1', nc_noboot: '1', nc_showall: '1', nc_hints: 'ask' }; // nc_showall: las pruebas ven todas las funciones (el modo progresivo se prueba aparte)
 
 export function freePort() {
   return new Promise((resolve, reject) => {

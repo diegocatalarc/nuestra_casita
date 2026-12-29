@@ -36,6 +36,7 @@ Presentación «Nuestra Casita: propuesta de la fase 2» (artefacto `123472f9-f5
 3. ✅ Costa y Lago (v63): 10 sitios con su actividad (`game/sites.js` dónde, `game/nooks.js` qué se hace). No van en `POIS`.
 4. ✅ Olla y fragua (v65): los dos gestos y las recetas de memoria (`game/fogones.js`).
 5. ✅ Bosque y Pico (v66): 10 sitios más con su actividad (`game/nooksWild.js`), y siempre hay paso al Corro de setas y a la Cima.
+   - Añadido a petición: pistas «¿Qué hago ahora?» (v67).
 6. **Sigue.** Expediente de estación, escuela, molino y torre.
 
 ## Decisiones tomadas

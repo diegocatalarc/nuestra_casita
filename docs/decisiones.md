@@ -394,3 +394,9 @@ Se reutilizan las ⭐⭐/⭐⭐⭐ de cocinar a dúo en lugar de crear otra esca
 - **La llave de la puerta se fija al mirar** (`nooks.llave.x/z`): su sitio depende de lo construido. Si algo la tapa, se mira otra vez.
 - **Nieve del Pico azulada, por encima de 1 en azul:** el sol de primavera a otoño es cálido y volvía beige cualquier blanco. El grano fino no puede pasar por HSL ahí: recorta por encima de 1 y quitaba el azul.
 - **Coste de abrir el mundo:** el primer cálculo de los veinte sitios costaba unos 100 ms de mediana. Con el terreno pisable en un `Uint8Array` compartido, unos 50 (antes de los diez nuevos, 28).
+
+## Pistas para el jugador (v67)
+- **Función pura (`game/hints.js`).** Lo ya visto se guarda en localStorage por casita y persona, sin colecciones nuevas.
+- **Los fallos se detectan por el texto del aviso;** una prueba comprueba que esos textos siguen existiendo en el juego. Si se cambia un aviso, hay que cambiarlo también en `FAILS`.
+- **El scroll de la tarjeta va en una lista interior sin fondo:** con fondo opaco, Chromium dejaba sin pintar parte del lienzo.
+- **Olla desde lejos:** el suelo de cocina se dibuja antes que el modelo; si no, mientras carga la cámara enseñaba el tejado de debajo.

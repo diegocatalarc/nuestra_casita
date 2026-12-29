@@ -13,6 +13,9 @@
 - Calidad: 23 tests Vitest pasan, `npm run lint` sin errores (12 avisos de directivas eslint-disable sin uso), build OK, test de humo manual con Playwright OK en la última sesión.
 - `game/actions/` dividido por dominio; datos de exploración en `game/exploreData.js`.
 
+## Pistas para el jugador (v67, 29-12-2026)
+Petición de la persona dueña: ayuda cuando no se sabe qué hacer. 💡, globo de atasco y pasos del Diario explicados. Probado en modo demo (`npm run ayudas`). Falta el iPad de verdad y ver con el uso si los globos salen demasiado o poco.
+
 ## Rincones del Bosque Hondo y del Pico (v66, 29-12-2026)
 Fase 2, sesión 5: los diez rincones con su actividad, el paso entre árboles y la nieve del Pico (tabla en `docs/03-NUEVAS-FUNCIONES.md`). Probado en modo demo (`npm run bosque`). Falta verlo en el iPad, con dos personas a la vez en un rincón y con Firebase real. **Sigue:** sesión 6, expediente de estación, escuela, molino y torre.
 

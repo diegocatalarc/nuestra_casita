@@ -525,6 +525,15 @@ export const NEWS = [
       { emoji: '🚶', text: t("Todo se puede hacer a solas.") },
     ],
   },
+  {
+    v: 67, title: t("Pistas cuando hacen falta"),
+    items: [
+      { emoji: '💡', text: t("💡 junto al objetivo: tócalo y te dice de una a tres cosas que puedes hacer ya, con un botón que te lleva o abre lo que toca.") },
+      { emoji: '📖', text: t("Cada paso del Diario explica dónde es, cómo se hace y qué materiales faltan.") },
+      { emoji: '🫧', text: t("Si pasa un rato sin avanzar, puede salir una pista pequeña. Se quita con un toque.") },
+      { emoji: '⚙️', text: t("Puedes dejarlas solo para cuando las pidas en ⚙️ Ajustes → Pistas.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 

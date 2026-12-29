@@ -11,6 +11,7 @@ import { fmtDuration, serverNow } from '../game/time';
 import { sfx } from '../game/audio';
 import { t } from '../i18n';
 import { RecipeThing } from './Thing';
+import { FirstTime } from './Hints';
 import './fogon.css';
 
 const MOVE = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
@@ -168,6 +169,7 @@ function PickDish({ done }) {
   return (
     <section className="fogon-sheet">
       {msg && <p className="fogon-done" role="status">{msg}</p>}
+      <FirstTime id="olla">{t("Remover bien suma una ⭐ al plato, y a la tercera sale de memoria. Sin gesto también se cocina.")}</FirstTime>
       <div className="fogon-list" role="group" aria-label={t("¿Qué cocinas?")}>{ids.map((k) => <button key={k} data-dish={k} className={k === id ? 'on' : ''} aria-pressed={k === id} onClick={() => { sfx('tick'); setSel(k); setMsg(null); }}><span>{DISHES[k].emoji}</span><b>{DISHES[k].label}</b><Mem n={knack(couple, uid, k)} /></button>)}</div>
       <p className="fogon-need">{Object.entries(d.need).map(([k, n]) => `${n} ${ITEMS[k].emoji} ${ITEMS[k].label}`).join(' · ')}
         {hasCrop(d.need) && Object.keys(d.need).some((k) => couple.premium?.[k] > 0) && <label><input type="checkbox" checked={best} onChange={(e) => useGame.setState({ cookBest: e.target.checked })} /> {t("Usar cosecha ⭐")}</label>}

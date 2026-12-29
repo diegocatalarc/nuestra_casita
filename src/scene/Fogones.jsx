@@ -156,7 +156,7 @@ function floor() {
   const m = new THREE.CanvasTexture(c); m.colorSpace = THREE.SRGBColorSpace; m.wrapS = m.wrapT = THREE.RepeatWrapping; m.repeat.set(6, 6); m.anisotropy = 4;
   return (tiles = new THREE.MeshStandardMaterial({ map: m, roughness: 0.95 }));
 }
-const Afar = ({ at, kind }) => <group position={[at.x, at.y, at.z]} scale={at.s}><mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.03, 0]} material={floor()} receiveShadow><planeGeometry args={[22, 22]} /></mesh>{kind === 'olla' ? <PotClose /> : <ForgeClose variant={0} />}</group>;
+const Afar = ({ at, kind, ok }) => <group position={[at.x, at.y, at.z]} scale={at.s}><mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.03, 0]} material={floor()} receiveShadow><planeGeometry args={[22, 22]} /></mesh>{ok && (kind === 'olla' ? <PotClose /> : <ForgeClose variant={0} />)}</group>;
 
 export default function Fogones() {
   const spot = useGame(potSpot), forges = useGame((s) => Object.values(s.decor).filter((o) => o.type === 'st_forge').map((o) => `${o.x},${o.z}`).join(';'));
@@ -167,7 +167,7 @@ export default function Fogones() {
     if (near || (tick.current += dt) < 0.5) return; tick.current = 0;
     if (open || spots.some(([x, z]) => Math.abs(x - me.x) < NEAR_AT && Math.abs(z - me.z) < NEAR_AT)) useFogon.getState().set({ near: true });
   });
-  if (!ok) return null;
+  if (!ok) return open && at?.float ? <Afar at={at} kind={open} /> : null; // el suelo sale ya: si no, mientras carga el modelo se ve lo que haya debajo
   const free = () => useGame.getState().tool === 'interact';
   return (
     <>
@@ -181,7 +181,7 @@ export default function Fogones() {
           {!open && <Html position={[0, 1.9, 0]} center style={{ pointerEvents: 'none' }} zIndexRange={[4, 0]}><div className="mesa-name fogon-name">{t("Olla")}</div></Html>}
         </group>
       )}
-      {open && at?.float && <Afar at={at} kind={open} />}
+      {open && at?.float && <Afar at={at} kind={open} ok />}
     </>
   );
 }

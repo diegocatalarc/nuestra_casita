@@ -5,6 +5,7 @@ import { objectiveFor, guidePos, arrowAngle, useScene } from '../game/story/dire
 import { chapterLabel } from '../game/story/chapters';
 import { castById } from '../game/story/characters';
 import { me, cam, npcPos, goal } from '../game/runtime';
+import Hints, { HintButton } from './Hints';
 import { t } from '../i18n';
 
 export default function Objective() {
@@ -25,18 +26,22 @@ export default function Objective() {
     }, 150);
     return () => clearInterval(id);
   }, [obj?.npc, obj?.place, obj?.text]);
-  if (!obj || cinematic) return null;
-  const who = obj.npc && castById[obj.npc];
+  if (cinematic) return null;
+  const who = obj?.npc && castById[obj.npc];
   const open = () => useGame.getState().set({ panel: 'story' });
   return (
-    <button className={`objective ${obj.ready ? 'ready' : ''}`} onClick={open} title={t("Abrir el diario")}>
-      <span className="ob-arrow" ref={arrow} style={{ display: 'none' }}>➤</span>
-      <span className="ob-main">
-        <small>{chapterLabel(obj.chapter)} · {obj.chapter.title}</small>
-        <b>{obj.text}</b>
-        {obj.target > 1 && !obj.ready && <em className="ob-bar"><i style={{ width: `${(obj.progress / obj.target) * 100}%` }} /></em>}
-      </span>
-      <span className="ob-side">{who ? <span className="ob-face">{who.emoji}</span> : <span className="ob-face">🎯</span>}<small ref={dist} /></span>
-    </button>
+    <div className={`ob-wrap ${obj ? '' : 'bare'}`}>
+      {obj && <button className={`objective ${obj.ready ? 'ready' : ''}`} onClick={open} title={t("Abrir el diario")}>
+        <span className="ob-arrow" ref={arrow} style={{ display: 'none' }}>➤</span>
+        <span className="ob-main">
+          <small>{chapterLabel(obj.chapter)} · {obj.chapter.title}</small>
+          <b>{obj.text}</b>
+          {obj.target > 1 && !obj.ready && <em className="ob-bar"><i style={{ width: `${(obj.progress / obj.target) * 100}%` }} /></em>}
+        </span>
+        <span className="ob-side">{who ? <span className="ob-face">{who.emoji}</span> : <span className="ob-face">🎯</span>}<small ref={dist} /></span>
+      </button>}
+      <HintButton label={!obj} />
+      <Hints />
+    </div>
   );
 }

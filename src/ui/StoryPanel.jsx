@@ -5,6 +5,8 @@ import { completeStep, claimStoryChapter, startStory } from '../game/actions';
 import { ITEMS } from '../game/constants';
 import { castById } from '../game/story/characters';
 import { replayScene, sceneExists } from '../game/story/director';
+import { stepHint } from '../game/story/stepHints';
+import { hintContext } from './hintActions';
 import Modal from './Modal';
 import { t } from '../i18n';
 
@@ -17,33 +19,22 @@ export const rewardChips = (rw = {}) => [
   rw.unlock && '🔓 ' + t("Desbloqueo"),
 ].filter(Boolean);
 
-function hintFor(cond) {
-  switch (cond?.type) {
-    case 'talk': return t("Habla con el vecino en el pueblo");
-    case 'talks': return t("Cada cual a su hora: por la noche están en casa");
-    case 'gesture': return t("Con el menú 😊, cerca de otra persona o de un vecino");
-    case 'together': return t("Con otra persona en el mismo sitio. Si no hay nadie más conectado, deja este paso para el final: te acompaña alguien del valle");
-    case 'dusk': return t("De 18 a 21 h del juego, en la plaza o la torre. Con otra persona o, si no hay nadie más conectado, con Doña Remedios");
-    default: return '';
-  }
-}
-
-function Step({ row, inv }) {
-  const { step, done, progress, target, action } = row;
+function Step({ row, inv, how }) {
+  const { step, done, progress, target } = row;
   const cond = step.cond || {};
   const have = cond.type === 'deliver' && (inv?.[cond.item] || 0) >= (cond.n || 1);
   return (
     <div className={`goal ${done ? 'done' : ''}`}>
       <div className="g-top"><b>{done ? '✅' : '⬜'} {step.text}</b></div>
       {target > 1 && <div className="bar"><div style={{ width: `${(progress / target) * 100}%`, background: done ? '#8fd16a' : '#f48aa8' }} /></div>}
+      {!done && how && <p className="g-how">💡 {how}</p>}
       <div className="g-bot">
-        {target > 1 ? <small>{progress}/{target}</small> : <small>{done ? t("¡Hecho!") : hintFor(cond)}</small>}
+        {target > 1 ? <small>{progress}/{target}</small> : <small>{done ? t("¡Hecho!") : ''}</small>}
         {cond.type === 'deliver' && !done && (
           <button className="btn primary big" disabled={!have} onClick={() => completeStep(step.id)}>
             {t("Entregar")} {ITEMS[cond.item]?.emoji} {cond.n || 1}
           </button>
         )}
-        {(action || cond.type === 'talks' || cond.type === 'gesture') && cond.type !== 'deliver' && !done && target > 1 && <small>{hintFor(cond)}</small>}
       </div>
     </div>
   );
@@ -54,6 +45,7 @@ export default function StoryPanel() {
   const started = hasStory(s);
   const cur = currentChapter(s, CHAPTERS);
   const status = cur && chapterStatus(s, cur);
+  const ctx = cur && hintContext(); // dónde y cómo se hace cada paso, con lo que hay ahora
   const past = claimedChapters(s, CHAPTERS);
   const pieces = storyOf(s)?.pieces || 0;
 
@@ -78,7 +70,7 @@ export default function StoryPanel() {
             {sceneExists(`${cur.id}.intro`) && <button className="btn ghost" onClick={() => { useGame.getState().set({ panel: null }); replayScene(`${cur.id}.intro`); }}>{t("▶ Ver la escena otra vez")}</button>}
             {cur.from && <div className="who">{t("De")}: {castById[cur.from]?.name || cur.from}</div>}
             {cur.letter && <p className="hint" style={{ whiteSpace: 'pre-line' }}>{cur.letter}</p>}
-            {status.steps.map((row) => <Step key={row.step.id} row={row} inv={s.couple?.inventory} />)}
+            {status.steps.map((row) => <Step key={row.step.id} row={row} inv={s.couple?.inventory} how={row.done ? null : stepHint(cur, row.step, s, { ...ctx, last: status.total - status.doneCount === 1 }, row.progress).how} />)}
             <div className="costs">{rewardChips(cur.reward).map((c) => <span key={c} className="chip">{c}</span>)}</div>
             <button className="btn primary big" disabled={!canClaim(s, cur, CHAPTERS)} onClick={() => claimStoryChapter(cur.id)}>
               {canClaim(s, cur, CHAPTERS) ? t("Reclamar") : t("Completa los pasos para reclamar")}

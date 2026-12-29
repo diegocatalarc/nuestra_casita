@@ -7,6 +7,7 @@ import { notifState, askNotify } from '../game/notify';
 import { serverNow } from '../game/time';
 import { LEGACY_BEFORE } from '../game/unlocks';
 import { isIpad, isStandalone } from '../game/install';
+import { hintMode, setHintMode } from '../store/hintStore';
 import Modal from './Modal';
 import LangSwitch from './LangSwitch';
 import BackupSection from './BackupSection';
@@ -121,6 +122,12 @@ export default function HelpPanel({ onSignOut, onSwitchHouse, onStartOver }) {
           : notif === 'unsupported' ? <span className="hint">{t("Tu navegador no admite avisos.")}</span>
           : notif === 'denied' ? <span className="hint">{t("Bloqueados: actívalos en los permisos del sitio de tu navegador.")}</span>
           : <button className="btn ghost" onClick={async () => setNotif(await askNotify())}>{t("🔔 Activar avisos")}</button>}
+      </div>
+
+      <h3>{t("Pistas")}</h3>
+      <p className="sub">{t("El botón 💡, junto al objetivo, dice siempre qué se puede hacer. Además, si pasa un rato sin avanzar, puede salir una pista pequeña.")}</p>
+      <div className="row">
+        {[['auto', t("Sí")], ['ask', t("Solo si las pido")]].map(([m, label]) => <button key={m} data-hints={m} className={'btn ' + (hintMode() === m ? 'primary' : 'ghost')} aria-pressed={hintMode() === m} onClick={() => { setHintMode(m); s.set({ uiTick: Date.now() }); }}>{label}</button>)}
       </div>
 
       <h3>{t("Calidad gráfica")}</h3>

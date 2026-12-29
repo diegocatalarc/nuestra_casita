@@ -19,14 +19,18 @@ function evidenceKey(s) {
   ].join(',');
 }
 
+function evidenceFrom(key) {
+  const [animals, children, buildings, decor, memories, quests, mails, fish, zones, discovered, crafted, sold, hugs, dates, familyPlan] = key.split(',').map(Number);
+  return evidenceFeatures({ animals, children, buildings, decor, memories, quests, mails, fish, zones, discovered, crafted, sold, hugs, dates, familyPlan });
+}
+/** Lo mismo, fuera de React (pistas). */
+export const evidenceNow = (s) => evidenceFrom(evidenceKey(s));
+
 export function useUnlocked() {
   const couple = useGame((s) => s.couple);
   useGame((s) => s.uiTick); // el ajuste de Ajustes fuerza un nuevo cálculo
   const key = useGame(evidenceKey);
-  const evidence = useMemo(() => {
-    const [animals, children, buildings, decor, memories, quests, mails, fish, zones, discovered, crafted, sold, hugs, dates, familyPlan] = key.split(',').map(Number);
-    return evidenceFeatures({ animals, children, buildings, decor, memories, quests, mails, fish, zones, discovered, crafted, sold, hugs, dates, familyPlan });
-  }, [key]);
+  const evidence = useMemo(() => evidenceFrom(key), [key]);
   const f = (id) => isUnlocked(couple, id, { evidence });
   f.ids = () => unlockedIds(couple, { evidence });
   return f;

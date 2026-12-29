@@ -32,6 +32,7 @@ npm run semillas                 # e2e: guardar semilla, cruzar, las variedades 
 npm run rincones                 # e2e: lo que se hace en esos diez rincones, bote y montura aparcados debajo y móvil (~4 min)
 npm run costa                    # e2e: los diez rincones de Costa y Lago (con SHOTS=carpeta, fotos en dos semillas; ~2,5 min)
 npm run bosque                   # e2e: los diez rincones del Bosque Hondo y el Pico, en cuatro partes (con SHOTS=carpeta, fotos; ~9 min)
+npm run ayudas                   # e2e: 💡 «¿Qué hago ahora?», globos, ajuste, móvil, iPad e inglés (~6 min)
 node tools/sitios.mjs 200 4      # dónde caen los veinte rincones en 200 semillas: colocados, terreno, acceso y paso entre árboles (~15 s)
 npm run cocina                   # e2e: platos con cosecha ⭐ (estrellas, guardar la ⭐, comer; ~1 min)
 npm run fogones                  # e2e: la olla y la fragua (gesto bueno y malo, sin gesto, de memoria, teclado, móvil; con SHOTS=carpeta, fotos)

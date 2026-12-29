@@ -503,3 +503,11 @@ Diez más, en el mismo sistema que los de Costa y Lago. Reglas en `game/nooksWil
 - **Suelo del Pico:** nieve todo el año (`peakSnow`, `scene/ground.js`), solo aspecto.
 - **Datos (opcionales):** en `couple.nooks` (forma en la cabecera de `game/nooksWild.js`) y `couple.inventory.azurite`.
 - Pruebas: `npm run bosque`, `tests/bosque.test.js` y `node tools/sitios.mjs 200 4`.
+
+## Pistas: «¿Qué hago ahora?» (v67)
+- **💡 junto al objetivo:** propone de una a tres cosas posibles ahora, la historia primero (`game/hints.js`), con un botón que lleva o abre lo que toca.
+- **Globo solo:** tras 75 s sin avanzar o tres fallos iguales en 2 minutos. Dura 22 s, hay al menos 4 minutos entre globos y calla con paneles, conversaciones y minijuegos. Tras tres descartes seguidos no vuelve a salir hasta pulsar 💡.
+- **Historia:** cada paso del Diario dice dónde, cómo y qué falta (`game/story/stepHints.js`).
+- **Rincones secretos:** solo un rumor con la zona; ni nombre, ni camino.
+- **Ajuste por dispositivo:** Sí / Solo si las pido (⚙️ Ajustes → Pistas).
+- Pruebas: `npm run ayudas` y `tests/hints.test.js`.
