@@ -18,7 +18,7 @@ export const dateKey = (now = serverNow()) => new Date(now).toISOString().slice(
 export const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
 
 const GAME_HOUR_MS = 60 * 1000; // 1 minuto real = 1 hora de juego
-const SEASON_MS = 7 * 86400000; // 7 días reales por estación
+export const SEASON_MS = 7 * 86400000; // 7 días reales por estación
 const WEATHER_SLOT_MS = 8 * 60 * 1000;
 
 /** Entorno del mundo (hora, estación, clima): igual para ambas personas. */

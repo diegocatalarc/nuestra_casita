@@ -1,9 +1,10 @@
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { useGame, partnerUid } from '../store/gameStore';
 import { me, others } from '../game/runtime';
+import { parkedAt } from '../game/movement';
 import { boardBoat } from '../game/actions';
 import { place, usePlaces } from './placeGeo';
 import { riverMat } from './Valley';
@@ -42,9 +43,21 @@ export function BoatBody({ getRow }) {
   );
 }
 
+/** Posición visible de algo aparcado (movement.js, parkedAt): se repasa cada segundo por si le ha salido algo encima. */
+export function useParked(m, boat) {
+  const [p, set] = useState(m), at = useRef(9);
+  useFrame((_, dt) => {
+    if (!m || (at.current += dt) < 1) return;
+    at.current = 0; const q = parkedAt(m, boat);
+    if (q.x !== p?.x || q.z !== p?.z || q.rot !== p?.rot) set(q);
+  });
+  useMemo(() => { at.current = 9; }, [m]);
+  return m ? p || m : m;
+}
+
 /** Bote amarrado en el río (se oculta mientras alguien navega con él). */
 export function MooredBoat() {
-  const boat = useGame((s) => s.couple?.boat);
+  const boat = useParked(useGame((s) => s.couple?.boat), true);
   const g = useRef(), tag = useRef();
   useFrame(() => {
     if (!g.current) return;
@@ -77,10 +90,10 @@ function Cast({ get }) {
     if (grp.current) grp.current.visible = !!c;
     if (!c) return;
     const t = s.clock.elapsedTime;
-    const by = WATER_Y + 0.05 + Math.sin(t * 3) * 0.012 - (c.bite ? 0.08 + Math.abs(Math.sin(t * 24)) * 0.07 : 0);
+    const wy = c.y ?? WATER_Y, by = wy + 0.05 + Math.sin(t * 3) * 0.012 - (c.bite ? 0.08 + Math.abs(Math.sin(t * 24)) * 0.07 : 0);
     bob.current.position.set(c.x, by, c.z);
     const k = (t * (c.bite ? 2.6 : 0.8)) % 1;
-    ring.current.position.set(c.x, WATER_Y + 0.03, c.z);
+    ring.current.position.set(c.x, wy + 0.03, c.z);
     ring.current.scale.setScalar(0.15 + k * (c.bite ? 0.9 : 0.5));
     ring.current.material.opacity = (1 - k) * 0.7;
     const p = geom.attributes.position;
@@ -112,7 +125,7 @@ export function FishingGear() {
   const mine = () => {
     const f = me.fish;
     if (!f) return null;
-    return { x: f.x, z: f.z, bite: f.state === 'bite', ...tip(me.x, me.z, me.rot, me.boat && !me.passenger ? 0.4 : 0) };
+    return { x: f.x, z: f.z, y: f.y, bite: f.state === 'bite', ...tip(me.x, me.z, me.rot, me.boat && !me.passenger ? 0.4 : 0) };
   };
   const theirs = () => {
     const o = pu && others[pu];

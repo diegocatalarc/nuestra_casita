@@ -429,3 +429,28 @@ En ⚙️ se guarda la partida entera en un archivo (`game/backup.js`, `game/sav
 - **Cuaderno 📔:** silueta y pista de las que faltan; nombre, efecto, padres y semillas de las descubiertas. El nombre (20 letras) se pide la primera vez y se cambia ahí.
 - **Dibujo:** `semillas.glb` (`python tools/blender/semillas.py`), solo las dos últimas fases; antes se ve la planta madre. Se descarga con la primera variedad plantada o al abrir un retrato del cuaderno.
 - Prueba: `npm run semillas`.
+
+## Rincones secretos de la Costa y el Lago (v63)
+Se abren tocándolos (`ui/SitePanel.jsx`, `store.siteId`). Dónde están: `game/sites.js`. Qué dan y cuándo vuelven: `game/nooks.js` (puro). Acciones: `game/actions/nooks.js`, todas por `once()`.
+
+| Rincón (`id`) | Qué se hace | Vuelve | Da |
+|---|---|---|---|
+| Pozas (`pozas`) | elegir una de tres charcas con marea baja (5:00-9:00 y 17:00-21:00) | cada día, por persona | 2 conchas del álbum; en un 12 %, una rara |
+| Salinas (`salinas`) | rastrillar | cada día, casita | 3 🧂 |
+| Loma (`cometas`) | mantener pulsado 2,2 s | cada día, por persona | 10 ⚡; días que faltan para la estación siguiente; un parte manuscrito |
+| Caseta (`cartero`) | llevar una carta por sus señas a un vecino o a otro rincón **ya encontrado** | cada semana, casita | 60 🪙 y amistad: +6 con el vecino, o +4 con Tomás si es un rincón |
+| Cala (`botellas`) | leer pasos y rumbo, y cavar la cruz | cada semana, casita | 80-120 🪙 y una pieza del álbum (30 %, rara) |
+| Garita (`lluvia`) | leer el pronóstico de los próximos 48 min | siempre | el tiempo real (`computeEnv` en el futuro) y otro parte |
+| Embarcadero (`barquero`) | arreglar la barca una vez (15 🪵 y 2 🧶) y cruzar | siempre | atajo a la otra orilla, de ida y de vuelta |
+| Merendero (`merendero`) | compartir un plato con quien haya bajado (9:00-21:00) | cada día, por persona | +4 de amistad, +5 con ⭐⭐, +7 con ⭐⭐⭐ |
+| Cisnes (`cisnes`) | darles una lechuga, zanahoria o fresa | cada día, casita | 1 🧶; en primavera, 2 |
+| Hoya (`koi`) | pescar de 5:00 a 9:00 con la pesca de siempre | cada día, por persona | 1 koi; la primera vez, +6 con Pablo y su reacción |
+
+- **Horas:** son horas de juego (una hora, un minuto real). Los días y semanas, en UTC, como todo lo demás.
+- **Sal (`salt`):** en `FARM_RES`: sin precio, ni se vende, ni se pide, ni se regala. La casilla de Comer › Cocinar (`cookSalt`) gasta una por cocinado; ese plato da +4 ⚡ al comerlo (`dishSalt.<plato>`). No cambia las ⭐. No sale en la mochila hasta encontrar las salinas.
+- **Partes manuscritos** (loma y garita): insinúan hasta terminar el Libro I; después se leen enteros.
+- **Lo no encontrado no se nombra** en ningún sitio: ni en Hoy, ni en las señas de las cartas, ni en la mochila.
+- **Dos personas:** solo un detalle, una segunda cometa en la loma.
+- **Datos (opcionales):** `couple.nooks` (forma en la cabecera de `game/nooks.js`) y `couple.dishSalt`.
+- **Bote y monturas:** si estaban donde sale un rincón, se ven y se cogen en la casilla libre más cercana (`parkedAt` en `game/movement.js`). La posición guardada no cambia hasta usarlos.
+- Prueba: `npm run rincones`.

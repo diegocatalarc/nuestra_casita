@@ -10,9 +10,10 @@ import { FRIEND_LEVELS } from '../game/constants';
 import { FRIENDS, FRIEND_STORIES, friendStory, isMemory } from '../game/story/friendship';
 import { SHOPS, SHOP_BY_NPC, shopOpen } from '../game/town';
 import { PROJECTS } from '../game/story/projects';
-import { friendLevel, friendPts, dayUTC } from '../game/logic';
+import { friendLevel, friendPts, dayUTC, weekIdx } from '../game/logic';
 import { serverNow } from '../game/time';
-import { talkNeighbor, claimChapter, doAnim, storyTalk, completeStep } from '../game/actions';
+import { mailNow } from '../game/nooks';
+import { openSites, deliverMail, talkNeighbor, claimChapter, doAnim, storyTalk, completeStep } from '../game/actions';
 import { objectiveFor, enqueueScenes } from '../game/story/director';
 import { ITEMS } from '../game/constants';
 import { playEmote } from '../game/emotes';
@@ -71,6 +72,7 @@ export default function DialogueModal() {
   const story = friendStory(couple, npc, dayUTC(serverNow()));
   const listen = async () => { const i = await claimChapter(npc); if (i >= 0 && useDialogue.getState().npc === npc) useDialogue.setState({ told: i }); };
   const shop = SHOP_BY_NPC[npc], openShop = () => { closeDialogue(); useGame.getState().set({ panel: 'shop', shopId: shop }); };
+  const letter = mailNow(couple, weekIdx(serverNow()), openSites())?.drop === npc;
   const big = { minHeight: 52, fontSize: 17, flex: '1 1 140px' };
   return (
     <div style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 40, display: 'flex', justifyContent: 'center', padding: '0 12px calc(env(safe-area-inset-bottom, 0px) + 14px)', pointerEvents: 'none' }}>
@@ -103,6 +105,7 @@ export default function DialogueModal() {
         )}
         {claim && <button className="btn primary" style={big} onClick={() => { closeDialogue(); enqueueScenes([`${obj.chapter.id}.outro`]); }}>{t("🎁 Recibir recompensa")}</button>}
         {story.ready && <button className="btn primary" style={big} onClick={listen}>{t("📖 Escuchar: {0}", [story.next])}</button>}
+        {letter && <button className="btn primary" style={big} onClick={() => deliverMail(npc)}>{t("✉️ Entregar la carta")}</button>}
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <button className="btn primary" style={big} onClick={again}>{t("💬 Hablar de nuevo")}</button>
           {shop && shopOpen(couple, shop) && <button className="btn" style={big} onClick={openShop}>{SHOPS[shop].emoji} {PROJECTS[shop].label}</button>}

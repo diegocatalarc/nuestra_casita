@@ -3,7 +3,7 @@ import { MOUNTS, WAYSTONE_COST } from '../constants';
 import { serverNow } from '../time';
 import { canAfford } from '../logic';
 import { mountBlock, waystonesFor } from '../travel';
-import { blockedPoint } from '../movement';
+import { blockedPoint, parkedAt } from '../movement';
 import { me, others } from '../runtime';
 import { sfx } from '../audio';
 import { t } from '../../i18n';
@@ -35,7 +35,7 @@ const partnerRiding = (kind) => {
 
 /** Montar: llevándola tú, o detrás si tu pareja ya va en ella. */
 export function boardMount(kind) {
-  const s = st(), m = s.couple?.mounts?.[kind];
+  const s = st(), m = parkedAt(s.couple?.mounts?.[kind]);
   if (!m || me.mount || me.sled?.go) return;
   if (me.boat) return toast(t("Baja del bote primero"));
   if (me.sleeping) wake();

@@ -13,8 +13,11 @@
 - Calidad: 23 tests Vitest pasan, `npm run lint` sin errores (12 avisos de directivas eslint-disable sin uso), build OK, test de humo manual con Playwright OK en la última sesión.
 - `game/actions/` dividido por dominio; datos de exploración en `game/exploreData.js`.
 
+## Rincones de la Costa y el Lago (v63, 29-12-2026)
+Fase 2, sesión 3: los diez rincones, colocados y con su actividad (tabla en `docs/03-NUEVAS-FUNCIONES.md`). Probado en modo demo (`npm run costa` y `npm run rincones`). Falta verlo en el iPad, con dos personas a la vez en un rincón y con Firebase real. **Sigue:** sesión 4, olla y fragua con gesto.
+
 ## Semillas y variedades (v62, 28-12-2026)
-Fase 2, sesión 2: guardar semilla, cruzar cultivos vecinos y las cuatro variedades (Zanahoria Miel, Tomate Farol, Fresa de Nieve y Lechuga Rosada), con cuaderno y nombre propio. Desde ahora cosechar también pasa por `once()`. Probado en modo demo (`npm run semillas`); la escritura de dos plantas a la vez, contra el emulador de Firestore. Falta verlo en el iPad y con Firebase real. **Sigue:** sesión 3, Costa y Lago.
+Fase 2, sesión 2: guardar semilla, cruzar cultivos vecinos y las cuatro variedades (Zanahoria Miel, Tomate Farol, Fresa de Nieve y Lechuga Rosada), con cuaderno y nombre propio. Desde ahora cosechar también pasa por `once()`. Probado en modo demo (`npm run semillas`); la escritura de dos plantas a la vez, contra el emulador de Firestore. Falta verlo en el iPad y con Firebase real.
 
 **Fallo anterior, sin tocar:** en `npm run test:rules` falla «recoger algo que es un documento…» con `permission-denied` (ya fallaba en la v61).
 

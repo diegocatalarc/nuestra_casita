@@ -353,3 +353,14 @@ Se reutilizan las ⭐⭐/⭐⭐⭐ de cocinar a dúo en lugar de crear otra esca
 - **El muelle se pisa:** sus tablas abren el paso sobre el agua y `groundY` devuelve su altura. El bote no lo atraviesa, ni la barca amarrada.
 - **Encontrarlos** se guarda en `couple.sites.<id>` (campo opcional, con `once`). No van en `world.pois` ni en `couple.discovered`: el mapa los enseñaría con ❔ y contarían para el premio de explorar.
 - **Pendiente:** no dan nada todavía. Las actividades, la novedad y `docs/03` van en la siguiente entrega.
+
+## Actividades de los rincones de Costa y Lago (v63)
+- **`couple.nooks`, aparte de `couple.sites`:** `sites.<id>` lo escribe quien lo encuentra; mezclar ahí lo diario daba dos escrituras sobre el mismo objeto.
+- **La sal no va en `PRICES`:** el producto del día se elige entre las claves de `PRICES`; una más cambiaría el de todas las partidas.
+- **Los cisnes dan tela, no plumas:** una pluma no tendría ningún uso y la tela sí.
+- **La carta y el tesoro se fijan al cogerlos** (`mail.to`, `bottle.x/z`): su destino depende de lo encontrado y de lo construido, que cambia durante la semana. Si algo tapa el rincón, la carta se deja en la caseta; si tapa la cruz, se vuelve a leer el mensaje.
+- **Quien merienda solo se ve allí si estás a menos de 26 casillas:** así nadie falta del pueblo para la historia, los regalos o las tiendas. Nunca es quien pide el paso actual de la historia.
+- **Marea en horas de juego:** dos ventanas de cuatro horas cada 24 minutos. Con horas reales, mucha gente no coincidiría nunca.
+- **La barca lleva a la hoya del koi, encontrada o no:** es lo aprobado y una forma de descubrirla. El botón dice «cruzar», no adónde.
+- **Bote y monturas tapados:** se recolocan al mirar, sin migrar la partida.
+- **Economía (estimación):** a diario, por persona, dos conchas (~40 🪙 si se venden) y un koi (90 🪙); por casita y semana, unos 160 🪙 y una pieza (~35 🪙). Una persona que lo haga todo saca unos 160 🪙 al día; dos, unos 290. Los pedidos dan 408-942 al día.

@@ -49,6 +49,22 @@ export function boatBlockedPoint(x, z) {
     boatTileBlocked(Math.floor(x - R), Math.floor(z + R)) || boatTileBlocked(Math.floor(x + R), Math.floor(z + R));
 }
 
+/** Dónde queda algo aparcado (bote o montura) si ha salido un rincón o una obra encima: la casilla libre más cercana, nunca en un charco sin salida.
+ *  Se calcula al mirar; la posición guardada no se toca hasta que alguien lo use. */
+export function parkedAt(m, boat = false) {
+  if (!m || !ctx.ready || !(boat ? boatBlockedPoint : blockedPoint)(m.x, m.z)) return m;
+  const shut = boat ? boatTileBlocked : tileBlocked, cx = Math.floor(m.x), cz = Math.floor(m.z);
+  const roomy = (x, z) => { const seen = new Set([idx(x, z)]), q = [[x, z]]; for (let i = 0; i < q.length && q.length < 30; i++) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = q[i][0] + a, Z = q[i][1] + b; if (!shut(X, Z) && !seen.has(idx(X, Z))) { seen.add(idx(X, Z)); q.push([X, Z]); } } return q.length >= 30; };
+  const nearPier = (x, z) => { for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const k = idx(x + a, z + b); if (ctx.deck.has(k) || ctx.moored.has(k)) return true; } return false; }; // el casco mide más de una casilla
+  let best = null;
+  for (let r = 0; r <= 12 && !(best && r > best.d + 1); r++) for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) {
+    if (Math.max(Math.abs(a), Math.abs(b)) !== r || shut(cx + a, cz + b)) continue;
+    const d = Math.hypot(cx + a + 0.5 - m.x, cz + b + 0.5 - m.z);
+    if ((!best || d < best.d) && !(boat && nearPier(cx + a, cz + b)) && roomy(cx + a, cz + b)) best = { x: cx + a + 0.5, z: cz + b + 0.5, d };
+  }
+  return best ? { ...m, x: best.x, z: best.z } : m;
+}
+
 export function blockedPoint(x, z) {
   const R = 0.2;
   if (tileBlocked(Math.floor(x - R), Math.floor(z - R)) || tileBlocked(Math.floor(x + R), Math.floor(z - R)) ||

@@ -10,12 +10,14 @@ import { NEIGHBORS } from '../game/constants';
 import { me, npcPos, goal, company } from '../game/runtime';
 import { ctx, findPath, tileBlocked } from '../game/movement';
 import { DEBUG, serverNow } from '../game/time';
-import { goAndDo } from '../game/actions';
+import { goAndDo, guestToday, openSites } from '../game/actions';
+import { PICNIC, guestSpot, windowAt } from '../game/nooks';
 import { buildRoutines, nudgeFree, positionAt, hasNews, isRaining, CHAT_DIST } from '../game/story/routines';
 import { openDialogue, useDialogue, speech } from '../ui/DialogueModal';
 import Avatar from './Avatar';
 import ContactShadow from './shadow';
 
+const PICNIC_SEEN = 26;
 const NEAR = 5; // el nombre solo se ve cerca
 const LOOKS = Object.fromEntries(NEIGHBORS.map((n) => [n.id, n.look]));
 const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
@@ -62,7 +64,7 @@ export default function Npcs() {
   const regs = useRef({});
   const R = useRef({ tiles: null, data: null });
   const tgt = useRef(Object.fromEntries(IDS.map((id) => [id, {}]))).current;
-  const news = useRef({ t: 0, v: {} }).current;
+  const news = useRef({ t: 0, v: {} }).current, guest = useRef({ v: null }).current;
   const reg = useRef((id, v) => { if (v) regs.current[id] = v; else delete regs.current[id]; }).current;
   if (typeof window !== 'undefined' && window.location.search.includes('debug')) window.__npcs = { regs: regs.current, tgt }; // solo con ?debug (pruebas)
 
@@ -86,6 +88,14 @@ export default function Npcs() {
       if (!host.placed) Object.assign(host, nudgeFree(host, tileBlocked), { placed: true });
       H.x = host.x; H.z = host.z; H.rot = Math.atan2(me.x - host.x, me.z - host.z); H.anim = 'idle'; H.hidden = H.walking = false; H.chat = null;
     }
+    // Quien merienda hoy en el Lago: solo mientras estás cerca, así nadie falta del pueblo
+    if (doNews) {
+      const p = s.couple?.sites?.merendero && s.world?.sites?.find((q) => q.id === 'merendero'), npc = p && Math.hypot(me.x - p.x, me.z - p.z) < PICNIC_SEEN && windowAt(hour % 24, PICNIC).open && openSites().includes('merendero') && guestToday();
+      const g = npc && npc !== host?.npc && guestSpot(p, tileBlocked);
+      guest.v = g ? { npc, ...g, rot: Math.atan2(p.x - g.x, p.z - g.z) } : null;
+    }
+    const G = guest.v && tgt[guest.v.npc];
+    if (G) { G.x = guest.v.x; G.z = guest.v.z; G.rot = guest.v.rot; G.anim = 'idle'; G.hidden = G.walking = false; G.chat = null; }
     // 2) aplicar
     for (const id of IDS) {
       const r = regs.current[id];

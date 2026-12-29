@@ -55,6 +55,7 @@ export const useGame = create((set, get) => ({
   tool: 'interact', // interact | plant | build | decor
   seedSel: 'lettuce',
   cookBest: true, // cocinar con cosecha ⭐ si la hay
+  cookSalt: true, // echar una pizca de sal si la hay
   buildSel: null,
   moveBuildId: null, // edificio que se está cambiando de sitio (tool 'build')
   decorSel: null, decorRot: 0, decorVariant: 0,
@@ -70,7 +71,7 @@ export const useGame = create((set, get) => ({
   sleeping: false,
   chatOpen: false,
   discoverFx: null,
-  newsOpen: false, giftFound: null, exploreTab: null, neighborFocus: null, projectId: null, shopId: null, seedAt: null, seedNew: null,
+  newsOpen: false, giftFound: null, exploreTab: null, neighborFocus: null, projectId: null, shopId: null, siteId: null, seedAt: null, seedNew: null,
   fishState: 'idle', // idle | wait | bite
   boating: 0, // 0 a pie · 1 remando · 2 pasajera/o
   away: null, // resumen "mientras no estabas"

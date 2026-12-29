@@ -31,3 +31,4 @@ export * from './mesa';
 export * from './soil';
 export * from './seeds';
 export * from './town';
+export * from './nooks';

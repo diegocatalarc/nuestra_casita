@@ -3,7 +3,7 @@ import { lazy, memo, Suspense, useEffect, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useGame, setQualityTier } from '../store/gameStore';
-import { rebuildCollision } from '../game/movement';
+import { parkedAt, rebuildCollision } from '../game/movement';
 import { serverNow } from '../game/time';
 import { landSled } from '../game/actions/laguna';
 import Lighting from './Lighting';
@@ -66,7 +66,8 @@ function CollisionSync() {
   const sites = useGame(activeSites);
   useEffect(() => {
     rebuildCollision(world, nodes, buildings, serverNow(), useGame.getState().couple, sites);
-    const p = !me.boat && stepOut(sites, me.x, me.z); // había alguien de pie donde ha salido un rincón: a su entrada
+    // había alguien donde ha salido un rincón: a pie, a su entrada; en el bote, al agua libre más cercana
+    const w = me.boat && !me.passenger && parkedAt({ x: me.x, z: me.z }, true), p = me.boat ? w && (w.x !== me.x || w.z !== me.z) && w : stepOut(sites, me.x, me.z);
     if (p) Object.assign(me, p, { path: [], pending: null });
   }, [world, nodes, buildings, tick, sierra, mesa, sites]);
   return null;

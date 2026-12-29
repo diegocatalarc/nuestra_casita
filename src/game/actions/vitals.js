@@ -1,6 +1,7 @@
 import { partnerUid } from '../../store/gameStore';
 import { FOOD, ITEMS, DISHES, FOOD_VALUE } from '../constants';
 import { STAR_ENERGY, cookPlan, nextStars, starsAfter } from '../cookDuo';
+import { SALT, salted } from '../nooks';
 import { serverNow } from '../time';
 import { animalStats, canAfford, dishBoost, doubleCookChance, skillLv, buildingAt, bedSpots } from '../logic';
 import { me, others } from '../runtime';
@@ -92,18 +93,19 @@ export function eatItem(item) {
   const nearTable = Object.values(s.decor).some((d) => d.type === 'table' && Math.hypot(d.x - me.x, d.z - me.z) < 2.6) || !!buildingAt(s.buildings, me.x, me.z);
   if (dish) food = Math.round(food * dishBoost(s.couple));
   if (dish && nearTable) food = Math.round(food * 1.2);
-  const stars = dish ? nextStars(s.couple, item) : 1, sa = dish && starsAfter(s.couple, item, stars, -1);
-  const nv = { energy: Math.min(100, v.energy + (dish?.energy ?? 2) + (STAR_ENERGY[stars] || 0)), full: Math.min(100, v.full + food) };
+  const stars = dish ? nextStars(s.couple, item) : 1, sa = dish && starsAfter(s.couple, item, stars, -1), salty = dish && salted(s.couple, item), extra = (STAR_ENERGY[stars] || 0) + (salty ? SALT.energy : 0);
+  const nv = { energy: Math.min(100, v.energy + (dish?.energy ?? 2) + extra), full: Math.min(100, v.full + food) };
   const ops = [gain(item, -1), vitalsPatch(nv, { lastEatAt: now })];
   if (sa) ops.push({ op: 'patch', data: { [`dishStars.${item}`]: sa } });
+  if (salty) ops.push({ op: 'patch', data: { [`dishSalt.${item}`]: salty - 1 } });
   doAnim('eat', 1500);
   commit(ops);
-  fx(t("{0} ñam +{1}", [ITEMS[item].emoji, Math.round(food)]) + (STAR_ENERGY[stars] ? ` ⚡+${STAR_ENERGY[stars]}` : ''), me.x, me.z);
+  fx(t("{0} ñam +{1}", [ITEMS[item].emoji, Math.round(food)]) + (extra ? ` ⚡+${extra}` : ''), me.x, me.z);
 }
 
 /** Cocinar. `base` 2-3 solo a dúo (ui/CookDuo.jsx). La cosecha ⭐ suma estrellas. Devuelve las del plato, o 0 si no se cocinó. */
 export async function cook(id, base = 1) {
-  const s = st(), d = DISHES[id], best = s.cookBest;
+  const s = st(), d = DISHES[id], best = s.cookBest, pinch = s.cookSalt;
   if (!Object.values(s.buildings).some((b) => b.type === 'kitchen')) { toast(t("Necesitáis construir la Cocina")); return 0; }
   if (!canAfford(s.couple.inventory, d.need)) { toast(t("Faltan ingredientes")); return 0; }
   doAnim('harvest', 1200);
@@ -115,7 +117,9 @@ export async function cook(id, base = 1) {
     p = cookPlan(c, d.need, base, best);
     const sa = starsAfter(c, id, p.stars, n), data = Object.fromEntries(Object.entries(p.left).map(([k, v]) => [`premium.${k}`, v]));
     if (sa) data[`dishStars.${id}`] = sa;
-    return [...spend(d.need), gain(id, n), xpOp('cook', 4), ...(Object.keys(data).length ? [{ op: 'patch', data }] : [])];
+    const salt = pinch && c.inventory?.salt >= 1; // una pizca vale para todo lo que salga de la olla
+    if (salt) data[`dishSalt.${id}`] = salted(c, id) + n;
+    return [...spend(d.need), ...(salt ? [gain('salt', -1)] : []), gain(id, n), xpOp('cook', 4), ...(Object.keys(data).length ? [{ op: 'patch', data }] : [])];
   }, { poor: t("Faltan ingredientes") }, { keep: true });
   if (!ok) return 0;
   fx(t("{0} ¡listo!{1}", [d.emoji, p.stars > 1 ? ` ${'⭐'.repeat(p.stars)}` : '']) + (n > 1 ? ' ×2✨' : ''), me.x, me.z);

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useGame } from '../store/gameStore';
 import { DISHES, FOOD_VALUE, ITEMS } from '../game/constants';
 import { STAR_ENERGY, cookPlan, hasCrop, nextStars, starred } from '../game/cookDuo';
+import { SALT, salted } from '../game/nooks';
 import { eatItem, cook, proposePlay } from '../game/actions';
 import { premiumCount } from '../game/garden';
 import { vitals, canAfford } from '../game/logic';
@@ -16,7 +17,7 @@ export default function FoodPanel() {
   const buildings = useGame((s) => s.buildings);
   const me = useGame((s) => s.couple?.players?.[s.user.uid]);
   const now = useGame((s) => s.now);
-  const best = useGame((s) => s.cookBest);
+  const best = useGame((s) => s.cookBest), pinch = useGame((s) => s.cookSalt), salt = inv.salt || 0;
   const v = vitals(me, now);
   const kitchen = Object.values(buildings).some((b) => b.type === 'kitchen');
   const raw = Object.keys(FOOD_VALUE).filter((k) => (inv[k] || 0) > 0);
@@ -43,6 +44,7 @@ export default function FoodPanel() {
                   <h3>{ITEMS[k].label} <small>×{inv[k]}</small></h3>
                   <p>{dish ? t("+{0} saciedad · +{1} energía{2}", [dish.food, dish.energy, '']) : `+${FOOD_VALUE[k]} saciedad`}</p>
                   {stars > 1 && <p>{t("{0} ×{1}: +{2} ⚡ extra", ['⭐'.repeat(stars), sc[`s${stars}`], STAR_ENERGY[stars]])}</p>}
+                  {dish && salted(couple, k) > 0 && <p>{t("🧂 ×{0}: +{1} ⚡ extra", [salted(couple, k), SALT.energy])}</p>}
                   <button className="btn primary" onClick={() => eatItem(k)}>{t("Comer")}</button>
                 </div>
               );
@@ -57,6 +59,9 @@ export default function FoodPanel() {
           {kitchen && online && <p className="hint">{t("👥 A dúo: una persona corta y la otra remueve, al compás. Si os sale bien, el plato da hasta +{0} ⚡ extra.", [STAR_ENERGY[3]])}</p>}
           {kitchen && (
             <label className="sub cook-best"><input type="checkbox" checked={best} onChange={(e) => useGame.setState({ cookBest: e.target.checked })} /> {t("Usar cosecha ⭐: cada una da una estrella más al plato (hasta tres) y más ⚡ al comerlo. Si no, se guarda para vender.")}</label>
+          )}
+          {kitchen && salt > 0 && (
+            <label className="sub cook-best cook-salt"><input type="checkbox" checked={pinch} onChange={(e) => useGame.setState({ cookSalt: e.target.checked })} /> {t("Echar una pizca de sal 🧂 ({0}): +{1} ⚡ más al comerlo.", [salt, SALT.energy])}</label>
           )}
           <div className="grid">
             {Object.entries(DISHES).map(([k, d]) => { const p = kitchen && canAfford(inv, d.need) && hasCrop(d.need) ? cookPlan(couple, d.need, 1, best) : null; return (

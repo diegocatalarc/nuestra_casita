@@ -489,6 +489,16 @@ export const NEWS = [
       { emoji: '🎒', text: t("Las variedades cuentan como su cultivo de siempre en pedidos y recetas.") },
     ],
   },
+  {
+    v: 63, title: t("Rincones secretos"),
+    items: [
+      { emoji: '🤫', text: t("El valle guarda rincones que no salen en ningún mapa. Se encuentran paseando, y en cada uno hay algo que hacer: tócalo.") },
+      { emoji: '☀️', text: t("Los que ya conozcáis salen en el mapa, y en ☀️ Hoy cuando tienen algo pendiente. Casi todos, una vez al día; alguno, una vez por semana.") },
+      { emoji: '🧂', text: t("Un ingrediente nuevo: la sal. Con una pizca al cocinar, el plato da +{0} ⚡ más. No cambia sus ⭐.", [4]) },
+      { emoji: '✉️', text: t("Puede que alguien os confíe una carta. Las señas no dicen el nombre: hay que pensar para quién es.") },
+      { emoji: '🚶', text: t("Todo se puede hacer a solas.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 

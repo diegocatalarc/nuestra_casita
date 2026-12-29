@@ -11,6 +11,7 @@ import { cheer, isNight, restClip } from '../game/beasts';
 import { serverNow } from '../game/time';
 import { L } from '../game/lighting';
 import { P, geo } from './toon';
+import { useParked } from './Boat';
 import Beast from './Beast';
 import ContactShadow from './shadow';
 
@@ -35,7 +36,8 @@ export function ParkedMounts() {
   return Object.entries(mounts).filter(([k, m]) => m && MOUNTS[k]).map(([k, m]) => <Parked key={k} kind={k} m={m} />);
 }
 
-function Parked({ kind, m }) {
+function Parked({ kind, m: saved }) {
+  const m = useParked(saved);
   const g = useRef(), tag = useRef();
   useFrame(() => {
     if (!g.current) return;

@@ -57,6 +57,7 @@ export const RESOURCES = {
 export const FARM_RES = {
   scraps: { label: t("Restos verdes"), emoji: '🍂', from: t("Quedan al cosechar") },
   compost: { label: t("Compost"), emoji: '🌿', from: t("Se hace en el compostador") },
+  salt: { label: t("Sal"), emoji: '🧂', from: t("Se rastrilla. Una pizca al cocinar") }, // game/nooks.js
 };
 /** Materiales que solo salen en la Sierra (`from`: dónde, para la mochila). Aparte de RESOURCES y sin precio: ni se venden, ni se piden, ni se regalan; solo sirven para los muebles de montaña. */
 export const SIERRA_RES = {

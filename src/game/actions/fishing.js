@@ -2,7 +2,7 @@ import { useGame, partnerUid } from '../../store/gameStore';
 import { FISH, FISHING, BOAT, TILE } from '../constants';
 import { serverNow } from '../time';
 import { canAfford, fishMods, rollCatch, biteWait } from '../logic';
-import { ctx as moveCtx } from '../movement';
+import { ctx as moveCtx, parkedAt } from '../movement';
 import { idx, inBounds, riverX } from '../worldGen';
 import { me, others, doAnim as rawAnim } from '../runtime';
 import { sfx } from '../audio';
@@ -14,7 +14,7 @@ import { wake } from './vitals';
 // =====================================================================
 //  PESCA
 // =====================================================================
-const NEW_FISH_COINS = 15; // por la primera captura de cada especie
+export const NEW_FISH_COINS = 15; // por la primera captura de cada especie
 export const setFishState = (v) => useGame.setState({ fishState: v });
 
 export function cancelFish(msg) {
@@ -66,6 +66,7 @@ export function reelIn() {
 }
 
 export async function catchFish(f) {
+  if (f.land) { me.fish = null; setFishState('idle'); doAnim('reel', 900); sfx('catch'); return f.land(); } // pesca con dueño: la hoya del koi (actions/nooks.js)
   const s = st();
   const r = rollCatch(s.env, Math.random, fishMods(s.couple).rare);
   me.fish = null; setFishState('idle');
@@ -110,7 +111,7 @@ export async function buyBoat() {
 /** Sube al bote: como remero, o de pasajera/o si tu pareja ya navega. */
 export function boardBoat() {
   const s = st();
-  const boat = s.couple.boat;
+  const boat = parkedAt(s.couple.boat, true);
   if (!boat || me.boat) return;
   if (me.mount) return toast(t("Baja de la montura primero"));
   if (me.sleeping) wake();

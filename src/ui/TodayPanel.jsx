@@ -7,6 +7,8 @@ import { SHOPS, SHOP_IDS, dishOfDay, seedOfDay, shopPending } from '../game/town
 import { FRIENDS, friendStory } from '../game/story/friendship';
 import { TOWN_BUILDINGS } from '../game/exploreData';
 import { currentChapter, nextStep, chapterStatus, canClaim } from '../game/story/engine';
+import { SITE, activeSites } from '../game/sites';
+import { nooksPending } from '../game/nooks';
 import Modal from './Modal';
 import { goalPrize } from '../game/love';
 import { t } from '../i18n';
@@ -32,7 +34,7 @@ export default function TodayPanel() {
   const now = useGame((s) => s.now);
   const env = useGame((s) => s.env);
   const decor = useGame((s) => s.decor);
-  const day = dayUTC(now);
+  const day = dayUTC(now), sites = useGame(activeSites);
 
   // 0) Historia del Valle: capítulo actual y siguiente paso
   const gs = useGame.getState();
@@ -99,6 +101,10 @@ export default function TodayPanel() {
       state={shops.map((id) => `${SHOPS[id].emoji} ${shopText[id]()}`).join(' · ') || null} />
   );
 
+  // 3d) Rincones secretos YA encontrados con algo pendiente (de los demás, ni palabra)
+  const nooks = nooksPending(couple, uid, now, sites.map((s) => s.id));
+  const corners = nooks.length > 0 && <Card icon="🤫" title={t("Vuestros rincones")} to="map" label={t("Ver el mapa")} doText={t("Tienen algo para hoy.")} state={nooks.map((id) => `${SITE[id].emoji} ${SITE[id].name}`).join(' · ')} />;
+
   // 4) Evento de hoy
   const e = todayEvent(eventsFor(couple.seed, now, env.season), env.hour, couple.events?.[day]?.wish?.[uid]);
   let ev = null;
@@ -115,6 +121,7 @@ export default function TodayPanel() {
         {orders}
         {workshop}
         {town}
+        {corners}
         {ev ? <Card icon={ev.icon} title={ev.title} to="events" label={ev.label} doText={ev.doText} state={ev.state} cls={ev.cls} />
           : <div className="t-card"><div className="t-top"><b>🎪 {t("Evento de hoy")}</b></div><p className="t-none">{t("Nada hoy")}</p></div>}
       </div>

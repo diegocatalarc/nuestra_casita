@@ -29,6 +29,7 @@ npm run sierra                   # e2e: la Sierra entera (paso, puente, cuerda, 
 npm run laguna                   # e2e con dos jugadores: la Laguna Espejo (compuerta, piedra diaria, baño, escala, trineo; ~5 min)
 npm run tierra                   # e2e: tierra viva y compost (repetir cansa, compostador, esparcir; ~1 min)
 npm run semillas                 # e2e: guardar semilla, cruzar, las variedades y el cuaderno (~1,5 min)
+npm run rincones                 # e2e: lo que se hace en esos diez rincones, bote y montura aparcados debajo y móvil (~4 min)
 npm run costa                    # e2e: los diez rincones de Costa y Lago (con SHOTS=carpeta, fotos en dos semillas; ~2,5 min)
 node tools/sitios.mjs 200 4      # dónde caen esos rincones en 200 semillas: colocados, terreno y acceso (~5 s)
 npm run cocina                   # e2e: platos con cosecha ⭐ (estrellas, guardar la ⭐, comer; ~1 min)

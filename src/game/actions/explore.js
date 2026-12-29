@@ -135,7 +135,7 @@ export function findSites() {
   }
 }
 
-const ALBUM_COINS = 10; // por cada pieza nueva del álbum
+export const ALBUM_COINS = 10; // por cada pieza nueva del álbum
 export const EXPLORER_REWARDS = [
   { at: 6, coins: 100 },
   { at: 12, coins: 250 },

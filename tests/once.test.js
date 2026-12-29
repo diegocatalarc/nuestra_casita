@@ -4,11 +4,13 @@ vi.mock('../src/services/backend', async (f) => ({ ...(await f()), getBackend: v
 import { generateWorld, ISLAND } from '../src/game/worldGen';
 import { ALL_RECIPES, DISHES, DECOR, FESTIVAL_TIERS, NEIGHBORS, PET_HELP, WISH, COLLECT_PAGES, COLLECT, PRICES, STARS_COINS } from '../src/game/constants';
 import { SPOT, EDEL } from '../src/game/sierra';
-import { eventsFor, weeklyStatus, dayUTC, weekKey } from '../src/game/logic';
+import { eventsFor, weeklyStatus, dayUTC, weekIdx, weekKey } from '../src/game/logic';
 import { WORKS } from '../src/game/story/works';
 import { CHAPTERS } from '../src/game/story/chapters';
 import { useGame } from '../src/store/gameStore';
-import { me, others } from '../src/game/runtime';
+import { goal, me, others } from '../src/game/runtime';
+import { openWorld } from '../src/game/sites';
+import { rebuildCollision } from '../src/game/movement';
 import * as A from '../src/game/actions';
 import { getBackend } from '../src/services/backend';
 
@@ -74,6 +76,52 @@ describe('recompensas: los dos a la vez', () => {
     expect(got(a) && (typeof got(a) === 'object' || got(a) > 0), 'la primera vez sí se da').toBeTruthy();
     expect(b).toEqual(a);
     for (const v of Object.values(b.couple.inventory)) expect(v).toBeGreaterThanOrEqual(0);
+  });
+
+  describe('rincones de la Costa y el Lago', () => {
+    const W2 = openWorld('abc', { coast: true, lake: true }), spot = (id) => W2.sites.find((q) => q.id === id), w = () => weekIdx(Date.now()), dish = Object.keys(DISHES)[0];
+    const found = Object.fromEntries(W2.sites.map((q) => [q.id, { at: 1, by: 'ana' }]));
+    /** Los dos a la vez en un rincón. `same`: la misma persona en dos dispositivos (lo que es por persona). */
+    const nook = async (id, couple, act, env, same) => {
+      rebuildCollision(W2, {}, {}, 0, null, W2.sites); goal.npc = null; const p = spot(id);
+      return both({ sites: found, ...couple }, (u) => { useGame.setState({ world: W2, buildings: {}, decor: {}, soil: {}, crops: {}, gifts: {}, set: (o) => useGame.setState(o), ...(same ? { user: { uid: 'ana' } } : {}) }); return act(u); }, { at: { x: p.front[0] + 0.5, z: p.front[1] + 0.5 }, env });
+    };
+    const inv = (k) => (d) => d.couple.inventory[k];
+    const rows = [
+      ['pozas (misma persona dos veces)', 'pozas', {}, () => A.lookPool(0), { hour: 6 }, coins, true],
+      ['salinas', 'salinas', {}, () => A.rakeSalt(), {}, inv('salt')],
+      ['cisnes', 'cisnes', { inventory: { lettuce: 5 } }, () => A.feedSwans('lettuce'), {}, inv('cloth')],
+      ['koi (misma persona dos veces)', 'koi', {}, () => A.landKoi(), { hour: 6 }, inv('koi'), true],
+      ['merendero (misma persona dos veces)', 'merendero', { inventory: { [dish]: 5 } }, () => A.shareDish(dish), {}, (d) => Object.keys(d.couple.friends).length, true],
+      ['coger la saca', 'cartero', {}, () => A.takeBag(), {}, (d) => d.couple.nooks.mail],
+      ['entregar una carta', 'koi', { nooks: { mail: { w: w(), to: 'koi', by: 'ana' } } }, () => A.deliverMail('koi'), {}, coins],
+      ['leer el mensaje', 'botellas', {}, () => A.readMessage(), {}, (d) => d.couple.nooks.bottle],
+      ['arreglar la barca', 'barquero', { inventory: { wood: 40, cloth: 9 } }, () => A.fixFerry(), {}, (d) => d.couple.nooks.ferry],
+    ];
+    for (const [name, id, couple, act, env, got, same] of rows) it(name, async () => {
+      const [a, b] = await nook(id, couple, act, env, same); expect(got(a)).toBeTruthy(); expect(b).toEqual(a);
+      for (const v of Object.values(b.couple.inventory)) expect(v).toBeGreaterThanOrEqual(0);
+    });
+    it('la cometa: energía una vez por persona', async () => {
+      await nook('cometas', { players: { ana: { energy: 20, energyAt: Date.now(), full: 50 }, beto: {} } }, () => A.flyKite(), {}, true);
+      expect(db.couple.players.ana.energy).toBeGreaterThan(29); expect(db.couple.players.ana.energy).toBeLessThan(31);
+    });
+    it('el tesoro: lo cavan los dos y sale uno', async () => {
+      const b0 = { w: w(), x: spot('botellas').front[0], z: spot('botellas').front[1], by: 'ana' };
+      const [a, b] = await nook('botellas', { nooks: { bottle: b0 } }, () => A.digTreasure()); expect(coins(a)).toBeGreaterThanOrEqual(80); expect(b.couple.nooks.bottle.dug).toBe('ana'); expect(b).toEqual(a);
+    });
+    it('lo que es por persona no se lo quita nadie, y a deshora o de lejos no da nada', async () => {
+      const [a, b] = await nook('pozas', {}, () => A.lookPool(0), { hour: 18 }); expect(Object.keys(a.couple.nooks.pozas)).toEqual(['ana']); expect(Object.keys(b.couple.nooks.pozas).sort()).toEqual(['ana', 'beto']);
+      const [c] = await nook('pozas', {}, () => A.lookPool(0), { hour: 12 }); expect(c.couple.nooks).toBeUndefined();
+      const [d] = await nook('koi', {}, () => A.rakeSalt()); expect(d.couple.nooks).toBeUndefined();
+    });
+    it('una pizca de sal: se gasta una y el plato la lleva; sin sal todo sigue igual', async () => {
+      const id = 'salad', need = DISHES[id].need, k = { k: { id: 'k', type: 'kitchen', x: 0, z: 0, w: 1, d: 1 } };
+      start({ inventory: { ...Object.fromEntries(Object.entries(need).map(([q, n]) => [q, n * 3])), salt: 1 } }, { buildings: k }); be('ana', db); useGame.setState({ cookSalt: true });
+      expect(await A.cook(id)).toBe(1); await settle(); expect(db.couple.inventory.salt).toBe(0); const n = db.couple.dishSalt[id]; expect(n).toBeGreaterThan(0);
+      be('ana', db); await A.cook(id); await settle(); expect(db.couple.dishSalt[id]).toBe(n); expect(db.couple.inventory.salt).toBe(0);
+      be('ana', db); db.couple.players.ana.full = 10; be('ana', db); A.eatItem(id); await settle(); expect(db.couple.dishSalt[id]).toBe(n - 1);
+    });
   });
 
   it('estrellas: si hay dos dentro del observatorio, cuenta uno; a solas también vale', async () => {
