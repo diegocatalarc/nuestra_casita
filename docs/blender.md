@@ -99,3 +99,9 @@ Diez sitios en un solo fichero (1,2 MB), que se descarga al acercarse al primero
 - **Sufijos:** `.luz` se enciende de noche, `.agua` y `.cristal` son translúcidos. Se mueven `cometas.veleta`, `cometas.cometa`, `barquero.campana`, `barquero.bote`, `koi.peces`, `cisnes.uno` y `cisnes.dos`.
 - **`cisnes.crias` va aparte** y solo se dibuja en primavera, unida a `cisnes.dos` (misma llamada).
 - **Las piezas quietas del mismo material se unen al cargar** (`PARTS`). Si cambias el tamaño de un modelo, revisa `size` o las casillas del muelle en `sites.js`.
+
+## Bordes sur y este (`borde.py` → `places/borde.glb`)
+Tarda unos 10 s y pesa 3,1 MB. Trozos: `s0…s5`, `e0…e5` y `se` (junto al mapa), `ne` y `so` (esquinas), `l0…l4` (lejanías, que se disuelven en el cielo).
+- **Nada por encima del suelo:** la altura máxima de árboles y peñascos crece con la distancia al borde. Tope en `tests/rim.test.js`.
+- **Las mallas se solapan** (paso 1, 2 y 4,8 casillas). Si cambias un paso, revisa el solape: con 2 y sin él salían rendijas de cielo.
+- **Peso:** los árboles a 20 casillas o más son versiones sencillas, y los colores van en 8 bits (`col8` en `compacta.py`).

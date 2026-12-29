@@ -477,3 +477,6 @@ Gestos opcionales de unos diez segundos, con el dedo, el ratón o el teclado (Es
 - **Fragua:** mismo id, huella y colores que la de siempre; el modelo nuevo va encogido a su huella y se ve grande solo de cerca.
 - **Datos (opcionales):** `couple.knack.<uid>.<receta>` (0-3) y `crafts.<id>.forged` (0,25-0,5).
 - Prueba: `npm run fogones`.
+
+## Paisaje al sur y al este (v65)
+Más allá de la cerca hay prados, cortados, un río y colinas (`scene/Rim.jsx`, `game/rim.js`). Es solo paisaje: no se puede pisar y se descarga al acercarse al borde.

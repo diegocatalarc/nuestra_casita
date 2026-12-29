@@ -50,6 +50,7 @@ python tools/blender/valle.py    # regenera el paisaje del borde y el río (puen
 python tools/blender/huerto.py   # regenera las plantas del huerto (4 fases por cultivo)
 python tools/blender/semillas.py # regenera las cuatro variedades del huerto (fases 2 y 3, y la luz del Tomate Farol)
 python tools/blender/costa.py    # regenera los diez rincones de la Costa y el Lago
+python tools/blender/borde.py    # regenera el paisaje de los bordes sur y este
 python tools/blender/casita.py   # regenera la casita y todo lo que se construye
 python tools/blender/interior.py # regenera los muebles de la casita y la cocina
 python tools/blender/monte.py    # regenera los muebles de montaña (estufa, banco y mesita del té)

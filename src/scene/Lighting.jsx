@@ -11,6 +11,7 @@ const WHITE = new THREE.Color('#dfe8ff');
 import { me } from '../game/runtime';
 import { localEnv, onIsle } from '../game/austral';
 import { camFocus } from './CameraRig';
+import { edgeGlow } from '../game/rim';
 
 // Mapa de sombras: tamaño según dispositivo y cobertura ajustada a lo que se ve (zoom y tamaño de pantalla).
 const COARSE = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches;
@@ -27,6 +28,7 @@ export default function Lighting() {
     const env = localEnv(computeEnv(serverNow(), s.couple?.startedAt, s.couple?.seed), me.x);
     if (onIsle(me.x)) env.season = 1; // la isla nunca se nieva ni pierde la hoja: luz de verano todo el año
     updateLighting(env);
+    if (s.region === 'valley') L.ambI += edgeGlow(camFocus.x, camFocus.z, L.hour);
     const cover = introMix(); if (cover > 0) duskMix(cover);
     // relámpagos en tormenta: doble destello y trueno retrasado
     const nowS = state.clock.elapsedTime;

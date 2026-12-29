@@ -19,6 +19,7 @@ import Life from './Life';
 import { OutlineSync } from './toon';
 import Terrain from './Terrain';
 import Valley from './Valley';
+import Rim from './Rim';
 import Nature from './Nature';
 import Grass from './Grass';
 import Details from './Details';
@@ -141,6 +142,7 @@ export default memo(function GameCanvas() {
         <Gifts />
         <Explore />
         <Valley />
+        <Rim />
         <Mushrooms />
         <Discover />
         <Plaza />

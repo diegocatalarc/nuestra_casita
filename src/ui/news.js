@@ -512,6 +512,7 @@ export const NEWS = [
       { emoji: '🍲', text: t("Junto a la Cocina hay una olla: remueve, suelta a tiempo y toca cuando el vapor se dore. Si sale bien, el plato gana una estrella.") },
       { emoji: '⚒️', text: t("La fragua se usa: fuelle y cuatro golpes, y la pieza termina entre un 25 y un 50 % antes. Tócala cuando tengas algo de Herrería en marcha.") },
       { emoji: '🧠', text: t("El gesto es opcional y fallar no cuesta nada. Tras tres buenos te lo sabes de memoria: un toque y listo.") },
+      { emoji: '🏞️', text: t("Al sur y al este del Valle ya no se ve el corte del terreno: hay prados, un río y colinas a lo lejos.") },
     ],
   },
 ];

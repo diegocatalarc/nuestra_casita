@@ -59,4 +59,5 @@ export default {
   "Junto a la Cocina hay una olla: remueve, suelta a tiempo y toca cuando el vapor se dore. Si sale bien, el plato gana una estrella.": "There's a pot next to the Kitchen: stir, let go in time and tap when the steam turns golden. Do it well and the dish gains a star.",
   "La fragua se usa: fuelle y cuatro golpes, y la pieza termina entre un 25 y un 50 % antes. Tócala cuando tengas algo de Herrería en marcha.": "The forge now works: bellows and four strikes, and the piece finishes 25 to 50% sooner. Tap it when you have some Smithy work under way.",
   "El gesto es opcional y fallar no cuesta nada. Tras tres buenos te lo sabes de memoria: un toque y listo.": "The gesture is optional and missing costs nothing. After three good ones you know it by heart: one tap and done.",
+  "Al sur y al este del Valle ya no se ve el corte del terreno: hay prados, un río y colinas a lo lejos.": "To the south and east of the Valley the land no longer ends in a cut: there are meadows, a river and far-off hills.",
 };

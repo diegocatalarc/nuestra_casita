@@ -1,4 +1,4 @@
-"""Muestra: paisaje de los bordes sur y este (src/assets/places/borde.glb).
+"""Paisaje de los bordes sur y este (src/assets/places/borde.glb).
 
     python tools/blender/borde.py
 
@@ -16,7 +16,7 @@ import numpy as np
 import fachadas as K
 import valle as VA
 from lugares import Obra, TAU, V
-from valle import GRASS, ROCK, bush, fb, h2, mix, pine, prism, tri
+from valle import GRASS, ROCK, fb, h2, mix, pine, prism, tri
 from kit import lin
 
 M, AGUA, LEJOS, FIN = 120, -9.4, 30, 92  # borde del mapa, nivel del agua, donde empiezan las lejanías, hasta dónde llegan
@@ -51,9 +51,22 @@ def color(x, y, z, up, k):
     return tuple(a * (1 - q * .8) + np.array(mix('#cfc869', '#bccb5c', k)) * q * .8)  # prados segados
 
 
-def copa(p, r, x, y, z, s):
-    c = r.choice(['#5f9f3f', '#74ad45', '#4f8f3c', '#87b84c']); p.tube([(x, y - .1, z), (x, y + .7 * s, z)], [.13 * s, .09 * s], '#7c5236', 5, caps=False)
-    for q in ((0, 1.25, 0, .72), (.38, .98, .16, .5), (-.32, 1.02, -.2, .52)): p.ball((x + q[0] * s, y + q[1] * s, z + q[2] * s), (q[3] * s, q[3] * .86 * s, q[3] * s), c, 7, 4, tone=r.uniform(.92, 1.08))
+def pino(p, r, x, y, z, s, lejos):
+    """De cerca, el pino del valle; de lejos, dos faldas y sin tronco: un tercio de los vértices."""
+    if not lejos: return pine(p, r, x, y, z, s)
+    a0 = r.random() * TAU; c = r.choice(['#3f7d47', '#356e40', '#4a8a4c']); n = 5
+    for k, (y0, y1, R) in enumerate(((.2, 1.5, .62), (.95, 2.35, .44))):
+        L = [V(x + math.cos(a0 + k + i / n * TAU) * R * s, y + y0 * s, z + math.sin(a0 + k + i / n * TAU) * R * s) for i in range(n)]
+        for i in range(n): p.tri([L[i], L[(i + 1) % n], V(x, y + y1 * s, z)], c, [.76 + .08 * k, .76 + .08 * k, 1.15], (L[i] + L[(i + 1) % n]) / 2 - V(x, y + y0 * s - R * s * .6, z), 0.0)
+
+
+def copa(p, r, x, y, z, s, lejos=False):
+    c = r.choice(['#5f9f3f', '#74ad45', '#4f8f3c', '#87b84c'])
+    if not lejos: p.tube([(x, y - .1, z), (x, y + .7 * s, z)], [.13 * s, .09 * s], '#7c5236', 5, caps=False)
+    for q in ((0, 1.25, 0, .72), (.38, .98, .16, .5), (-.32, 1.02, -.2, .52)): p.ball((x + q[0] * s, y + q[1] * s, z + q[2] * s), (q[3] * s, q[3] * .86 * s, q[3] * s), c, 5 if lejos else 6, 3 if lejos else 4, tone=r.uniform(.92, 1.08))
+
+
+def mata(p, r, x, y, z, s): c = r.choice(['#5f9440', '#6fa348', '#557f3c']); [p.ball((x + r.uniform(-.3, .3) * s, y + .18 * s, z + r.uniform(-.3, .3) * s), (.34 * s, .3 * s, .34 * s), c, 6, 3) for _ in range(3)]
 
 
 def casa(p, x, y, z, a, s, techo):
@@ -82,16 +95,16 @@ def borde():
         if y - f > .75 and fb(x * .3, z * .3 + 9) > .45: R = r.uniform(.7, 1.15); q = min(y + r.uniform(-.1, .35), -.3); prism(p, r, x, z, R, q - 3.0, q, ROCK, r.choice(GRASS))
         elif y - f > .5 or d < 1.3: continue
         elif u < .3 and i < 520: s_ = min(r.uniform(.8, 1.35), (top - y) / 2.6); (pine if r.random() < .55 else copa)(p, r, x, y, z, s_) if s_ > .5 else None
-        elif u < .5: bush(p, r, x, y, z, r.uniform(.6, 1.0))
-        elif u < .85: p.tuft((x, y, z), 6, .32, '#8fbf4a', .3)
-        else: [p.ball((x + r.uniform(-.5, .5), y + .16, z + r.uniform(-.5, .5)), .09, c, 5, 3) for c in (('#fbf3e4', '#ffd36b', '#f08a9a')[i % 3],) * 4]
+        elif u < .5: mata(p, r, x, y, z, r.uniform(.6, 1.0))
+        elif u < .85: p.tuft((x, y, z), 5, .32, '#8fbf4a', .3)
+        else: [p.ball((x + r.uniform(-.5, .5), y + .16, z + r.uniform(-.5, .5)), .09, c, 4, 2) for c in (('#fbf3e4', '#ffd36b', '#f08a9a')[i % 3],) * 4]
     for i in range(1300):  # hierba y flores del primer prado, junto a la cerca
         t, o = r.uniform(0, M + 2), r.uniform(.25, 3.2) if i % 5 else r.uniform(3, 9); x, z = (t, M + o) if i % 2 else (M + o, t); y = alto(x, z)
         if abs(alto(x + .3, z) - y) + abs(alto(x, z + .3) - y) > .5: continue
-        at(x, z).tuft((x, y - .02, z), 5, r.uniform(.24, .4), r.choice(('#a5d25c', '#6da83f', '#8dc24c')), .24)
-        if i % 9 == 0: c = ('#fbf3e4', '#ffd36b', '#f0645a', '#b58ad8')[(i // 9 + int(x / 9)) % 4]; [at(x, z).ball((x + q[0], y + .24, z + q[1]), (.085, .06, .085), c, 5, 3) for q in ((0, .1), (.3, -.1), (-.2, -.3))]
+        at(x, z).tuft((x, y - .02, z), 4, r.uniform(.24, .4), r.choice(('#a5d25c', '#6da83f', '#8dc24c')), .24)
+        if i % 9 == 0: c = ('#fbf3e4', '#ffd36b', '#f0645a', '#b58ad8')[(i // 9 + int(x / 9)) % 4]; [at(x, z).ball((x + q[0], y + .24, z + q[1]), (.085, .06, .085), c, 4, 2) for q in ((0, .1), (.3, -.1), (-.2, -.3))]
     # 2. ladera y valle; 3. lejanías con malla más abierta
-    for st, lo, hi, side, drop in ((1.0, -.2, 10, at, 0), (1.9, 9, LEJOS + 2, at, .06), (4.8, LEJOS - 2.5, FIN + 6, far, .35)):
+    for st, lo, hi, side, drop in ((1.0, -.2, 10, at, 0), (2.0, 8.2, LEJOS + 2, at, .06), (4.8, LEJOS - 2.5, FIN + 6, far, .35)):
         G = {}; n0, n1 = int(-34 / st), int((M + hi) / st) + 1
         def P(i, j):
             if (i, j) not in G: x, z = i * st + (h2(i, j) - .5) * st * .5, j * st + (h2(j + 50, i) - .5) * st * .5; x, z = (M if abs(i * st - M) < .01 and z < M + .6 else x), (M if abs(j * st - M) < .01 and x < M + .6 else z); G[i, j] = V(x, alto(x, z) - drop, z)
@@ -123,7 +136,7 @@ def borde():
         if abs(alto(x + .7, z) - y) + abs(alto(x, z + .7) - y) > 1.3: continue
         if min(x, z) > -2: s = min(s, (.4 * d - y) / 2.6)
         if s < .4: continue
-        p = (at if d < LEJOS else far)(x, z); (pine if h2(int(x / 6), int(z / 6)) < .5 else copa)(p, r, x, y, z, s); n += 1
+        p = (at if d < LEJOS else far)(x, z); (pino if h2(int(x / 6), int(z / 6)) < .5 else copa)(p, r, x, y, z, s, d >= 20); n += 1
     for x, z, a, s, c in ((141.5, 84, .5, 1.35, '#c9583f'), (150, 81, 1.2, 1.2, '#b8694a'), (92, 152, .3, 1.35, '#c9583f'), (86, 155.5, 1.4, 1.15, '#d08a4a'), (150, 150, .8, 1.4, '#c9583f'), (56, 153, .1, 1.3, '#b8694a')):
         y = alto(x, z)
         if cauce(x, z) < 1: print('casa al agua', x, z, cauce(x, z))
@@ -134,4 +147,4 @@ def borde():
 if __name__ == '__main__':
     bpy.ops.wm.read_factory_settings(use_empty=True); VA.ALL = {o.name: o for o in borde()}
     with get_context('fork').Pool() as pool: P = pool.map(VA.shade, sorted(VA.ALL), 1)
-    K.save(P, 'borde', sys.argv)
+    K.save(P, 'borde', sys.argv, col8=True)

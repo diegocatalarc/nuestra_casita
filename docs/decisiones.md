@@ -378,3 +378,9 @@ Se reutilizan las ⭐⭐/⭐⭐⭐ de cocinar a dúo en lugar de crear otra esca
 - **El gesto corre con un máximo de 50 ms por fotograma:** si el aparato se atasca, el arco se frena en vez de saltarse la zona.
 - **Fallar no gasta el intento de la fragua:** se puede repetir mientras la pieza no esté lista. Lo que solo pasa una vez es adelantar el trabajo.
 - **Echar una mano (`assistCraft`) pasa por `once`:** las dos cosas cambian `end`, y con la hora antigua una borraba la otra.
+
+## Paisaje de los bordes sur y este (v65)
+- **Todo por debajo del suelo:** la cámara mira desde el sureste, así que lo de fuera va en y < 0 y no puede tapar la partida (salvo las esquinas, donde baja la sierra).
+- **Neblina de lo no comprado:** terminaba en línea recta contra el paisaje. `Rim.jsx` lee la misma textura (`MIST_U`, de `Land.jsx`) y la continúa por fuera; se mezcla después del tono para que el color coincida. El plano lleva un faldón a 0,04 casillas de la pared de tierra: pegado a ella parpadeaba.
+- **Contornos sobre la neblina (media y alta):** salen de la profundidad y dibujaban los árboles ocultos. Donde hay neblina se aplana la profundidad hacia y = -0,3; el río queda fuera porque asomaba sobre su orilla.
+- **Luz:** al tapar el cielo rosado, el amanecer junto al borde quedaba oscuro. `edgeGlow` sube solo la luz ambiente, solo cerca de ese borde y con el sol bajo.

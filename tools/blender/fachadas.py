@@ -607,12 +607,12 @@ def build(fns):
     with get_context('fork').Pool() as pool: return [q for l in pool.imap(made, fns, 1) for q in l]
 
 
-def save(P, name, argv):
+def save(P, name, argv, col8=False):
     for p in P: p.object()
     if '--blend' in argv: d = argv[argv.index('--blend') + 1]; os.makedirs(d, exist_ok=True); bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(os.path.join(d, name + '.blend')))
     path = os.path.abspath(os.path.join(DIR, name + '.glb')); os.makedirs(os.path.dirname(path), exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', export_materials='NONE', export_vertex_color='ACTIVE', export_active_vertex_color_when_no_material=True, export_all_vertex_colors=False, export_texcoords=False, export_animations=False, export_yup=True)
-    compacta(path, True); print('>> ' + ' · '.join(f'{p.name} {len(p.f)}' for p in P)); print(f'>> {os.path.getsize(path) / 1024:.0f} KB')
+    compacta(path, True, col8); print('>> ' + ' · '.join(f'{p.name} {len(p.f)}' for p in P)); print(f'>> {os.path.getsize(path) / 1024:.0f} KB')
 
 
 def main(argv):

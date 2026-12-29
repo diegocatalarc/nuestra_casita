@@ -175,6 +175,19 @@ export function voidDistance(tiles) { // tiles: rejilla compacta MAP×MAP (ver m
   return d;
 }
 
+/** La neblina de lo no comprado, para que el paisaje de fuera del mapa la continúe (Rim.jsx): su textura, o una transparente si ya es todo vuestro. */
+const NO_MIST = new THREE.DataTexture(new Uint8Array(4), 1, 1); NO_MIST.needsUpdate = true;
+export const MIST_U = { value: NO_MIST };
+
+/** El plano de la neblina y, en los bordes sur y este, un faldón hasta donde empieza el paisaje de fuera (sin él asomaba una raya de suelo). */
+const mistGeo = (() => {
+  const Y = 0.45, D = -0.4, M = MAP, E = MAP + 0.04; // E: un pelo por fuera de la pared de tierra, para que no parpadeen
+  const quads = [[[0, Y, 0], [0, Y, E], [E, Y, E], [E, Y, 0]], [[0, Y, E], [0, D, E], [E, D, E], [E, Y, E]], [[E, Y, E], [E, D, E], [E, D, 0], [E, Y, 0]]];
+  const g = new THREE.BufferGeometry(), p = quads.flat();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(p.flat(), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(p.flatMap(([x, , z]) => [x / M, 1 - z / M]), 2));
+  g.setIndex(quads.flatMap((_, i) => [0, 1, 2, 0, 2, 3].map((k) => k + i * 4))); return g;
+})();
+
 /** Neblina suave sobre lo no comprado: casi transparente junto a la cerca y densa a unas 8 casillas. Una sola malla. */
 function EdgeMist({ world }) {
   const tex = useMemo(() => {
@@ -196,11 +209,10 @@ function EdgeMist({ world }) {
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
     return t;
   }, [world]);
-  useEffect(() => () => tex?.dispose(), [tex]);
+  useEffect(() => { MIST_U.value = tex || NO_MIST; return () => { MIST_U.value = NO_MIST; tex?.dispose(); }; }, [tex]);
   if (!tex) return null;
   return (
-    <mesh position={[MAP / 2, 0.45, MAP / 2]} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null} renderOrder={2}>
-      <planeGeometry args={[MAP, MAP]} />
+    <mesh geometry={mistGeo} raycast={() => null} renderOrder={2}>
       <meshBasicMaterial map={tex} transparent depthWrite={false} toneMapped={false} />
     </mesh>
   );
