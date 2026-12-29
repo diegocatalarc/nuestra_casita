@@ -2,6 +2,7 @@ import { useGame } from '../store/gameStore';
 import { CROPS, FARM_RES, ITEMS, RESOURCES, SIERRA_RES } from '../game/constants';
 import { premiumCount, seedCount } from '../game/garden';
 import { knowsSalt } from '../game/nooks';
+import { knowsAzurite } from '../game/nooksWild';
 import Modal from './Modal';
 import MiniMesa from './MiniMesa';
 import { t } from '../i18n';
@@ -10,7 +11,7 @@ export default function InventoryPanel() {
   const inv = useGame((s) => s.couple?.inventory) || {};
   const couple = useGame((s) => s.couple);
   const seeds = Object.keys(CROPS).filter((k) => seedCount(couple, k));
-  const keys = Object.keys(ITEMS).filter((k) => k !== 'salt' || knowsSalt(couple)); // lo secreto no se anuncia
+  const keys = Object.keys(ITEMS).filter((k) => (k !== 'salt' || knowsSalt(couple)) && (k !== 'azurite' || knowsAzurite(couple))); // lo secreto no se anuncia
   return (
     <Modal title={t("🎒 Mochila compartida")}>
       <p className="sub">{t("Todo lo que recojáis es de toda la casita.")}</p>

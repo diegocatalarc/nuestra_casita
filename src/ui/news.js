@@ -515,6 +515,16 @@ export const NEWS = [
       { emoji: '🏞️', text: t("Al sur y al este del Valle ya no se ve el corte del terreno: hay prados, un río y colinas a lo lejos.") },
     ],
   },
+  {
+    v: 66, title: t("Rincones del Bosque Hondo y del Pico"),
+    items: [
+      { emoji: '🌲', text: t("Diez rincones secretos más: cuatro en el Bosque Hondo y seis en el Pico Nevado. Tampoco salen en ningún mapa.") },
+      { emoji: '🔷', text: t("Un material nuevo: el mineral azul. En la fragua, uno deja una pieza lista en el acto.") },
+      { emoji: '🌾', text: t("Hay quien guarda semillas de otras estaciones, y quien sabe cuándo habrá niebla. Se encuentran paseando.") },
+      { emoji: '❄️', text: t("La nieve del Pico ya parece nieve todo el año, y entre los árboles siempre queda paso hasta el Corro de setas y la Cima.") },
+      { emoji: '🚶', text: t("Todo se puede hacer a solas.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 

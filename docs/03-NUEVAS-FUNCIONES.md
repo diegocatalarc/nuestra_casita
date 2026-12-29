@@ -480,3 +480,26 @@ Gestos opcionales de unos diez segundos, con el dedo, el ratón o el teclado (Es
 
 ## Paisaje al sur y al este (v65)
 Más allá de la cerca hay prados, cortados, un río y colinas (`scene/Rim.jsx`, `game/rim.js`). Es solo paisaje: no se puede pisar y se descarga al acercarse al borde.
+
+## Rincones del Bosque Hondo y del Pico (v66)
+Diez más, en el mismo sistema que los de Costa y Lago. Reglas en `game/nooksWild.js` (puro), acciones en `game/actions/nooks.js` (todas por `once()`), ventanas en `ui/SiteWild.jsx`, modelos en `assets/places/bosque.glb` (se descarga al acercarse).
+
+| Rincón (`id`) | Qué se hace | Vuelve | Da |
+|---|---|---|---|
+| Tronco del trueque (`tronco`) | dejar 1 🪵, 🪨, 🧱, 🧶, 💎 o 🌸 y recoger al día siguiente | cada día, casita | 2-3 de otra cosa (de 💎, 1); al tercer trueque se sabe quién viene y +6 con Celia |
+| Bebedero (`bebedero`) | mantener pulsado, de 5:00 a 9:00 y de 17:00 a 21:00; con la montura al lado no se acercan | cada día, por persona | 5 ⚡; cada animal nuevo de los seis, 20 🪙 una vez por casita; el cuaderno entero, 200 🪙 |
+| Vivero (`vivero`) | mantener pulsado para desenredar la planta madre | cada semana, casita | 2 semillas de la variedad si ya se conoce; si no, 1 de cada cultivo del que sale |
+| Garita de la niebla (`niebla`) | leer | siempre | si hay niebla baja, cuándo cambia, el pronóstico y un parte |
+| Cantera (`cantera`) | elegir una de tres vetas | cada semana, casita | 3 🔷; 2 🔷 y 1 💎; o 1 🔷 y un mineral del álbum |
+| Refugio (`refugio`) | encender la lumbre (1 🪵) | cada día, por persona | 12 ⚡ (+4 si hay otra persona cerca) y una nota de Anselmo; con las cinco, +8 con Marta una vez |
+| Muñecos (`munecos`) | cavar donde miran, a 5-10 casillas | cada día, casita | 30-60 🪙 y, a veces, un mineral o fósil del álbum |
+| Pasadizo (`pasadizo`) | apuntalarlo una vez (20 🪵 y 10 🪨) y cruzar | siempre | atajo a la mina; se vuelve desde la ventana de la mina |
+| Puerta (`puerta`) | mirar por la cerradura, buscar la llave (6-13 casillas) y abrir | cada estación, casita | 2 semillas de un cultivo que no es de la estación |
+| Garita de la nieve (`nieve`) | leer | siempre | lo nevado en el valle en los últimos dos días de juego, la próxima nevada y un parte |
+
+- **Mineral azul (`azurite`):** en `FARM_RES`, sin precio: ni se vende ni se regala. En la fragua, «🔷 Templar» gasta uno y la pieza queda lista en el acto. No sale en la mochila hasta encontrar la cantera.
+- **Niebla baja:** el juego nunca genera el clima «niebla». Aquí es de 5:00 a 9:00 y siempre que llueve o hay tormenta (`misty`); los jirones del suelo siguen la misma regla que el parte.
+- **Paso entre árboles:** `openTrails` (`game/sites.js`) quita los árboles que cierran el Corro de setas y la Cima, solo si no se llega, y al abrir el mundo. No toca `generateWorld` ni la partida guardada.
+- **Suelo del Pico:** nieve todo el año (`peakSnow`, `scene/ground.js`), solo aspecto.
+- **Datos (opcionales):** en `couple.nooks` (forma en la cabecera de `game/nooksWild.js`) y `couple.inventory.azurite`.
+- Pruebas: `npm run bosque`, `tests/bosque.test.js` y `node tools/sitios.mjs 200 4`.

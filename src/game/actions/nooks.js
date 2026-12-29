@@ -1,14 +1,17 @@
-import { COLLECT_ITEMS, DISHES, FISH, ITEMS } from '../constants';
+import { COLLECT_ITEMS, CROPS, DISHES, FISH, ITEMS } from '../constants';
 import { biteWait, dayUTC, fishMods, vitals, weekIdx } from '../logic';
 import { serverNow } from '../time';
 import { FRIENDS } from '../story/friendship';
 import { SITE, activeSites } from '../sites';
 import { findPath, tileBlocked } from '../movement';
 import { waystonesFor } from '../travel';
-import { npcPos, goal, me } from '../runtime';
+import { npcPos, goal, me, others } from '../runtime';
 import { sfx } from '../audio';
 import { t } from '../../i18n';
 import { DAWN, FERRY, KITE, KOI, MAIL, PICNIC, SALT, SHARE, SITE_REACH, SWAN, TIDE, covered, giveMail, guestOf, kitePlan, koiPlan, mailNow, poolLoot, poolPlan, readBottle, saltPlan, sharePlan, swanPlan, takeMail, treasure, treasureLoot, treasureSpot, windowAt } from '../nooks';
+import { DRINK, FAUNA, WATCH, HEARTH, SHORE, VEINS, gazeSpot, hasKey, hearthPlan, keyOut, keyPlan, keySpot, leavePlan, motherGift, motherPlan, peekPlan, doorPlan, doorSeed, DOOR_SEEDS, faunaOf, seasonNo, snowLoot, swapFor, swapPlan, tunnelOpen, veinPlan, watchPlan } from '../nooksWild';
+import { CAVE } from '../worldGen';
+import { VARIETIES } from '../varieties';
 import { nextStars } from '../cookDuo';
 import { goAndDo } from './base';
 import { ALBUM_COINS, firstFound, loot } from './explore';
@@ -17,13 +20,16 @@ import { jumpTo } from './mounts';
 import { coinOp, doAnim, fx, gain, logActivity, once, payOnce, st, statOp, toast, vitalsPatch, xpOp } from './core';
 
 // =====================================================================
-//  RINCONES DE LA COSTA Y EL LAGO: lo que se hace en cada uno (game/nooks.js)
+//  RINCONES SECRETOS: lo que se hace en cada uno. Costa y Lago (game/nooks.js); Bosque Hondo y Pico (game/nooksWild.js), al final
 // =====================================================================
 const today = () => dayUTC(serverNow()), week = () => weekIdx(serverNow()), uid = () => st().user.uid;
 /** Rincones a la vista ahora (los tapados por algo de la casita no cuentan). */
 export const openSites = () => activeSites(st()).map((s) => s.id);
 const at = (id) => { const s = activeSites(st()).find((q) => q.id === id); return s && Math.hypot(me.x - s.x, me.z - s.z) < SITE_REACH && !me.sleeping ? s : null; };
 const DONE = () => ({ done: t("Ya está hecho por hoy.") });
+
+/** Anota `n` de energía sobre la que tenga ahora esa persona en el servidor. */
+const rest = (n) => { const u = uid(), now = serverNow(); return (c) => { const v = vitals(c.players?.[u], now); return vitalsPatch({ ...v, energy: Math.min(100, v.energy + n) }); }; };
 
 /** Tocar un rincón: acercarse a su entrada y abrir su ventana. */
 export const openSite = (s) => goAndDo(s.front[0] + 0.5, s.front[1] + 0.5, () => { me.rot = Math.atan2(s.x - me.x, s.z - me.z); st().set({ panel: 'site', siteId: s.id }); }, 0.6);
@@ -48,9 +54,7 @@ export async function rakeSalt() {
 }
 
 export async function flyKite() {
-  const u = uid(), now = serverNow();
-  const rest = (c) => { const v = vitals(c.players?.[u], now); return vitalsPatch({ ...v, energy: Math.min(100, v.energy + KITE.energy) }); };
-  if (!at('cometas') || !await once('nooks.cometas', kitePlan(u, today(), rest), DONE())) return false;
+  if (!at('cometas') || !await once('nooks.cometas', kitePlan(uid(), today(), rest(KITE.energy)), DONE())) return false;
   doAnim('wave', 1600); sfx('love'); fx(`🪁 +${KITE.energy} ⚡`, me.x, me.z);
   return true;
 }
@@ -152,11 +156,11 @@ export async function shareDish(dish) {
 
 // ---------- El barquero ----------
 export const fixFerry = async () => { if (!at('barquero') || !await payOnce('nooks.ferry', FERRY, { 'nooks.ferry': serverNow() })) return false; sfx('build'); doAnim('build', 1200); return true; };
-/** Casilla donde deja la barca: la entrada del rincón o, si algo la tapa, la libre más cercana desde la que se llega al poste del Lago. */
-export function landing(id) {
-  const s = st(), p = s.world?.sites?.find((q) => q.id === id), post = waystonesFor(s.world, s.couple).find((w) => w.id === 'lake');
-  if (!p) return null;
-  const [cx, cz] = p.front;
+/** Casilla donde se llega: la entrada del rincón (o el punto `p`) o, si algo la tapa, la libre más cercana desde la que se llega al poste de la zona. */
+export function landing(id, p = null, zone = 'lake') {
+  const s = st(), q = s.world?.sites?.find((o) => o.id === id), post = waystonesFor(s.world, s.couple).find((w) => w.id === zone);
+  if (!q && !p) return null;
+  const [cx, cz] = p || q.front;
   for (let r = 0; r <= 6; r++) for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) {
     if (Math.max(Math.abs(a), Math.abs(b)) !== r || tileBlocked(cx + a, cz + b)) continue;
     if (!post || findPath(cx + a + 0.5, cz + b + 0.5, Math.floor(post.x), Math.floor(post.z), 2)) return { x: cx + a + 0.5, z: cz + b + 0.5 };
@@ -170,5 +174,129 @@ export function crossLake(from) {
   if (!p) { toast(t("Al otro lado no queda sitio donde dejaros.")); return false; }
   st().set({ panel: null });
   jumpTo(p.x, p.z, t("🛶 Al otro lado del lago"), 'splash');
+  return true;
+}
+
+// ---------- El tronco del trueque ----------
+export async function leaveItem(item) {
+  if (!at('tronco') || !await once('nooks.tronco', leavePlan(uid(), today(), item), { done: t("🤝 Ya hay algo dentro del tronco."), poor: t("No tenéis de eso") })) return false;
+  doAnim('harvest', 900); sfx('pop'); fx(`${ITEMS[item].emoji} −1`, me.x, me.z);
+  return true;
+}
+/** Recoger lo que han dejado a cambio. Devuelve { item, n } o null. */
+export async function takeSwap() {
+  const q = st().couple.nooks?.trueque, g = q && swapFor(st().couple.seed, q);
+  if (!g || !at('tronco') || !await once('nooks.tronco', swapPlan(uid(), today()), { done: t("🤝 Ya está recogido: se te han adelantado.") })) return null;
+  doAnim('harvest', 900); sfx('love'); fx(`+${g.n} ${ITEMS[g.item].emoji}`, me.x, me.z);
+  return g;
+}
+
+// ---------- El bebedero ----------
+/** Los animales están: es su hora y no hay ninguna montura cerca. Lo usa también la escena. */
+export const faunaHere = (hour, s) => windowAt(hour, DRINK).open && ![me, ...Object.values(others)].some((o) => o.mount && Math.hypot(o.x - s.x, o.z - s.z) < 7);
+export async function watchFauna() {
+  const s = at('bebedero'); if (!s) return false;
+  if (!faunaHere(st().env.hour, s)) { if (me.mount) toast(t("Con la montura al lado no se acerca nadie.")); return false; }
+  const id = faunaOf(st().couple, today()), known = st().couple.nooks?.fauna?.[id];
+  if (!await once('nooks.bebedero', watchPlan(uid(), today(), rest(WATCH.energy)), DONE())) return false;
+  sfx('love'); fx(`${FAUNA[id].emoji} +${WATCH.energy} ⚡`, me.x, me.z);
+  if (!known) toast(t("📓 Nuevo en el cuaderno de fauna: {0} {1} · +{2} 🪙", [FAUNA[id].emoji, FAUNA[id].label, WATCH.coins]));
+  return true;
+}
+
+// ---------- El vivero perdido ----------
+export async function saveMother() {
+  const g = motherGift(st().couple, week());
+  if (!at('vivero') || !await once('nooks.vivero', motherPlan(week()), { done: t("Ya está hecho por esta semana.") })) return false;
+  doAnim('harvest', 1200); sfx('harvest'); fx(`🌱 ${VARIETIES[g.id].emoji}`, me.x, me.z);
+  return true;
+}
+
+// ---------- La cantera azul ----------
+export async function pickVein(id) {
+  let got = null, extra = 0;
+  const ops = (c, l) => { got = l; const ids = Object.entries(l); extra = ALBUM_COINS * ids.filter(([k]) => firstFound(c, k)).length; return [...ids.flatMap(([k, n]) => loot(k, n)), ...(extra ? [coinOp(extra)] : [])]; };
+  if (!VEINS.some((v) => v.id === id) || !at('cantera') || !await once('nooks.cantera', veinPlan(week(), id, ops), { done: t("Ya está hecho por esta semana.") })) return null;
+  doAnim('dig', 1400); sfx('dig'); fx(Object.entries(got).map(([k, n]) => `+${n} ${ITEMS[k].emoji}`).join(' '), me.x, me.z);
+  toast(t("⛏️ De la veta: {0}{1}", [Object.entries(got).map(([k, n]) => `${n} ${ITEMS[k].emoji} ${ITEMS[k].label}`).join(' · '), extra ? t(" ¡nueva para el álbum! +{0} 🪙", [extra]) : '']));
+  return got;
+}
+
+// ---------- El refugio de Anselmo ----------
+/** Otra persona de la casita al lado del rincón. */
+export const mateAt = (s) => Object.values(others).find((o) => o.online && Math.hypot(o.x - s.x, o.z - s.z) < 7) || null;
+export async function lightHearth() {
+  const s = at('refugio'); if (!s) return false;
+  const mate = !!mateAt(s), r = (c, n) => rest(n)(c);
+  if (!await once('nooks.refugio', hearthPlan(uid(), today(), mate, r), { ...DONE(), poor: t("Falta leña: 1 {0}", [ITEMS.wood.emoji]) })) return false;
+  doAnim('build', 1200); sfx('love'); fx(`🔥 +${HEARTH.energy + (mate ? HEARTH.mate : 0)} ⚡`, me.x, me.z);
+  return true;
+}
+
+// ---------- El corro de los muñecos ----------
+export function digSnow() {
+  const p = gazeSpot(st(), today());
+  if (!p) return;
+  goAndDo(p.x + 0.5, p.z + 0.5, async () => {
+    const day = today(), q = gazeSpot(st(), day);
+    if (!q || q.x !== p.x || q.z !== p.z) return; // ha cambiado el día por el camino
+    const l = snowLoot(st().couple.seed, day);
+    let extra = 0;
+    const ok = await once('nooks.munecos', (c) => {
+      if (c.nooks?.munecos === day) return 'done';
+      extra = l.item && firstFound(c, l.item) ? ALBUM_COINS : 0;
+      return [{ op: 'patch', data: { 'nooks.munecos': day } }, coinOp(l.coins + extra), ...(l.item ? loot(l.item) : [])];
+    }, { done: t("Aquí ya se ha excavado") });
+    if (!ok) return;
+    const i = l.item && ITEMS[l.item];
+    doAnim('dig', 1200); sfx('love'); fx(`+${l.coins} 🪙${i ? ` ${i.emoji}` : ''}`, p.x + 0.5, p.z + 0.5);
+    toast(t("⛄ Bajo la nieve: +{0} 🪙{1}{2}", [l.coins, i ? ` · ${i.emoji} ${i.label}` : '', extra ? t(" ¡nueva para el álbum! +{0} 🪙", [extra]) : '']));
+  }, 1.6);
+}
+
+// ---------- El pasadizo del minero ----------
+export const shoreTunnel = async () => { if (!at('pasadizo') || !tunnelOpen(st().couple) || !await payOnce('nooks.pasadizo', SHORE, { 'nooks.pasadizo': serverNow() })) return false; sfx('build'); doAnim('build', 1200); return true; };
+const MOUTH = [Math.floor(CAVE.x), Math.floor(CAVE.z + 1.7)]; // delante de la entrada de la mina
+export const atMine = () => Math.hypot(me.x - CAVE.x, me.z - CAVE.z) < 4;
+/** Cruzar el monte: del Pico a la mina, o de vuelta (`back`). Gratis y siempre, con las dos zonas abiertas. */
+export function crossTunnel(back = false) {
+  const c = st().couple;
+  if (!c.nooks?.pasadizo || !tunnelOpen(c) || !c.zones?.peak || (back ? !atMine() : !at('pasadizo'))) return false;
+  if (back && !openSites().includes('pasadizo')) { toast(t("Algo tapa la salida al otro lado del monte.")); return false; }
+  const p = back ? landing('pasadizo', null, 'peak') : landing('pasadizo', MOUTH, 'southeast');
+  if (!p) { toast(t("Al otro lado no queda sitio donde salir.")); return false; }
+  st().set({ panel: null });
+  jumpTo(p.x, p.z, back ? t("🔦 De vuelta en el Pico Nevado") : t("🔦 Al otro lado: la mina"), 'dig');
+  return true;
+}
+
+// ---------- La puerta del invierno ----------
+const season = () => seasonNo(serverNow(), st().couple.startedAt);
+/** Mirar por la cerradura: fija para toda la casita dónde está la llave de esta estación. */
+export async function peekKeyhole() {
+  const s = st(), n = season(), old = keyOut(s.couple, n), lost = !!old && covered(s, old.x, old.z);
+  if (!at('puerta')) return false;
+  const spot = keySpot(s, n);
+  if (!spot) { toast(t("Al otro lado hay demasiada luz: ahora mismo no se ve nada.")); return false; }
+  if (!await once('nooks.llave', peekPlan(uid(), n, spot, lost), { done: t("🤝 Alguien de la casita ya ha mirado.") })) return false;
+  sfx('pop');
+  return true;
+}
+export function pickKey() {
+  const k = keyOut(st().couple, season());
+  if (!k) return;
+  goAndDo(k.x + 0.5, k.z + 0.5, async () => {
+    if (!await once('nooks.llave', keyPlan(uid(), season(), k), { done: t("🤝 Ya está recogido: se te han adelantado.") })) return;
+    doAnim('harvest', 900); sfx('love'); fx('🗝️', k.x + 0.5, k.z + 0.5);
+    toast(t("🗝️ La llave estaba bajo la nieve. Y está templada."));
+  }, 1.4);
+}
+export async function openDoor() {
+  const n = season(), now = st().env.season;
+  if (!at('puerta') || !hasKey(st().couple, n)) return false;
+  const crop = doorSeed(st().couple.seed, n, now);
+  if (!await once('nooks.puerta', doorPlan(uid(), n, now), { done: t("🤝 Ya está recogido: se te han adelantado.") })) return false;
+  doAnim('harvest', 1200); sfx('love'); fx(`🌱 +${DOOR_SEEDS} ${CROPS[crop].emoji}`, me.x, me.z);
+  logActivity('story', t("La puerta del invierno"));
   return true;
 }

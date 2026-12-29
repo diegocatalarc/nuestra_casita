@@ -80,7 +80,7 @@ describe('actividades de los rincones', () => {
   it('cisnes: el doble en primavera', () => { const c = { ...base, inventory: { lettuce: 1 } }; expect(by(swanPlan(D, 'lettuce', 0)(c), 'inventory.cloth')).toBe(SWAN.spring); expect(by(swanPlan(D, 'lettuce', 2)(c), 'inventory.cloth')).toBe(SWAN.cloth); expect(swanPlan(D, 'carrot', 0)(c)).toBe('poor'); });
   it('pendientes: jamás los no encontrados ni los tapados; una partida antigua no falla', () => {
     expect(nooksPending(undefined, 'u', NOW, IDS)).toEqual([]); expect(nooksPending({ inventory: {} }, 'u', NOW, IDS)).toEqual([]); expect(nooksPending({ sites: { koi: {} } }, 'u', NOW, IDS)).toEqual(['koi']); expect(nooksPending({ sites: { koi: {} } }, 'u', NOW, [])).toEqual([]);
-    expect(nooksPending(base, 'u', NOW, IDS).sort()).toEqual(IDS.filter((id) => id !== 'lluvia' && id !== 'barquero').sort());
+    expect(nooksPending(base, 'u', NOW, IDS).sort()).toEqual(IDS.filter((id) => !['lluvia', 'barquero', 'niebla', 'nieve', 'pasadizo'].includes(id)).sort());
     const s = nookState({ nooks: { salinas: D } }, 'salinas', 'u', NOW); expect(s).toEqual({ done: true, always: false, back: 14 * 3600000 }); expect(nookState({ nooks: { pozas: { v: D } } }, 'pozas', 'u', NOW).done).toBe(false);
     expect(weekIdx(NOW + msToWeek(NOW))).toBe(W + 1); expect(weekIdx(NOW + msToWeek(NOW) - 1)).toBe(W);
   });
@@ -98,5 +98,5 @@ describe('bote y montura aparcados donde sale un rincón', () => {
     }
   });
   it('lo bien aparcado no se mueve', () => { const s = site(4242, 'koi'), m = { x: s.front[0] + 0.5, z: s.front[1] + 0.5 }; expect(parkedAt(m)).toBe(m); expect(parkedAt(undefined)).toBe(undefined); });
-  it('todos a la vista', () => expect(activeSites(save()).length).toBe(10));
+  it('todos a la vista', () => expect(activeSites(save()).length).toBe(20));
 });

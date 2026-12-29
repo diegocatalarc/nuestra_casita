@@ -22,7 +22,7 @@ const Bx = ({ p, s, c, o, ...r }) => (
 );
 
 /** Humo de chimenea: 4 bocanadas que suben y se desvanecen. */
-function Smoke({ p }) {
+export function Smoke({ p }) {
   const refs = useRef([]);
   const N = 7;
   useFrame((s) => {

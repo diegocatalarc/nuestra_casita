@@ -1,4 +1,4 @@
-// Qué se hace en los rincones de la Costa y el Lago (sites.js dice dónde están). Puro (sin React ni red).
+// Qué se hace en los rincones de la Costa y el Lago (sites.js dice dónde están). Puro (sin React ni red). Los del Bosque Hondo y el Pico, en nooksWild.js.
 // Todo se guarda en couple.nooks (opcional): pozas|cometas|koi.<uid> = día · merendero.<uid> = { day, npc } · salinas, cisnes = día ·
 // mail = { w, to, by, done? } · bottle = { w, x, z, by, dug? } · ferry = cuándo se arregló la barca. Y couple.dishSalt.<plato> = platos con sal.
 import { COLLECT, DISHES, FRIEND, ITEMS, TILE, ZONES } from './constants';
@@ -10,6 +10,7 @@ import { SITE, siteTaken } from './sites';
 import { FRIENDS } from './story/friendship';
 import { BOOK1 } from './story/chapters';
 import { computeEnv } from './time';
+import { isWild, msToSeason, wildState } from './nooksWild'; // en los dos sentidos: aquí solo se usan dentro de funciones
 import { t } from '../i18n';
 
 const HOUR = 60000, DAY = 86400000; // una hora de juego dura un minuto
@@ -77,6 +78,11 @@ export const CLUES = {
   lluvia: t("«A la oficina donde la lluvia pide cita.»"), barquero: t("«A quien espera al final de unas tablas, junto a una campana.»"),
   merendero: t("«A la mesa donde siempre es domingo.»"), cisnes: t("«A las dos siluetas blancas de la orilla. No contestan nunca.»"),
   koi: t("«Al vecino naranja de la hoya de piedra. Entregar sin hacer ruido.»"),
+  tronco: t("«A quien deja una cosa y se lleva otra. Meter por el hueco.»"), bebedero: t("«Para quien baja a beber dos veces al día y nunca saluda.»"),
+  vivero: t("«A la madre de todas las plantas. Cristales rotos, sin timbre.»"), niebla: t("«A la oficina donde no se ve al funcionario. Hablar por la trompeta.»"),
+  cantera: t("«A la piedra que quiso ser cielo.»"), refugio: t("«A quien dejaba notas por todas partes. Por si le falta papel.»"),
+  munecos: t("«A los seis de blanco, en corro. Contestan con la mirada.»"), pasadizo: t("«A quien entró por un monte y salió por otro.»"),
+  puerta: t("«A la casa que solo tiene puerta.»"), nieve: t("«A la oficina del tejado hasta el suelo. Sacudirse antes de entrar.»"),
 };
 /** Destinatario de la semana: un vecino o un rincón ya encontrado (`open`: los que están a la vista). */
 export function mailTo(couple, w, open) {
@@ -166,6 +172,7 @@ export const koiPlan = (uid, day, ops) => daily(`koi.${uid}`, day, ops);
 /** Estado de un rincón para una persona: { done, back: ms hasta que vuelve } o { done: false }. */
 export function nookState(couple, id, uid, now) {
   const n = couple?.nooks || {}, day = dayUTC(now), w = weekIdx(now);
+  if (isWild(id)) { const s = wildState(couple, id, uid, day, w, now); return { done: s.done, always: s.always, back: !s.done ? 0 : s.span === 'week' ? msToWeek(now) : s.span === 'season' ? msToSeason(now, couple?.startedAt) : msToNextDay(now) }; }
   const done = { pozas: n.pozas?.[uid] === day, salinas: n.salinas === day, cometas: n.cometas?.[uid] === day, cisnes: n.cisnes === day, koi: n.koi?.[uid] === day, merendero: n.merendero?.[uid]?.day === day, cartero: n.mail?.w === w && !!n.mail.done, botellas: n.bottle?.w === w && !!n.bottle.dug }[id];
   return { done: !!done, always: id === 'lluvia' || id === 'barquero', back: done ? (id === 'cartero' || id === 'botellas' ? msToWeek(now) : msToNextDay(now)) : 0 };
 }

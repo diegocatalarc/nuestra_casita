@@ -13,8 +13,11 @@
 - Calidad: 23 tests Vitest pasan, `npm run lint` sin errores (12 avisos de directivas eslint-disable sin uso), build OK, test de humo manual con Playwright OK en la última sesión.
 - `game/actions/` dividido por dominio; datos de exploración en `game/exploreData.js`.
 
+## Rincones del Bosque Hondo y del Pico (v66, 29-12-2026)
+Fase 2, sesión 5: los diez rincones con su actividad, el paso entre árboles y la nieve del Pico (tabla en `docs/03-NUEVAS-FUNCIONES.md`). Probado en modo demo (`npm run bosque`). Falta verlo en el iPad, con dos personas a la vez en un rincón y con Firebase real. **Sigue:** sesión 6, expediente de estación, escuela, molino y torre.
+
 ## Olla y fragua con gesto (v65, 29-12-2026)
-Fase 2, sesión 4: la olla junto a la Cocina y la fragua nueva, con gesto, sin él y de memoria (tabla en `docs/03-NUEVAS-FUNCIONES.md`). Probado en modo demo (`npm run fogones`), también con pantallas de móvil e iPad. Falta el iPad de verdad, dos personas a la vez y Firebase real. **Sigue:** sesión 5, Bosque y Pico.
+Fase 2, sesión 4: la olla junto a la Cocina y la fragua nueva, con gesto, sin él y de memoria (tabla en `docs/03-NUEVAS-FUNCIONES.md`). Probado en modo demo (`npm run fogones`), también con pantallas de móvil e iPad. Falta el iPad de verdad, dos personas a la vez y Firebase real.
 
 ## Bordes sur y este (v65, 29-12-2026)
 Paisaje fuera del mapa, con carga diferida. Queda: algún trazo de contorno donde se corta la neblina en calidad media y alta, y pinos de fuera más verdes en invierno. Sin probar en un iPad real.

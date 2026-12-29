@@ -384,3 +384,13 @@ Se reutilizan las ⭐⭐/⭐⭐⭐ de cocinar a dúo en lugar de crear otra esca
 - **Neblina de lo no comprado:** terminaba en línea recta contra el paisaje. `Rim.jsx` lee la misma textura (`MIST_U`, de `Land.jsx`) y la continúa por fuera; se mezcla después del tono para que el color coincida. El plano lleva un faldón a 0,04 casillas de la pared de tierra: pegado a ella parpadeaba.
 - **Contornos sobre la neblina (media y alta):** salen de la profundidad y dibujaban los árboles ocultos. Donde hay neblina se aplana la profundidad hacia y = -0,3; el río queda fuera porque asomaba sobre su orilla.
 - **Luz:** al tapar el cielo rosado, el amanecer junto al borde quedaba oscuro. `edgeGlow` sube solo la luz ambiente, solo cerca de ese borde y con el sol bajo.
+
+## Rincones del Bosque Hondo y del Pico (v66)
+- **La niebla no existía como clima** (solo con `?weather=fog`). No se inventó: la garita habla de «niebla baja», que es del amanecer y de la lluvia, dos cosas que el juego sí calcula.
+- **El paso entre árboles se decide mirando solo la zona propia.** Con todas las zonas compradas, cerca de la mitad de los casos ya tenían rodeo por la vecina. Contarlo haría que comprar una zona devolviera árboles a un sitio donde quizá ya se ha construido.
+- **El pasadizo pide las Colinas del Sureste antes de cobrar:** sin ellas la mina no existe y sería un salto a tierra sin comprar.
+- **El vivero no regala una variedad desconocida:** da semillas de sus dos cultivos y la pista, para no quitarle el sitio al cruce.
+- **El mineral azul se gasta en la fragua,** no en una receta nueva: así no hay ids nuevos en `crafts` ni un objeto que solo tenga quien encontró la cantera.
+- **La llave de la puerta se fija al mirar** (`nooks.llave.x/z`): su sitio depende de lo construido. Si algo la tapa, se mira otra vez.
+- **Nieve del Pico azulada, por encima de 1 en azul:** el sol de primavera a otoño es cálido y volvía beige cualquier blanco. El grano fino no puede pasar por HSL ahí: recorta por encima de 1 y quitaba el azul.
+- **Coste de abrir el mundo:** el primer cálculo de los veinte sitios costaba unos 100 ms de mediana. Con el terreno pisable en un `Uint8Array` compartido, unos 50 (antes de los diez nuevos, 28).

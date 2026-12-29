@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGame } from '../store/gameStore';
 import { calmRun, fogonRun, useFogon } from '../store/fogonStore';
-import { closeFogon, cook, forgeJob, openMesa, recipeInfo } from '../game/actions';
+import { closeFogon, cook, forgeJob, temperJob, openMesa, recipeInfo } from '../game/actions';
 import { DISHES, ITEMS } from '../game/constants';
 import { SALT } from '../game/nooks';
 import { cookPlan, hasCrop, STAR_ENERGY } from '../game/cookDuo';
@@ -185,6 +185,7 @@ function PickDish({ done }) {
 function PickJob({ done }) {
   const crafts = useGame((s) => s.crafts), now = useGame((s) => s.now), couple = useGame((s) => s.couple), uid = useGame((s) => s.user.uid), jobs = forgeJobs(crafts, Math.max(now, serverNow())), [busy, setBusy] = useState(false), [msg, setMsg] = useState(done);
   const memo = async (j) => { if (busy) return; setBusy(true); const r = await forgeJob(j.id, { memory: true }); setBusy(false); if (typeof r === 'number') { sfx('love'); fogonRun.hit = performance.now(); setMsg(`⚒️ ${recipeInfo(j.recipe).label} · ${t("Estará lista un {0} % antes", [pct(r)])}`); } else if (r === 'late') setMsg(t("La pieza ya estaba lista")); };
+  const temper = async (j) => { if (busy) return; setBusy(true); const r = await temperJob(j.id); setBusy(false); if (r === true) { sfx('love'); fogonRun.hit = performance.now(); setMsg(t("🔷 {0}: ya está. Mineral azul que queda: {1}", [recipeInfo(j.recipe).label, useGame.getState().couple?.inventory?.azurite || 0])); } else if (r === 'late') setMsg(t("La pieza ya estaba lista")); };
   return (
     <section className="fogon-sheet">
       {msg && <p className="fogon-done" role="status">{msg}</p>}
@@ -192,6 +193,7 @@ function PickJob({ done }) {
       <div className="fogon-jobs">{jobs.map((j) => { const known = knows(couple, uid, j.recipe); return (
         <div key={j.id} data-job={j.id}><RecipeThing id={j.recipe} /><span><b>{recipeInfo(j.recipe).label}</b><small>⏳ {fmtDuration(Math.max(0, j.end - now))}</small><Mem n={knack(couple, uid, j.recipe)} /></span>
           {known && <button className="go hot" data-act="memoria" disabled={busy} onClick={() => memo(j)}>{t("De memoria: −{0} %", [pct(FORGE_CUT[FORGE_GOOD])])}</button>}
+          {couple?.inventory?.azurite > 0 && <button data-act="templar" disabled={busy} onClick={() => temper(j)}>{t("🔷 Templar: ya está")}</button>}
           <button className={known ? '' : 'go'} data-act="gesto" onClick={() => useFogon.getState().set({ item: { id: j.id, recipe: j.recipe } })}>{t("Forjar")}</button></div>
       ); })}</div>
       <div className="fogon-acts"><button className="fogon-skip" onClick={() => { closeFogon(); openMesa({ station: 'forge' }); }}>{t("🛠️ Fabricar otra cosa")}</button><button className="fogon-skip" onClick={closeFogon}>{t("Sin gesto: que termine a su hora")}</button></div>

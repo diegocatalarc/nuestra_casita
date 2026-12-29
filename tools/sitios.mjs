@@ -1,4 +1,4 @@
-// Comprueba en muchas semillas dónde caen los rincones de Costa y Lago (src/game/sites.js): node tools/sitios.mjs [semillas] [procesos]
+// Comprueba en muchas semillas dónde caen los veinte rincones (src/game/sites.js) y que se llega al Corro de setas y a la Cima: node tools/sitios.mjs [semillas] [procesos]
 import { fork } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
@@ -11,15 +11,19 @@ if (part == null) {
   process.exit(bad.length ? 1 : 0);
 }
 const vite = await createServer({ logLevel: 'error', server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom' });
-const { SITES, openWorld, placeSites, siteFits } = await vite.ssrLoadModule('/src/game/sites.js'), { generateWorld } = await vite.ssrLoadModule('/src/game/worldGen.js');
+const { SITES, openTrails, openWorld, placeSites, siteFits } = await vite.ssrLoadModule('/src/game/sites.js'), { generateWorld } = await vite.ssrLoadModule('/src/game/worldGen.js');
 const { ctx, findPath, rebuildCollision, tileBlocked } = await vite.ssrLoadModule('/src/game/movement.js'), { waystonesFor } = await vite.ssrLoadModule('/src/game/travel.js');
 const ALL = { southeast: true, coast: true, deepwood: true, lake: true, peak: true }, rows = Object.fromEntries(SITES.map((s) => [s.id, { puesto: 0, cumple: 0, llega: 0, lejos: [] }])), bad = []; let ms = 0;
 for (let i = +part; i < N; i += P) {
   const seed = [123456, 4242, 777001][i] ?? (i * 7919 + 13), t0 = performance.now(), w = openWorld(seed, ALL); ms += performance.now() - t0;
   const base = generateWorld(seed, ALL), sig = (l) => JSON.stringify(l.map((s) => [s.id, s.x, s.z, s.rot]));
-  for (const z of ['coast', 'lake']) if (sig(placeSites(generateWorld(seed, { [z]: true }))) !== sig(w.sites.filter((s) => s.zone === z))) bad.push([seed, z, 'cambia al comprar otra zona']);
+  for (const z of ['coast', 'lake', 'deepwood', 'peak']) if (sig(placeSites(generateWorld(seed, { [z]: true }))) !== sig(w.sites.filter((s) => s.zone === z))) bad.push([seed, z, 'cambia al comprar otra zona']);
   rebuildCollision(w, {}, {}, 0, null, w.sites);
   const posts = waystonesFor(w, { zones: ALL });
+  for (const [id, zone] of [['mushring', 'deepwood'], ['summit', 'peak']]) { // paso entre árboles
+    const o = (rows[`paso:${id}`] ||= { puesto: 0, cumple: 0, llega: 0, lejos: [] }), q = w.pois.find((k) => k.id === id), post = posts.find((k) => k.id === zone), cut = openTrails(base, zone).length;
+    if (cut) { o.puesto++; o.lejos.push(cut); } if (cut <= 4) o.cumple++; else bad.push([seed, id, `${cut} árboles`]); if (findPath(post.x, post.z, Math.floor(q.x), Math.floor(q.z), 2.2)) o.llega++; else bad.push([seed, id, 'no se llega']);
+  }
   for (const def of SITES) {
     const s = w.sites.find((q) => q.id === def.id), r = rows[def.id];
     if (!s) { bad.push([seed, def.id, 'sin sitio']); continue; }

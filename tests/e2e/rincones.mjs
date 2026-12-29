@@ -17,8 +17,8 @@ try {
   const shot = (n) => SHOTS && page.screenshot({ path: `${SHOTS}/${n}.png` });
   // `nooks` no existe todavía, como en cualquier partida anterior
   await write([{ op: 'patch', data: { seed: SEED, coins: 100, zones: Object.fromEntries(['southeast', 'coast', 'deepwood', 'lake', 'peak'].map((k) => [k, true])), 'inventory.lettuce': 3, 'inventory.wood': 60, 'inventory.cloth': 10, 'inventory.salad': 2, 'dishStars.salad': { s2: 1 }, [`players.${uid}.energy`]: 40, [`players.${uid}.energyAt`]: Date.now() } }]);
-  await until(() => window.__nc.useGame.getState().world?.sites?.length === 10); await ev(() => window.__nc.useGame.getState().set({ tutorialSkip: true, panel: null }));
-  const list = await ev(async () => (await import('/src/game/sites.js')).activeSites(window.__nc.useGame.getState())), site = (id) => list.find((s) => s.id === id);
+  await until(() => window.__nc.useGame.getState().world?.sites?.length === 20); await ev(() => window.__nc.useGame.getState().set({ tutorialSkip: true, panel: null }));
+  const list = await ev(async () => (await import('/src/game/sites.js')).activeSites(window.__nc.useGame.getState()).filter((s) => ['coast', 'lake'].includes(s.zone))), site = (id) => list.find((s) => s.id === id);
   check(!/rincones/i.test(await today()), '«Hoy» no dice nada de lo que no se ha encontrado');
   await ev(() => window.__nc.useGame.getState().set({ panel: 'inventory' })); await page.waitForSelector('.inv'); check(!/\bSal\b/.test(await page.locator('.modal').innerText()), 'ni la mochila habla de la sal'); await ev(() => window.__nc.useGame.getState().set({ panel: null }));
 

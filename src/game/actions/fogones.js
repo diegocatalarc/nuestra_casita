@@ -1,6 +1,7 @@
 import { useMesa } from '../../store/mesaStore';
 import { calmRun, useFogon } from '../../store/fogonStore';
-import { FORGE_DX, FORGE_S, POT_S, forgeJobs, forgePlan, potSpot } from '../fogones';
+import { FORGE_DX, FORGE_S, POT_S, forgeJobs, forgePlan, isForge, potSpot } from '../fogones';
+import { temperPlan } from '../nooksWild';
 import { findPath } from '../movement';
 import { me } from '../runtime';
 import { groundY } from '../sierra';
@@ -44,6 +45,13 @@ export function openForge({ decor = null, job = null, walk = false } = {}) {
   goAndDo(o.x, o.z, () => go({ x: o.x + Math.cos(yaw) * FORGE_DX, y: 0, z: o.z - Math.sin(yaw) * FORGE_DX, yaw, s: FORGE_S }, o.id), 2.4);
 }
 export function closeFogon() { if (useFogon.getState().open) { calmRun(); useFogon.getState().set({ open: null, item: null }); sfx('pop', 0.6); } }
+
+/** Templar con mineral azul (Pico): la pieza termina en el acto. true, o el motivo: 'late', 'poor' o 'fail'. */
+export async function temperJob(id) {
+  let why = 'fail';
+  const ok = await once(`forge.${id}`, (c, j) => { const r = temperPlan(c, j, { id, forge: isForge(j), now: serverNow() }); if (typeof r === 'string') why = r; return r; }, {}, { at: ['crafts', id] });
+  return ok || why;
+}
 
 /** Cobra el gesto de la fragua: una vez por trabajo, con lo que hay en el servidor. Devuelve lo que se ha adelantado (0,25-0,5), o el motivo: 'late' (ya estaba lista), 'twice' o 'fail'. */
 export async function forgeJob(id, { hits = 0, memory = false } = {}) {

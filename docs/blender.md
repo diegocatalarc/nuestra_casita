@@ -100,6 +100,11 @@ Diez sitios en un solo fichero (1,2 MB), que se descarga al acercarse al primero
 - **`cisnes.crias` va aparte** y solo se dibuja en primavera, unida a `cisnes.dos` (misma llamada).
 - **Las piezas quietas del mismo material se unen al cargar** (`PARTS`). Si cambias el tamaño de un modelo, revisa `size` o las casillas del muelle en `sites.js`.
 
+## Los rincones del Bosque Hondo y el Pico (`bosque.py` → `places/bosque.glb`)
+Otros diez en un fichero de 1,6 MB, con las mismas normas que `costa.glb` (origen en el centro de la huella, frente hacia +Z, sufijos `.luz`, `.agua` y `.cristal`). `.brillo` luce con su propio color y `nieve.copo` es la veleta.
+- **Aparte:** `bebedero.fauna` solo se dibuja a sus horas y sin nadie montado cerca; los jirones de la garita de la niebla cambian de opacidad con `misty`; `munecos` gira entero hacia el sitio del día.
+- **`grid` y `white`:** la nieve de los modelos lleva mucha menos sombra ambiental, para que siga blanca.
+
 ## Bordes sur y este (`borde.py` → `places/borde.glb`)
 Tarda unos 10 s y pesa 3,1 MB. Trozos: `s0…s5`, `e0…e5` y `se` (junto al mapa), `ne` y `so` (esquinas), `l0…l4` (lejanías, que se disuelven en el cielo).
 - **Nada por encima del suelo:** la altura máxima de árboles y peñascos crece con la distancia al borde. Tope en `tests/rim.test.js`.

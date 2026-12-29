@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { MINE, ITEMS } from '../game/constants';
 import { mineFloor } from '../game/logic';
-import { mineStart, mineFinish, mineSwings } from '../game/actions';
+import { mineStart, mineFinish, mineSwings, atMine, crossTunnel } from '../game/actions';
 import { useGame as useG } from '../store/gameStore';
 import { sfx } from '../game/audio';
 import Modal from './Modal';
@@ -15,6 +15,7 @@ export default function MinePanel() {
   const [swings, setSwings] = useState(MINE.swings);
   const [got, setGot] = useState({});
   const [msg, setMsg] = useState('');
+  const way = useG((s) => !!s.couple?.nooks?.pasadizo) && atMine();
 
   const start = () => { if (!mineStart()) return; setFloor(1); setCells(mineFloor(1)); setSwings(mineSwings(useG.getState().couple)); setGot({}); setPhase('play'); setMsg(''); };
   const finish = (g = got, f = floor) => { mineFinish(g, f); setPhase('done'); };
@@ -36,6 +37,7 @@ export default function MinePanel() {
   return (
     <Modal title={t("⛏️ La mina")} onClose={() => { if (phase === 'play') finish(); useGame0(); }}>
       {phase === 'intro' && (<div className="center"><div className="big-emoji">⛏️</div><p>{t("Tienes {0} golpes por visita y {1} pisos. Busca ⬇️ escaleras para bajar: abajo hay minerales mejores. Cuesta ⚡ {2} de energía.", [MINE.swings, MINE.floors, MINE.energy])}</p><button className="btn primary big" onClick={start}>{t("Entrar a la mina")}</button></div>)}
+      {phase === 'intro' && way && <button className="btn" data-way="pico" onClick={() => crossTunnel(true)}>{t("🔦 Volver al Pico por el pasadizo")}</button>}
       {phase === 'play' && (<>
         <div className="catch-hud"><b>{t("Piso {0}", [floor])}</b><span>⛏️ {swings}</span></div>
         <div className="mine-grid" style={{ gridTemplateColumns: `repeat(${MINE.cols}, 1fr)` }}>

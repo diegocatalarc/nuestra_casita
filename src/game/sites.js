@@ -1,4 +1,4 @@
-// Los rincones secretos de la Costa y el Lago. Lógica pura: no toca generateWorld ni las semillas.
+// Los rincones secretos de la Costa, el Lago, el Bosque Hondo y el Pico. Lógica pura: no toca generateWorld ni las semillas.
 // `placeSites(world)` elige su sitio solo con el terreno base de SU zona: sale igual en los dos dispositivos y no cambia al comprar otra zona
 // ni al construir. `openWorld` = generateWorld + sitios, sin los árboles, piedras y plantas que tendrían encima.
 // Si alguien ya tenía algo ahí, manda lo suyo: `activeSites` deja ese sitio fuera (ni se dibuja ni cierra el paso) hasta que quede libre.
@@ -8,10 +8,12 @@ import { waystoneSpot } from './travel';
 import { t } from '../i18n';
 
 const { GRASS, MEADOW, SAND, FOREST, PATH, WATER } = TILE;
-const GREEN = [GRASS, MEADOW], BEACH = [SAND, GRASS, MEADOW];
+const GREEN = [GRASS, MEADOW], BEACH = [SAND, GRASS, MEADOW], WOODS = [GRASS, MEADOW, FOREST];
+const NEW = ['deepwood', 'peak']; // donde se abre paso entre los árboles
 /**
  * at: ancla (se busca lo más cerca posible) · size: casillas que cierra · on: suelos que admite · rot: giro del modelo.
  * sand: mínimo de casillas de arena · sea: [distancia, mínimo de casillas de agua a esa distancia] · view: sin árboles delante de la cámara.
+ * open: en zona arbolada; despeja además esas casillas hacia la cámara, y admite el borde de la zona o del agua en lo que despeja.
  * shore: el agua tiene que estar a un lado concreto (pier: pasarela; swans: nido). see: a cuántas casillas del centro se descubre.
  */
 export const SITES = [
@@ -25,10 +27,20 @@ export const SITES = [
   { id: 'koi', zone: 'lake', emoji: '🎏', name: t("La hoya del koi"), at: [26, 113], size: [3, 3], on: BEACH, edge: 6, view: true, rot: 0.3, see: 4 },
   { id: 'lluvia', zone: 'lake', emoji: '☔', name: t("Garita de la lluvia"), at: [11, 88], size: [3, 2], on: GREEN, rot: 0.25, see: 3.8 },
   { id: 'merendero', zone: 'lake', emoji: '🧺', name: t("El merendero de los domingos"), at: [43, 88], size: [3, 3], on: GREEN, rot: 0.1, see: 4 },
+  { id: 'tronco', zone: 'deepwood', emoji: '🪵', name: t("El tronco del trueque"), at: [87, 60], size: [4, 2], on: WOODS, open: 2, rot: 0.1, see: 4 },
+  { id: 'bebedero', zone: 'deepwood', emoji: '🦌', name: t("El bebedero"), at: [102, 71], size: [4, 3], on: WOODS, open: 2, rot: 0, see: 4 },
+  { id: 'vivero', zone: 'deepwood', emoji: '🌿', name: t("El vivero perdido"), at: [87, 74], size: [3, 4], on: WOODS, open: 2, rot: 0.1, see: 4 },
+  { id: 'niebla', zone: 'deepwood', emoji: '🌫️', name: t("Garita de la niebla"), at: [113, 71], size: [3, 3], on: WOODS, open: 2, rot: 0.25, see: 4 },
+  { id: 'cantera', zone: 'peak', emoji: '⛏️', name: t("La cantera azul"), at: [59, 94], size: [4, 4], on: WOODS, open: 2, rot: 0, see: 4 },
+  { id: 'refugio', zone: 'peak', emoji: '🛖', name: t("El refugio de Anselmo"), at: [75, 101], size: [4, 3], on: WOODS, open: 2, rot: 0.1, see: 4 },
+  { id: 'munecos', zone: 'peak', emoji: '⛄', name: t("El corro de los muñecos"), at: [59, 112], size: [4, 4], on: WOODS, open: 2, rot: 0, see: 4.5 },
+  { id: 'pasadizo', zone: 'peak', emoji: '🔦', name: t("El pasadizo del minero"), at: [88, 112], size: [3, 3], on: WOODS, open: 2, rot: 0.15, see: 4 },
+  { id: 'puerta', zone: 'peak', emoji: '🚪', name: t("La puerta del invierno"), at: [95, 87], size: [3, 2], on: WOODS, open: 2, rot: 0.35, see: 4 },
+  { id: 'nieve', zone: 'peak', emoji: '❄️', name: t("Garita de la nieve"), at: [112, 94], size: [3, 3], on: WOODS, open: 2, rot: 0.3, see: 4 },
 ];
 export const SITE = Object.fromEntries(SITES.map((s) => [s.id, s]));
 const DIRS = [[0, 1], [1, 0], [0, -1], [-1, 0]]; // hacia dónde queda el agua
-const K = (x, z) => `${x}_${z}`;
+const K = (x, z) => `${x}_${z}`, xz = (k) => k.split('_').map(Number);
 
 /** Casillas de un muelle con el agua hacia `d`, desde la de tierra donde empieza: [a lo ancho, hacia el agua]. */
 const PIER = {
@@ -48,17 +60,56 @@ function survey(world, zone) {
   const post = waystoneSpot(world, WAYSTONES.find((w) => w.id === zone));
   return { rect: ZONES[zone].rect, nodes, inZone, door, at, post, pois: world.pois.filter((p) => inZone(p.x, p.z)) };
 }
-/** Casillas a las que se llega andando desde el poste de viaje, sin talar nada y sin salir de la zona. */
+const cell = (k) => { const [x, z] = xz(k); return z * MAP + x; };
+const STEP = [MAP, 1, -MAP, -1]; // DIRS en casillas numeradas
+/** Suelo de la zona en casillas numeradas: 0 no se pisa · 1 libre · 2 con un árbol o una piedra que cierra el paso. */
+function floor(v, sites) {
+  if (!v.floor) {
+    const [x0, z0, x1, z1] = v.rect, g = new Uint8Array(MAP * MAP);
+    for (let z = z0; z < z1; z++) for (let x = x0; x < x1; x++) { const tl = v.at(x, z); g[z * MAP + x] = tl === WATER || tl === TILE.VOID ? 0 : 1; }
+    for (const n of v.nodes.values()) if (NODE_DEFS[n.type].blocks) { const i = n.z * MAP + n.x; if (g[i]) g[i] = 2; }
+    v.floor = g;
+  }
+  const g = v.floor.slice();
+  for (const s of sites) for (const k of s.clear) { const i = cell(k); if (g[i] === 2) g[i] = 1; }
+  for (const s of sites) for (const k of s.block) g[cell(k)] = 0;
+  return g;
+}
+/** Casillas a las que se llega andando desde el poste de viaje, sin talar nada y sin salir de la zona (1 = se llega). */
 function walkable(v, sites) {
-  const shut = new Set(sites.flatMap((s) => s.block)), clear = new Set(sites.flatMap((s) => s.clear));
-  const free = (x, z) => { const k = K(x, z), tl = v.at(x, z), n = v.nodes.get(k); return tl !== WATER && tl !== TILE.VOID && !shut.has(k) && !(n && NODE_DEFS[n.type].blocks && !clear.has(k)); };
-  const seen = new Set(), q = v.post ? [[Math.floor(v.post.x), Math.floor(v.post.z)]] : [];
-  if (q.length) seen.add(K(...q[0]));
-  for (let i = 0; i < q.length; i++) for (const [a, b] of DIRS) { const x = q[i][0] + a, z = q[i][1] + b, k = K(x, z); if (!seen.has(k) && free(x, z)) { seen.add(k); q.push([x, z]); } }
+  const g = floor(v, sites), seen = new Uint8Array(MAP * MAP), q = [];
+  if (v.post) { const i = Math.floor(v.post.z) * MAP + Math.floor(v.post.x); seen[i] = 1; q.push(i); }
+  for (let i = 0; i < q.length; i++) for (const d of STEP) { const k = q[i] + d; if (!seen[k] && g[k] === 1) { seen[k] = 1; q.push(k); } }
   return seen;
 }
-const around = (tiles, m) => { const o = new Set(); for (const k of tiles) { const [x, z] = k.split('_').map(Number); for (let b = -m; b <= m; b++) for (let a = -m; a <= m; a++) o.add(K(x + a, z + b)); } return o; };
-const xz = (k) => k.split('_').map(Number);
+/** Senda más corta desde lo que ya se pisa hasta `goal(x, z)`, talando lo menos posible. Devuelve las casillas con árbol o piedra que hay que abrir. */
+function trail(v, sites, seen, goal) {
+  const g = floor(v, sites), D = new Map(), from = new Map(), B = [];
+  const put = (d, k) => (B[d] ||= []).push(k);
+  seen.forEach((on, k) => { if (on) { D.set(k, 0); put(0, k); } });
+  for (let i = 0; i < B.length; i++) for (let j = 0; j < (B[i]?.length || 0); j++) {
+    const k = B[i][j]; if (D.get(k) !== i) continue;
+    if (goal(k % MAP, Math.floor(k / MAP))) { const out = []; for (let q = k; q !== undefined; q = from.get(q)) if (g[q] === 2) out.push(K(q % MAP, Math.floor(q / MAP))); return out; }
+    for (const e of STEP) { const q = k + e; if (!g[q]) continue; const d = i + 1 + (g[q] === 2 ? 40 : 0); if (d < (D.get(q) ?? 1e9)) { D.set(q, d); from.set(q, k); put(d, q); } }
+  }
+  return [];
+}
+/** Lugares del Bosque Hondo y del Pico que en algunas partidas quedaban encerrados entre árboles. */
+const TRAILS = ['mushring', 'summit'];
+/**
+ * Paso entre árboles: las casillas (de una a tres) que hay que abrir para llegar al Corro de setas o a la Cima. Vacío si ya se llegaba.
+ * Solo cuenta el terreno de su propia zona: si contara la de al lado, al comprarla volverían a salir árboles donde quizá ya hay algo.
+ * Mira el terreno sin nada talado: así sale igual para todas las personas, y un árbol talado que rebrota nunca vuelve a cerrar la senda.
+ */
+export function openTrails(world, zone, v = survey(world, zone)) {
+  const cut = [];
+  for (const p of v.pois.filter((q) => TRAILS.includes(q.id))) {
+    const near = (x, z) => Math.hypot(x + 0.5 - p.x, z + 0.5 - p.z) <= 2.2, mock = [{ block: [], clear: cut }], seen = walkable(v, mock);
+    if (!seen.some((on, k) => on && near(k % MAP, Math.floor(k / MAP)))) cut.push(...trail(v, mock, seen, near));
+  }
+  return cut;
+}
+const around = (tiles, m) => { const o = new Set(); for (const k of tiles) { const [x, z] = xz(k); for (let b = -m; b <= m; b++) for (let a = -m; a <= m; a++) o.add(K(x + a, z + b)); } return o; };
 
 /** Un sitio con el agua a un lado: `d` es DIRS[i]; (x, z), la casilla de tierra que toca la orilla. */
 function shoreSite(def, x, z, i) {
@@ -74,7 +125,7 @@ function shoreSite(def, x, z, i) {
 }
 function rectSite(def, x, z) {
   const [w, d] = def.size, block = []; for (let b = 0; b < d; b++) for (let a = 0; a < w; a++) block.push(K(x + a, z + b));
-  return { id: def.id, zone: def.zone, x: x + w / 2, z: z + d / 2, rot: def.rot || 0, block, deck: [], boat: [], clear: [...around(block, def.pad || 1)], land: block, water: [], front: null };
+  return { id: def.id, zone: def.zone, x: x + w / 2, z: z + d / 2, rot: def.rot || 0, block, deck: [], boat: [], clear: [...new Set([...around(block, def.pad || 1), ...(def.open ? block.flatMap((k) => { const [a, b] = xz(k); return Array.from({ length: def.open + 1 }, (_, i) => K(a + 1 + i, b + 1 + i)); }) : [])])], land: block, water: [], front: null };
 }
 
 /** ¿Cumple el terreno lo que pide este sitio? (sin mirar si se llega) */
@@ -85,8 +136,8 @@ export function siteFits(world, s, v = survey(world, s.zone), others = []) {
   const E = def.edge || 3; if ([...s.land, ...s.water].some((k) => { const [x, z] = xz(k); return x < E || z < E || x >= MAP - E || z >= MAP - E; })) return false;
   if (def.sand && s.land.filter((k) => T(k) === SAND).length < def.sand) return false;
   if (def.sea) { let n = 0; for (const k of around(s.land, def.sea[0])) if (T(k) === WATER) n++; if (n < def.sea[1]) return false; }
-  if (s.clear.some((k) => v.door(...xz(k)) || T(k) === TILE.VOID)) return false;
-  if (!def.sea && !def.shore && s.clear.some((k) => T(k) === WATER)) return false;
+  if (s.clear.some((k) => v.door(...xz(k)) || T(k) === TILE.VOID && !def.open)) return false;
+  if (!def.sea && !def.shore && !def.open && s.clear.some((k) => T(k) === WATER)) return false;
   const all = [...s.land, ...s.deck, ...s.water].map(xz), far = (px, pz, r) => all.every(([x, z]) => Math.max(Math.abs(x + 0.5 - px), Math.abs(z + 0.5 - pz)) >= r);
   if (v.post && !far(v.post.x, v.post.z, 3)) return false;
   if (!v.pois.every((p) => far(p.x, p.z, 4.5))) return false;
@@ -101,19 +152,20 @@ function hiders(v, s) {
 }
 /** Casilla por la que se entra: de las que tocan el sitio y son accesibles, la de delante. */
 function entry(s, seen) {
-  if (s.front) return seen.has(K(...s.front)) ? s.front : null;
+  if (s.front) return seen[cell(K(...s.front))] ? s.front : null;
   let best = null, top = -Infinity;
-  for (const k of s.block) { const [x, z] = xz(k); for (const [a, b] of DIRS) { const q = K(x + a, z + b), v = (x + a + 0.5 - s.x) + (z + b + 0.5 - s.z) * 1.5; if (seen.has(q) && v > top) { top = v; best = [x + a, z + b]; } } }
+  for (const k of s.block) { const [x, z] = xz(k); for (const [a, b] of DIRS) { const v = (x + a + 0.5 - s.x) + (z + b + 0.5 - s.z) * 1.5; if (seen[(z + b) * MAP + x + a] && v > top) { top = v; best = [x + a, z + b]; } } }
   return best;
 }
 
-/** Los sitios de las zonas abiertas de este mundo. Uno sin hueco posible no sale (en 200 semillas no ha pasado: tools/sitios.mjs). */
-export function placeSites(world) {
+/** Los sitios de las zonas abiertas de este mundo (y en `trails`, las casillas del paso entre árboles). Uno sin hueco posible no sale (en 200 semillas no ha pasado: tools/sitios.mjs). */
+export function placeSites(world, trails = []) {
   const out = [];
   for (const zone of [...new Set(SITES.map((s) => s.zone))]) {
     const [x0, z0, x1, z1] = ZONES[zone].rect;
     if (world.tiles[idx(x0 + 1, z0 + 1)] === TILE.VOID) continue;
     const v = survey(world, zone), done = [];
+    if (NEW.includes(zone)) { const cut = openTrails(world, zone, v); for (const k of cut) v.nodes.delete(k); if (cut.length) v.floor = null; trails.push(...cut); }
     for (const def of SITES.filter((s) => s.zone === zone)) {
       const list = [];
       for (let z = z0 + 2; z < z1 - 2; z++) for (let x = x0 + 2; x < x1 - 2; x++) {
@@ -131,8 +183,8 @@ export function placeSites(world) {
       for (const [, x, z, i] of list) {
         const s = def.shore ? shoreSite(def, x, z, i) : rectSite(def, x, z);
         if (!siteFits(world, s, v, done)) continue;
-        const now = [...done, s], seen = walkable(v, now), shut = new Set(s.block);
-        if (!now.every((o) => entry(o, seen)) || [...before].some((k) => !seen.has(k) && !shut.has(k))) continue; // se llega, y no deja nada encerrado
+        const now = [...done, s], seen = walkable(v, now), shut = new Set(s.block.map(cell));
+        if (!now.every((o) => entry(o, seen)) || before.some((on, k) => on && !seen[k] && !shut.has(k))) continue; // se llega, y no deja nada encerrado
         done.push(s); break;
       }
     }
@@ -144,9 +196,9 @@ export function placeSites(world) {
 
 /** El mundo de la partida: el de siempre más los sitios. Lo que se quita solo deja de estar; sus claves no se reutilizan. */
 export function openWorld(seed, zones) {
-  const w = generateWorld(seed, zones), sites = placeSites(w);
+  const w = generateWorld(seed, zones), trails = [], sites = placeSites(w, trails);
   if (!sites.length) return { ...w, sites, cleared: new Set() };
-  const cleared = new Set(sites.flatMap((s) => s.clear)), nodes = w.nodes.filter((n) => !cleared.has(K(n.x, n.z)));
+  const cleared = new Set([...sites.flatMap((s) => s.clear), ...trails]), nodes = w.nodes.filter((n) => !cleared.has(K(n.x, n.z)));
   return { ...w, sites, cleared, nodes, tufts: w.tufts.filter((q) => !cleared.has(K(Math.floor(q.x), Math.floor(q.z)))), byTile: new Map(nodes.map((n) => [K(n.x, n.z), n])), byKey: new Map(nodes.map((n) => [n.key, n])) };
 }
 /** ¿Se ha despejado esta casilla para un sitio? */
@@ -187,5 +239,6 @@ export function stepOut(list, x, z) {
   return s ? { x: s.front[0] + 0.5, z: s.front[1] + 0.5 } : null;
 }
 /** Luces de noche, en los ejes de cada modelo. */
-const LIGHTS = { cartero: [1.2, 1.1, 1.05, 0.9], lluvia: [0, 1, 1.1, 0.6], barquero: [0.82, 1.4, 3.86, 0.9], merendero: [0, 1.7, 0, 1.2], koi: [-0.98, 0.75, -0.98, 0.7] };
-export const siteLights = (list) => list.filter((s) => LIGHTS[s.id]).map((s) => { const [x, y, z, base] = LIGHTS[s.id]; return { ...sitePoint(s, x, z), y, c: '#ffcf8a', base, dayMul: 0 }; });
+const LIGHTS = { cartero: [1.2, 1.1, 1.05, 0.9], lluvia: [0, 1, 1.1, 0.6], barquero: [0.82, 1.4, 3.86, 0.9], merendero: [0, 1.7, 0, 1.2], koi: [-0.98, 0.75, -0.98, 0.7],
+  tronco: [0.09, 1.3, 0.9, 0.7], vivero: [0, 3.6, 0, 0.45, '#ffc4dc'], niebla: [0.1, 3.4, 1.4, 0.45], refugio: [0.6, 1, 2.1, 0.45], pasadizo: [0.67, 1.3, 1.1, 0.45], puerta: [0, 1.4, 1, 0.3, '#cfeaff'], nieve: [0, 1.2, 1.7, 0.35], cantera: [0, 1.4, 0.8, 0.3, '#9fd4ff'] };
+export const siteLights = (list) => list.filter((s) => LIGHTS[s.id]).map((s) => { const [x, y, z, base, c = '#ffcf8a'] = LIGHTS[s.id]; return { ...sitePoint(s, x, z), y, c, base, dayMul: 0 }; });

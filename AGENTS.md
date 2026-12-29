@@ -31,7 +31,8 @@ npm run tierra                   # e2e: tierra viva y compost (repetir cansa, co
 npm run semillas                 # e2e: guardar semilla, cruzar, las variedades y el cuaderno (~1,5 min)
 npm run rincones                 # e2e: lo que se hace en esos diez rincones, bote y montura aparcados debajo y móvil (~4 min)
 npm run costa                    # e2e: los diez rincones de Costa y Lago (con SHOTS=carpeta, fotos en dos semillas; ~2,5 min)
-node tools/sitios.mjs 200 4      # dónde caen esos rincones en 200 semillas: colocados, terreno y acceso (~5 s)
+npm run bosque                   # e2e: los diez rincones del Bosque Hondo y el Pico, en cuatro partes (con SHOTS=carpeta, fotos; ~9 min)
+node tools/sitios.mjs 200 4      # dónde caen los veinte rincones en 200 semillas: colocados, terreno, acceso y paso entre árboles (~15 s)
 npm run cocina                   # e2e: platos con cosecha ⭐ (estrellas, guardar la ⭐, comer; ~1 min)
 npm run fogones                  # e2e: la olla y la fragua (gesto bueno y malo, sin gesto, de memoria, teclado, móvil; con SHOTS=carpeta, fotos)
 npm run pueblo                   # e2e: historias de los vecinos, panadería, tienda y café (~1 min)
@@ -50,6 +51,7 @@ python tools/blender/valle.py    # regenera el paisaje del borde y el río (puen
 python tools/blender/huerto.py   # regenera las plantas del huerto (4 fases por cultivo)
 python tools/blender/semillas.py # regenera las cuatro variedades del huerto (fases 2 y 3, y la luz del Tomate Farol)
 python tools/blender/costa.py    # regenera los diez rincones de la Costa y el Lago
+python tools/blender/bosque.py   # regenera los diez rincones del Bosque Hondo y el Pico
 python tools/blender/borde.py    # regenera el paisaje de los bordes sur y este
 python tools/blender/casita.py   # regenera la casita y todo lo que se construye
 python tools/blender/interior.py # regenera los muebles de la casita y la cocina

@@ -50,6 +50,14 @@ function grassColor(season, px, pz, out) {
 }
 
 const tmpC = new THREE.Color();
+const ICE = [[0.78, 0.93, 1.26], [0.77, 0.92, 1.3], [0.77, 0.92, 1.3], [0.78, 0.88, 1.02]].map((k) => new THREE.Color().setRGB(...k, THREE.LinearSRGBColorSpace));
+/** Nieve del Pico: blanco azulado con ventisqueros algo más azules (por encima de 1 en azul: compensa el sol cálido). En invierno, más fría que la del valle, para que siga siendo otra. */
+function peakSnow(px, pz, out, season) {
+  out.copy(ICE[season]);
+  const k = sm(0.5, 0.8, vnoise(px * 0.16 + 3, pz * 0.16 + 21)) * 0.11 + sm(0.62, 0.8, vnoise(px * 0.5, pz * 0.5 + 9)) * 0.06;
+  out.r *= 1 - k * 1.5; out.g *= 1 - k; out.b *= 1 - k * 0.5;
+  return out;
+}
 function tileColor(t, season, px, pz, out) {
   switch (t) {
     case TILE.GRASS: return grassColor(season, px, pz, out);
@@ -121,11 +129,16 @@ export function sampleGround(world, season, px, pz, out) {
     // roderas del camino: dos bandas más gastadas y bordes con hierba suelta
     if (wp > 0.9) out.lerp(tmpC.copy(DIRT), sm(0.62, 0.8, vnoise(px * 3.1, pz * 0.8 + 4) * 0.5 + vnoise(px * 0.8 + 7, pz * 3.1) * 0.5) * 0.22);
   }
-  // Pico Nevado: nieve todo el año (solo aspecto)
+  // Pico Nevado: nieve todo el año (solo aspecto). El sol de primavera a otoño es cálido y la volvía arena: se tiñe de azul para que se lea blanca.
   const sk = snowAt(px, pz);
-  if (sk > 0 && h > -0.2) out.lerp(grassColor(3, px, pz, tmpC), sk * (0.8 + 0.2 * vnoise(px * 0.2, pz * 0.2)));
+  if (sk > 0 && h > -0.2) {
+    peakSnow(px, pz, tmpC, season);
+    out.lerp(tmpC, sk * (wp > 0.5 ? 0.7 : 0.96));
+  }
   // grano fino de luminosidad
-  out.offsetHSL(0, 0, (vnoise(px * 0.9, pz * 0.9) - 0.5) * 0.05);
+  const grain = (vnoise(px * 0.9, pz * 0.9) - 0.5) * 0.05;
+  if (sk > 0.5) out.multiplyScalar(1 + grain); // el HSL recorta por encima de 1 y volvía blanca (y luego beige) la nieve azul
+  else out.offsetHSL(0, 0, grain);
   return h;
 }
 

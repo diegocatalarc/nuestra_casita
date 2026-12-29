@@ -14,10 +14,10 @@ try {
     await backend.getBackend().write(useGame.getState().coupleId, [{ op: 'patch', data: { zones, seed } }]); useGame.getState().set({ tutorialSkip: true, panel: null });
   }, seed);
   const put = (x, z) => page.evaluate(([x, z]) => Object.assign(window.__nc.runtime.me, { x, z, path: [], pending: null }), [x, z]);
-  const sites = () => page.evaluate(async () => { const { activeSites } = await import('/src/game/sites.js'); return activeSites(window.__nc.useGame.getState()).map(({ id, x, z, front, block, deck }) => ({ id, x, z, front, block, deck })); });
+  const sites = () => page.evaluate(async () => { const { activeSites } = await import('/src/game/sites.js'); return activeSites(window.__nc.useGame.getState()).filter((s) => ['coast', 'lake'].includes(s.zone)).map(({ id, x, z, front, block, deck }) => ({ id, x, z, front, block, deck })); });
   const known = () => page.evaluate(() => Object.keys(window.__nc.useGame.getState().couple.sites || {}));
   check((await sites()).length === 0, 'sin la Costa ni el Lago no hay ninguno');
-  await open(SEEDS[0]); await page.waitForFunction(() => window.__nc.useGame.getState().world?.sites?.length === 10, null, { timeout: 20000 });
+  await open(SEEDS[0]); await page.waitForFunction(() => window.__nc.useGame.getState().world?.sites?.length === 20, null, { timeout: 20000 });
   await page.waitForTimeout(1200); check(files.length === 0, 'desde la casita no se descarga nada');
 
   let list = await sites(); const map = async () => { await page.evaluate(() => window.__nc.useGame.getState().set({ panel: 'map' })); await page.waitForSelector('.modal', { timeout: 15000 }); const n = await page.locator('.nooks .inv-cell').count(), txt = await page.locator('.modal').innerText(); await page.evaluate(() => window.__nc.useGame.getState().set({ panel: null })); return { n, txt }; };

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useGame } from '../store/gameStore';
 import { DISHES, ITEMS, SEASONS, WEATHER_EMOJI, WEATHER_LABEL } from '../game/constants';
 import { canAfford, dayUTC, vitals, weekIdx } from '../game/logic';
@@ -11,16 +11,9 @@ import { crossLake, deliverMail, feedSwans, fishKoi, fixFerry, flyKite, guestTod
 import { others } from '../game/runtime';
 import Modal, { Cost } from './Modal';
 import { t } from '../i18n';
+import { Back, Hold, Part, Row, Say } from './SiteKit';
+import { WILD } from './SiteWild';
 import './site.css';
-
-const Row = ({ emoji, title, children }) => (
-  <div className="evcard"><div className="ev-head"><span className="npc">{emoji}</span><div><b>{title}</b><small>{children}</small></div></div></div>
-);
-const Say = ({ children }) => <p className="say">{children}</p>;
-/** «Hecho» y cuándo vuelve. */
-const Back = ({ ms, children }) => <p className="site-done" data-done="1">✅ {children} <small>{t("Vuelve en {0}.", [fmtDuration(ms)])}</small></p>;
-/** Un parte manuscrito del Negociado: insinúa hasta terminar el Libro I; después se lee entero. */
-const Part = ({ open, hint, full }) => <div className="site-part"><b>{t("Parte manuscrito · Negociado de Estaciones")}</b><p>{open ? full : hint}</p></div>;
 
 function Pozas({ hour, done, back }) {
   const w = windowAt(hour, TIDE), [got, setGot] = useState(null);
@@ -40,26 +33,6 @@ function Salinas({ couple, done, back }) {
     {done ? <Back ms={back}>{t("La sal de hoy ya está recogida.")}</Back> : <button className="btn primary" onClick={rakeSalt}>{t("🧂 Rastrillar")}</button>}
     <small className="hint">{t("En 🍽️ Comer › Cocinar se puede echar una pizca: ese plato da +{0} ⚡ más.", [SALT.energy])}</small>
   </>);
-}
-
-const HOLD = 2200;
-/** Mantener pulsado para soltar hilo; si se suelta antes, la cometa baja. */
-function Hold({ onDone, children }) {
-  const [p, setP] = useState(0), t0 = useRef(0), raf = useRef(0);
-  const stop = () => { cancelAnimationFrame(raf.current); t0.current = 0; setP(0); };
-  const start = () => {
-    if (t0.current) return;
-    t0.current = performance.now();
-    const step = () => { const q = (performance.now() - t0.current) / HOLD; if (q >= 1) { stop(); onDone(); return; } setP(q); raf.current = requestAnimationFrame(step); };
-    raf.current = requestAnimationFrame(step);
-  };
-  useEffect(() => () => cancelAnimationFrame(raf.current), []);
-  const key = (f) => (e) => { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); e.stopPropagation(); f(); } };
-  return (
-    <button className="btn primary hold" onPointerDown={(e) => { try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* noop */ } start(); }} onPointerUp={stop} onPointerCancel={stop} onKeyDown={key(start)} onKeyUp={key(stop)} onBlur={stop} onContextMenu={(e) => e.preventDefault()}>
-      <i style={{ width: `${p * 100}%` }} /><span>{children}</span>
-    </button>
-  );
 }
 
 function Cometas({ couple, uid, now, env, done, back, site }) {
@@ -175,9 +148,9 @@ function Koi({ couple, hour, done, back }) {
   </>);
 }
 
-const BODY = { pozas: Pozas, salinas: Salinas, cometas: Cometas, cartero: Cartero, botellas: Botellas, lluvia: Lluvia, barquero: Barquero, merendero: Merendero, cisnes: Cisnes, koi: Koi };
+const BODY = { pozas: Pozas, salinas: Salinas, cometas: Cometas, cartero: Cartero, botellas: Botellas, lluvia: Lluvia, barquero: Barquero, merendero: Merendero, cisnes: Cisnes, koi: Koi, ...WILD };
 
-/** La ventana de un rincón de la Costa o el Lago (store.siteId). Se abre tocándolo; lo que da cada uno está en game/nooks.js. */
+/** La ventana de un rincón (store.siteId). Se abre tocándolo; lo que da cada uno está en game/nooks.js y nooksWild.js (sus ventanas, en SiteWild.jsx). */
 export default function SitePanel() {
   const id = useGame((s) => s.siteId), couple = useGame((s) => s.couple), uid = useGame((s) => s.user.uid), now = useGame((s) => s.now), env = useGame((s) => s.env), active = useGame(activeSites);
   const Body = BODY[id], site = active.find((s) => s.id === id);
