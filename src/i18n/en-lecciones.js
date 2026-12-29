@@ -61,4 +61,10 @@ export default {
   "🎓 Que me enseñe Rosa": "🎓 Let Rosa teach me",
   "🎓 La olla, con Rosa": "🎓 The pot, with Rosa",
   "La de la olla espera a que haya Cocina.": "The pot's lesson waits until there is a Kitchen.",
+  "Aprender con las manos": "Learning by doing",
+  "La primera vez en la mesa de trabajo, Íñigo te enseña a hacer un taburete y a ponerlo en el jardín. En la olla enseña Rosa.": "The first time at the workbench, Íñigo teaches you to make a stool and put it in the garden. At the pot, Rosa does the teaching.",
+  "Si ya sabías, no sale nada solo. Para repasar, toca 🎓 en la mesa o en la olla, o ve a ⚙️ Ajustes → Lecciones.": "If you already know how, nothing pops up. For a refresher, tap 🎓 at the bench or the pot, or go to ⚙️ Settings → Lessons.",
+  "Toca 📌 en una receta, un plato o un edificio: verás en pantalla lo que falta, de dónde sale y un botón que te lleva.": "Tap 📌 on a recipe, a dish or a building: you'll see on screen what's missing, where it comes from and a button that takes you there.",
+  "El libro de la mesa empieza por lo que puedes hacer con lo que llevas, y el Taller dice qué cuesta cada estación.": "The workbench book starts with what you can make with what you're carrying, and the Workshop tab says what each station costs.",
+  "Si el gesto de la olla o de la fragua no sale bien, se te dice qué hacer y puedes repetir sin gastar nada.": "If your move at the pot or the forge goes wrong, you're told what to do and can try again without spending anything.",
 };

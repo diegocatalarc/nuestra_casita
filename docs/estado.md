@@ -13,6 +13,9 @@
 - Calidad: 23 tests Vitest pasan, `npm run lint` sin errores (12 avisos de directivas eslint-disable sin uso), build OK, test de humo manual con Playwright OK en la última sesión.
 - `game/actions/` dividido por dominio; datos de exploración en `game/exploreData.js`.
 
+## Lecciones y seguir una receta (v68, 29-12-2026)
+Primera entrega de «Aprender con las manos»: arreglos del comienzo, lecciones de la mesa y la olla, 📌 y libro reordenado. Probado en modo demo con pantallas de ordenador, iPad y móvil. Falta: iPad de verdad, dos personas a la vez y Firebase real. **Sigue:** segunda entrega (expediente, escuela, molino y torre); los textos de las cartas 215–218 se enseñan antes de añadirlas.
+
 ## Pistas para el jugador (v67, 29-12-2026)
 Petición de la persona dueña: ayuda cuando no se sabe qué hacer. 💡, globo de atasco y pasos del Diario explicados. Probado en modo demo (`npm run ayudas`). Falta el iPad de verdad y ver con el uso si los globos salen demasiado o poco.
 

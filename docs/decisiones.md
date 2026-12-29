@@ -400,3 +400,9 @@ Se reutilizan las ⭐⭐/⭐⭐⭐ de cocinar a dúo en lugar de crear otra esca
 - **Los fallos se detectan por el texto del aviso;** una prueba comprueba que esos textos siguen existiendo en el juego. Si se cambia un aviso, hay que cambiarlo también en `FAILS`.
 - **El scroll de la tarjeta va en una lista interior sin fondo:** con fondo opaco, Chromium dejaba sin pintar parte del lienzo.
 - **Olla desde lejos:** el suelo de cocina se dibuja antes que el modelo; si no, mientras carga la cámara enseñaba el tejado de debajo.
+
+## Lecciones guiadas y seguir una receta (v68)
+- **La olla reserva hueco a la tarjeta de la lección** (`fogonFrame(…, lesson)`) en vez de ponerla encima: así nunca tapa el medidor.
+- **El orden del libro se congela por visita a la mesa:** reordenar al gastar material movía las recetas bajo el dedo.
+- **Lo que está en zonas cerradas se dice sin botón,** para no ofrecer un camino que no existe.
+- **Las pruebas de navegador apagan las lecciones automáticas** con `nc_nolessons=1` (`tests/e2e/harness.mjs`), salvo `lecciones`.

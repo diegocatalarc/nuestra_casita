@@ -511,3 +511,13 @@ Diez más, en el mismo sistema que los de Costa y Lago. Reglas en `game/nooksWil
 - **Rincones secretos:** solo un rumor con la zona; ni nombre, ni camino.
 - **Ajuste por dispositivo:** Sí / Solo si las pido (⚙️ Ajustes → Pistas).
 - Pruebas: `npm run ayudas` y `tests/hints.test.js`.
+
+## Lecciones guiadas y seguir una receta (v68)
+- **Lecciones:** Íñigo enseña la mesa (cinco pasos, hasta poner el taburete en el jardín, ya en el capítulo 1) y Rosa la olla. Reglas puras en `game/lessons.js`, estado en `store/lessonStore.js`, tarjetas en `ui/Lesson.jsx` y `ui/lessons.css`. El paso sale de lo que hay en la mesa o en la olla.
+- **Cuándo:** la primera vez de cada persona; nunca sola en una casita que ya fabricaba o cocinaba, ni durante una escena, ni dos distintas en 5 minutos. Se repite con 🎓 o en ⚙️ Ajustes → Lecciones.
+- **Datos (opcional):** `couple.lessons.<uid>.<oficio>` = `made`, `done` o `skip`.
+- **Repetir:** en la olla y la fragua, un gesto fallido dice qué hacer y se repite sin gasto.
+- **Seguir una receta (📌):** una cosa a la vez, guardada en el dispositivo por casita (`nc_pin_<casita>_<uid>`). Lógica en `game/pinned.js`, estado en `store/pinStore.js`, tarjeta en `ui/Pinned.jsx`, marcas en `scene/PinMarks.jsx`. Se quita sola al fabricar, cocinar o construir.
+- **Libro de la mesa:** «Con lo que llevas» y «Falta poco» primero (`bookSections`), con el hueco de cada receta fijo mientras la mesa está abierta (`holdOrder`).
+- **Tutorial:** se queda en moverse, sembrar, regar, recoger y pedido; construir, comer, vender y pescar salen al desbloquearse.
+- Pruebas: `npm run lecciones`, `npm run seguir`, `tests/lessons.test.js` y `tests/pinned.test.js`.

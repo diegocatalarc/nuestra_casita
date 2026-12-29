@@ -534,6 +534,16 @@ export const NEWS = [
       { emoji: '⚙️', text: t("Puedes dejarlas solo para cuando las pidas en ⚙️ Ajustes → Pistas.") },
     ],
   },
+  {
+    v: 68, title: t("Aprender con las manos"),
+    items: [
+      { emoji: '🎓', text: t("La primera vez en la mesa de trabajo, Íñigo te enseña a hacer un taburete y a ponerlo en el jardín. En la olla enseña Rosa.") },
+      { emoji: '🔁', text: t("Si ya sabías, no sale nada solo. Para repasar, toca 🎓 en la mesa o en la olla, o ve a ⚙️ Ajustes → Lecciones.") },
+      { emoji: '📌', text: t("Toca 📌 en una receta, un plato o un edificio: verás en pantalla lo que falta, de dónde sale y un botón que te lleva.") },
+      { emoji: '📖', text: t("El libro de la mesa empieza por lo que puedes hacer con lo que llevas, y el Taller dice qué cuesta cada estación.") },
+      { emoji: '🍲', text: t("Si el gesto de la olla o de la fragua no sale bien, se te dice qué hacer y puedes repetir sin gastar nada.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 
