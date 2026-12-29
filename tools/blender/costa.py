@@ -3,7 +3,7 @@
     python tools/blender/costa.py [--out fichero.glb]      (con `pip install bpy`)
 
 Escribe src/assets/places/costa.glb. Cada sitio es una malla de color por vértice con la sombra ambiental ya calculada; aparte van
-`.luz` (se enciende de noche), `.agua` y `.cristal` (translúcidos) y lo que se mueve (`cometa`, `veleta`, `bote`, `campana`).
+`.luz` (se enciende de noche), `.agua` y `.cristal` (translúcidos) y lo que se mueve (`cometa`, `veleta`, `bote`, `campana`, los cisnes y sus `crias`, que solo salen en primavera).
 Origen en el centro de la huella, frente hacia +Z, pies en y = 0; el mar y el lago quedan en y = -0.26.
 """
 import math
@@ -433,7 +433,7 @@ def cygnet(p, c, a, s=0.42):
 
 def swans():
     """El agua queda hacia -X."""
-    p, a, b = Obra('cisnes', 27), Obra('cisnes.uno', 28), Obra('cisnes.dos', 29); r = random.Random(6)
+    p, a, b, e = Obra('cisnes', 27), Obra('cisnes.uno', 28), Obra('cisnes.dos', 29), Obra('cisnes.crias', 30); r = random.Random(6)
     # nido de juncos con huevos
     for i in range(56): t = i * 2.39996; q = 0.42 + r.uniform(-0.1, 0.12); y = 0.08 + 0.2 * r.random(); c = V(-0.25 + math.cos(t) * q, y, -0.1 + math.sin(t) * q); d = V(-math.sin(t), r.uniform(-0.25, 0.25), math.cos(t)) * 0.26; p.tube([c - d, c + d * 0.2 + V(math.cos(t), 0, math.sin(t)) * 0.03, c + d], 0.022, ('#d8b876', '#c09a58', '#a8834a')[i % 3], 4, caps=False)
     p.lathe([(0.62, 0.0), (0.52, 0.2), (0.4, 0.24), (0.2, 0.12), (0, 0.1)], 14, '#b8934f', c=(-0.25, 0, -0.1))
@@ -449,8 +449,8 @@ def swans():
     stones(p, 190, [(-0.75, 0.72, 0.22, 0.2), (0.85, -0.65, 0.26, 0.3), (-0.72, -0.72, 0.2, 0.2)], '#a9a196')
     for x, z in ((0.3, -0.75), (0.95, 0.85), (0.1, 0.85)): p.tuft((x, 0, z))
     for x, z in ((-0.02, 0.5), (0.25, 0.32)): p.beam((x, 0.015, z), (x + 0.16, 0.02, z - 0.1), 0.05, 0.008, WHITE)  # plumas caídas
-    swan(a, (0, -0.28, 0), 0.0, 1.12, 0.75); swan(b, (0, -0.28, 0), 0.0, 1.05, 0.0); cygnet(b, (0, 0.03, -0.1), 0.0, 0.42); cygnet(b, (-0.62, -0.29, -0.15), 0.2, 0.5); cygnet(b, (-0.5, -0.29, -0.8), -0.1, 0.5)
-    return [p.ao(0.6, 0.6), a.ao(0.35, 0.4, False), b.ao(0.35, 0.4, False)]
+    swan(a, (0, -0.28, 0), 0.0, 1.12, 0.75); swan(b, (0, -0.28, 0), 0.0, 1.05, 0.0); [cygnet(e, *q) for q in (((0, 0.03, -0.1), 0.0, 0.42), ((-0.62, -0.29, -0.15), 0.2, 0.5), ((-0.5, -0.29, -0.8), -0.1, 0.5))]  # las crías, aparte: solo en primavera
+    return [p.ao(0.6, 0.6), a.ao(0.35, 0.4, False), b.ao(0.35, 0.4, False), e.ao(0.35, 0.4, False)]
 
 
 # ------------------------------------------------------------------ 14. la hoya del koi

@@ -42,6 +42,9 @@ import { TilledSoil, LockedZones } from './Land';
 import { MooredBoat, FishingGear, BiteMark } from './Boat';
 import { ParkedMounts, Waystones } from './Mount';
 import Mesa from './Mesa';
+import Sites from './Sites';
+import { activeSites, stepOut } from '../game/sites';
+import { me } from '../game/runtime';
 import ThumbBaker from './ThumbBaker';
 import { useMesa } from '../store/mesaStore';
 import CameraRig from './CameraRig';
@@ -60,7 +63,12 @@ function CollisionSync() {
   const sierra = useGame((s) => (s.couple?.sierra?.bridge ? 1 : 0) + (s.couple?.sierra?.lake ? 2 : 0)); // puente y calzada: abren casillas
   const tick = useGame((s) => Math.floor(s.now / 4000));
   const mesa = useGame((s) => (s.couple?.mesa ? `${s.couple.mesa.x},${s.couple.mesa.z}` : ''));
-  useEffect(() => { rebuildCollision(world, nodes, buildings, serverNow(), useGame.getState().couple); }, [world, nodes, buildings, tick, sierra, mesa]);
+  const sites = useGame(activeSites);
+  useEffect(() => {
+    rebuildCollision(world, nodes, buildings, serverNow(), useGame.getState().couple, sites);
+    const p = !me.boat && stepOut(sites, me.x, me.z); // había alguien de pie donde ha salido un rincón: a su entrada
+    if (p) Object.assign(me, p, { path: [], pending: null });
+  }, [world, nodes, buildings, tick, sierra, mesa, sites]);
   return null;
 }
 
@@ -117,6 +125,7 @@ export default memo(function GameCanvas() {
         <Props />
         <Buildings />
         <Mesa />
+        <Sites />
         <TilledSoil />
         <LockedZones />
         <Crops />

@@ -10,6 +10,7 @@ import { WIND } from './wind';
 import { applyCloudShade } from './clouds';
 import { PAVED } from './paving';
 import { mesaAt } from '../game/mesaSite';
+import { activeSites } from '../game/sites';
 import { hash2, relief, reliefMask, reliefSlope, reliefTone, sampleGround, buildAO, aoAt, footprintKey } from './ground';
 
 /**
@@ -113,6 +114,7 @@ export default function Grass() {
   const decor = useGame((s) => s.decor);
   const soil = useGame((s) => s.soil);
   const mesa = useGame((s) => s.couple?.mesa), mk = mesa ? `${mesa.x},${mesa.z}` : ''; // la pareja cambia a menudo; el sitio de la mesa, no
+  const sites = useGame(activeSites);
   const geo = useMemo(clumpGeometry, []);
   const mat = useMemo(grassMaterial, []);
   useEffect(() => () => { geo.dispose(); mat.dispose(); }, [geo, mat]);
@@ -148,8 +150,9 @@ export default function Grass() {
     for (const o of Object.values(decor)) if (o) k.push(`${Math.floor(o.x)},${Math.floor(o.z)}`);
     for (const o of Object.values(soil)) if (o) k.push(`${o.x},${o.z}`);
     for (const n of world.nodes) if (n.type === 'rock' || n.type === 'clay' || n.type === 'crystal') k.push(`${n.x},${n.z}`);
+    for (const s of sites) for (const q of s.block) k.push(q.replace('_', ',')); // nada atravesando los rincones de la Costa y el Lago
     return k.sort().join(';');
-  }, [decor, soil, world]);
+  }, [decor, soil, world, sites]);
   const fpKey = footprintKey(buildings);
 
   useLayoutEffect(() => {

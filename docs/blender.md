@@ -90,3 +90,10 @@ Con Blender instalado: `blender -b -P tools/blender/animales.py -- --blend ~/ble
 Calcula el terreno con alturas y escribe los modelos y los datos por donde se anda (`src/game/sierraData.js`). Va aparte de los demás: ver `docs/sierra.md`.
 
 El segundo tramo sale de `sierra2.py` (`sierra2.glb` y `src/game/sierra2Data.js`) y no toca el primero: `sierra.py` no se vuelve a ejecutar, porque movería flores ya recogidas. En `sierra2.glb`, `piedra` es blanca para teñirla con el color de cada persona, y `trineo`, `farolillo` y `rueda` están en el origen porque los coloca el juego.
+
+## Los rincones de la Costa y el Lago (`costa.py` → `places/costa.glb`)
+Diez sitios en un solo fichero (1,2 MB), que se descarga al acercarse al primero. `scene/Sites.jsx` los dibuja y `game/sites.js` los coloca.
+- **Origen en el centro de la huella,** frente hacia +Z. Dos excepciones: el muelle nace en la orilla y avanza hacia +Z sobre el agua; el nido de los cisnes mira al agua por su -X.
+- **Sufijos:** `.luz` se enciende de noche, `.agua` y `.cristal` son translúcidos. Se mueven `cometas.veleta`, `cometas.cometa`, `barquero.campana`, `barquero.bote`, `koi.peces`, `cisnes.uno` y `cisnes.dos`.
+- **`cisnes.crias` va aparte** y solo se dibuja en primavera, unida a `cisnes.dos` (misma llamada).
+- **Las piezas quietas del mismo material se unen al cargar** (`PARTS`). Si cambias el tamaño de un modelo, revisa `size` o las casillas del muelle en `sites.js`.

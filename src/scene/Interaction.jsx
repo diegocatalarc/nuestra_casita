@@ -5,7 +5,9 @@ import { Html } from '@react-three/drei';
 import { shallow } from 'zustand/shallow';
 import { useGame } from '../store/gameStore';
 import { BUILDINGS, DECOR, MAP, TILE } from '../game/constants';
-import { tileAt, inMap } from '../game/worldGen';
+import { tileAt, inMap, idx } from '../game/worldGen';
+import { ctx } from '../game/movement';
+import { touchesSite } from '../game/sites';
 import { ISLE } from '../game/austral';
 import { SIERRA, groundY, hitGround, onSierra } from '../game/sierra';
 import { me } from '../game/runtime';
@@ -89,7 +91,7 @@ export default function Interaction() {
     const tx = Math.floor(e.point.x), tz = Math.floor(e.point.z);
     if (!inMap(tx, tz)) return;
     if (me.fish && (g.tool === 'fish' || g.tool === 'interact')) { reelIn(); return; }
-    const water = tileAt(g.world, tx, tz) === TILE.WATER;
+    const water = tileAt(g.world, tx, tz) === TILE.WATER && !ctx.deck.has(idx(tx, tz)); // las tablas del embarcadero se pisan
     if (g.tool === 'fish') { if (water) castLine(tx, tz); else if (me.boat) walkTo(tx, tz); else { g.toast(t("🎣 Lanza la caña al agua 🌊")); walkTo(tx, tz); } }
     else if (g.tool === 'interact') { if (water && !me.boat) castLine(tx, tz); else walkTo(tx, tz); }
     else if (g.tool === 'plant') { if (g.seedSel === 'till') tillAt(tx, tz); else if (g.seedSel === 'untill') untillAt(tx, tz); else if (g.seedSel === 'compost') spreadCompost(tx, tz); else if (g.seedSel === 'save') openSeeds(`${tx}_${tz}`); else plantAt(tx, tz, g.seedSel); }
@@ -114,7 +116,8 @@ export default function Interaction() {
         : seedSel === 'compost' ? isPlantable(world, s.buildings, hover.tx, hover.tz, null, s.soil)
         : seedSel === 'save' ? !seedBlock(s.crops[tkey], now)
         : isPlantable(world, s.buildings, hover.tx, hover.tz, pickedCrop(seedSel), s.soil) && !(s.crops[`${hover.tx}_${hover.tz}`] && !s.crops[`${hover.tx}_${hover.tz}`].harvested);
-      overlay = <Tile x={hover.tx} z={hover.tz} c={ok ? '#4ade80' : '#ff5a5a'} />;
+      if (touchesSite(s, hover.tx, hover.tz) && seedSel !== 'untill') overlay = <Tile x={hover.tx} z={hover.tz} c="#ff5a5a" />;
+      else overlay = <Tile x={hover.tx} z={hover.tz} c={ok ? '#4ade80' : '#ff5a5a'} />;
     } else if (tool === 'build' && buildSel) {
       const def = BUILDINGS[buildSel];
       const ox = hover.tx - Math.floor(def.w / 2), oz = hover.tz - Math.floor(def.d / 2);

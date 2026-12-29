@@ -7,6 +7,7 @@ import { coupleLevel, FAMILY_LEVEL, RENOWN } from './love';
 import { t } from '../i18n';
 import { touchesVillageProp } from './villageProps';
 import { blocksMesa, touchesMesa } from './mesaSite';
+import { siteCleared, touchesSite } from './sites';
 import { onIsle, seasonAt, inIsle, BLOCKED } from './austral';
 import { onSierra } from './sierra';
 
@@ -119,6 +120,7 @@ export function validateBuilding(world, st, type, x, z, now, ignoreId = null) {
     }
   }
   if (blocksMesa(st.couple, x, z, w, d)) return { ok: false, reason: t("Aquí está la mesa de trabajo") };
+  if (touchesSite({ ...st, world }, x, z, w, d)) return { ok: false, reason: t("Aquí hay un rincón del Valle: no se puede tapar") };
   if (touchesVillageProp(x, z, w, d)) return { ok: false, reason: t("Hay una fuente o un puesto del pueblo") };
   for (const [bid, b] of Object.entries(st.buildings)) {
     if (bid === ignoreId) continue;
@@ -147,6 +149,7 @@ export function validateDecor(world, st, type, x, z, rot, ignoreId, now) {
   if (nodeBlocksTile(world, Math.floor(x), Math.floor(z), st.nodes, now) || BLOCKED.has(`${Math.floor(x)}_${Math.floor(z)}`)) return { ok: false, reason: t("Hay algo en medio") };
   const flat = DECOR[type].flat;
   if (touchesMesa(st.couple, x - w / 2 + 0.1, z - d / 2 + 0.1, w - 0.2, d - 0.2)) return { ok: false, reason: t("Aquí está la mesa de trabajo") };
+  if (touchesSite({ ...st, world }, x - w / 2 + 0.05, z - d / 2 + 0.05, w - 0.1, d - 0.1)) return { ok: false, reason: t("Aquí hay un rincón del Valle: no se puede tapar") };
   for (const [id, o] of Object.entries(st.decor)) {
     if (id === ignoreId) continue;
     if (!!DECOR[o.type].flat !== !!flat) continue; // alfombras se superponen con todo
@@ -446,7 +449,7 @@ export function digSpots(world, seed, day) {
   if (!c) {
     const cand = [];
     for (let z = 2; z < MAP - 2; z++) for (let x = 2; x < MAP - 2; x++) {
-      if (world.tiles[idx(x, z)] === TILE.SAND && !world.byTile.has(`${x}_${z}`)) cand.push([x, z]);
+      if (world.tiles[idx(x, z)] === TILE.SAND && !world.byTile.has(`${x}_${z}`) && !siteCleared(world, x, z)) cand.push([x, z]);
     }
     c = { cand, day: null, spots: [] };
     digCache.set(world, c);

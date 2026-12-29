@@ -23,9 +23,11 @@ for (const q of [D2, D]) { // cada tabla, en su sitio; la columna común es la d
   for (let i = 0; i < n * NZ; i++) H[((i / n) | 0) * NX + off + (i % n)] = (s.charCodeAt(i * 2) + s.charCodeAt(i * 2 + 1) * 256) / 500 - 30;
 }
 const TOP = H.reduce((a, b) => Math.max(a, b), 0) + 0.5;
-/** Altura del suelo que se pisa. En todo lo que no es la Sierra el suelo es plano: 0. */
+/** Suelos elevados fuera de la Sierra: `deck(x, z)`, la altura de las tablas del embarcadero (la pone rebuildCollision). */
+export const ground = { deck: null };
+/** Altura del suelo que se pisa. En todo lo que no es la Sierra el suelo es plano: 0 (salvo en las tablas de un muelle). */
 export function groundY(x, z) {
-  if (z < SIERRA.z0 || !inSierra(x, z)) return 0;
+  if (z < SIERRA.z0 || !inSierra(x, z)) return ground.deck ? ground.deck(x, z) : 0;
   const u = (x - SIERRA.x0) * 2, v = (z - SIERRA.z0) * 2, i = Math.min(u | 0, NX - 2), j = Math.min(v | 0, NZ - 2), f = u - i, g = v - j, k = j * NX + i;
   return (H[k] * (1 - f) + H[k + 1] * f) * (1 - g) + (H[k + NX] * (1 - f) + H[k + NX + 1] * f) * g;
 }

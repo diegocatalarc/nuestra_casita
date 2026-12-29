@@ -2,14 +2,15 @@
 import { GRID, TILE, NODE_DEFS, BUILDINGS, NEIGHBORS, TOWN_BUILDINGS } from './constants';
 import { idx, inBounds } from './worldGen';
 import { BLOCKED } from './austral';
-import { closedTiles } from './sierra';
+import { closedTiles, ground } from './sierra';
+import { deckY } from './sites';
 import { nodeAlive } from './logic';
 import { propFree } from './villageProps';
 import { MESA_D, MESA_W } from './mesaSite';
 
-export const ctx = { blocked: new Uint8Array(GRID * GRID), tiles: null, walls: [], ready: false };
+export const ctx = { blocked: new Uint8Array(GRID * GRID), tiles: null, deck: new Set(), moored: new Set(), walls: [], ready: false };
 
-export function rebuildCollision(world, nodesState, buildings, now, couple = null) {
+export function rebuildCollision(world, nodesState, buildings, now, couple = null, sites = []) {
   const g = ctx.blocked;
   ctx.tiles = world.tiles;
   for (let i = 0; i < g.length; i++) g[i] = world.tiles[i] === TILE.WATER || world.tiles[i] === TILE.VOID ? 1 : 0;
@@ -21,6 +22,11 @@ export function rebuildCollision(world, nodesState, buildings, now, couple = nul
   for (const k of BLOCKED) { const [x, z] = k.split('_'); g[idx(+x, +z)] = 1; } // construcciones de la isla
   for (const k of closedTiles(couple)) g[k] = 1; // en la Sierra: puente sin arreglar y calzada bajo el agua
   if (couple?.mesa) for (let dz = 0; dz < MESA_D; dz++) for (let dx = 0; dx < MESA_W; dx++) g[idx(couple.mesa.x + dx, couple.mesa.z + dz)] = 1; // mesa de trabajo
+  // rincones de Costa y Lago (game/sites.js): su huella cierra el paso y las tablas del muelle lo abren
+  ctx.deck = new Set(); ctx.moored = new Set();
+  const cell = (k) => { const [x, z] = k.split('_'); return idx(+x, +z); };
+  for (const s of sites) { for (const k of s.block) g[cell(k)] = 1; for (const k of s.deck) { g[cell(k)] = 0; ctx.deck.add(cell(k)); } for (const k of s.boat) ctx.moored.add(cell(k)); }
+  ground.deck = sites.some((s) => s.deck.length) ? (x, z) => { for (const s of sites) if (s.deck.length) { const y = deckY(s, x, z); if (y) return y; } return 0; } : null;
   for (const n of world.nodes) {
     if (NODE_DEFS[n.type].blocks && nodeAlive(n, nodesState, now)) g[idx(n.x, n.z)] = 1;
   }
@@ -33,6 +39,7 @@ export const tileBlocked = (x, z) => !inBounds(x, z) || ctx.blocked[idx(x, z)] =
 /** El bote solo navega por agua (y bajo el puente). */
 export const boatTileBlocked = (x, z) => {
   if (!ctx.tiles || !inBounds(x, z)) return true;
+  if (ctx.deck.has(idx(x, z)) || ctx.moored.has(idx(x, z))) return true; // muelle y barca amarrada
   const t = ctx.tiles[idx(x, z)];
   return t !== TILE.WATER && t !== TILE.BRIDGE;
 };

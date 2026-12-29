@@ -5,6 +5,7 @@ import { serverNow } from '../time';
 import { digLoot, weekIdx, chestReady, albumProgress, dayUTC } from '../logic';
 import { ISLAND } from '../worldGen';
 import { me } from '../runtime';
+import { activeSites, SITE } from '../sites';
 import { sfx } from '../audio';
 import { mulberry32, hashStr } from '../rng';
 import { t } from '../../i18n';
@@ -116,6 +117,23 @@ export function exploreTick() {
   }
 }
 export const discovering = new Set();
+
+/** Rincones secretos (game/sites.js): al llegar cerca se apuntan una sola vez en `couple.sites.<id>` = {at, by}. Sin premio: lo que dan son sus actividades. */
+export function findSites() {
+  const s = st();
+  if (!s.couple || !s.user || !s.world?.sites?.length) return;
+  for (const p of activeSites(s)) {
+    const d = SITE[p.id], k = `${s.coupleId}:${p.id}`;
+    if (s.couple.sites?.[p.id] || discovering.has(k) || Math.hypot(me.x - p.x, me.z - p.z) > d.see) continue;
+    discovering.add(k);
+    once(`sites.${p.id}`, (c) => (c.sites?.[p.id] ? 'done' : [{ op: 'patch', data: { [`sites.${p.id}`]: { at: serverNow(), by: s.user.uid } } }]), {}, { keep: true }).then((ok) => {
+      if (!ok) { discovering.delete(k); return; }
+      logActivity('discover', d.name);
+      sfx('love'); doAnim('wave', 1500);
+      toast(t("🧭 ¡Un rincón secreto! {0} {1}. Ya sale en el mapa.", [d.emoji, d.name]));
+    });
+  }
+}
 
 const ALBUM_COINS = 10; // por cada pieza nueva del álbum
 export const EXPLORER_REWARDS = [

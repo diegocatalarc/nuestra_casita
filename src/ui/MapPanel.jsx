@@ -5,6 +5,7 @@ import { idx } from '../game/worldGen';
 import { me, others } from '../game/runtime';
 import { ISLE, FOOT, inIsle, redness } from '../game/austral';
 import { EDEL, HITO, LADDER3, LADDERS, LAKE_POIS, SIERRA, SIERRA_POIS, groundY, hitoInfo, inSierra, isCauseway, isRiver, isStream, isTrack, onSierra, progress, progress2 } from '../game/sierra';
+import { activeSites, SITES } from '../game/sites';
 import { allDiscoveries, claimExplorer, EXPLORER_REWARDS } from '../game/actions';
 import Modal from './Modal';
 import { t } from '../i18n';
@@ -24,6 +25,7 @@ export default function MapPanel() {
   const found = couple.discovered || {};
   const list = allDiscoveries();
   const n = Object.keys(found).length;
+  const nooks = couple.sites, known = SITES.filter((s) => nooks?.[s.id]), active = useGame(activeSites);
 
   useEffect(() => {
     const c = cv.current; if (!c || !world) return;
@@ -34,6 +36,7 @@ export default function MapPanel() {
     // descubrimientos
     g.font = '15px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
     for (const d of list) if (!d.isle && !d.sierra) g.fillText(found[d.id] ? d.emoji : '❔', d.x * PX, d.z * PX);
+    for (const s of active) if (nooks?.[s.id]) { const d = SITES.find((q) => q.id === s.id); g.fillText(d.emoji, s.x * PX, s.z * PX); } // solo los encontrados: no se avisa de los que faltan
     // tú y tu pareja
     const dot = (x, z, col, g, x0 = 0, z0 = 0) => { x -= x0; z -= z0; g.beginPath(); g.arc(x * PX, z * PX, 5, 0, 7); g.fillStyle = '#fff'; g.fill(); g.beginPath(); g.arc(x * PX, z * PX, 3.4, 0, 7); g.fillStyle = col; g.fill(); };
     for (const o of Object.values(others)) if (o.online && !inIsle(o.x, o.z) && !inSierra(o.x, o.z)) dot(o.x, o.z, '#4a90e2', g);
@@ -61,7 +64,7 @@ export default function MapPanel() {
     for (const d of list) if (d.isle) h.fillText(found[d.id] ? d.emoji : '❔', (d.x - ISLE.x0) * PX, (d.z - ISLE.z0) * PX);
     for (const o of Object.values(others)) if (o.online && inIsle(o.x, o.z)) dot(o.x, o.z, '#4a90e2', h, ISLE.x0, ISLE.z0);
     if (inIsle(me.x, me.z)) dot(me.x, me.z, '#e8527a', h, ISLE.x0, ISLE.z0);
-  }, [world, buildings, now, found, list.length]);
+  }, [world, buildings, now, found, list.length, nooks, active]);
 
   return (
     <Modal title={t("🗺️ Mapa del mundo")} wide>
@@ -85,6 +88,7 @@ export default function MapPanel() {
           </div>
         ))}
       </div>
+      {known.length > 0 && <><h3 className="fish-h">{t("🤫 Rincones secretos")}</h3><div className="inv nooks">{known.map((s) => <div key={s.id} className="inv-cell"><span className="emoji">{s.emoji}</span><small>{s.name}</small></div>)}</div></>}
     </Modal>
   );
 }

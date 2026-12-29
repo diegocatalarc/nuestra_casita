@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { MAP, TILE, HOUSE } from '../game/constants';
 import { idx } from '../game/worldGen';
+import { siteCleared } from '../game/sites';
 import { hashStr } from '../game/rng';
 import { sampleGround } from './ground';
 import { PAVED } from './paving';
@@ -50,7 +51,8 @@ export function scatterDetails(world) {
       }
     }
   }
-  return { reeds, pads, pebbles };
+  const out = ([x, z]) => !siteCleared(world, x, z); // los rincones traen sus propios juncos y piedras
+  return { reeds: reeds.filter(out), pads: pads.filter(out), pebbles: pebbles.filter(out) };
 }
 
 /**
@@ -61,7 +63,7 @@ export function scatterMushrooms(world) {
   const out = [];
   for (let z = 1; z < MAP - 1; z++) for (let x = 1; x < MAP - 1; x++) {
     const k = `${x},${z}`;
-    if (world.tiles[idx(x, z)] !== TILE.FOREST || world.byTile.has(`${x}_${z}`) || h01(k + 'm') >= 0.035) continue;
+    if (world.tiles[idx(x, z)] !== TILE.FOREST || world.byTile.has(`${x}_${z}`) || h01(k + 'm') >= 0.035 || siteCleared(world, x, z)) continue;
     out.push({ key: `mush_${x}_${z}`, type: 'mush', x, z, v: h01(k + 'mc'), px: x + 0.2 + h01(k + 'mx') * 0.6, pz: z + 0.2 + h01(k + 'mz') * 0.6, k: 1 + h01(k + 'ms') * 0.5 });
   }
   return out;

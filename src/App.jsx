@@ -1,9 +1,10 @@
 import { Component, useEffect, useRef, useState } from 'react';
 import { useGame, partnerUid } from './store/gameStore';
 import { loadBackend, getBackend, CLOUD_CONFIGURED } from './services/backend';
-import { generateWorld, zoneKey } from './game/worldGen';
+import { zoneKey } from './game/worldGen';
+import { openWorld } from './game/sites';
 import { computeEnv, serverNow } from './game/time';
-import { exploreTick, autoCollectCrafts, recipeInfo, datesTick, checkGifts, ensureHouse, ensureMesa, dailyLogin, rainWater, checkStars, checkBirth, autoFeedAnimals, checkSleepTogether, healCoins, economyUpdate, gardenNotices, loveNotices, vitalsNotices, tickStory, syncTimezone, resetTimezoneSync, upkeepTick, sierraTick } from './game/actions';
+import { exploreTick, findSites, autoCollectCrafts, recipeInfo, datesTick, checkGifts, ensureHouse, ensureMesa, dailyLogin, rainWater, checkStars, checkBirth, autoFeedAnimals, checkSleepTogether, healCoins, economyUpdate, gardenNotices, loveNotices, vitalsNotices, tickStory, syncTimezone, resetTimezoneSync, upkeepTick, sierraTick } from './game/actions';
 import { me, others, doAnim } from './game/runtime';
 import { SPAWN } from './game/constants';
 import { startAudio, updateAudio, toggleMute, isMuted, sfx } from './game/audio';
@@ -34,7 +35,7 @@ function enterGame(coupleId) {
     onCouple: (c) => {
       const s = useGame.getState();
       const patch = { couple: c };
-      if (!s.world || s.world.seed !== c.seed || s.world.zk !== zoneKey(c.zones)) patch.world = generateWorld(c.seed, c.zones);
+      if (!s.world || s.world.seed !== c.seed || s.world.zk !== zoneKey(c.zones)) patch.world = openWorld(c.seed, c.zones);
       if (s.phase !== 'game') patch.phase = 'game';
       useGame.setState(patch);
     },
@@ -137,7 +138,7 @@ function Game() {
       const old = s.partner;
       const changed = old.uid !== partner.uid || old.name !== partner.name || old.online !== partner.online || old.lastSeen !== partner.lastSeen;
       useGame.setState({ env, now, ...(changed ? { partner } : {}) });
-      exploreTick(); autoCollectCrafts(); datesTick(); checkGifts(); rainWater(); checkStars(); ensureHouse(); ensureMesa(); checkBirth(); autoFeedAnimals(); checkSleepTogether(); healCoins(); economyUpdate(); gardenNotices(); loveNotices(); vitalsNotices(); tickStory(); syncTimezone(); upkeepTick(); sierraTick();
+      exploreTick(); findSites(); autoCollectCrafts(); datesTick(); checkGifts(); rainWater(); checkStars(); ensureHouse(); ensureMesa(); checkBirth(); autoFeedAnimals(); checkSleepTogether(); healCoins(); economyUpdate(); gardenNotices(); loveNotices(); vitalsNotices(); tickStory(); syncTimezone(); upkeepTick(); sierraTick();
       updateAudio(L, me.x, me.z);
     };
     tick();

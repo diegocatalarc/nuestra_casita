@@ -342,3 +342,14 @@ Se reutilizan las ⭐⭐/⭐⭐⭐ de cocinar a dúo en lugar de crear otra esca
 - **Lo que queda abierto:** una cosecha hecha sin conexión se envía sin volver a mirar. Si mientras tanto otra persona usó esa planta, se cobra dos veces. Es lo que ya pasaba con cualquier cosecha.
 - **«Regada» es haberla regado mientras crecía** (`waters`), no solo al sembrar: toda planta madura ha tenido el primer riego.
 - **`usePlaces` puede empezar en null y pasar a un fichero:** antes se quedaba en «cargado» y no descargaba nada.
+
+## Los diez rincones de la Costa y el Lago (29-12-2026)
+- **No tocan `generateWorld`:** `openWorld` (`game/sites.js`) llama a la generación de siempre y después busca hueco. Solo mira el terreno base de su propia zona, así que sale igual en los dos dispositivos y no cambia al comprar otra zona ni al construir.
+- **Dónde:** la casilla válida más cercana a su ancla. Cada sitio pide su suelo (arena, orilla a un lado, agua libre bajo el muelle y la barca, sin árboles delante de la cámara en el koi) y tiene que poder alcanzarse andando desde el poste de viaje, sin talar y sin dejar nada encerrado. En 200 semillas salen los diez en todas (`node tools/sitios.mjs 200 4`). Si en alguna no hubiera hueco, ese sitio no sale y lo demás sigue igual.
+- **Cambiar anclas, huellas o reglas mueve los sitios de partidas en marcha.** A partir de ahora, tocarlas solo con motivo.
+- **Lo que quita:** árboles, rocas, arcilla y flores de la huella y su borde. Sus claves no se reutilizan, así que las recogidas guardadas no se rompen; tampoco se excava ni salen setas ahí.
+- **Manda lo de la gente:** si en la huella ya hay un edificio, un objeto, tierra arada, una planta o un regalo escondido, el sitio no se dibuja, no cierra el paso y no se puede encontrar. Aparece solo cuando queda libre. Se decide con los datos compartidos, igual para las dos personas. El hueco natural se despeja también en ese caso.
+- **Quien estaba de pie en la huella** sale a la casilla de entrada al recalcular las colisiones.
+- **El muelle se pisa:** sus tablas abren el paso sobre el agua y `groundY` devuelve su altura. El bote no lo atraviesa, ni la barca amarrada.
+- **Encontrarlos** se guarda en `couple.sites.<id>` (campo opcional, con `once`). No van en `world.pois` ni en `couple.discovered`: el mapa los enseñaría con ❔ y contarían para el premio de explorar.
+- **Pendiente:** no dan nada todavía. Las actividades, la novedad y `docs/03` van en la siguiente entrega.
