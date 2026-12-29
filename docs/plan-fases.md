@@ -37,7 +37,7 @@ Presentación «Nuestra Casita: propuesta de la fase 2» (artefacto `123472f9-f5
 4. ✅ Olla y fragua (v65): los dos gestos y las recetas de memoria (`game/fogones.js`).
 5. ✅ Bosque y Pico (v66): 10 sitios más con su actividad (`game/nooksWild.js`), y siempre hay paso al Corro de setas y a la Cima.
    - Añadido a petición: pistas «¿Qué hago ahora?» (v67).
-6. **Sigue.** Expediente de estación, escuela, molino y torre.
+6. **Propuesta entregada (29-12-2026), pendiente de visto bueno.** Expediente de estación, escuela, molino y torre, junto con las lecciones guiadas. Presentación: https://claude.ai/artifact/6Cx6scbPQuUwnmjktLMXA4. Orden propuesto: (1) arreglos del comienzo, lecciones de mesa y olla, seguir una receta; (2) expediente y los tres sitios del pueblo; (3) lecciones de fragua, tierra, semillas, pesca y construir. No construir nada antes de que lo apruebe.
 
 ## Decisiones tomadas
 - Corazones → **Renombre del Valle**, de toda la casita. Reutiliza `heartsTotal`; ventajas y escenas de nivel se conservan.
