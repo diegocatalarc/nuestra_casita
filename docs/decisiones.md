@@ -364,3 +364,8 @@ Se reutilizan las ⭐⭐/⭐⭐⭐ de cocinar a dúo en lugar de crear otra esca
 - **La barca lleva a la hoya del koi, encontrada o no:** es lo aprobado y una forma de descubrirla. El botón dice «cruzar», no adónde.
 - **Bote y monturas tapados:** se recolocan al mirar, sin migrar la partida.
 - **Economía (estimación):** a diario, por persona, dos conchas (~40 🪙 si se venden) y un koi (90 🪙); por casita y semana, unos 160 🪙 y una pieza (~35 🪙). Una persona que lo haga todo saca unos 160 🪙 al día; dos, unos 290. Los pedidos dan 408-942 al día.
+
+## Dormir (v64)
+- **Rápido:** de 5 min a 4 s para llenar la energía. A cambio, las comidas y el pan pesan menos como fuente de ⚡; si se nota, el ajuste natural es que la siesta no llene del todo.
+- **El reloj no se adelanta al dormir:** sale de `startedAt` y lo comparten todas las personas de la casita; saltarlo le cambiaría la hora a quien esté jugando.
+- **Fin del día desde las 18:00:** antes salía a cualquier hora, incluso recién pasada la medianoche, y daba por cerrado un día que acababa de empezar.

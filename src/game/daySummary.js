@@ -8,6 +8,10 @@ export const DAY_METRICS = ['harvest', 'fish', 'gather', 'craft', 'build', 'orde
 /** Tipos de `activity` que cuentan como momento destacado del día. */
 export const HIGHLIGHT_KINDS = ['story', 'zone', 'discover', 'chest', 'festival', 'baby', 'adopt', 'visitor', 'contest', 'boat', 'build', 'memory', 'gift'];
 
+/** El día solo se puede dar por terminado al anochecer. Antes (también justo después de medianoche, que ya es otro día) dormir es una siesta. */
+export const EVENING = 18;
+export const canEndDay = (hour) => hour >= EVENING;
+
 export function daySnapshot(couple, day, now) {
   const wk = weekKey(now);
   return { day, at: now, week: wk, stats: { ...(couple?.stats?.[wk] || {}) }, coins: couple?.coins || 0, hearts: couple?.heartsTotal || 0 };

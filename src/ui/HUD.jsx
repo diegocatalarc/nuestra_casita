@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useGame } from '../store/gameStore';
 import { rareCrop } from '../game/logic';
 import { CROPS, RESOURCES, SEASONS, WEATHER_EMOJI, WEATHER_LABEL, DECOR, BUILDINGS } from '../game/constants';
-import { fmtHour, fmtDuration } from '../game/time';
+import { fmtHour, fmtDuration, serverNow } from '../game/time';
 import MemoriesPanel, { MemoryViewer } from './MemoriesPanel';
 import ChatPanel from './ChatPanel';
 import ChatFab from './ChatFab';
@@ -195,14 +195,16 @@ function Vitals() {
 function SleepOverlay() {
   const sleeping = useGame((s) => s.sleeping);
   const me = useGame((s) => s.couple?.players?.[s.user.uid]);
-  const now = useGame((s) => s.now);
+  const [, tick] = useState(0);
+  useEffect(() => { if (!sleeping) return; const id = setInterval(() => tick((n) => n + 1), 80); return () => clearInterval(id); }, [sleeping]); // la barra sube seguida, no a saltos de 1 s
   if (!sleeping) return null;
-  const v = vitals(me, now);
+  const v = vitals(me, serverNow());
   return (
     <div className="sleep-overlay">
       <div className="moon">🌙</div>
       <div className="zs"><span>z</span><span>z</span><span>Z</span></div>
       <p>{t("Durmiendo… ⚡")} {Math.round(v.energy)} %</p>
+      <div className="sleep-bar"><i style={{ width: `${v.energy}%` }} /></div>
       <button className="btn primary big" onClick={wake}>{t("☀️ Despertar")}</button>
     </div>
   );

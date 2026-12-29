@@ -7,7 +7,8 @@ export const me = {
   x: SPAWN.x, z: SPAWN.z, rot: 0, moving: false,
   act: null, actUntil: 0, // animación de acción (water, harvest, build, wave, love…)
   path: [], pending: null, insideId: null,
-  sleeping: false, sleepSpot: null, tired: false,
+  sleeping: false, sleepSpot: null, sleepAt: 0, tired: false,
+  dayEnd: false, // durmiendo de noche: el resumen del día está a punto de salir o abierto (ui/DaySummaryModal.jsx)
   boat: false, passenger: null, // en el bote (passenger = uid de quien lo lleva)
   mount: null, mountPassenger: null, // a lomos de una montura ('donkey' | 'horse'); mountPassenger = uid de quien la lleva
   climb: null, // subiendo o bajando una escala de la Sierra: {x, z} de llegada (actions/sierra.js)

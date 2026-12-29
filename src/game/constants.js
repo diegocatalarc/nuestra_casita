@@ -585,7 +585,8 @@ export const HOUSE = { x: 14, z: 17, w: 5, d: 4 };
 // ---------- Necesidades (por persona; se derivan de marcas de tiempo) ----------
 export const VITALS = {
   energyDrainMs: 180000, // −1 energía cada 3 min despierta (100 → 0 en 5 h)
-  sleepGainMs: 3000, // +1 energía cada 3 s durmiendo (0 → 100 en 5 min)
+  sleepGainMs: 40, // dormir es rápido: de 0 a 100 en 4 s
+  sleepMinMs: 3000, // lo mínimo que se está en la cama, aunque quede poco por recuperar
   fullDrainMs: 120000, // −1 saciedad cada 2 min
   tiredBelow: 12, hungryBelow: 15,
   actionCost: { water: 1, harvest: 1.5, gather: 2.5, build: 4, plant: 1, dig: 1, reel: 1 },

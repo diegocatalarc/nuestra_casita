@@ -156,6 +156,7 @@ h2 { margin: 0 0 6px; } h3 { margin: 0; }
 .row-name { display: flex; gap: 8px; align-items: center; } .row-name input { font-weight: 800; font-size: 17px; }
 .stat-line { display: grid; grid-template-columns: 80px 1fr; gap: 8px; align-items: center; } .stat-line small { color: var(--ink-l); }
 .box.due { background: #fff0f3; border-color: var(--rose); } .checks { list-style: none; padding: 0; margin: 6px 0 12px; display: flex; flex-direction: column; gap: 4px; } .checks .no { color: var(--ink-l); }
+.sleep-bar { width: 220px; height: 12px; border-radius: 99px; background: rgba(255, 255, 255, .18); overflow: hidden; } .sleep-bar i { display: block; height: 100%; border-radius: 99px; background: #ffd97a; }
 .sleep-overlay .hint { color: #c9cffa; }
 
 /* ---- buzón, metas, tutorial, resumen ---- */

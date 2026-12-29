@@ -499,6 +499,13 @@ export const NEWS = [
       { emoji: '🚶', text: t("Todo se puede hacer a solas.") },
     ],
   },
+  {
+    v: 64, title: t("Dormir en un momento"),
+    items: [
+      { emoji: '😴', text: t("Dormir ya no hace esperar: la energía se llena en unos segundos y te levantas sin tocar nada.") },
+      { emoji: '🌙', text: t("El día solo termina si te acuestas a partir de las 18:00. Antes es una siesta y el día sigue.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 

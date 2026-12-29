@@ -1,5 +1,6 @@
 import { partnerUid } from '../../store/gameStore';
-import { FOOD, ITEMS, DISHES, FOOD_VALUE } from '../constants';
+import { FOOD, ITEMS, DISHES, FOOD_VALUE, VITALS } from '../constants';
+import { canEndDay } from '../daySummary';
 import { STAR_ENERGY, cookPlan, nextStars, starsAfter } from '../cookDuo';
 import { SALT, salted } from '../nooks';
 import { serverNow } from '../time';
@@ -20,13 +21,13 @@ export function startSleep(spot) {
   if (me.sleeping) return;
   if (me.mount) leaveMount(true);
   const f = bedFoot(spot, 0.55);
-  me.path = []; me.pending = null; me.sleeping = true; me.sleepSpot = spot;
+  me.path = []; me.pending = null; me.sleeping = true; me.sleepSpot = spot; me.sleepAt = serverNow(); me.dayEnd = canEndDay(st().env.hour);
   me.x = f.x; me.z = f.z; me.rot = f.th;
   me.act = 'sleep'; me.actUntil = Infinity;
   st().set({ sleeping: true }); sfx('sleep');
   const v = myVitals();
   commit([vitalsPatch(v, { sleepSince: serverNow() })]);
-  toast(t("😴 Durmiendo… pulsa cualquier tecla o \"Despertar\" para levantarte"));
+  toast(me.dayEnd ? t("🌙 A dormir. Mañana más.") : t("😴 Una siesta rápida: el día sigue."));
 }
 
 export function sleepAt(spot) {
@@ -48,7 +49,7 @@ export function wake() {
   const s = st();
   const v = myVitals();
   const spot = me.sleepSpot;
-  me.sleeping = false; me.act = null; me.actUntil = 0;
+  me.sleeping = false; me.dayEnd = false; me.act = null; me.actUntil = 0;
   st().set({ sleeping: false });
   if (spot) { const f = bedFoot(spot, 1.5); me.x = f.x; me.z = f.z; }
   commit([vitalsPatch(v, { sleepSince: null })]);
@@ -66,8 +67,12 @@ function followBed() {
   me.sleepSpot = now; me.x = f.x; me.z = f.z; me.rot = f.th;
 }
 
-/** Cada segundo mientras se duerme: la cama se mueve con su edificio (el nombre es el que llama App.jsx). */
-export const checkSleepTogether = () => followBed();
+/** Cada segundo mientras se duerme: la cama se mueve con su edificio y, con la energía llena, te levantas (de noche, al cerrar el resumen del día).
+ *  El nombre es el que llama App.jsx. */
+export const checkSleepTogether = () => {
+  followBed();
+  if (me.sleeping && !me.dayEnd && serverNow() - me.sleepAt >= VITALS.sleepMinMs && myVitals().energy >= 100) wake();
+};
 
 let warnedTired = false, warnedHungry = false;
 export function vitalsNotices() {

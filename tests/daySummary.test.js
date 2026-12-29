@@ -1,9 +1,21 @@
 import { describe, it, expect } from 'vitest';
-import { daySnapshot, summarizeDay, dayRating } from '../src/game/daySummary';
-import { weekKey } from '../src/game/logic';
+import { canEndDay, daySnapshot, summarizeDay, dayRating } from '../src/game/daySummary';
+import { vitals, weekKey } from '../src/game/logic';
 
 const now = Date.UTC(2026, 11, 23, 12);
 const wk = weekKey(now);
+
+describe('dormir', () => {
+  it('el día solo se cierra al anochecer: ni por la mañana ni recién pasada la medianoche', () => {
+    expect([0, 0.5, 5, 6, 12, 17.9].map(canEndDay)).toEqual([false, false, false, false, false, false]);
+    expect([18, 21, 23.9].map(canEndDay)).toEqual([true, true, true]);
+  });
+  it('la energía se llena de 0 a 100 en 4 segundos', () => {
+    const p = { energy: 0, energyAt: now, full: 80, fullAt: now, sleepSince: now };
+    expect(vitals(p, now + 2000).energy).toBe(50);
+    expect(vitals(p, now + 4000).energy).toBe(100);
+  });
+});
 
 describe('resumen del día', () => {
   it('cuenta solo lo hecho desde la foto', () => {

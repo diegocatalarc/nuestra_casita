@@ -13,6 +13,9 @@
 - Calidad: 23 tests Vitest pasan, `npm run lint` sin errores (12 avisos de directivas eslint-disable sin uso), build OK, test de humo manual con Playwright OK en la última sesión.
 - `game/actions/` dividido por dominio; datos de exploración en `game/exploreData.js`.
 
+## Dormir en un momento (v64, 29-12-2026)
+Petición de la persona dueña: dormir pasa en 4 s y no cierra el día antes de las 18:00. Probado en modo demo (`npm run daysum`).
+
 ## Rincones de la Costa y el Lago (v63, 29-12-2026)
 Fase 2, sesión 3: los diez rincones, colocados y con su actividad (tabla en `docs/03-NUEVAS-FUNCIONES.md`). Probado en modo demo (`npm run costa` y `npm run rincones`). Falta verlo en el iPad, con dos personas a la vez en un rincón y con Firebase real. **Sigue:** sesión 4, olla y fragua con gesto.
 

@@ -3,6 +3,7 @@ import { useGame, partnerUid } from '../store/gameStore';
 import { daySnapshot, summarizeDay } from '../game/daySummary';
 import { serverNow } from '../game/time';
 import { me } from '../game/runtime';
+import { wake } from '../game/actions';
 import Modal from './Modal';
 import { t } from '../i18n';
 
@@ -18,7 +19,7 @@ const load = (s) => { try { return JSON.parse(localStorage.getItem(keyOf(s)) || 
 const save = (s, snap) => { try { localStorage.setItem(keyOf(s), JSON.stringify(snap)); } catch { /* sin almacenamiento */ } };
 
 /**
- * Pantalla de fin de día: sale al dormir o, si no se duerme, al llegar la medianoche del juego (cada 24 min reales).
+ * Pantalla de fin de día: sale al dormir desde las 18:00 (antes es una siesta y el día sigue) o, si no se duerme, al llegar la medianoche del juego (cada 24 min reales).
  * Resume lo que se hizo en la casita ese día (contadores, monedas, renombre y momentos destacados).
  */
 export default function DaySummaryModal() {
@@ -31,13 +32,14 @@ export default function DaySummaryModal() {
 
   const open = (d, sleep) => {
     const s = useGame.getState();
-    if (shown.current === d) return;
+    if (shown.current === d) return false;
     const snap = load(s);
     const now = serverNow();
     const sum = summarizeDay(snap, s.couple, s.activity, s.user.uid, now);
     shown.current = d;
-    if (!snap || (sum.total === 0 && sum.hearts === 0)) { save(s, daySnapshot(s.couple, s.env.day, now)); return; }
+    if (!snap || (sum.total === 0 && sum.hearts === 0)) { save(s, daySnapshot(s.couple, s.env.day, now)); return false; }
     setShow({ day: d, sleep, sum });
+    return true;
   };
 
   // primera foto del día (o tras volver de otro día: lo anterior ya lo cuenta «mientras no estabais»)
@@ -53,16 +55,17 @@ export default function DaySummaryModal() {
     lastDay.current = day;
   }, [ready, day]);
 
-  // al dormir: resumen a los 2 s si sigue en la cama
+  // al dormir de noche: resumen a los 2 s si sigue en la cama; hasta que se cierra no se despierta
   useEffect(() => {
-    if (!ready || !sleeping) return;
-    const id = setTimeout(() => { if (me.sleeping) open(useGame.getState().env.day, true); }, 2000);
+    if (!ready || !sleeping || !me.dayEnd) return;
+    const d = useGame.getState().env.day; // el día en que se acostó, aunque den las doce en la cama
+    const id = setTimeout(() => { if (me.sleeping && !open(d, true)) me.dayEnd = false; }, 2000);
     return () => clearTimeout(id);
   }, [ready, sleeping]);
 
   if (!show || busy) return null;
   const s = useGame.getState();
-  const close = () => { save(s, daySnapshot(s.couple, s.env.day, serverNow())); setShow(null); };
+  const close = () => { save(s, daySnapshot(s.couple, s.env.day, serverNow())); setShow(null); if (show.sleep) wake(); };
   const { sum } = show;
   const pu = partnerUid(s);
   const name = (uid) => (uid === s.user.uid ? t("Tú") : s.couple?.players?.[uid]?.name || t("La otra persona"));
