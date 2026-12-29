@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { useGame } from '../store/gameStore';
 import { fogonRun as R, useFogon } from '../store/fogonStore';
+import { waiting } from '../store/lessonStore';
 import { DECOR } from '../game/constants';
 import { openPot } from '../game/actions';
 import { FORGE_DX, FORGE_S, POT_S, potSpot } from '../game/fogones';
@@ -161,6 +162,7 @@ const Afar = ({ at, kind, ok }) => <group position={[at.x, at.y, at.z]} scale={a
 export default function Fogones() {
   const spot = useGame(potSpot), forges = useGame((s) => Object.values(s.decor).filter((o) => o.type === 'st_forge').map((o) => `${o.x},${o.z}`).join(';'));
   const open = useFogon((s) => s.open), at = useFogon((s) => s.at), near = useFogon((s) => s.near), tick = useRef(9), ok = usePlaces(near || open ? 'olla' : null) && (near || open);
+  const learn = useGame((s) => !!s.couple && waiting(s, 'olla')); // Rosa espera
   const spots = useMemo(() => [...(spot ? [[spot.x, spot.z]] : []), ...(forges ? forges.split(';').map((q) => q.split(',').map(Number)) : [])], [spot, forges]);
   useFrame((_, dt) => {
     if (open) NEAR.emissiveIntensity = WET.emissiveIntensity = 0.1 + 0.36 * L.night;
@@ -178,7 +180,7 @@ export default function Fogones() {
           onPointerOver={() => { if (free()) document.body.style.cursor = 'pointer'; }} onPointerOut={() => { document.body.style.cursor = ''; }}
         >
           {open === 'olla' && at && !at.float ? <PotClose /> : <PotGarden />}
-          {!open && <Html position={[0, 1.9, 0]} center style={{ pointerEvents: 'none' }} zIndexRange={[4, 0]}><div className="mesa-name fogon-name">{t("Olla")}</div></Html>}
+          {!open && <Html position={[0, 1.9, 0]} center style={{ pointerEvents: 'none' }} zIndexRange={[4, 0]}><div className="mesa-name fogon-name">{learn && '🎓 '}{t("Olla")}</div></Html>}
         </group>
       )}
       {open && at?.float && <Afar at={at} kind={open} ok />}

@@ -9,6 +9,7 @@ import { premiumCount } from '../game/garden';
 import { vitals, canAfford } from '../game/logic';
 import Modal, { Cost } from './Modal';
 import { useUnlocked } from './useUnlocked';
+import { waiting } from '../store/lessonStore'; // la primera vez, «Cocinar» lleva a la olla con Rosa
 import { t } from '../i18n';
 
 export default function FoodPanel() {
@@ -79,7 +80,7 @@ export default function FoodPanel() {
                 <p>+{d.food} {t("saciedad · +")}{d.energy} {t("energía")}</p>
                 {hasCrop(d.need) && <p className="cook-stock">{Object.keys(d.need).filter((i) => premiumCount(couple, i)).map((i) => `${ITEMS[i].emoji}⭐${premiumCount(couple, i)}`).join(' ')}</p>}
                 {p?.stars > 1 && <p className="cook-out" data-stars={p.stars}><b>{t("Saldrá {0}: +{1} ⚡ extra", ['⭐'.repeat(p.stars), STAR_ENERGY[p.stars]])}</b></p>}
-                <button className="btn primary" disabled={!kitchen || !canAfford(inv, d.need)} onClick={() => cook(k)}>{t("Cocinar")}</button>
+                <button className="btn primary" disabled={!kitchen || !canAfford(inv, d.need)} onClick={() => (waiting(useGame.getState(), 'olla') ? openPot({ dish: k }) : cook(k))}>{t("Cocinar")}</button>
                 {knows(couple, uid, k)
                   ? <button className="btn" data-pot={k} disabled={!kitchen || !canAfford(inv, d.need)} onClick={() => cook(k, 1, 'memory')}>{t("🧠 De memoria ⭐⭐")}</button>
                   : <button className="btn" data-pot={k} disabled={!kitchen || !canAfford(inv, d.need)} onClick={() => openPot({ dish: k })}>{t("🍲 En la olla ⭐⭐")}{knack(couple, uid, k) > 0 && ` ${knack(couple, uid, k)}/${KNACK}`}</button>}

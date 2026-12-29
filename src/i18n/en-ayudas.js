@@ -156,7 +156,6 @@ export default {
   "Ahora son las {0}.": "It's {0} now.",
   "Es justo aquí: espera un momento.": "It's right here: wait a moment.",
   "Abre el 📖 Diario del Valle para ver qué pide este paso.": "Open the 📖 Valley Diary to see what this step needs.",
-  "Remover bien suma una ⭐ al plato, y a la tercera sale de memoria. Sin gesto también se cocina.": "Stirring well adds a ⭐ to the dish, and after three times you know it by heart. You can also cook without the gesture.",
   "Pistas": "Hints",
   "El botón 💡, junto al objetivo, dice siempre qué se puede hacer. Además, si pasa un rato sin avanzar, puede salir una pista pequeña.": "The 💡 button, next to the objective, always tells you what you can do. And if you go a while without getting anywhere, a small hint may pop up.",
   "Sí": "Yes",

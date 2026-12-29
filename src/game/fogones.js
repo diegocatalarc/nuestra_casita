@@ -141,11 +141,13 @@ export const isBare = (list, x, z, m = 0.15) => list.some(([a, b, c, d]) => x > 
 // ---------- Encuadre (como mesaView.js: cámara ortográfica quieta, todo sale del tamaño de la pantalla) ----------
 export const PITCH = 0.97, DIST = 2.2;
 const C = Math.cos(PITCH), S = Math.sin(PITCH);
-/** f.u: píxeles por unidad del modelo; (fx, fy, fz) cae en (cx, cy). `side`: en pantallas estrechas la fragua enseña primero el fuelle y luego el yunque. */
-export function fogonFrame(kind, w, h, side = 0) {
-  const room = h - (h < 520 ? 96 : 170), narrow = w / h < 0.9;
-  const wide = kind === 'olla' ? 1.9 : narrow ? 1.9 : 3.05, u = Math.min(w / wide, room / (kind === 'olla' ? 1.95 : 1.95));
-  const f = { w, h, u, cx: w / 2, cy: h / 2 - (h < 520 ? 22 : 34), narrow };
+/** f.u: píxeles por unidad del modelo; (fx, fy, fz) cae en (cx, cy). `side`: en pantallas estrechas la fragua enseña primero el fuelle y luego el yunque.
+ * `lesson`: deja sitio a la tarjeta de quien enseña, arriba (pantalla de pie) o a la izquierda (móvil tumbado); lo demás se encoge o se aparta, no se tapa. */
+export function fogonFrame(kind, w, h, side = 0, lesson = false) {
+  const narrow = w / h < 0.9, top = lesson && narrow ? (w < 620 ? 168 : 200) : 0, low = w < 900, left = lesson && !narrow ? (low ? Math.min(270, w * 0.33) : Math.min(290, w * 0.27) + 24) : 0;
+  const room = h - top - (h < 520 ? 96 : 170);
+  const wide = kind === 'olla' ? 1.9 : narrow ? 1.9 : 3.05, u = Math.min((w - left) / wide, room / (kind === 'olla' ? 1.95 : 1.95));
+  const f = { w, h, u, cx: left && !low ? Math.max(w / 2, left + 0.98 * u) : left + (w - left) / 2, cy: top + (h - top) / 2 - (h < 520 ? 22 : 34), narrow, top, left, low };
   return kind === 'olla' ? { ...f, fx: 0, fy: 0.78, fz: 0 } : { ...f, fx: narrow ? (side ? 0.45 : -0.75) : -0.12, fy: 0.62, fz: -0.1 };
 }
 export const project = (f, [x, y, z]) => [f.cx + (x - f.fx) * f.u, f.cy - ((y - f.fy) * C - (z - f.fz) * S) * f.u];

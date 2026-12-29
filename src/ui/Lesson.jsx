@@ -5,8 +5,10 @@ import { useGame } from '../store/gameStore';
 import { useMesa } from '../store/mesaStore';
 import { useFogon } from '../store/fogonStore';
 import { endLesson, record, startLesson, useLesson } from '../store/lessonStore';
-import { LESSONS, MESA_STEPS, SEAT, STOOL, WOOD, WOOD_NEED, lessonOf, mesaStep, squareFor } from '../game/lessons';
-import { closeMesa, openMesa } from '../game/actions';
+import { LESSONS, MESA_STEPS, SEAT, STOOL, WOOD, WOOD_NEED, lessonOf, mesaStep, squareFor, potStep } from '../game/lessons';
+import { zoneOf } from '../game/fogones';
+import { ITEMS } from '../game/constants';
+import { closeMesa, eatItem, openMesa, openPot } from '../game/actions';
 import { castById } from '../game/story/characters';
 import { useScene } from '../game/story/director';
 import { itemHint } from '../game/hintNeeds';
@@ -59,9 +61,9 @@ const mid = (r) => [r.x + r.w / 2, r.y + r.h / 2];
 const around = (list) => { const x = Math.min(...list.map((r) => r.x)), y = Math.min(...list.map((r) => r.y)); return { x, y, w: Math.max(...list.map((r) => r.x + r.w)) - x, h: Math.max(...list.map((r) => r.y + r.h)) - y }; };
 
 /** Botón 🎓 de la mesa y la olla: repetir la lección cuando se quiera. */
-export function LearnButton({ id, className }) {
+export function LearnButton({ id, className, then }) {
   const on = useLesson((s) => s.id === id);
-  return on ? null : <button className={`${className} learn`} onClick={() => startLesson(id, { ask: true })} aria-label={t("🎓 Repetir la lección")} title={t("🎓 Repetir la lección")}>🎓</button>;
+  return on ? null : <button className={`${className} learn`} onClick={() => { startLesson(id, { ask: true }); then?.(); }} aria-label={t("🎓 Repetir la lección")} title={t("🎓 Repetir la lección")}>🎓</button>;
 }
 
 // ---------- Mesa ----------
@@ -154,6 +156,36 @@ function SeatCard({ style, kind }) {
   );
 }
 
+// ---------- Olla ----------
+/** La mano sobre el botón de la olla. */
+export const PressHand = ({ down }) => <span className={`les-press ${down ? 'on' : ''}`}><Hand down={down} /></span>;
+/** Mantener, soltar en lo amarillo, esperar el vapor y tocar. `ui`: lo que ya sabe la pantalla del gesto; `gauge`: el medidor. */
+export function PotLesson({ f, ui, gauge }) {
+  const z = zoneOf(ui.calm), an = (gauge.a + (gauge.b - gauge.a) * (z.lo + z.hi) / 2) * Math.PI / 180, x = gauge.x + Math.cos(an) * gauge.rx, y = gauge.y + Math.sin(an) * gauge.ry, k = potStep(ui);
+  const [text, tip, n] = {
+    start: [t("«¡Buenos días! Se lo digo también a la olla. Deja el dedo puesto y ella hace el resto.»"), t("Mantén pulsado el botón."), 0],
+    stir: [t("«Así, sin prisa. Cuando la bolita llegue a lo amarillo, suelta.»"), t("Mantén el dedo hasta la franja amarilla."), 1],
+    now: [t("«¡Ahora, suelta!»"), null, 1],
+    steam: [t("«Manos quietas. Espera a que el vapor se ponga dorado.»"), t("Todavía no toques."), 2],
+    gold: [t("«¡Dorado! Un toque.»"), null, 2],
+    good: [t("«Qué manos. Esa estrella es tuya: al comerlo dará más energía.»"), null, 3],
+    bad: [t("«Se ha pasado un poco, y no pasa nada: aún no se ha gastado nada. ¿Otra vez?»"), { over: t("Suelta antes, en lo amarillo."), early: t("Toca cuando el vapor sea dorado."), late: t("Toca en cuanto el vapor se ponga dorado.") }[ui.why], 3],
+  }[k];
+  const kind = f.narrow ? (f.w < 620 ? 'tall' : 'tall big') : 'column', style = f.narrow ? { left: 10, right: 10, top: 74, height: f.top - (f.w < 620 ? 28 : 0) } : f.low ? { left: 12, top: 72, width: f.left - 22 } : { left: 14, top: 76, width: f.left - 24 };
+  return (<>
+    {ui.phase === 'hold' && <div className="les-tag" style={f.w < 620 ? { right: 8, top: gauge.y - gauge.ry - 62 } : { left: Math.min(f.w - 140, x + 34), top: y - 26 }}>{t("Suelta aquí")}</div>}
+    <Say id="olla" text={text} tip={tip} step={n} of={4} style={style} kind={kind + (f.low && !f.narrow ? ' low' : '')} onSkip={() => endLesson('skip')} />
+  </>);
+}
+/** Recién servido: comerlo o guardarlo. `mine`: es la tortilla del capítulo 2 y Rosa la espera. */
+export function PotEat({ dish, mine, close }) {
+  return (
+    <Say id="olla" text={mine ? t("«Esta me la llevas a la panadería, ¿eh?»") : t("«Y ahora, lo mejor: comérselo calentito.»")} step={3} of={4} kind="yard">
+      {mine ? <button className="btn primary" onClick={close}>{t("Se la llevo")}</button> : <><button className="btn primary" data-act="eat" onClick={() => { eatItem(dish); close(); }}>{ITEMS[dish]?.emoji} {t("Comer ahora")}</button><button className="btn ghost" data-act="keep" onClick={close}>{t("Guardar")}</button></>}
+    </Say>
+  );
+}
+
 /** Nada delante: ni paneles, ni escenas, ni conversaciones. */
 function clear() {
   const s = G(), sc = useScene.getState();
@@ -186,6 +218,8 @@ export function LessonHud() {
 
 /** ⚙️ Ajustes → Lecciones. */
 export function LessonList() {
+  const kitchen = useGame((s) => Object.values(s.buildings || {}).some((b) => b.type === 'kitchen'));
+  const pot = () => { G().set({ panel: null }); useLesson.setState({ next: 'olla' }); openPot(); };
   const go = () => { G().set({ panel: null }); useLesson.setState({ next: 'mesa' }); openMesa(); };
   return (
     <>
@@ -193,7 +227,9 @@ export function LessonList() {
       <p className="sub">{t("Un vecino te enseña el oficio paso a paso, con tus manos. También están en el botón 🎓 de cada sitio.")}</p>
       <div className="row">
         <button className="btn ghost" data-learn="mesa" onClick={go}>{t("🎓 La mesa de trabajo, con Íñigo")}</button>
+        <button className="btn ghost" data-learn="olla" disabled={!kitchen} onClick={pot}>{t("🎓 La olla, con Rosa")}</button>
       </div>
+      {!kitchen && <p className="hint">{t("La de la olla espera a que haya Cocina.")}</p>}
     </>
   );
 }

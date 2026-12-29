@@ -84,11 +84,10 @@ try {
   await ui(page, { panel: 'story' }); await page.waitForSelector('.g-how'); check((await page.locator('.g-how').first().textContent()).includes('🥚'), 'el Diario explica el paso igual'); await shot(page, '06-diario'); await ui(page, { panel: null });
   await set(page, { 'story.chapter': 14, coins: 900 }); await T(page, () => !document.querySelector('.objective')); c = await card(page);
   check(c.length >= 1 && c.every((h) => !/^story/.test(h.id)) && c.some((h) => h.go), `con los libros terminados sigue habiendo ideas (${c.map((h) => h.id)})`); await shot(page, '07-avanzada'); await page.click('.hint-card .hint-x');
-  // ---------- 6. La olla, solo la primera vez ----------
+  // ---------- 6. La olla la enseña su lección (lecciones.mjs), no una línea suelta ----------
   await set(page, { 'inventory.egg': 6 }); await page.waitForTimeout(300);
-  await page.evaluate(() => window.__nc.actions.openPot({})); check(await T(page, () => !!document.querySelector('.fogon .hint-first')), 'la olla se explica la primera vez'); await shot(page, '08-olla');
-  await page.evaluate(() => window.__nc.actions.closeFogon()); await page.waitForTimeout(500); await page.evaluate(() => window.__nc.actions.openPot({})); await page.waitForSelector('.fogon-list');
-  check(!await page.locator('.hint-first').count(), 'y la segunda ya no'); await page.evaluate(() => window.__nc.actions.closeFogon()); await page.waitForTimeout(500);
+  await page.evaluate(() => window.__nc.actions.openPot({})); await page.waitForSelector('.fogon-list'); check(!await page.locator('.hint-first').count() && await page.locator('[data-act="leccion"]').count() === 1, 'la olla ofrece la lección en vez de una línea'); await shot(page, '08-olla');
+  await page.evaluate(() => window.__nc.actions.closeFogon()); await page.waitForTimeout(500);
   // ---------- 7. Ajuste ----------
   await ui(page, { panel: 'help' }); await page.waitForSelector('[data-hints="ask"]'); await page.locator('[data-hints="ask"]').scrollIntoViewIfNeeded(); await page.click('[data-hints="ask"]');
   check(await page.evaluate(() => localStorage.getItem('nc_hints')) === 'ask' && await page.getAttribute('[data-hints="ask"]', 'aria-pressed') === 'true', '«Solo si las pido» se guarda en el dispositivo'); await shot(page, '09-ajuste');

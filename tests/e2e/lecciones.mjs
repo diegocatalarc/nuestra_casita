@@ -129,5 +129,53 @@ try {
     }
     check(!g.errors.length, `sin errores de página ${g.errors.slice(0, 3).join(' | ')}`); await g.ctx.close();
   }
+
+  // 4. La olla, con Rosa: fallar, repetir, servir y comer
+  if (part(4)) {
+    const g = await game({ lessons: true, hasTouch: true }), { page } = g;
+    const step = (re) => g.until((r) => new RegExp(r).test(document.querySelector('.les-say')?.textContent || ''), re), stored = async () => (await g.couple()).lessons?.[g.uid]?.olla;
+    await g.set({ panel: 'help' }); check(await page.locator('[data-learn="olla"]').isDisabled(), 'sin Cocina, Ajustes explica por qué aún no'); await g.set({ panel: null });
+    await g.write([kitchen, { op: 'patch', data: { 'inventory.carrot': 30, [`players.${g.uid}.full`]: 40 } }]); await g.until(() => !!window.__nc.useGame.getState().buildings.bk);
+    const open = async () => { await g.get(() => { window.__fogon = null; window.__nc.actions.openPot({ dish: 'carrotsoup' }); }); await g.seen('.fogon .fogon-main', 30000); return g.until(() => !!window.__fogon); }, close = async () => { await page.click('.fogon-pill.exit'); await g.gone('.fogon'); };
+    const carrots = async () => (await g.couple()).inventory.carrot;
+    await open(); check(await step('Se lo digo también a la olla'), 'la primera vez que se remueve, enseña Rosa'); await g.until(() => !!document.querySelector('.les-face img'), null, 60000); await g.shot('4-empezar', 900);
+    await close(); check(await stored() === undefined, 'salir a medias no apunta nada'); await open(); check(await step('Se lo digo'), 'y al volver sigue ahí');
+    let r = await pot(g, 'early'); check(r.why === 'early' && await step('aún no se ha gastado nada') && await carrots() === 30, 'si falla, Rosa lo dice y no se ha gastado nada'); await g.shot('4-mal');
+    await page.click('.fogon-again'); check(await step('Deja el dedo puesto'), 'Repetir vuelve al principio, con Rosa');
+    r = await pot(g, 'zone'); check(r.phase === 'steam' && await step('Manos quietas'), 'tras soltar, manos quietas');
+    await page.click('.les-skip'); check(await g.gone('.les-say') && await stored() === 'skip' && await page.locator('.fogon-main').count() === 1, 'saltar quita la tarjeta y deja seguir cocinando');
+    await page.click('.learn'); check(await step('Se lo digo') && await g.until(() => window.__fogon.phase === 'hold'), 'con 🎓 empieza otra vez');
+    r = await pot(g, 'good'); check(r.good && await step('Esa estrella es tuya') && await page.locator('.fogon-main').count() === 1, 'bien hecho: una estrella y un solo botón, Servir'); await g.shot('4-bien');
+    await page.click('.fogon-main'); check(await g.seen('[data-act="eat"]') && await carrots() === 28, 'servido una vez, y se ofrece comerlo'); await g.shot('4-comer', 400);
+    await page.click('[data-act="eat"]'); check(await g.until(() => !window.__nc.useGame.getState().couple.inventory.carrotsoup), 'comido'); check(await stored() === 'skip', 'repetir con 🎓 no cambia lo apuntado'); await close();
+    // la tortilla del capítulo 2 es para Rosa
+    await g.write([{ op: 'patch', data: { 'inventory.egg': 12, story: { ...(await g.couple()).story, chapter: 2 }, lessons: {}, knack: {}, 'skills.cook': 0 } }]); await g.until(() => { const c = window.__nc.useGame.getState().couple; return c.story.chapter === 2 && !Object.keys(c.knack || {}).length; });
+    await g.get(() => { window.__fogon = null; window.__nc.actions.openPot({ dish: 'omelette' }); }); await g.until(() => !!window.__fogon); check(await step('Se lo digo'), 'la tortilla del capítulo 2 también se enseña'); await pot(g, 'good'); await step('Esa estrella'); await page.click('.fogon-main');
+    check(await step('panadería') && !(await page.locator('[data-act="eat"]').count()) && await stored() === 'done', 'pero no se ofrece comerla'); await g.shot('4-tortilla', 400); await close();
+    // a quien ya sabe no le sale; y los tamaños de pantalla
+    await g.write([{ op: 'patch', data: { [`lessons.${g.uid}`]: {}, [`knack.${g.uid}`]: { carrotsoup: 1 } } }]); await g.until((u) => !window.__nc.useGame.getState().couple.lessons[u].olla, g.uid); await open(); await page.waitForTimeout(700);
+    check(!(await page.locator('.les-say').count()) && await page.locator('.learn').count() === 1, 'quien ya removía no la ve, y tiene el 🎓');
+    const fits = () => g.get(() => {
+      const c = document.querySelector('.les-say'), r = c?.getBoundingClientRect(); if (!r) return 'no está'; if (r.left < 0 || r.top < 0 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5) return 'se sale';
+      const over = (q, m = 0) => q.left < r.right + m && q.right > r.left - m && q.top < r.bottom + m && q.bottom > r.top - m;
+      const p = c.querySelector('.les-tx').getBoundingClientRect(); if (p.bottom > r.bottom - 3 || p.top < r.top + 3) return `el texto no cabe (${Math.round(p.height)} en ${Math.round(r.height)})`;
+      for (const s of ['.fogon-main', '.fogon-again', '.fogon-pill']) for (const e of document.querySelectorAll(s)) if (over(e.getBoundingClientRect(), 1)) return `tapa ${s}`;
+      for (const e of document.querySelectorAll('.fg-line')) { const w = Number(e.getAttribute('stroke-width')) / 2; if (over(e.getBoundingClientRect(), w)) return 'tapa el medidor'; }
+      const tag = document.querySelector('.les-tag')?.getBoundingClientRect(); if (tag && (tag.left < 0 || tag.right > innerWidth || over(tag))) return 'la etiqueta no cabe';
+      const name = document.querySelector('.fogon-pill.name')?.getBoundingClientRect(), line = document.querySelector('.fg-line')?.getBoundingClientRect(); if (name?.width && line && line.left < name.right && line.right > name.left && line.top < name.bottom) return 'el nombre tapa el medidor'; return '';
+    });
+    for (const [n, w, h] of [['movil', 390, 844], ['tumbado', 844, 390], ['ipad', 820, 1180], ['ipad-tumbado', 1024, 768], ['ordenador', 1440, 900]]) {
+      await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(500); const bad = [];
+      await page.click('.learn'); await step('Se lo digo'); await page.waitForTimeout(400); bad.push(await fits()); await g.shot(`4-${n}-1`, 1500);
+      await g.get(() => { document.querySelector('.fogon-main').dispatchEvent(new PointerEvent('pointerdown', { pointerId: 7, bubbles: true, button: 0 })); const p = window.__fogon; p.keep = p.step; p.step = () => {}; while (p.v < 0.4) p.keep(20); }); await step('Así, sin prisa'); bad.push(await fits()); await g.shot(`4-${n}-2`, 700);
+      await g.get(() => { const p = window.__fogon; p.step = p.keep; }); await pot(g, 'zone'); await step('Manos quietas'); bad.push(await fits());
+      await g.get(() => { const p = window.__fogon; p.keep = p.step; p.step = () => {}; while (!p.gold()) p.keep(20); }); await step('Dorado'); bad.push(await fits()); await g.shot(`4-${n}-3`, 900);
+      await g.get(() => { const p = window.__fogon; while (p.phase !== 'end') p.keep(20); }); await step('gastado nada'); bad.push(await fits()); await g.shot(`4-${n}-4`, 700);
+      await page.click('.les-skip'); await g.gone('.les-say'); check(!bad.filter(Boolean).length, `olla en ${n}: la tarjeta cabe y no tapa el medidor ni los botones ${bad.filter(Boolean).join(' · ')}`);
+    }
+    // desde Ajustes
+    await close(); await g.set({ panel: 'help' }); await page.click('[data-learn="olla"]'); await g.seen('.fogon-list'); await page.click('.fogon-list [data-dish="carrotsoup"]'); await page.locator('.fogon-sheet .fogon-main').first().click(); check(await step('Se lo digo'), 'desde Ajustes → Lecciones se elige plato y empieza');
+    check(!g.errors.length, `sin errores de página ${g.errors.slice(0, 3).join(' | ')}`); await g.ctx.close();
+  }
 } catch (e) { console.log('FALLO:', e.message.slice(0, 600)); ok = false; } finally { await browser.close(); await v.close(); }
 process.exit(ok ? 0 : 1);

@@ -1,3 +1,4 @@
+import { fogonFrame, project } from '../src/game/fogones';
 import { describe, it, expect } from 'vitest';
 import { MESA_STEPS, SEAT, STOOL, WOOD_NEED, forStory, lessonData, mayAuto, mesaStep, potStep, squareFor } from '../src/game/lessons';
 import { ALL_RECIPES, DECOR } from '../src/game/constants';
@@ -57,4 +58,14 @@ describe('pasos de la olla', () => {
     const c = (steps, chapter = 2) => ({ story: { chapter, steps } });
     expect(forStory(c({}), 'omelette')).toBe(true); expect(forStory(c({}), 'carrotsoup')).toBe(false); expect(forStory(c({ c2: { c: { done: true } } }), 'omelette')).toBe(false); expect(forStory(c({}, 3), 'omelette')).toBe(false); expect(forStory({}, 'omelette')).toBe(false);
   });
+});
+
+describe('la olla deja sitio a quien enseña', () => {
+  it('la olla queda fuera de la tarjeta y dentro de la pantalla', () => {
+    for (const [w, h] of [[390, 844], [360, 640], [844, 390], [820, 1180], [1024, 768], [1180, 820], [1440, 900]]) {
+      const f = fogonFrame('olla', w, h, 0, true), [l, y] = project(f, [-0.81, 1, 0]), [r] = project(f, [0.81, 1, 0]);
+      expect(l).toBeGreaterThan(f.left + 14); expect(r).toBeLessThan(w - 4); expect(y - 0.7 * f.u).toBeGreaterThan(f.top + 40); expect(y).toBeLessThan(h - 90);
+    }
+  });
+  it('sin lección, el encuadre es el de siempre', () => { for (const [w, h] of [[390, 844], [844, 390]]) expect(fogonFrame('olla', w, h, 0, false)).toMatchObject({ top: 0, left: 0, cx: w / 2 }); });
 });

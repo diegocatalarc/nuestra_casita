@@ -14,6 +14,18 @@
 .les-say.big { padding: 20px 24px; gap: 22px; } .les-say.big .les-face { width: 150px; height: 150px; font-size: 72px; } .les-say.big .les-tx > b { font-size: 19px; } .les-say.big .les-tx p { font-size: 23px; margin-bottom: 8px; } .les-say.big .les-tx small { font-size: 19px; }
 .les-say.tall:not(.big) { gap: 10px; padding: 9px 11px; } .les-say.tall:not(.big) .les-face { width: 62px; height: 62px; } .les-say.tall:not(.big) .les-tx p { font-size: 15px; } .les-say.tall:not(.big) .les-tx small { font-size: 14px; padding: 3px 9px; } .les-say.tall:not(.big) .les-skip { padding: 0 9px; font-size: 14px; } .les-say.tall:not(.big) .les-dots i { width: 8px; height: 8px; } .les-say.tall:not(.big) .les-dots { gap: 3px; }
 .les-say.short { gap: 9px; padding: 4px 9px; border-radius: 18px; } .les-say.short .les-face { width: 50px; height: 50px; font-size: 26px; } .les-say.short .les-tx > b { display: none; } .les-say.short .les-tx p { font-size: 14px; line-height: 1.2; margin: 0 0 3px; } .les-say.short .les-tx small { font-size: 13px; padding: 2px 8px; } .les-say.short .les-dots i { width: 7px; height: 7px; } .les-say.short .les-dots { gap: 3px; } .les-say.short .les-skip { font-size: 13.5px; padding: 0 9px; } .les-say.short .les-acts { margin-top: 2px; }
+/* olla */
+.les-say.column { flex-wrap: wrap; justify-content: space-between; align-content: center; gap: 8px; padding: 12px 14px; } .les-say.column .les-tx { order: 3; flex: 1 0 100%; } .les-say.column .les-face { width: 88px; height: 88px; }
+.les-say.column.low { gap: 4px; padding: 7px 11px; } .les-say.column.low .les-face { width: 60px; height: 60px; font-size: 30px; } .les-say.column.low .les-tx p { font-size: 15.5px; line-height: 1.22; } .les-say.column.low .les-tx small { font-size: 14px; padding: 3px 9px; } .les-say.column.low .les-tx > b { display: none; } .les-say.column.low .les-side { gap: 5px; }
+.les-tag { position: absolute; z-index: 5; pointer-events: none; background: #ffc83d; color: #4a2d17; border: 3px solid #5a3b26; border-radius: 16px; padding: 6px 13px; font-weight: 900; font-size: 18px; white-space: nowrap; animation: lesTag .7s ease-in-out infinite alternate; } @keyframes lesTag { to { transform: translateY(-5px); } }
+.fogon-main { position: relative; } .les-press { position: absolute; pointer-events: none; right: 34px; top: 52%; width: 1px; height: 1px; } .les-press:not(.on) { animation: lesTap .9s ease-in-out infinite alternate; }
+.les-press.on::before { content: ''; position: absolute; left: -30px; top: -28px; width: 58px; height: 58px; border-radius: 50%; border: 4px solid #fff; background: rgba(255, 255, 255, .28); }
+.fogon-foot.up { padding-bottom: 56px; } /* el botón no se mueve al soltar, y la mano cabe debajo */
+.les-acts .btn.primary { background: #c9546f; border-color: #a83f57; color: #fff !important; }
+.fogon:has(.les-say.low) .fogon-pill.name { display: none; } /* móvil tumbado: taparía la franja amarilla; el paso ya lo dice la tarjeta */
+@media (max-height: 520px) { .fogon-foot.up { padding-bottom: 0; } .fogon:has(.les-say.low) .fogon-foot { margin-bottom: 14px; } .les-press .les-hand { width: 58px; height: 61px; margin-left: -23px; } .les-press { top: 34%; right: 26px; } .les-press.on::before { width: 44px; height: 44px; left: -23px; top: -22px; } }
+.fogon-pill.learn { left: calc(env(safe-area-inset-left, 0px) + 134px); padding: 0; width: 48px; justify-content: center; font-size: 22px; cursor: pointer; }
+@media (max-width: 620px) { .fogon-pill.learn { left: calc(env(safe-area-inset-left, 0px) + 14px); top: calc(env(safe-area-inset-top, 0px) + 72px); } } /* de pie, el nombre del plato llega hasta «Volver» */
 /* fuera de la mesa, encima de la barra */
 .les-say.yard { left: 50%; transform: translateX(-50%); bottom: calc(100px + env(safe-area-inset-bottom, 0px)); width: min(600px, calc(100vw - 24px)); }
 .hud:has(.les-say.yard) :is(.tutorial, .helper, .les-tut) { display: none; }
@@ -24,4 +36,4 @@
 .les-plot { position: relative; width: 1px; height: 1px; } .les-plot .les-hand { width: 58px; height: 61px; margin: 0 0 0 -22px; animation: lesTap 1.1s ease-in-out infinite alternate; }
 @media (max-width: 520px) { .les-say.yard { gap: 10px; padding: 9px 11px; } .les-say.yard .les-face { width: 58px; height: 58px; } .les-say.yard .les-side { display: none; } .les-say.yard .les-tx p { font-size: 15px; } .les-hand { width: 74px; height: 78px; margin-left: -30px; } }
 @media (max-height: 480px) { .les-say.yard { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); padding: 5px 12px; } .les-say.yard .les-face { width: 58px; height: 58px; } }
-@media (prefers-reduced-motion: reduce) { .les-tap, .les-say, .les-tut .les-hand, .les-plot .les-hand { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .les-tap, .les-press, .les-tag, .les-say, .les-tut .les-hand, .les-plot .les-hand { animation: none !important; } }
