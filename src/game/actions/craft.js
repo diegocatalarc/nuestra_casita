@@ -33,13 +33,14 @@ export function startCraft(id, fromRequest = null) {
     const dur = craftDur(c, r, now), use = towerUse(c, now); // con la torre en marcha: menos tiempo, y se gasta una en la misma operación
     return [...spend(r.in), { op: 'set', col: 'crafts', id: key, data: { recipe: id, by: s.user.uid, start: now, dur, end: now + dur * 1000, state: 'work', assisted: false, ...(use.length ? { tower: true } : {}) } }, ...(fromRequest ? [{ op: 'del', col: 'crafts', id: fromRequest }] : []), ...use];
   };
-  if (towerBoost(s.couple, now)) { // las que quedan son de las dos personas: decide el servidor
+  if (towerBoost(s.couple, now) && globalThis.navigator?.onLine !== false) { // las que quedan son de las dos personas: decide el servidor (sin conexión se apunta y se resta al volver)
     let dur = 0, left = null;
     return once(null, (c, q) => { if (fromRequest && !q) return 'done'; if (!canAfford(c.inventory, r.in)) return 'mats'; const o = ops(c); dur = o.find((x) => x.op === 'set').data.dur; left = towerBoost(c, now)?.left ?? null; return o; },
       { ...taken(), mats: t("Faltan materiales") }, fromRequest ? { at: ['crafts', fromRequest] } : {}).then((ok) => { if (ok) started(id, r, dur, left); return ok; });
   }
+  const dur = craftDur(s.couple, r, now), left = towerBoost(s.couple, now)?.left ?? null; // antes de apuntarlo: al apuntar se gasta una
   commit(ops(s.couple));
-  started(id, r, craftDur(s.couple, r, now));
+  started(id, r, dur, left);
 }
 function started(id, r, dur, left = null) {
   pinDone('recipe', id);

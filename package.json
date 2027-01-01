@@ -40,6 +40,7 @@
     "bosque": "node tests/e2e/bosque.mjs sitios && node tests/e2e/bosque.mjs bosque && node tests/e2e/bosque.mjs pico && node tests/e2e/bosque.mjs movil",
     "servicios": "node tests/e2e/servicios.mjs",
     "fogones": "node tests/e2e/fogones.mjs",
+    "expediente": "node tests/e2e/expediente.mjs",
     "pueblo": "node tests/e2e/pueblo.mjs",
     "ayudas": "node tests/e2e/ayudas.mjs",
     "lecciones": "node tests/e2e/lecciones.mjs",

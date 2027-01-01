@@ -18,6 +18,7 @@ import { ALBUM_COINS, firstFound, loot } from './explore';
 import { NEW_FISH_COINS, setFishState } from './fishing';
 import { jumpTo } from './mounts';
 import { coinOp, doAnim, fx, gain, logActivity, once, payOnce, st, statOp, toast, vitalsPatch, xpOp } from './core';
+import { nota } from './expediente';
 
 // =====================================================================
 //  RINCONES SECRETOS: lo que se hace en cada uno. Costa y Lago (game/nooks.js); Bosque Hondo y Pico (game/nooksWild.js), al final
@@ -83,7 +84,7 @@ export async function landKoi() {
   const ops = (c) => {
     first = !Object.keys(c.nooks?.koi || {}).length; bonus = c.fishLog?.koi > 0 ? 0 : NEW_FISH_COINS;
     return [gain('koi', 1), statOp('fish', 1), xpOp('fish', 6), { op: 'inc', field: 'fishLog.koi', by: 1 }, ...(bonus ? [coinOp(bonus)] : []), ...(first ? [{ op: 'inc', field: 'friends.pablo.pts', by: KOI.pablo }] : []),
-      ...(cm > (c.fishBest?.koi || 0) ? [{ op: 'patch', data: { 'fishBest.koi': cm } }] : [])];
+      ...nota(c, 'pez', 'koi'), ...(cm > (c.fishBest?.koi || 0) ? [{ op: 'patch', data: { 'fishBest.koi': cm } }] : [])];
   };
   if (!await once('nooks.koi', koiPlan(u, today(), ops), DONE())) return false;
   fx(`${FISH.koi.emoji} ${cm} cm${bonus ? ` +${bonus} 🪙` : ''}`, me.x, me.z);

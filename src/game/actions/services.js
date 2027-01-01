@@ -7,6 +7,7 @@ import { partnerUid } from '../../store/gameStore';
 import { groundY } from '../sierra';
 import { sfx } from '../audio';
 import { serverNow } from '../time';
+import { buildingAt } from '../logic';
 import { t } from '../../i18n';
 import { addMemory, goAndDo } from './base';
 import { once, st, toast } from './core';
@@ -26,7 +27,7 @@ export function openService(id, { walk = false, item = null } = {}) {
     if (!company.host) company.host = { key: 'service', npc: SERVICES[id].npc, x: q.host[0], z: q.host[1], until: Infinity }; // quien atiende se acerca
     sfx('pop');
   };
-  if (!walk) return go();
+  if (!walk || buildingAt(s.buildings, Math.floor(q.go[0]), Math.floor(q.go[1]))) return go(); // una partida antigua puede tener algo construido justo ahí: se abre desde donde se esté
   s.set({ panel: null }); if (s.tool !== 'interact') s.setTool('interact');
   return goAndDo(q.go[0], q.go[1], go, 2);
 }

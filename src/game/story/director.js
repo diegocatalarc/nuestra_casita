@@ -8,6 +8,7 @@ import { CHAPTERS, chapterNo } from './chapters';
 import { SCENES as STORY } from './scenes';
 import { SCENES2 } from './scenes2';
 import { LOVE_SCENES } from './loveScenes';
+import { LETTER_SCENES, letterScenes } from './letters';
 import { dockHere, onIsle, valleyDock } from '../austral';
 import { LOVE_LEVELS } from '../love';
 import { PLACES } from './conditions';
@@ -16,7 +17,9 @@ import { stepGot } from './conditions';
 import { castById } from './characters';
 import { t } from '../../i18n';
 
-export const SCENES = { ...STORY, ...SCENES2, ...LOVE_SCENES };
+export const SCENES = { ...STORY, ...SCENES2, ...LOVE_SCENES, ...LETTER_SCENES };
+/** Escena del expediente de estación que falta por ver (apertura, cartas 215 a 218 y cierre), de una en una, o null. */
+export const dueLetterScene = (couple, seen) => letterScenes(couple).find((id) => !seen.has(id)) || null;
 /** Primera escena del nivel de pareja que falta por ver (de una en una), o null. */
 export const dueLoveScene = (level, seen) => LOVE_LEVELS.slice(0, level).find((l) => l.scene && !seen.has(l.scene))?.scene || null;
 

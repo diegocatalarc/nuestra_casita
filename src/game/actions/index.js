@@ -34,3 +34,4 @@ export * from './town';
 export * from './nooks';
 export * from './fogones';
 export * from './services';
+export * from './expediente';

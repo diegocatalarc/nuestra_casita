@@ -11,7 +11,7 @@ import { currentPin } from '../store/pinStore';
 import { touchesSite } from '../game/sites';
 import { me, npcPos, others } from '../game/runtime';
 import { serverNow } from '../game/time';
-import { animalInteract, cropInteract, enterTunnel, gatherNode, goAndDo, goSleep, greetWild, openFerry, openMesa, openPot, openService, openSites, touchComposter, usePass as takePass } from '../game/actions';
+import { animalInteract, cropInteract, enterTunnel, gatherNode, goAndDo, goSleep, greetWild, openExpediente, openFerry, openMesa, openPot, openService, openSites, touchComposter, usePass as takePass } from '../game/actions';
 import { openDialogue } from './DialogueModal';
 import { evidenceNow } from './useUnlocked';
 import { t } from '../i18n';
@@ -47,6 +47,7 @@ export function runHint(h) {
   useHints.setState({ open: false, bubble: null });
   if (!a) return false;
   if (a.type === 'panel') { const { type: _t, ...patch } = a; s.set(patch); return true; }
+  if (a.type === 'expediente') { openExpediente(); return true; }
   if (a.type === 'hand') { s.setTool('interact', { panel: null }); return true; }
   if (me.boat) { toast(t("⚓ Baja antes del bote: el sitio está en tierra.")); return false; }
   if (a.type === 'build') { s.setTool('build', { buildSel: a.id, panel: null }); return true; }

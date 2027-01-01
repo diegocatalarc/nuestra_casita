@@ -12,6 +12,7 @@ import { DECOR_USE, openMesa, sleepAt, tapForge } from '../game/actions';
 import { Forge } from './Fogones';
 import ContactShadow from './shadow';
 import Monte from './Monte';
+import { Globe } from './Expediente';
 import { usePlaces } from './placeGeo';
 
 const B = ({ p, s, c, r, rough = 0.95, meshRef, ...rest }) => (
@@ -192,6 +193,7 @@ export function DecorModel({ type, variant = 0, off = false, live = false, id = 
     if (fire.current) { fire.current.scale.y = 1 + Math.sin(t * 11) * 0.15 + Math.sin(t * 7) * 0.1; fire.current.rotation.z = Math.sin(t * 5) * 0.06; }
     if (ember.current) ember.current.material.opacity = 0.6 + Math.sin(t * 9) * 0.3;
   });
+  if (DECOR[type].globe !== undefined) return <Globe key={type} k={DECOR[type].globe} />;
   if (DECOR[type].blender) return <Monte key={type} k={DECOR[type].blender} off={off} live={live} />;
   if (DECOR[type].model) return <KModel name={DECOR[type].model} scale={DECOR[type].scale} />;
   if (type === 'st_forge') return <Forge variant={variant} id={id} live={live} old={<PartsModel key={type} def={DECOR[type]} variant={variant} />} />;
@@ -375,7 +377,7 @@ export default function DecorLayer() {
 
 /** Fantasma translúcido (verde válido / rojo inválido). */
 export function Ghost({ type, variant, rot, x, z, valid }) {
-  const g = useRef(), ok = usePlaces(DECOR[type].blender ? 'monte' : null);
+  const g = useRef(), ok = usePlaces(DECOR[type].globe !== undefined ? 'expediente' : DECOR[type].blender ? 'monte' : null);
   useEffect(() => {
     g.current.traverse((o) => {
       if (!o.isMesh) return;

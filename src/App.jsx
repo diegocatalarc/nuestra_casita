@@ -4,7 +4,7 @@ import { loadBackend, getBackend, CLOUD_CONFIGURED } from './services/backend';
 import { zoneKey } from './game/worldGen';
 import { openWorld } from './game/sites';
 import { computeEnv, serverNow } from './game/time';
-import { exploreTick, findSites, autoCollectCrafts, recipeInfo, datesTick, checkGifts, ensureHouse, ensureMesa, dailyLogin, rainWater, checkStars, checkBirth, autoFeedAnimals, checkSleepTogether, healCoins, economyUpdate, gardenNotices, loveNotices, vitalsNotices, tickStory, syncTimezone, resetTimezoneSync, upkeepTick, sierraTick } from './game/actions';
+import { expedienteTick, exploreTick, findSites, autoCollectCrafts, recipeInfo, datesTick, checkGifts, ensureHouse, ensureMesa, dailyLogin, rainWater, checkStars, checkBirth, autoFeedAnimals, checkSleepTogether, healCoins, economyUpdate, gardenNotices, loveNotices, vitalsNotices, tickStory, syncTimezone, resetTimezoneSync, upkeepTick, sierraTick } from './game/actions';
 import { me, others, doAnim } from './game/runtime';
 import { SPAWN } from './game/constants';
 import { startAudio, updateAudio, toggleMute, isMuted, sfx } from './game/audio';
@@ -142,7 +142,7 @@ function Game() {
       const old = s.partner;
       const changed = old.uid !== partner.uid || old.name !== partner.name || old.online !== partner.online || old.lastSeen !== partner.lastSeen;
       useGame.setState({ env, now, ...(changed ? { partner } : {}) });
-      exploreTick(); findSites(); autoCollectCrafts(); datesTick(); checkGifts(); rainWater(); checkStars(); ensureHouse(); ensureMesa(); checkBirth(); autoFeedAnimals(); checkSleepTogether(); healCoins(); economyUpdate(); gardenNotices(); loveNotices(); vitalsNotices(); tickStory(); syncTimezone(); upkeepTick(); sierraTick();
+      exploreTick(); expedienteTick(); findSites(); autoCollectCrafts(); datesTick(); checkGifts(); rainWater(); checkStars(); ensureHouse(); ensureMesa(); checkBirth(); autoFeedAnimals(); checkSleepTogether(); healCoins(); economyUpdate(); gardenNotices(); loveNotices(); vitalsNotices(); tickStory(); syncTimezone(); upkeepTick(); sierraTick();
       updateAudio(L, me.x, me.z);
     };
     tick();

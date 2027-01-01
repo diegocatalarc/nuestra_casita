@@ -8,6 +8,7 @@ import { nodeAlive } from './logic';
 import { propFree } from './villageProps';
 import { MESA_D, MESA_W } from './mesaSite';
 import { serviceBlocks } from './services';
+import { TILES as EXPEDIENTE } from './expedienteSite';
 
 export const ctx = { blocked: new Uint8Array(GRID * GRID), tiles: null, deck: new Set(), moored: new Set(), walls: [], ready: false, services: '' };
 
@@ -19,6 +20,7 @@ export function rebuildCollision(world, nodesState, buildings, now, couple = nul
   const fr = { fountain: propFree('fountain', buildings), stall: propFree('stall', buildings) };
   for (const [x, z, k] of [[43, 18, 'fountain'], [43, 19, 'fountain'], [40, 20, 'stall'], [40, 21, 'stall'], [59, 19], [60, 19]]) if (!k || fr[k]) g[idx(x, z)] = 1; // fuentes y puesto del pueblo (si no hay un edificio encima)
   for (const b of TOWN_BUILDINGS) if (world.tiles[idx(b.x, b.z)] !== TILE.VOID) for (let dz = 0; dz < b.d; dz++) for (let dx = 0; dx < b.w; dx++) g[idx(b.x + dx, b.z + dz)] = 1;
+  if (world.tiles[idx(57, 17)] !== TILE.VOID) for (const [x, z] of EXPEDIENTE) g[idx(x, z)] = 1; // tablón y mesa del Ayuntamiento
   if (world.tiles[idx(62, 62)] !== TILE.VOID) for (let dx = -1; dx <= 1; dx++) g[idx(62 + dx, 62)] = 1;
   for (const k of BLOCKED) { const [x, z] = k.split('_'); g[idx(+x, +z)] = 1; } // construcciones de la isla
   for (const k of closedTiles(couple)) g[k] = 1; // en la Sierra: puente sin arreglar y calzada bajo el agua

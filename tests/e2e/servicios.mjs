@@ -101,6 +101,9 @@ try {
     await k.patch({ 'services.mill': null, 'inventory.scraps': 9, [`knack.${k.uid}.mill`]: 3 }); await k.open('mill'); await k.act('memoria'); await k.won(); check((await herd()).every(([, b]) => b === 5), 'de memoria, con su cariño');
     await k.patch({ 'services.mill': null }); await k.write(['h1', 'h2', 'h3', 'h4'].map((id) => ({ op: 'del', col: 'animals', id }))); const n = (await k.couple()).inventory.scraps; await k.open('mill'); await k.shot('2-sin-animales');
     check(/aún no hay animales/.test(await page.locator('.serv-lack').innerText()) && await page.locator('[data-act="sin"]').count() === 0 && (await k.couple()).inventory.scraps === n, 'sin animales lo explica y no cobra');
+    // una partida antigua con algo construido justo donde se para: se abre igual
+    await page.keyboard.press('Escape'); await k.write([{ op: 'set', col: 'buildings', id: 'viejo', data: { type: 'barn', x: 68, z: 27, w: 3, d: 2, level: 1 } }]); await k.go(66, 24); await page.waitForTimeout(600); await k.get(async () => (await import('/src/game/actions/index.js')).openService('mill', { walk: true }));
+    check(await page.waitForSelector('.fogon.mill .serv-card', { timeout: 15000 }).then(() => true, () => false), 'con un edificio antiguo delante se puede seguir usando');
     check(k.errors.length === 0, `sin errores (${k.errors.slice(0, 2)})`); await k.ctx.close();
   }
 
@@ -123,6 +126,10 @@ try {
     const want = [Math.max(5, Math.round(full / 3)), ...Array(4).fill(Math.max(5, Math.round(full / 2))), full], text = await k.get(async (l) => { const T = await import('/src/game/time.js'); return l.map((s) => `⏱️ ${T.fmtDuration(s * 1000)}`); }, want);
     check(JSON.stringify(got) === JSON.stringify(want), `tiempos reales de ${rid}: ${got.join(', ')} s (sin torre, ${full})`); check(JSON.stringify(said) === JSON.stringify(text), `y son los que enseña la mesa: ${said.join(' ')}`);
     check((await k.couple()).services.tower.left === 0, 'la sexta ya es de las normales'); await k.get(async () => (await import('/src/game/actions/index.js')).closeMesa());
+    // sin conexión también se fabrica, y se gasta una
+    await k.patch({ 'services.tower.left': 2, 'services.tower.first': false }); await k.write(Object.keys(await k.get(() => window.__nc.useGame.getState().crafts)).map((id) => ({ op: 'del', col: 'crafts', id })));
+    const off = await k.get(async (rid) => { const a = await import('/src/game/actions/index.js'); Object.defineProperty(navigator, 'onLine', { value: false, configurable: true }); a.startCraft(rid); delete navigator.onLine; await new Promise((r) => setTimeout(r, 600)); return Object.values(window.__nc.useGame.getState().crafts).map((j) => j.dur); }, rid);
+    check(off.length === 1 && off[0] === Math.round(full / 2) && (await k.couple()).services.tower.left === 1, `sin conexión: mitad de tiempo (${off}) y se resta una`); await k.patch({ 'services.tower.left': 0 });
     await k.open('tower'); check(/han llegado abajo/.test(await page.locator('.serv-card').innerText()), 'gastadas: lo dice, y vuelve el lunes');
     await k.patch({ 'services.tower': null }); await k.open('tower'); await page.click('[data-pay="crystal"]'); await k.act('sin'); await k.won(); c = await k.couple(); check(c.inventory.crystal === 0 && c.services.tower.left === 5 && !c.services.tower.first, 'sin gesto y con cristales: las cinco a la mitad');
     await k.patch({ 'services.tower': null }); await k.open('tower'); await k.start(); r = await k.play('keys'); await k.won(); check(r.good, 'con el teclado también sale');

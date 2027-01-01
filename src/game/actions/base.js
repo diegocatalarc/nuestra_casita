@@ -16,6 +16,7 @@ import { cropName, pickedCrop, pickedVariety, samePlant, VARIETIES, varietyName,
 import { cancelFish } from './fishing';
 import { wake } from './vitals';
 import { landText } from './soil';
+import { nota } from './expediente';
 import { useLesson } from '../../store/lessonStore';
 import { pinDone } from '../../store/pinStore';
 
@@ -138,7 +139,7 @@ async function plantVariety(key, tx, tz, vr) {
     if (c && !c.harvested) return 'used';
     if (!varSeedCount(couple, vr)) return 'none';
     const now = serverNow(); ex = c; data = sowing(s, c, tx, tz, VARIETIES[vr].crop, vr, now, r);
-    return [{ op: 'set', col: 'crops', id: key, data }, { op: 'inc', field: `varSeeds.${vr}`, by: -1 }];
+    return [{ op: 'set', col: 'crops', id: key, data }, { op: 'inc', field: `varSeeds.${vr}`, by: -1 }, ...rotated(couple, c, VARIETIES[vr].crop, key)];
   }, { none, used: t("Ya hay algo plantado ahí") }, { at: ['crops', key] })) return undefined;
   doAnim('dig'); fx(`🌱 ${VARIETIES[vr].emoji}${VARIETIES[vr].mark}`, tx + 0.5, tz + 0.5);
   return tiredNotice(ex, data, data.plantedAt);
@@ -165,12 +166,15 @@ export function plantAt(tx, tz, pick) {
     commit([
       { op: 'set', col: 'crops', id: key, data },
       have ? { op: 'inc', field: `seeds.${cropId}`, by: -1 } : coinOp(-price),
+      ...rotated(s.couple, ex, cropId, key),
     ]);
     fx(have ? '🌱' : `🌱 −${price} 🪙`, tx + 0.5, tz + 0.5);
     tiredNotice(ex, data, now);
   }, 1.6);
 }
 
+/** Expediente de estación: plantar algo distinto de lo que había. */
+export const rotated = (couple, ex, cropId, key) => (ex?.type && ex.type !== cropId ? nota(couple, 'rotar', key) : []);
 /** El cobertizo y el suelo del bosque son de hongos: ahí la tierra no se cansa. */
 const tiresLandAt = (s, c) => isPlantable(s.world, s.buildings, c.x, c.z, null, s.soil);
 
@@ -211,7 +215,7 @@ export function cropInteract(key) {
         n = (dbl ? 2 : 1) + (more[c2.type] || 0);
         return [gain(c2.type, n), statOp('harvest', 1), xpOp('farm', 2), gain('scraps', 1),
           ...Object.entries({ ...def.bonus, ...more }).filter(([k]) => k !== c2.type).map(([k, v]) => gain(k, v)),
-          ...(star ? [{ op: 'inc', field: `premium.${c2.type}`, by: n }] : [])];
+          ...(star ? [{ op: 'inc', field: `premium.${c2.type}`, by: n }, ...nota(couple, 'estrella', c2.type, n)] : [])];
       })) return;
       logActivity('harvest', cropName(s.couple, c2));
       fx(`+${n} ${def.emoji}${mark}${dbl ? '✨' : ''}${star ? ' ⭐' : ''}${more.flower ? ' +🌸' : ''} +🍂`, c2.x + 0.5, c2.z + 0.5);
@@ -243,7 +247,7 @@ export function gatherNode(node) {
     const def = NODE_DEFS[node.type];
     const n = nodeAmount(node);
     doAnim('harvest');
-    commit([{ op: 'set', col: 'nodes', id: node.key, data: { until: now + def.respawnMin * 60000 } }, gain(def.res, n), statOp('gather', 1)]);
+    commit([{ op: 'set', col: 'nodes', id: node.key, data: { until: now + def.respawnMin * 60000 } }, gain(def.res, n), statOp('gather', 1), ...nota(s.couple, 'nodo', node.type, n)]);
     fx(`+${n} ${ITEMS[def.res].emoji}`, node.x + 0.5, node.z + 0.5);
   }, 1.6);
 }

@@ -8,6 +8,7 @@ import { t } from '../../i18n';
 import { wave } from './base';
 import { asCoins } from '../love';
 import { commit, doAnim, gain, logActivity, once, st, statOp, taken, toast } from './core';
+import { nota } from './expediente';
 import { loot } from './explore';
 
 // =====================================================================
@@ -30,7 +31,7 @@ export async function giftNeighbor(id, item) {
   if ((s.couple.inventory?.[item] || 0) < 1) return toast(t("No tenéis de eso"));
   const likes = n.likes.includes(item);
   const pts = likes ? FRIEND.like : FRIEND.other;
-  if (!await once(`present.${id}`, (c) => (c.friends?.[id]?.giftDay === day ? 'done' : !(c.inventory?.[item] >= 1) ? 'poor' : [gain(item, -1), { op: 'inc', field: `friends.${id}.pts`, by: pts }, { op: 'patch', data: { [`friends.${id}.giftDay`]: day } }]),
+  if (!await once(`present.${id}`, (c) => (c.friends?.[id]?.giftDay === day ? 'done' : !(c.inventory?.[item] >= 1) ? 'poor' : [gain(item, -1), { op: 'inc', field: `friends.${id}.pts`, by: pts }, { op: 'patch', data: { [`friends.${id}.giftDay`]: day } }, ...nota(c, 'regalo', id)]),
     { done: t("Hoy ya le habéis hecho un regalo"), poor: t("No tenéis de eso") })) return;
   sfx(likes ? 'love' : 'pop');
   toast(likes ? t("😍 ¡Le encanta! +{0} de amistad", [pts]) : t("🙂 Lo agradece: +{0} de amistad", [pts]));

@@ -141,7 +141,7 @@ describe('sitio de la olla', () => {
     for (let seed = 1; seed <= 25; seed++) { const w = generateWorld(seed, {}); for (let z = 6; z < 44; z += 3) for (let x = 6; x < 44; x += 4) { if (!validateBuilding(w, { ...st({ buildings: { house } }, w) }, 'kitchen', x, z, 0).ok) continue; n++; const p = potSpot(st({ buildings: { house, k: { ...K, x, z } } }, w)); if (!p) continue; ok++; expect([TILE.GRASS, TILE.MEADOW, TILE.FOREST]).toContain(w.tiles[idx(Math.floor(p.x), Math.floor(p.z))]); } }
     console.info(`olla con sitio: ${ok}/${n}`); expect(ok / n).toBeGreaterThan(0.85);
   });
-  it('sin hierba debajo de la olla ni de la fragua', () => { const s = st({ decor: { f: { type: 'st_forge', x: 10, z: 10, rot: 1 } } }), l = bareList(bareKey(s)), p = potSpot(s); expect(l).toHaveLength(2); expect([isBare(l, p.x, p.z), isBare(l, 10, 10.8), isBare(l, 10.9, 10)]).toEqual([true, true, false]); });
+  it('sin hierba debajo de la olla ni de la fragua', () => { const s = st({ decor: { f: { type: 'st_forge', x: 10, z: 10, rot: 1 } } }), l = bareList(bareKey(s)), p = potSpot(s); expect(l).toHaveLength(3); expect([isBare(l, p.x, p.z), isBare(l, 10, 10.8), isBare(l, 10.9, 10)]).toEqual([true, true, false]); });
 });
 
 describe('encuadre', () => {

@@ -8,6 +8,7 @@ import { sfx } from '../audio';
 import { t } from '../../i18n';
 import { goAndDo } from './base';
 import { doAnim, fx, gain, once, st, toast, xpOp } from './core';
+import { nota } from './expediente';
 
 // =====================================================================
 //  TIERRA VIVA Y COMPOST (reglas en game/soil.js)
@@ -35,7 +36,7 @@ export function spreadCompost(tx, tz) {
       const land = Math.min(LAND.max, v + LAND.compost), data = { land, landAt: now };
       if (!c) Object.assign(data, { x: tx, z: tz, type: null, harvested: true, harvestedAt: now }); // parcela sin estrenar
       else if (!c.harvested && c.wateredAt && tiresLand(c.type)) { const rate = growRate(c.type, varietyOf(c), season, s.buildings, tx, tz, land); if (rate > (c.rate || 1)) Object.assign(data, { rate, wateredAt: rebase(c, rate, now) }); }
-      return [gain('compost', -1), { op: 'set', col: 'crops', id: key, data }];
+      return [gain('compost', -1), { op: 'set', col: 'crops', id: key, data }, ...nota(couple, 'abono', key)];
     }, { none: t("No queda compost: se hace en el compostador con los restos de las cosechas"), full: t("Esta tierra ya no puede estar mejor") }, { at: ['crops', key] });
     if (!ok) return;
     doAnim('dig'); sfx('pop'); fx('🌿', tx + 0.5, tz + 0.5);
@@ -88,7 +89,7 @@ export async function collectCompost(o) {
     const q = compostState(c, serverNow());
     if (q.phase !== 'ready') return 'done';
     n = q.out;
-    return [gain('compost', n), { op: 'patch', data: { compost: { n: 0 } } }, xpOp('farm', 2)];
+    return [gain('compost', n), { op: 'patch', data: { compost: { n: 0 } } }, xpOp('farm', 2), ...(q.n >= 6 ? nota(c, 'restos') : [])];
   }, { done: t("🤝 Ya está recogido: se te han adelantado.") });
   if (!ok) return;
   doAnim('harvest'); sfx('build');

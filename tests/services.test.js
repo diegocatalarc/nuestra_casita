@@ -3,7 +3,7 @@ import { CHAIN, LANES, MILL, SERVICE_IDS, SPOT, TOWER, beamGoal, beamNow, beamSt
 import { project, forgePlan, KNACK } from '../src/game/fogones';
 import { craftDur, dayUTC, weekIdx } from '../src/game/logic';
 import { ALL_RECIPES } from '../src/game/constants';
-import { servicesReady } from '../src/game/services';
+import { servicesReady, touchesService } from '../src/game/services';
 import { hintsFor } from '../src/game/hints';
 import { generateWorld } from '../src/game/worldGen';
 import { ctx, findPath, parkedAt, rebuildCollision, tileBlocked } from '../src/game/movement';
@@ -152,6 +152,10 @@ describe('sitio, encuadre e invitación', () => {
       for (const k of serviceBlocks({ projects: done })) { const [x, z] = k.split('_').map(Number), p = parkedAt({ x: x + 0.5, z: z + 0.5 }); expect(tileBlocked(Math.floor(p.x), Math.floor(p.z))).toBe(false); expect(findPath(p.x, p.z, 59, 23, 1), k).toBeTruthy(); }
       expect(ctx.services).not.toBe('');
     }
+  });
+  it('ni los modelos ni el sitio desde el que se usan se pueden tapar', () => {
+    for (const id of SERVICE_IDS) for (const [x, z] of [...serviceBlocks({ projects: done }).map((k) => k.split('_').map(Number)), SPOT[id].go, SPOT[id].host]) expect(touchesService(Math.floor(x), Math.floor(z), 1, 1), `${id} ${x},${z}`).toBe(true);
+    expect(touchesService(60, 24, 1, 1)).toBe(false);
   });
   it('💡 lo ofrece solo si se puede hacer ahora', () => {
     const hen = { h: { type: 'chicken', name: 'Pía', fedAt: now - 9 * 3600000, bornAt: 1, home: { x: 20, z: 20 } } }, c = base();

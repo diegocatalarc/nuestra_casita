@@ -6,6 +6,7 @@ import { BLOCKED } from '../austral';
 import { touchesMesa } from '../mesaSite';
 import { touchesSite } from '../sites';
 import { touchesService } from '../services';
+import { touchesDesk } from '../expediente';
 import { sfx } from '../audio';
 import { t } from '../../i18n';
 import { goAndDo } from './base';
@@ -23,6 +24,7 @@ export function tillAt(tx, tz) {
     if (tl !== TILE.GRASS && tl !== TILE.MEADOW) return toast(t("Solo se ara la hierba o la pradera"));
     if (tl === TILE.SOIL || s.soil[key]) return toast(t("Ya es tierra de cultivo"));
     if (touchesMesa(s.couple, tx, tz, 1, 1)) return toast(t("Aquí está la mesa de trabajo"));
+    if (touchesDesk(tx, tz, 1, 1)) return toast(t("Aquí está la mesa del Ayuntamiento"));
     if (touchesSite(s, tx, tz)) return toast(t("Aquí hay un rincón del Valle: no se puede tapar"));
     if (touchesService(tx, tz, 1, 1)) return toast(t("Aquí trabaja la gente del pueblo: hay que dejarlo libre"));
     if (buildingAt(s.buildings, tx, tz) || BLOCKED.has(key)) return toast(t("Hay un edificio encima"));

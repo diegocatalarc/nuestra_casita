@@ -36,7 +36,8 @@ export const serviceKey = (st) => (st.couple ? openServices(st.couple).join() : 
 export const serviceBlocks = (couple) => (couple ? openServices(couple).flatMap((id) => SPOT[id].block) : []);
 export const serviceBare = (couple) => (couple ? openServices(couple).flatMap((id) => SPOT[id].bare) : []);
 /** ¿Algo nuevo en (x, z, w, d) taparía un servicio o su acceso? Se reserva desde antes de abrirlo. */
-export const touchesService = (x, z, w, d) => SERVICE_IDS.some((id) => SPOT[id].bare.some(([a, b, c, e]) => x < c && x + w > a && z < e + 0.6 && z + d > b));
+export const touchesService = (x, z, w, d) => SERVICE_IDS.some((id) => SPOT[id].bare.some(([a, b, c, e]) => x < c && x + w > a && z < e + 0.6 && z + d > b)
+  || [SPOT[id].go, SPOT[id].host].some(([a, b]) => x < Math.floor(a) + 1 && x + w > Math.floor(a) && z < Math.floor(b) + 1 && z + d > Math.floor(b))); // y las casillas desde las que se usa y se atiende
 
 // ---------- Cuándo ----------
 const DAY = 86400000, msToWeek = (now) => (weekIdx(now) + 1) * 7 * DAY + 4 * DAY - now;
@@ -129,8 +130,8 @@ export function towerBoost(couple, now) {
 }
 /** Segundos de una fabricación con la torre en marcha: nunca menos de 5 s (ni más de lo que duraba). */
 export const towerDur = (couple, dur, now) => { const b = towerBoost(couple, now); return b ? Math.max(Math.min(TOWER.min, dur), Math.round(dur * b.k)) : dur; };
-/** Lo que se escribe al gastar una. */
-export const towerUse = (couple, now) => { const b = towerBoost(couple, now); return b ? [patch({ 'services.tower.left': b.left - 1 })] : []; };
+/** Lo que se escribe al gastar una: se resta, no se fija, para que sin conexión no pise lo de la otra persona. */
+export const towerUse = (couple, now) => { const b = towerBoost(couple, now); return b ? [{ op: 'inc', field: 'services.tower.left', by: -1 }] : []; };
 
 /** Cómo se llama en los carteles, en ☀️ Hoy y en 💡. */
 export const serviceLabel = (id) => ({ school: t("Surcos"), mill: t("Molienda"), tower: t("Pesas") }[id]);
