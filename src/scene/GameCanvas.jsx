@@ -51,7 +51,9 @@ import { me } from '../game/runtime';
 import ThumbBaker from './ThumbBaker';
 import { useMesa } from '../store/mesaStore';
 import { useFogon } from '../store/fogonStore';
+import { serviceBlocks, serviceKey } from '../game/services';
 import Fogones from './Fogones';
+import Services from './Services';
 import CameraRig from './CameraRig';
 import PhotoCapture from './PhotoCapture';
 import Interaction from './Interaction';
@@ -68,13 +70,14 @@ function CollisionSync() {
   const sierra = useGame((s) => (s.couple?.sierra?.bridge ? 1 : 0) + (s.couple?.sierra?.lake ? 2 : 0)); // puente y calzada: abren casillas
   const tick = useGame((s) => Math.floor(s.now / 4000));
   const mesa = useGame((s) => (s.couple?.mesa ? `${s.couple.mesa.x},${s.couple.mesa.z}` : ''));
-  const sites = useGame(activeSites);
+  const sites = useGame(activeSites), services = useGame(serviceKey);
   useEffect(() => {
     rebuildCollision(world, nodes, buildings, serverNow(), useGame.getState().couple, sites);
     // había alguien donde ha salido un rincón: a pie, a su entrada; en el bote, al agua libre más cercana
     const w = me.boat && !me.passenger && parkedAt({ x: me.x, z: me.z }, true), p = me.boat ? w && (w.x !== me.x || w.z !== me.z) && w : stepOut(sites, me.x, me.z);
     if (p) Object.assign(me, p, { path: [], pending: null });
-  }, [world, nodes, buildings, tick, sierra, mesa, sites]);
+    else if (!me.boat && serviceBlocks(useGame.getState().couple).includes(`${Math.floor(me.x)}_${Math.floor(me.z)}`)) { const q = parkedAt({ x: me.x, z: me.z }); Object.assign(me, { x: q.x, z: q.z, path: [], pending: null }); } // acaba de abrirse un servicio del pueblo justo ahí
+  }, [world, nodes, buildings, tick, sierra, mesa, sites, services]);
   return null;
 }
 
@@ -134,6 +137,7 @@ export default memo(function GameCanvas() {
         <PlotHand />
         <PinMarks />
         <Fogones />
+        <Services />
         <Sites />
         <TilledSoil />
         <LockedZones />

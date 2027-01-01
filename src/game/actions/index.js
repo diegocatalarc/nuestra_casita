@@ -33,3 +33,4 @@ export * from './seeds';
 export * from './town';
 export * from './nooks';
 export * from './fogones';
+export * from './services';

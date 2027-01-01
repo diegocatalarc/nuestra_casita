@@ -1,6 +1,6 @@
 // Actividades para dos en directo (remar, cocinar a dúo): formato del mensaje que viaja por la presencia (campo `play`).
 // Texto JSON {id, k: tipo, s: estado, a?: argumento, d?: datos en vivo}. Las acciones están en actions/play.js.
-export const PLAY_KINDS = ['remo', 'cook'];
+export const PLAY_KINDS = ['remo', 'cook', 'serv'];
 export const PLAY_ASK_MS = 30000;
 const STATES = ['ask', 'on', 'no'];
 

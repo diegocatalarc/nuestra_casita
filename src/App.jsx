@@ -22,6 +22,7 @@ import HUD from './ui/HUD';
 import LoadingScreen from './ui/LoadingScreen';
 import MesaUI from './ui/MesaUI';
 import FogonUI from './ui/FogonUI';
+import ServiceUI from './ui/ServiceUI';
 import { useFogon } from './store/fogonStore';
 import { useMesa } from './store/mesaStore';
 import { resetLesson } from './store/lessonStore';
@@ -265,6 +266,7 @@ function Game() {
       <HUD onSignOut={signOut} onSwitchHouse={switchHouse} onStartOver={startOver} />
       <MesaUI />
       <FogonUI />
+      <ServiceUI />
       <LoadingScreen />
       {inPractice() && <button className="practice" onClick={leavePractice}>{t("🧪 Partida de prueba")} · {t("Volver a mi partida")}</button>}
       <button className="signout" onClick={signOut} title={t("Salir")}>⏏</button>

@@ -7,8 +7,9 @@ import { deckY } from './sites';
 import { nodeAlive } from './logic';
 import { propFree } from './villageProps';
 import { MESA_D, MESA_W } from './mesaSite';
+import { serviceBlocks } from './services';
 
-export const ctx = { blocked: new Uint8Array(GRID * GRID), tiles: null, deck: new Set(), moored: new Set(), walls: [], ready: false };
+export const ctx = { blocked: new Uint8Array(GRID * GRID), tiles: null, deck: new Set(), moored: new Set(), walls: [], ready: false, services: '' };
 
 export function rebuildCollision(world, nodesState, buildings, now, couple = null, sites = []) {
   const g = ctx.blocked;
@@ -22,6 +23,8 @@ export function rebuildCollision(world, nodesState, buildings, now, couple = nul
   for (const k of BLOCKED) { const [x, z] = k.split('_'); g[idx(+x, +z)] = 1; } // construcciones de la isla
   for (const k of closedTiles(couple)) g[k] = 1; // en la Sierra: puente sin arreglar y calzada bajo el agua
   if (couple?.mesa) for (let dz = 0; dz < MESA_D; dz++) for (let dx = 0; dx < MESA_W; dx++) g[idx(couple.mesa.x + dx, couple.mesa.z + dz)] = 1; // mesa de trabajo
+  const posts = serviceBlocks(couple); ctx.services = posts.join(); // escuela, molino y torre (las rutas de los vecinos se rehacen si cambian)
+  for (const k of posts) { const [x, z] = k.split('_'); if (world.tiles[idx(+x, +z)] !== TILE.VOID) g[idx(+x, +z)] = 1; }
   // rincones de Costa y Lago (game/sites.js): su huella cierra el paso y las tablas del muelle lo abren
   ctx.deck = new Set(); ctx.moored = new Set();
   const cell = (k) => { const [x, z] = k.split('_'); return idx(+x, +z); };

@@ -149,7 +149,7 @@ export default function CameraRig() {
     if (R.k > 0 && R.f && R.at) {
       const e = R.k * R.k * (3 - 2 * R.k), m = (a, b) => a + (b - a) * e, A = R.at, [fx, fy, fz] = R.f, cs = Math.cos(A.yaw), sn = Math.sin(A.yaw);
       const turn = Math.atan2(Math.sin(A.yaw - cam.yaw), Math.cos(A.yaw - cam.yaw));
-      const x = m(focus.x + px, A.x + (fx * cs + fz * sn) * A.s), y = m(py, A.y + fy * A.s), z = m(focus.z + pz, A.z + (fz * cs - fx * sn) * A.s), yaw = cam.yaw + turn * e, pitch = m(PITCH, FOGON_PITCH), dist = m(DIST, FOGON_DIST * A.s);
+      const x = m(focus.x + px, A.x + (fx * cs + fz * sn) * A.s), y = m(py, A.y + fy * A.s), z = m(focus.z + pz, A.z + (fz * cs - fx * sn) * A.s), yaw = cam.yaw + turn * e, pitch = m(PITCH, FOGON_PITCH), dist = m(DIST, (A.dist || FOGON_DIST) * A.s);
       c.position.set(x + Math.sin(yaw) * Math.cos(pitch) * dist, y + Math.sin(pitch) * dist, z + Math.cos(yaw) * Math.cos(pitch) * dist);
       c.zoom = Math.exp(m(Math.log(c.zoom), Math.log(R.u / A.s))); c.lookAt(x, y, z); camFocus.set(x, A.float ? A.y : 0, z);
     }

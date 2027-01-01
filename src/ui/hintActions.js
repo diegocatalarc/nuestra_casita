@@ -11,7 +11,7 @@ import { currentPin } from '../store/pinStore';
 import { touchesSite } from '../game/sites';
 import { me, npcPos, others } from '../game/runtime';
 import { serverNow } from '../game/time';
-import { animalInteract, cropInteract, enterTunnel, gatherNode, goAndDo, goSleep, greetWild, openFerry, openMesa, openPot, openSites, touchComposter, usePass as takePass } from '../game/actions';
+import { animalInteract, cropInteract, enterTunnel, gatherNode, goAndDo, goSleep, greetWild, openFerry, openMesa, openPot, openService, openSites, touchComposter, usePass as takePass } from '../game/actions';
 import { openDialogue } from './DialogueModal';
 import { evidenceNow } from './useUnlocked';
 import { t } from '../i18n';
@@ -67,6 +67,7 @@ export function runHint(h) {
     case 'animal': return go(a.x, a.z, 1.6, () => { animalInteract(a.id); return true; });
     case 'wild': return go(a.x, a.z, 2.2, () => { greetWild(a.slot, a.sp); return true; });
     case 'composter': return go(a.x, a.z, 1.7, () => { touchComposter(s.decor[a.id] || a); return true; });
+    case 'service': return go(a.x, a.z, 2, () => { openService(a.id, { walk: true }); return true; });
     case 'ferry': return go(a.x, a.z, 1.8, () => { openFerry(); return true; });
     case 'pass': takePass(); return true;
     case 'tunnel': enterTunnel(a.to || 'tunE'); return true;

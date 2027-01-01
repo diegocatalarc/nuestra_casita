@@ -9,7 +9,8 @@ const tex = (() => {
   g.fillStyle = r; g.fillRect(0, 0, 64, 64);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 })();
-const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false });
+/** Mancha suave, para juntar varias en una sola malla (scene/Services.jsx). */
+export const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false });
 const geo = new THREE.PlaneGeometry(1, 1);
 
 /** w×d = huella del objeto; se dibuja algo más grande que ella. */

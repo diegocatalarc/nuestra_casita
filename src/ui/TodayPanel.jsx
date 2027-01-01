@@ -2,7 +2,8 @@ import { useGame } from '../store/gameStore';
 import { weeklyGoals, weekKey, eventsFor, dayUTC } from '../game/logic';
 import { currentGoal, ordersStatus, todayEvent, craftSuggestion, recipeName } from '../game/today';
 import { CROPS, DISHES, ITEMS } from '../game/constants';
-import { goAndDo, openMesa, ordersFor } from '../game/actions';
+import { goAndDo, openMesa, openService, ordersFor } from '../game/actions';
+import { SERVICES, serviceLabel, servicesReady } from '../game/services';
 import { SHOPS, SHOP_IDS, dishOfDay, seedOfDay, shopPending } from '../game/town';
 import { FRIENDS, friendStory } from '../game/story/friendship';
 import { TOWN_BUILDINGS } from '../game/exploreData';
@@ -88,17 +89,19 @@ export default function TodayPanel() {
   const shops = SHOP_IDS.filter((id) => shopPending(couple, id, uid, day));
   const tellers = FRIENDS.filter((n) => friendStory(couple, n.id, day).ready);
   const shopText = { bakery: () => t("Pan del día"), store: () => t("Semilla del día: {0}", [CROPS[seedOfDay(couple, day, env.season)].label]), cafe: () => t("Plato del día: {0}", [DISHES[dishOfDay(couple, day)].label]) };
+  const jobs = servicesReady(couple, gs.animals, now); // escuela, molino y torre, si se pueden usar ya
   const goTown = () => {
     open(null);
+    if (!shops.length) return openService(jobs[0], { walk: true });
     const q = TOWN_BUILDINGS.find((b) => b.id === shops[0]);
     goAndDo(q.x + q.w / 2, q.z + q.d + 1.8, () => useGame.getState().set({ panel: 'shop', shopId: shops[0] }), 2.6);
   };
-  const town = (shops.length > 0 || tellers.length > 0) && (
+  const town = (shops.length > 0 || tellers.length > 0 || jobs.length > 0) && (
     <Card icon="🏘️" title={t("El pueblo")} cls={tellers.length ? 'hot' : ''}
-      go={shops.length ? goTown : () => useGame.getState().set({ panel: 'explore', exploreTab: 'neighbors', neighborFocus: tellers[0].id })}
-      label={shops.length ? t("Ir andando") : t("Ver vecinos")}
-      doText={tellers.length ? t("Con una historia que contar: {0}.", [tellers.map((n) => n.name).join(', ')]) : t("Las tiendas tienen algo para hoy.")}
-      state={shops.map((id) => `${SHOPS[id].emoji} ${shopText[id]()}`).join(' · ') || null} />
+      go={shops.length || jobs.length ? goTown : () => useGame.getState().set({ panel: 'explore', exploreTab: 'neighbors', neighborFocus: tellers[0].id })}
+      label={shops.length || jobs.length ? t("Ir andando") : t("Ver vecinos")}
+      doText={tellers.length ? t("Con una historia que contar: {0}.", [tellers.map((n) => n.name).join(', ')]) : shops.length ? t("Las tiendas tienen algo para hoy.") : t("Hay quien puede echar una mano hoy.")}
+      state={[...shops.map((id) => `${SHOPS[id].emoji} ${shopText[id]()}`), ...jobs.map((id) => `${SERVICES[id].emoji} ${serviceLabel(id)}`)].join(' · ') || null} />
   );
 
   // 3d) Rincones secretos YA encontrados con algo pendiente (de los demás, ni palabra)

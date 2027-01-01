@@ -16,6 +16,7 @@ import { crossesFor, seedBlock, varietyName } from './varieties';
 import { nooksPending } from './nooks';
 import { SITE } from './sites';
 import { pinHint } from './pinned';
+import { SPOT, SERVICES, servicesReady } from './services';
 import { t } from '../i18n';
 
 const near = (ctx, list) => list.reduce((a, b) => (!a || Math.hypot(b.x - ctx.me.x, b.z - ctx.me.z) < Math.hypot(a.x - ctx.me.x, a.z - ctx.me.z) ? b : a), null);
@@ -93,6 +94,9 @@ function explore(st, ctx, add) {
   const nook = here === 'valley' && nooksPending(c, ctx.uid, ctx.now, ctx.sites || []).map((id) => st.world?.sites?.find((s) => s.id === id)).filter(Boolean);
   const spot = nook && near(ctx, nook);
   if (spot) add('nook', SITE[spot.id].emoji, t("Un rincón conocido tiene algo para hoy"), { how: `${SITE[spot.id].name}.`, action: { type: 'go', x: spot.x, z: spot.z, reach: 3.5 } });
+  const job = here === 'valley' && !ctx.me.boat && servicesReady(c, st.animals, ctx.now)[0];
+  if (job) add(`service.${job}`, SERVICES[job].emoji, { school: t("Celia espera tres cosechas ⭐"), mill: t("Tomás puede moler para los animales"), tower: t("Íñigo puede dar cuerda a la torre") }[job], {
+    how: { school: t("En los bancales de la escuela se cambian por compost, una vez por semana."), mill: t("Junto al molino del pueblo, con restos o cosecha, comen todos de una vez."), tower: t("Junto al reloj: las cinco fabricaciones siguientes tardan la mitad.") }[job], action: { type: 'service', id: job, x: SPOT[job].go[0], z: SPOT[job].go[1] } });
   const chat = near(ctx, out.filter((p) => c.friends?.[p.n.id]?.talkDay !== day));
   if (chat) add('chat', '👋', t("Hoy falta saludar a {0}", [chat.n.name]), personHint(st, ctx, chat.n.id));
   // De los rincones secretos solo se da a entender que existen: ni cuál, ni dónde, ni camino.

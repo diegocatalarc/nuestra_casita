@@ -62,7 +62,7 @@ function Npc({ c, reg }) {
 
 export default function Npcs() {
   const regs = useRef({});
-  const R = useRef({ tiles: null, data: null });
+  const R = useRef({ tiles: null, services: null, data: null });
   const tgt = useRef(Object.fromEntries(IDS.map((id) => [id, {}]))).current;
   const news = useRef({ t: 0, v: {} }).current, guest = useRef({ v: null }).current;
   const reg = useRef((id, v) => { if (v) regs.current[id] = v; else delete regs.current[id]; }).current;
@@ -73,7 +73,7 @@ export default function Npcs() {
 
   useFrame((_, rawDt) => {
     if (!ctx.ready) return;
-    if (R.current.tiles !== ctx.tiles) R.current = { tiles: ctx.tiles, data: buildRoutines(findPath, tileBlocked) }; // una vez por mundo
+    if (R.current.tiles !== ctx.tiles || R.current.services !== ctx.services) R.current = { tiles: ctx.tiles, services: ctx.services, data: buildRoutines(findPath, tileBlocked) }; // una vez por mundo, y al abrirse un servicio del pueblo
     const { npcs } = R.current.data;
     const s = useGame.getState(), dt = Math.min(rawDt, 0.1);
     const hour = hourNow(s.env), rain = isRaining(s.env.weather);

@@ -23,7 +23,7 @@ const pct = (x) => Math.round(x * 100);
 /** Olla y fragua de cerca. Las reglas están en game/fogones.js y el dibujo en scene/Fogones.jsx; aquí, el arco, el aro y los botones. */
 export default function FogonUI() {
   const open = useFogon((s) => s.open);
-  return open ? <Fogon key={open} kind={open} /> : null;
+  return open === 'olla' || open === 'fragua' ? <Fogon key={open} kind={open} /> : null; // los servicios del pueblo, en ServiceUI.jsx
 }
 
 function Fogon({ kind }) {
