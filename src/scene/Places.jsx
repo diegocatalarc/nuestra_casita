@@ -5,6 +5,7 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useGame } from '../store/gameStore';
 import { L } from '../game/lighting';
+import { serviceState } from '../game/services';
 import { LAMPMAT, WINMAT } from './nightmats';
 import { applySnow } from './snow';
 import { windMaterial } from './wind';
@@ -46,7 +47,8 @@ function Lighthouse() {
 const Shrine = () => <><Piece k="santuario" /><Piece k="santuario.luz" mat={LAMPMAT} cast={false} /></>;
 const Wreck = () => <><Piece k="barco" /><Piece k="vela" mat={SAIL} /></>;
 function Mill() {
-  const sails = useRef(); useFrame((_, dt) => { sails.current.rotation.z += Math.min(dt, 0.1) * (L.weather === 'storm' ? 1.8 : 0.45); });
+  const sails = useRef(), ground = useGame((s) => !!s.couple && serviceState(s.couple, 'mill', s.now).done); // el día que se ha molido van más deprisa
+  useFrame((_, dt) => { sails.current.rotation.z += Math.min(dt, 0.1) * (L.weather === 'storm' ? 1.8 : ground ? 1.15 : 0.45); });
   return <><Piece k="molino" /><Piece k="molino.luz" mat={WINMAT} cast={false} /><group ref={sails} position={[0, 3, 1.4]}><Piece k="aspas" /></group></>;
 }
 
