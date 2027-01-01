@@ -4,7 +4,7 @@ vi.mock('../src/services/backend', async (f) => ({ ...(await f()), getBackend: v
 import fs from 'node:fs';
 import { generateWorld } from '../src/game/worldGen';
 import { ALL_RECIPES, COLLECT, CROPS, DECOR, DISHES, FISH, ITEMS, NODE_DEFS, PRICES } from '../src/game/constants';
-import { FRONT, ORDEN, PRIZE, SEASONS, TASKS, TILES, bannerAt, countOf, daysLeft, fullKeys, isFull, needsNew, nota, partsFor, pending, prizePlan, renewPlan, seasonAt, sheetOf, stampPlan, stampsOf } from '../src/game/expediente';
+import { FRONT, ORDEN, PRIZE, SEASONS, TASKS, TILES, bannerAt, countOf, daysLeft, fullKeys, isFull, needsNew, nota, partsFor, pending, prizePlan, renewPlan, seasonAt, sheetOf, stampPlan, stampsOf, touchesDesk } from '../src/game/expediente';
 import { LETTERS, letterScenes } from '../src/game/story/letters';
 import { SCENES, addSeen, dueLetterScene, loadSeen } from '../src/game/story/director';
 import { FRIENDS } from '../src/game/story/friendship';
@@ -204,4 +204,11 @@ describe('en la plaza', () => {
     for (const { globe } of SEASONS) { expect(DECOR[globe].gift && ITEMS[globe] && !PRICES[globe] && !DECOR[globe].coinCost).toBe(true); expect(JSON.stringify([Object.values(ALL_RECIPES).map((r) => r.out), COLLECT])).not.toContain(globe); }
     expect(dayUTC(T0)).toBe('2026-06-10');
   });
+});
+
+it('sobre la mesa y delante de ella no se construye, no se decora ni se ara', () => {
+  expect(touchesDesk(56, 17, 1, 1)).toBe(true);
+  expect(touchesDesk(Math.floor(FRONT.x), Math.floor(FRONT.z), 1, 1)).toBe(true);
+  expect(touchesDesk(54, 15, 4, 4)).toBe(true);
+  expect(touchesDesk(58, 19, 2, 2)).toBe(false);
 });

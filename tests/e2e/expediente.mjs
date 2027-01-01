@@ -99,7 +99,13 @@ try {
   if (part(4)) {
     const g = await game(), { page } = g; await g.season(3); await g.patch({ ...OPEN, 'story.chapter': 6, expediente: { 0: closed(1), 1: closed(1), 2: closed(1), 3: closed(), cierre: 1 } }); await g.until(() => window.__nc.useGame.getState().couple.expediente?.cierre);
     await g.get(async () => { const s = window.__nc.useGame.getState(), { addSeen, SCENES } = await import('/src/game/story/director.js'); addSeen(s.coupleId, s.user.uid, Object.keys(SCENES).filter((k) => !k.startsWith('exp.'))); localStorage.setItem('nc_noscenes', '0'); });
-    const titles = []; for (let i = 0; i < 6; i++) { if (!await g.seen('.ss-card h1', 15000)) break; const h = await g.text('.ss-card h1'); titles.push(h); if (i === 1 || i === 5) await g.shot(`4-titulo-${i}`); await page.click('.ss-skip'); await page.waitForFunction((h) => document.querySelector('.ss-card h1')?.innerText !== h, h); }
+    const titles = []; for (let i = 0; i < 6; i++) {
+      if (i === 2) { // las cartas de otro año no salen todas seguidas: una por visita; las recién ganadas, sí
+        await page.waitForTimeout(1500); check(!await page.locator('.story-scene').count(), 'de las atrasadas, una por visita'); const now = await g.get(() => Date.now());
+        await g.patch(Object.fromEntries([0, 1, 2, 3].map((k) => [`expediente.${k}.s6`, now])));
+      }
+      if (!await g.seen('.ss-card h1', 15000)) break; const h = await g.text('.ss-card h1'); titles.push(h); if (i === 1 || i === 5) await g.shot(`4-titulo-${i}`); await page.click('.ss-skip'); await page.waitForFunction((h) => document.querySelector('.ss-card h1')?.innerText !== h, h);
+    }
     check(titles.join('|') === 'Una mesa en la plaza|Carta 215, para Nuri|Carta 216, para Rosa|Carta 217, para Tomás|Carta 218, para Remedios|Las cuatro estaciones', `llegan en orden: ${titles.join(' · ')}`);
     await g.get(async () => { const { replayScene } = await import('/src/game/story/director.js'); replayScene('exp.cierre'); }); await g.seen('.story-scene'); let end = ''; for (let i = 0; i < 12 && await page.locator('.story-scene').count(); i++) { end += ' ' + await g.text('.ss-body'); if (i === 3) await g.shot('4-cierre'); await page.click('.story-scene', { position: { x: 20, y: 200 } }); await page.waitForTimeout(260); } check(/Constan vecinos/.test(end) && /Firmo como testigo/.test(end) && /de quien las cuenta a otra persona/.test(end), 'el cierre se lee entero');
     await page.waitForTimeout(1200); await g.set({ panel: 'story' }); check(await g.seen('.exp-mail') && await page.locator('.exp-mail').count() === 4, 'Diario: las cuatro cartas se pueden releer'); await page.locator('.exp-mail summary').last().click(); await page.locator('.exp-mail').last().scrollIntoViewIfNeeded(); await g.shot('4-diario');

@@ -3,6 +3,7 @@ import { me } from '../runtime';
 import { sfx } from '../audio';
 import { t } from '../../i18n';
 import { FRONT, PRIZE, SEASONS, SPOT, fullKeys, isOpen, needsNew, nota as plan, prizePlan, renewPlan, seasonAt, stampPlan } from '../expediente';
+import { buildingAt } from '../logic';
 import { goAndDo } from './base';
 import { doAnim, fx, logActivity, once, st, toast } from './core';
 
@@ -12,7 +13,11 @@ import { doAnim, fx, logActivity, once, st, toast } from './core';
 /** Lo que añade al expediente la acción que se está guardando: `...nota(couple, 'pez', 'trout')` dentro de sus operaciones. */
 export const nota = (couple, tipo, id, n) => plan(couple, serverNow(), tipo, id, n);
 
-export const openExpediente = () => goAndDo(FRONT.x, FRONT.z, () => { if (!me.boat) me.rot = Math.atan2(SPOT.x - me.x, SPOT.z - me.z); st().set({ panel: 'expediente' }); }, FRONT.reach);
+export function openExpediente() {
+  const open = () => { if (!me.boat) me.rot = Math.atan2(SPOT.x - me.x, SPOT.z - me.z); st().set({ panel: 'expediente' }); };
+  if (buildingAt(st().buildings, Math.floor(FRONT.x), Math.floor(FRONT.z))) return open(); // una partida antigua puede tener algo construido delante: se abre desde donde se esté
+  return goAndDo(FRONT.x, FRONT.z, open, FRONT.reach);
+}
 
 const few = () => ({ done: t("🤝 Ya está hecho: se te han adelantado."), few: t("Todavía falta algo para eso") });
 export async function stampSheet(k, key) {
@@ -35,7 +40,8 @@ export function expedienteTick() {
   const s = st(), now = serverNow();
   if (!s.couple || !isOpen(s.couple)) { seen = null; return; }
   const k = seasonAt(s.couple, now);
-  if (needsNew(s.couple, k, now) && now - asked > 30000) { asked = now; once('exp.renew', renewPlan(k, now), {}, { keep: true }); }
+  // sin conexión se espera: guardar la hoja en blanco para después borraría lo que la otra persona haya hecho mientras tanto
+  if (needsNew(s.couple, k, now) && now - asked > 30000 && globalThis.navigator?.onLine !== false) { asked = now; once('exp.renew', renewPlan(k, now)); }
   const full = fullKeys(s.couple, now);
   if (!seen || who !== s.coupleId) { seen = new Set(full); who = s.coupleId; return; } // al entrar no se avisa de lo que ya estaba
   const fresh = full.filter((q) => !seen.has(q));

@@ -1,4 +1,5 @@
 // Lógica pura del juego: todo se deriva de marcas de tiempo (simulación perezosa).
+import { touchesDesk } from './expedienteSite';
 import { CROPS, ANIMALS, NODE_DEFS, BUILDINGS, DECOR, TILE, MAP, HOUSE, VITALS, FAMILY, GOALS, FISH, DISHES, FISHING, PRICES, DEMAND_MULT, ORDER_PAY, NEIGHBORS, VISITORS, AVATAR_LOCKS, lockKey, skillLevel, UPGRADES, FESTIVALS, DIG, COLLECT, COLLECT_ITEMS, FRIEND_LEVELS, BOND_LEVELS, PET_TRAITS, MINE, RECIPES, STATIONS, CRAFT } from './constants';
 import { TIME_SCALE } from './time';
 import { tileAt, idx, ISLAND } from './worldGen';
@@ -121,6 +122,7 @@ export function validateBuilding(world, st, type, x, z, now, ignoreId = null) {
   }
   if (blocksMesa(st.couple, x, z, w, d)) return { ok: false, reason: t("Aquí está la mesa de trabajo") };
   if (touchesSite({ ...st, world }, x, z, w, d)) return { ok: false, reason: t("Aquí hay un rincón del Valle: no se puede tapar") };
+  if (touchesDesk(x, z, w, d)) return { ok: false, reason: t("Aquí está la mesa del Ayuntamiento") };
   if (touchesVillageProp(x, z, w, d)) return { ok: false, reason: t("Hay una fuente o un puesto del pueblo") };
   for (const [bid, b] of Object.entries(st.buildings)) {
     if (bid === ignoreId) continue;
@@ -150,6 +152,7 @@ export function validateDecor(world, st, type, x, z, rot, ignoreId, now) {
   const flat = DECOR[type].flat;
   if (touchesMesa(st.couple, x - w / 2 + 0.1, z - d / 2 + 0.1, w - 0.2, d - 0.2)) return { ok: false, reason: t("Aquí está la mesa de trabajo") };
   if (touchesSite({ ...st, world }, x - w / 2 + 0.05, z - d / 2 + 0.05, w - 0.1, d - 0.1)) return { ok: false, reason: t("Aquí hay un rincón del Valle: no se puede tapar") };
+  if (touchesDesk(x - w / 2 + 0.05, z - d / 2 + 0.05, w - 0.1, d - 0.1)) return { ok: false, reason: t("Aquí está la mesa del Ayuntamiento") };
   for (const [id, o] of Object.entries(st.decor)) {
     if (id === ignoreId) continue;
     if (!!DECOR[o.type].flat !== !!flat) continue; // alfombras se superponen con todo

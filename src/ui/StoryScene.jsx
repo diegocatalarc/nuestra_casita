@@ -15,6 +15,8 @@ import LetterPage from './LetterPage';
 import { rewardChips } from './StoryPanel';
 import { sfx } from '../game/audio';
 import { useBoot } from '../game/boot';
+import { me } from '../game/runtime';
+import { serverNow } from '../game/time';
 import { t } from '../i18n';
 
 const MOODS = {
@@ -165,7 +167,7 @@ function Scene({ id, replay }) {
   );
 }
 
-const loveShown = new Set();
+const loveShown = new Set(), letterShown = new Set();
 
 export default function StoryScene() {
   const cur = useScene((s) => s.cur);
@@ -184,8 +186,11 @@ export default function StoryScene() {
       const love = !play.length && !loveShown.has(coupleId) && seen.size > 0 && dueLoveScene(coupleLevel(s.couple), seen);
       if (love) { loveShown.add(coupleId); play.push(love); }
       // las del expediente, cuando no hay otra cosa: cada persona las ve en su dispositivo, aunque la otra ya las haya leído
-      const exp = !play.length && seen.size > 0 && dueLetterScene(s.couple, seen);
-      if (exp) play.push(exp);
+      const idle = !s.play && !s.photoMode && !me.fish; // el sexto sello lo puede poner la otra persona: no se tapa lo que se esté haciendo
+      const exp = !play.length && idle && seen.size > 0 && dueLetterScene(s.couple, seen);
+      // una carta atrasada por visita (en un aparato nuevo saldrían todas seguidas); la recién ganada sale siempre
+      const k = exp && /^exp\.carta(\d)$/.exec(exp)?.[1], old = k && serverNow() - (s.couple.expediente[k].s6 || 0) > 600000;
+      if (exp && !(old && letterShown.has(coupleId))) { if (k) letterShown.add(coupleId); play.push(exp); }
       if (!play.length && !mark.length) return;
       if (mark.length) addSeen(coupleId, uid, mark);
       if (play.length) enqueueScenes(play);

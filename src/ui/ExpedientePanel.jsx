@@ -66,7 +66,7 @@ export default function ExpedientePanel() {
     <Modal title={title} wide>
       <div className={`exp k${k}`}>
         <div className="exp-tabs" role="tablist">
-          {SEASONS.map((q, i) => { const v = sheetOf(couple, i).veces || 0; return <button key={i} role="tab" aria-selected={i === k} className={`t${i}${i === k ? ' on' : ''}`} onClick={() => setSel(i)}>{q.emoji} <span>{q.name}</span>{v > 0 && <em title={t("Expediente cerrado")}>✓{v > 1 ? v : ''}</em>}{i === cur && <i className="now">{t("ahora")}</i>}</button>; })}
+          {SEASONS.map((q, i) => { const v = sheetOf(couple, i).veces || 0; return <button key={i} role="tab" aria-label={q.name} aria-selected={i === k} className={`t${i}${i === k ? ' on' : ''}`} onClick={() => setSel(i)}>{q.emoji} <span>{q.name}</span>{v > 0 && <em title={t("Expediente cerrado")}>✓{v > 1 ? v : ''}</em>}{i === cur && <i className="now">{t("ahora")}</i>}</button>; })}
         </div>
         <div className="exp-board">
           <div className="exp-head">

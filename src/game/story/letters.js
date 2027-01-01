@@ -66,7 +66,7 @@ export const LETTER_SCENES = {
     mood: 'day', title: t("Una mesa en la plaza"),
     pages: [
       { who: N, text: t("Junto a la escalinata del Ayuntamiento hay una mesa nueva. Encima, cuatro carpetas y un sello. Debajo, una caja de sobres devueltos.") },
-      { who: F, text: say(t("Consta que el clima era de la casita. No consta en ningún impreso. Sin impreso, una estación no ha pasado: solo ha hecho tiempo.")) },
+      { who: F, text: say(t("Consta que las estaciones van y vienen. No consta en ningún impreso. Sin impreso, una estación no ha pasado: solo ha hecho tiempo.")) },
       { who: R, text: say(t("Así que habrá un expediente por estación: seis encargos en el tablón, de los de cada día. Cosechar, cocinar, pescar, pasear. Con cuatro basta.")) },
       { who: R, text: say(t("No hay que entregar nada: se hace, se cuenta solo y aquí se estampa. Lo del sello es importante. El Funcionario duerme mejor.")) },
     ],

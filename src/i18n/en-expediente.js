@@ -1,5 +1,6 @@
 // El expediente de estación y las cartas 215 a 218.
 export default {
+  "Aquí está la mesa del Ayuntamiento": "The Town Hall desk is here",
   "🤝 Ya está hecho: se te han adelantado.": "🤝 Already done: someone got there first.",
   "Todavía falta algo para eso": "Something is still missing for that",
   "Expediente cerrado: {0}": "Season file closed: {0}",
@@ -84,7 +85,7 @@ export default {
   "Carta {0}, para {1}": "Letter {0}, for {1}",
   "Una mesa en la plaza": "A desk in the square",
   "Junto a la escalinata del Ayuntamiento hay una mesa nueva. Encima, cuatro carpetas y un sello. Debajo, una caja de sobres devueltos.": "By the Town Hall steps there's a new desk. On it, four folders and a stamp. Under it, a box of returned envelopes.",
-  "Consta que el clima era de la casita. No consta en ningún impreso. Sin impreso, una estación no ha pasado: solo ha hecho tiempo.": "It is on record that the weather belonged to the cottage. It is not on any form. Without a form, a season hasn't happened: there has merely been weather.",
+  "Consta que las estaciones van y vienen. No consta en ningún impreso. Sin impreso, una estación no ha pasado: solo ha hecho tiempo.": "It is on record that seasons come and go. It is not on any form. Without a form, a season hasn't happened: there has merely been weather.",
   "Así que habrá un expediente por estación: seis encargos en el tablón, de los de cada día. Cosechar, cocinar, pescar, pasear. Con cuatro basta.": "So there will be one file per season: six errands on the board, everyday ones. Harvesting, cooking, fishing, strolling. Four are enough.",
   "No hay que entregar nada: se hace, se cuenta solo y aquí se estampa. Lo del sello es importante. El Funcionario duerme mejor.": "Nothing has to be handed in: you do it, it counts itself, and it gets stamped here. The stamp matters. The Clerk sleeps better.",
   "Las cuatro estaciones": "The four seasons",
