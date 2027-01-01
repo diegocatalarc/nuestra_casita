@@ -35,6 +35,8 @@ import Events from './Events';
 import Gifts from './Gifts';
 import Explore from './Explore';
 import Mushrooms from './Mushrooms';
+import Expediente from './Expediente';
+import { FRONT, onSpot } from '../game/expediente';
 import Discover from './Discover';
 import Plaza from './Plaza';
 import Austral from './Austral';
@@ -72,7 +74,7 @@ function CollisionSync() {
   useEffect(() => {
     rebuildCollision(world, nodes, buildings, serverNow(), useGame.getState().couple, sites);
     // había alguien donde ha salido un rincón: a pie, a su entrada; en el bote, al agua libre más cercana
-    const w = me.boat && !me.passenger && parkedAt({ x: me.x, z: me.z }, true), p = me.boat ? w && (w.x !== me.x || w.z !== me.z) && w : stepOut(sites, me.x, me.z);
+    const w = me.boat && !me.passenger && parkedAt({ x: me.x, z: me.z }, true), p = me.boat ? w && (w.x !== me.x || w.z !== me.z) && w : stepOut(sites, me.x, me.z) || (onSpot(me.x, me.z) ? { x: FRONT.x, z: FRONT.z } : null);
     if (p) Object.assign(me, p, { path: [], pending: null });
   }, [world, nodes, buildings, tick, sierra, mesa, sites]);
   return null;
@@ -150,6 +152,7 @@ export default memo(function GameCanvas() {
         <Mushrooms />
         <Discover />
         <Plaza />
+        <Expediente />
         <Austral />
         <Sierra />
         <MooredBoat />

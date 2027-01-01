@@ -9,6 +9,7 @@ import { sfx } from '../audio';
 import { t } from '../../i18n';
 import { goAndDo } from './base';
 import { coinOp, commit, doAnim, fx, gain, logActivity, once, payOnce, st, statOp, toast, xpOp } from './core';
+import { nota } from './expediente';
 import { wake } from './vitals';
 
 // =====================================================================
@@ -87,7 +88,7 @@ export async function catchFish(f) {
   await once(null, (c) => {
     first = !(c.fishLog?.[r.id] > 0); bonus = first ? NEW_FISH_COINS : 0;
     return [gain(r.id, 1), statOp('fish', 1), xpOp('fish', def.rare ? 6 : 3), { op: 'inc', field: `fishLog.${r.id}`, by: 1 }, ...(bonus ? [coinOp(bonus)] : []),
-      ...(r.size > (c.fishBest?.[r.id] || 0) ? [{ op: 'patch', data: { [`fishBest.${r.id}`]: r.size } }] : [])];
+      ...nota(c, 'pez', r.id), ...(r.size > (c.fishBest?.[r.id] || 0) ? [{ op: 'patch', data: { [`fishBest.${r.id}`]: r.size } }] : [])];
   }, {}, { keep: true });
   fx(`${def.emoji} ${r.size} cm${bonus ? ` +${bonus} 🪙` : ''}`, f.x, f.z);
   toast(first ? t("🎉 ¡Nueva especie! {0} {1} ({2} cm) +{3} 🪙", [def.emoji, def.label, r.size, bonus]) : t("{0} ¡Has pescado: {1} ({2} cm)!", [def.emoji, def.label, r.size]));

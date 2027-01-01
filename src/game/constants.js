@@ -459,6 +459,8 @@ Object.assign(DECOR, {
   d_ironlamp: CR(t("Farol de hierro"), '🏮', 0.5, 0.5, [['c', [0, 0.05, 0], [0.16, 0.1], '#3a3a46'], ['c', [0, 0.9, 0], [0.04, 1.7], '#3a3a46'], ['b', [0, 1.8, 0], [0.3, 0.3, 0.3], '#fff1c8'], ['b', [0, 1.99, 0], [0.38, 0.08, 0.38], '#3a3a46']], ['#3a3a46', '#6a5a4a', '#5a6a7a']),
   // regalo del Hito de los dos (la Sierra): no se fabrica, se recibe una vez
   d_stonelantern: { ...CR(t("Farolillo de piedra"), '🏮', 0.7, 0.7, []), gift: true, light: true },
+  // bolas de estación: premio del expediente (game/expediente.js); no se compran ni se fabrican
+  ...Object.fromEntries([[t("Bola de primavera"), '🌸'], [t("Bola de verano"), '🗼'], [t("Bola de otoño"), '🎃'], [t("Bola de invierno"), '⛄']].map(([label, emoji], k) => [`d_globe${k}`, { ...CR(label, emoji, 0.7, 0.7, []), gift: true, from: t("Premio del expediente de estación"), globe: k }])),
   // muebles de montaña: `blender` es su pieza de monte.glb (scene/Monte.jsx) y se usan al tocarlos (actions/monte.js)
   d_slatestove: CR(t("Estufa de pizarra"), '🔥', 1.6, 0.9, [], ['#fff'], { blender: 'estufa', light: true }),
   d_larchbench: CR(t("Banco de alerce para dos"), '🪑', 1.7, 0.8, [], ['#fff'], { blender: 'banco' }),

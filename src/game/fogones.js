@@ -1,5 +1,6 @@
 // Olla y fragua con gesto: reglas, sitio de la olla y encuadre. Puro (sin React ni red). Acciones en actions/fogones.js; dibujo en scene/Fogones.jsx; pantalla en ui/FogonUI.jsx.
 // Datos (opcionales): `couple.knack.<uid>.<receta>` cuenta los gestos buenos de cada persona (hasta KNACK) y `crafts.<id>.forged` lo que se adelantó ese trabajo.
+import { BARE } from './expediente';
 import { ALL_RECIPES, DECOR, NODE_DEFS, TILE, WAYSTONES } from './constants';
 import { idx, inBounds } from './worldGen';
 import { FIXED, blocksMesa } from './mesaSite';
@@ -128,9 +129,9 @@ export function potSpot(st) {
 
 // ---------- Suelo sin hierba debajo ----------
 export const FORGE_S = 0.5, FORGE_DX = 0.105; // el modelo (3,84 × 1,85) a la huella de la fragua de siempre, centrado
-/** Rectángulos [x0, z0, x1, z1] de la olla y las fraguas: ahí no se dibujan hierba ni flores. */
+/** Rectángulos [x0, z0, x1, z1] de la olla, las fraguas y la mesa del Ayuntamiento: ahí no se dibujan hierba ni flores. */
 export function bareKey(st) {
-  const out = [], p = potSpot(st);
+  const out = [BARE], p = potSpot(st);
   if (p) out.push([p.x + BOX.x0, p.z + BOX.z0, p.x + BOX.x1, p.z + BOX.z1]);
   for (const o of Object.values(st.decor || {})) if (o.type === 'st_forge') { const D = DECOR.st_forge, q = (o.rot || 0) % 2 ? [D.d, D.w] : [D.w, D.d]; out.push([o.x - q[0] / 2, o.z - q[1] / 2, o.x + q[0] / 2, o.z + q[1] / 2]); }
   return out.map((r) => r.map((v) => v.toFixed(2)).join()).sort().join(';');

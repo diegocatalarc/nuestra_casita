@@ -13,6 +13,7 @@ import { pinDone } from '../../store/pinStore';
 import { goAndDo } from './base';
 import { leaveMount } from './mounts';
 import { commit, doAnim, fx, gain, logActivity, myVitals, once, spend, st, toast, vitalsPatch, xpOp } from './core';
+import { nota } from './expediente';
 
 // =====================================================================
 //  DORMIR · COMER · COCINAR
@@ -128,7 +129,7 @@ export async function cook(id, base = 1, hand = null) {
     if (hand === 'good') Object.assign(data, learnData(c, uid, id));
     const salt = pinch && c.inventory?.salt >= 1; // una pizca vale para todo lo que salga de la olla
     if (salt) data[`dishSalt.${id}`] = salted(c, id) + n;
-    return [...spend(d.need), ...(salt ? [gain('salt', -1)] : []), gain(id, n), xpOp('cook', 4), ...(Object.keys(data).length ? [{ op: 'patch', data }] : [])];
+    return [...spend(d.need), ...(salt ? [gain('salt', -1)] : []), gain(id, n), xpOp('cook', 4), ...(p.stars >= 2 ? nota(c, 'plato', id) : []), ...(Object.keys(data).length ? [{ op: 'patch', data }] : [])];
   }, { poor: t("Faltan ingredientes") }, { keep: true });
   if (!ok) return 0;
   pinDone('dish', id);

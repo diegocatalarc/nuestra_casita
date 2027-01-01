@@ -2,13 +2,14 @@ import { useGame } from '../store/gameStore';
 import { weeklyGoals, weekKey, eventsFor, dayUTC } from '../game/logic';
 import { currentGoal, ordersStatus, todayEvent, craftSuggestion, recipeName } from '../game/today';
 import { CROPS, DISHES, ITEMS } from '../game/constants';
-import { goAndDo, openMesa, ordersFor } from '../game/actions';
+import { goAndDo, openExpediente, openMesa, ordersFor } from '../game/actions';
 import { SHOPS, SHOP_IDS, dishOfDay, seedOfDay, shopPending } from '../game/town';
 import { FRIENDS, friendStory } from '../game/story/friendship';
 import { TOWN_BUILDINGS } from '../game/exploreData';
 import { currentChapter, nextStep, chapterStatus, canClaim } from '../game/story/engine';
 import { SITE, activeSites } from '../game/sites';
 import { nooksPending } from '../game/nooks';
+import { TASKS, countOf, daysLeft, isOpen, needsNew, pending, sheetOf, stampsOf } from '../game/expediente';
 import Modal from './Modal';
 import { goalPrize } from '../game/love';
 import { t } from '../i18n';
@@ -105,6 +106,17 @@ export default function TodayPanel() {
   const nooks = nooksPending(couple, uid, now, sites.map((s) => s.id));
   const corners = nooks.length > 0 && <Card icon="🤫" title={t("Vuestros rincones")} to="map" label={t("Ver el mapa")} doText={t("Tienen algo para hoy.")} state={nooks.map((id) => `${SITE[id].emoji} ${SITE[id].name}`).join(' · ')} />;
 
+  // 3e) El expediente de estación: lo que falta y cuántos días quedan
+  let paper = null;
+  if (isOpen(couple) && !needsNew(couple, env.season, now)) {
+    const sheet = sheetOf(couple, env.season), left = TASKS[env.season].filter((q) => !sheet.ok?.[q.key]), p = pending(couple), n = p.stamps.length + p.prizes.length, days = daysLeft(couple, now);
+    if (left.length || n) paper = (
+      <Card icon="📮" title={t("Expediente de estación")} cls={n ? 'hot' : ''} go={() => { open(null); openExpediente(); }} label={t("Ir andando")}
+        doText={p.prizes.length ? t("Hay un premio esperando en la mesa de Remedios.") : n ? t("Encargos listos para estampar: {0}", [n]) : days === 1 ? t("{0} de 6 sellos. Hoy es el último día de la estación.", [stampsOf(sheet)]) : t("{0} de 6 sellos. Quedan {1} días de estación.", [stampsOf(sheet), days])}
+        state={left.map((q) => `${q.emoji} ${countOf(sheet, q)}/${q.n}`).join(' · ') || null} />
+    );
+  }
+
   // 4) Evento de hoy
   const e = todayEvent(eventsFor(couple.seed, now, env.season), env.hour, couple.events?.[day]?.wish?.[uid]);
   let ev = null;
@@ -122,6 +134,7 @@ export default function TodayPanel() {
         {workshop}
         {town}
         {corners}
+        {paper}
         {ev ? <Card icon={ev.icon} title={ev.title} to="events" label={ev.label} doText={ev.doText} state={ev.state} cls={ev.cls} />
           : <div className="t-card"><div className="t-top"><b>🎪 {t("Evento de hoy")}</b></div><p className="t-none">{t("Nada hoy")}</p></div>}
       </div>

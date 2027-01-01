@@ -16,6 +16,7 @@ import { crossesFor, seedBlock, varietyName } from './varieties';
 import { nooksPending } from './nooks';
 import { SITE } from './sites';
 import { pinHint } from './pinned';
+import { TASKS, countOf, isOpen, needsNew, pending, seasonAt, sheetOf } from './expediente';
 import { t } from '../i18n';
 
 const near = (ctx, list) => list.reduce((a, b) => (!a || Math.hypot(b.x - ctx.me.x, b.z - ctx.me.z) < Math.hypot(a.x - ctx.me.x, a.z - ctx.me.z) ? b : a), null);
@@ -53,6 +54,9 @@ function ready(st, ctx, add) {
   const beasts = Object.entries(st.animals || {}).filter(([, a]) => ANIMALS[a.type]).map(([id, a]) => ({ id, a, s: animalStats(a, ctx.now), ...animalPos({ id, ...a }, ctx.now) })).filter((o) => regionOf(o.x, o.z) === here);
   const gift = near(ctx, beasts.filter((o) => o.s.ready));
   if (gift) add('animal', ANIMALS[gift.a.type].emoji, t("{0} tiene algo para ti", [gift.a.name]), { how: t("Acércate y toca para recoger {0}.", [`${ITEMS[gift.s.def.prod.item].emoji} ${ITEMS[gift.s.def.prod.item].label}`]), action: { type: 'animal', id: gift.id, x: gift.x, z: gift.z } });
+  const due = here === 'valley' && pending(c);
+  if (due?.prizes.length) add('exp.prize', '📮', t("Hay un premio del expediente por recoger"), { how: t("Está en la mesa de Remedios, junto al Ayuntamiento."), action: { type: 'expediente' } });
+  else if (due?.stamps.length) add('exp.stamp', '📮', t("Hay encargos listos para estampar ({0})", [due.stamps.length]), { how: t("En el tablón de la plaza, junto al Ayuntamiento."), action: { type: 'expediente' } });
   const bin = Object.entries(st.decor || {}).find(([, d]) => d.type === 'd_composter');
   if (bin && here === 'valley' && compostState(c, ctx.now).phase === 'ready') add('compost.ready', '🌿', t("El compost está listo"), { how: t("Toca el compostador y espárcelo luego con 🌱 Plantar."), action: { type: 'composter', id: bin[0], x: bin[1].x, z: bin[1].z } });
   crop('water', '💧', t("Hay plantas sin regar ({0})", [f.dry.length]), f.dry, t("Hasta que se riegan no crecen: tócalas con ✋."));
@@ -93,6 +97,10 @@ function explore(st, ctx, add) {
   const nook = here === 'valley' && nooksPending(c, ctx.uid, ctx.now, ctx.sites || []).map((id) => st.world?.sites?.find((s) => s.id === id)).filter(Boolean);
   const spot = nook && near(ctx, nook);
   if (spot) add('nook', SITE[spot.id].emoji, t("Un rincón conocido tiene algo para hoy"), { how: `${SITE[spot.id].name}.`, action: { type: 'go', x: spot.x, z: spot.z, reach: 3.5 } });
+  if (here === 'valley' && isOpen(c)) { // el expediente del Ayuntamiento: lo primero que falte de esta estación
+    const k = seasonAt(c, ctx.now), sh = sheetOf(c, k), task = !needsNew(c, k, ctx.now) && TASKS[k].find((q) => !sh.ok?.[q.key] && countOf(sh, q) < q.n);
+    if (task) add('exp.task', task.emoji, t("El expediente pide: {0}", [task.text]), { how: task.how, action: { type: 'expediente' } });
+  }
   const chat = near(ctx, out.filter((p) => c.friends?.[p.n.id]?.talkDay !== day));
   if (chat) add('chat', '👋', t("Hoy falta saludar a {0}", [chat.n.name]), personHint(st, ctx, chat.n.id));
   // De los rincones secretos solo se da a entender que existen: ni cuál, ni dónde, ni camino.

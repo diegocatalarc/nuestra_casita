@@ -12,6 +12,7 @@ import { t } from '../../i18n';
 import { goAndDo, wave } from './base';
 import { asCoins } from '../love';
 import { coinOp, doAnim, fx, gain, logActivity, myVitals, once, st, taken, toast, vitalsPatch, xpOp } from './core';
+import { nota } from './expediente';
 
 // =====================================================================
 //  EXPLORACIÓN: excavar, cofre de la isla, álbum y mina
@@ -28,7 +29,7 @@ export function digAt(spot) {
     let msg;
     const ok = await once(`digs.${spot.i}`, (c) => {
       if (c.digs?.[day]?.[spot.i]) return 'done';
-      const ops = [{ op: 'patch', data: { [`digs.${day}.${spot.i}`]: s.user.uid } }, xpOp('fish', 1)];
+      const ops = [{ op: 'patch', data: { [`digs.${day}.${spot.i}`]: s.user.uid } }, xpOp('fish', 1), ...nota(c, 'destello', spot.i)];
       if (l.kind === 'coins') { ops.push({ op: 'inc', field: 'coins', by: l.coins }); msg = `+${l.coins} 🪙`; }
       else { ops.push(...loot(l.item)); const q = ITEMS[l.item]; msg = `${q.emoji} ${q.label}`; if (firstFound(c, l.item)) { ops.push(coinOp(ALBUM_COINS)); msg += t(" ¡nueva para el álbum! +{0} 🪙", [ALBUM_COINS]); } }
       return ops;

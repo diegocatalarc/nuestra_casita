@@ -8,9 +8,10 @@ import { coupleLevel, LOVE_LEVELS } from '../game/love';
 import { RENOWN_SCENES } from '../game/renownScenes';
 import { BOOK_TITLES, CHAPTERS, chapterLabel } from '../game/story/chapters';
 import { speakerById } from '../game/story/speakers';
-import { SCENES, sceneCast, scenePages, dueLoveScene, dueScenes, loadSeen, addSeen, enqueueScenes, nextScene, useScene, objectiveFor } from '../game/story/director';
+import { SCENES, sceneCast, scenePages, dueLoveScene, dueLetterScene, dueScenes, loadSeen, addSeen, enqueueScenes, nextScene, useScene, objectiveFor } from '../game/story/director';
 import { claimStoryChapter } from '../game/actions';
 import { dialogueNpc } from './DialogueModal';
+import LetterPage from './LetterPage';
 import { rewardChips } from './StoryPanel';
 import { sfx } from '../game/audio';
 import { useBoot } from '../game/boot';
@@ -39,9 +40,10 @@ export function buildPages(id, replay = false, cast = {}) {
   if (id === 'prologue') pages.push({ kind: 'card', kicker: t("Libro I"), title: t("El Valle Atrasado") });
   if (id === 'd1.intro') pages.push({ kind: 'card', kicker: t("Libro II"), title: BOOK_TITLES[2] });
   if (part === 'intro' && ch) pages.push({ kind: 'card', kicker: chapterLabel(ch), title: ch.title });
+  if (chId === 'exp') pages.push({ kind: 'card', kicker: t("Expediente de estación"), title: sc.title });
   if (chId === 'love') pages.push({ kind: 'card', kicker: t("Renombre del Valle · nivel {0}", [+part]), title: LOVE_LEVELS[part - 1].name });
   (RENOWN_SCENES[id]?.pages || scenePages(id, cast)).forEach((p) => {
-    pages.push({ kind: 'say', ...p });
+    pages.push({ kind: p.letter ? 'letter' : 'say', ...p });
     if (id === 'c6.outro' && p.many) pages.push({ kind: 'clocks' }); // las dos horas, lado a lado
   });
   if (id === 'c7.outro') pages.push({ kind: 'card', kicker: t("Fin del Libro I"), title: t("El Valle Atrasado") });
@@ -119,7 +121,7 @@ function Scene({ id, replay }) {
   const c = page.kind === 'say' && page.who !== NARRATOR ? speakerById[page.who] : null;
   const mood = sc.mood || 'day';
   const ink = DARK.has(mood) ? '#fff7ec' : '#4a3828';
-  const showGuide = page.kind === 'say' && last && !id.endsWith('.outro') && id !== 'prologue' && !id.startsWith('love.') && obj;
+  const showGuide = page.kind === 'say' && last && !id.endsWith('.outro') && id !== 'prologue' && !/^(love|exp)\./.test(id) && obj;
   return (
     <div className="story-scene" ref={box} tabIndex={-1} role="dialog" aria-label={t("Escena de la historia")} onClick={advance} style={{ background: MOODS[mood] || MOODS.day, color: ink }}>
       <div className="ss-bar top" /><div className="ss-bar bottom" />
@@ -144,9 +146,10 @@ function Scene({ id, replay }) {
             {showGuide && shown >= len && (
               <div className="ss-guide">🎯 <b>{t("Ahora")}:</b> {obj.text}</div>
             )}
-            <div className="ss-next">{shown >= len ? (last ? (id.startsWith('love.') ? t("Toca para continuar") : t("Toca para empezar ▶")) : '▶') : ''}</div>
+            <div className="ss-next">{shown >= len ? (last ? (/^(love|exp)\./.test(id) ? t("Toca para continuar") : t("Toca para empezar ▶")) : '▶') : ''}</div>
           </div>
         )}
+        {page.kind === 'letter' && <LetterPage letter={page.letter} />}
         {page.kind === 'clocks' && <TwoClocks zones={zones} />}
         {page.kind === 'reward' && (
           <div className="ss-card reward" onClick={(e) => e.stopPropagation()}>
@@ -180,6 +183,9 @@ export default function StoryScene() {
       // una escena de renombre por visita, y nunca antes de que haya empezado la historia
       const love = !play.length && !loveShown.has(coupleId) && seen.size > 0 && dueLoveScene(coupleLevel(s.couple), seen);
       if (love) { loveShown.add(coupleId); play.push(love); }
+      // las del expediente, cuando no hay otra cosa: cada persona las ve en su dispositivo, aunque la otra ya las haya leído
+      const exp = !play.length && seen.size > 0 && dueLetterScene(s.couple, seen);
+      if (exp) play.push(exp);
       if (!play.length && !mark.length) return;
       if (mark.length) addSeen(coupleId, uid, mark);
       if (play.length) enqueueScenes(play);

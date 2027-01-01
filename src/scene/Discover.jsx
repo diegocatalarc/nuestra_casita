@@ -75,7 +75,7 @@ function Town() {
         <TownCobbles />
         {TOWN_LIGHTS.map((q, i) => <group key={i} position={[q.x, 0, q.z]}><PartsList parts={LAMPPOST} /></group>)}
         <><group position={[60, 0, 19.5]}><PlazaProject /></group></>
-        {[[57.2, 18.2, 0], [62.8, 18.2, 0], [57.2, 21.4, PI], [62.8, 21.4, PI]].map(([x, z, r], i) => (
+        {[[55.45, 20.1, PI / 2], [64.7, 20.1, -PI / 2], [57.2, 21.4, PI], [62.8, 21.4, PI]].map(([x, z, r], i) => (
           <group key={i} position={[x, 0, z]} rotation={[0, r, 0]}><PartsList parts={BENCH} /></group>
         ))}
       </>

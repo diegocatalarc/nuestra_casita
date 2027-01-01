@@ -34,7 +34,7 @@ const SHARED = {
   // Calle Mayor (entre las cunetas adoquinadas z=22 y z=25)
   calle1: { x: 56.5, z: 23.5, rot: Math.PI / 2 }, calle2: { x: 64.5, z: 23.5, rot: Math.PI / 2 }, calle3: { x: 72.5, z: 23.5, rot: Math.PI / 2 },
   // bancos de la plaza del pueblo (Discover.jsx): miran hacia el interior de la plaza
-  bench1: { x: 57.2, z: 18.6, rot: 0, anim: 'sit' }, bench2: { x: 62.8, z: 18.6, rot: 0, anim: 'sit' },
+  bench1: { x: 55.85, z: 20.1, rot: Math.PI / 2, anim: 'sit' }, bench2: { x: 64.3, z: 20.1, rot: -Math.PI / 2, anim: 'sit' },
   bench3: { x: 57.2, z: 21.0, rot: Math.PI, anim: 'sit' }, bench4: { x: 62.8, z: 21.0, rot: Math.PI, anim: 'sit' },
 };
 
