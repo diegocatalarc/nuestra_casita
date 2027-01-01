@@ -150,21 +150,12 @@ const GARDEN_BROKEN = [
   ['b', [0, 0.55, 1.3], [1.0, 0.3, 0.05], WH, { r: [0, 0, 0.05] }], ['b', [0, 0.3, 1.3], [0.05, 0.6, 0.05], W2],
   ...web(-1.9, 0.62, 0.9, 0.35),
 ];
-const GARDEN_DONE = [
-  ...beds(-1.25), ['b', [-2.0, 0.3, 0], [0.08, 0.6, 2.0], W2], ['b', [2.0, 0.3, 0], [0.08, 0.6, 2.0], W2],
-  ...[0, 1, 2].flatMap((i) => [-0.55, 0, 0.55].map((z, k) => ['o', [-1.25 + i * 1.25, 0.36, z], [0.15, 1, 0.9, 1], ['#6fbf4a', '#e8793a', '#d96a8a'][(i + k) % 3], { anim: 'sway', amp: 0.08 }])),
-  ...[0, 1, 2].flatMap((i) => [-0.55, 0, 0.55].map((z) => ['o', [-1.25 + i * 1.25 + 0.15, 0.3, z + 0.1], [0.09], '#5fae55'])),
-  ['b', [0, 0.55, 1.3], [1.0, 0.3, 0.05], WH], ['b', [0, 0.3, 1.3], [0.05, 0.6, 0.05], W2], ['b', [0, 0.57, 1.33], [0.7, 0.07, 0.02], '#4f9a4a'],
-  ['c', [1.4, 0.2, 1.2], [0.14, 0.4, 0.11], '#8fb8de'],
-  ...[[-0.6, 1.4, '#ffe27a'], [0, 1.5, '#f48aa8'], [0.6, 1.4, '#ffffff']].map(([x, z, c]) => ['o', [x, 0.12, z], [0.07], c]),
-];
 export function SchoolGarden() {
-  const done = useProjectDone('school_garden');
-  const parts = done ? GARDEN_DONE : GARDEN_BROKEN;
-  return (
+  const done = useProjectDone('school_garden'); // arreglado, lo dibuja Services.jsx con lo que crece esa semana
+  return done ? null : (
     <group position={[67.6, 0, 20.9]}>
-      <PartsList parts={parts} />
-      {!done && <ConstructionSign id="school_garden" y={1.7} />}
+      <PartsList parts={GARDEN_BROKEN} />
+      <ConstructionSign id="school_garden" y={1.7} />
     </group>
   );
 }
