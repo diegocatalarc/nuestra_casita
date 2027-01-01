@@ -20,9 +20,11 @@ import { pinDone } from '../../store/pinStore';
 export const recipeLabel = (id) => { const r = RECIPES[id]; if (r.label) return r.label; const k = Object.keys(r.out)[0]; return ITEMS[k]?.label || id; };
 export const recipeInfo = (id) => { const r = RECIPES[id]; const k = Object.keys(r.out)[0]; return { label: r.label || ITEMS[k]?.label || id, emoji: r.emoji || ITEMS[k]?.emoji || '🛠️', desc: r.desc || '' }; };
 
+let flying = false; // con la torre, el trabajo aparece cuando contesta el servidor: hasta entonces no se empieza otro
 export function startCraft(id, fromRequest = null) {
   const s = st(), r = RECIPES[id], now = serverNow();
   if (!r) return;
+  if (flying) return toast(t("Un momento: se está apuntando el trabajo anterior"));
   if (!stationPlaced(s.decor, r.station)) return toast(t("Necesitas colocar «{0}» con 🛋️ Decorar", [STATIONS[r.station].label]));
   if (!recipeStatus(s.couple, r).ok) return toast(t("Receta aún bloqueada"));
   if (r.work && !workOpen(s.couple.story, WORK_BY_ID[r.work], CHAPTERS)) return toast(t("🔒 Esta obra se abre más adelante en la historia"));
@@ -34,9 +36,9 @@ export function startCraft(id, fromRequest = null) {
     return [...spend(r.in), { op: 'set', col: 'crafts', id: key, data: { recipe: id, by: s.user.uid, start: now, dur, end: now + dur * 1000, state: 'work', assisted: false, ...(use.length ? { tower: true } : {}) } }, ...(fromRequest ? [{ op: 'del', col: 'crafts', id: fromRequest }] : []), ...use];
   };
   if (towerBoost(s.couple, now) && globalThis.navigator?.onLine !== false) { // las que quedan son de las dos personas: decide el servidor (sin conexión se apunta y se resta al volver)
-    let dur = 0, left = null;
+    let dur = 0, left = null; flying = true;
     return once(null, (c, q) => { if (fromRequest && !q) return 'done'; if (!canAfford(c.inventory, r.in)) return 'mats'; const o = ops(c); dur = o.find((x) => x.op === 'set').data.dur; left = towerBoost(c, now)?.left ?? null; return o; },
-      { ...taken(), mats: t("Faltan materiales") }, fromRequest ? { at: ['crafts', fromRequest] } : {}).then((ok) => { if (ok) started(id, r, dur, left); return ok; });
+      { ...taken(), mats: t("Faltan materiales") }, fromRequest ? { at: ['crafts', fromRequest] } : {}).then((ok) => { if (ok) started(id, r, dur, left); return ok; }).finally(() => { flying = false; });
   }
   const dur = craftDur(s.couple, r, now), left = towerBoost(s.couple, now)?.left ?? null; // antes de apuntarlo: al apuntar se gasta una
   commit(ops(s.couple));

@@ -406,3 +406,10 @@ Se reutilizan las ⭐⭐/⭐⭐⭐ de cocinar a dúo en lugar de crear otra esca
 - **El orden del libro se congela por visita a la mesa:** reordenar al gastar material movía las recetas bajo el dedo.
 - **Lo que está en zonas cerradas se dice sin botón,** para no ofrecer un camino que no existe.
 - **Las pruebas de navegador apagan las lecciones automáticas** con `nc_nolessons=1` (`tests/e2e/harness.mjs`), salvo `lecciones`.
+
+## Expediente, cartas y servicios (v69)
+- **Nada de `once(…, { keep: true })` para escribir un objeto entero:** guardado sin conexión, pisaba lo que la otra persona hubiera hecho mientras tanto y dejaba cobrar dos veces. La hoja nueva espera a tener conexión.
+- **Las cartas atrasadas salen de una en una por visita;** la recién ganada, siempre. En un aparato nuevo salían seis escenas seguidas.
+- **La apertura del expediente no dice que el clima era de la casita:** se abre tras el capítulo 5 y eso se descubre en el 7.
+- **Sobre la mesa y los servicios no se construye ni se ara** (`touchesDesk`). Si una partida antigua ya tenía algo delante, el panel se abre sin llegar andando.
+- **«Mejorar parcelas con compost» en vez de «recuperar parcelas cansadas»,** para no castigar a quien ya rota bien.

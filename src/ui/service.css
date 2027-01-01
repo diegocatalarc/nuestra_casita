@@ -12,7 +12,7 @@
 .serv-grip small { display: block; font-size: 13px; font-weight: 700; opacity: .95; margin-top: 2px; }
 .serv-nudge { animation: servNudge 1.3s ease-in-out infinite; } @keyframes servNudge { 50% { transform: translateY(12px); } }
 @media (pointer: coarse) { .serv-grip small { display: none; } }
-@media (max-width: 520px) { .serv-card h2 { font-size: 18px; } .serv-card p { font-size: 14.5px; } .serv-card .serv-says { font-size: 13.5px; } .serv-grip p { font-size: 20px; padding: 8px 20px; } .serv-card { gap: 7px; } .serv .fogon-list button { min-height: 86px; } .serv .serv-step button { min-height: 44px; } }
+@media (max-width: 520px) { .serv-card h2 { font-size: 18px; } .serv-card p { font-size: 14.5px; } .serv-card .serv-says { font-size: 13.5px; } .serv-grip p { font-size: 20px; padding: 8px 20px; } .serv-card { gap: 7px; } .serv .fogon-list > button { min-height: 86px; } .serv .serv-step button { min-height: 44px; } }
 @media (max-height: 520px) { .serv-card.side { left: auto; right: calc(env(safe-area-inset-right, 0px) + 10px); transform: none; width: min(56vw, 620px); max-height: calc(100vh - 20px); padding: 9px 12px; gap: 5px; bottom: 10px; } .serv-card.side p { font-size: 14px; } .serv-card.side .serv-says { font-size: 13px; } .serv-card.side .fogon-main { min-width: 190px; min-height: 48px; font-size: 18px; } .serv-grip p { font-size: 18px; padding: 7px 20px; } .serv .fogon-foot { flex-wrap: nowrap; } .serv .fogon-say { max-width: 46vw; font-size: 15px; } .serv .fogon-again { min-width: 150px; } }
 @media (prefers-reduced-motion: reduce) { .serv-nudge { animation: none; } }
-@media (max-width: 520px) { .serv .fogon-list button { flex: 1 1 0; min-width: 88px; max-width: 118px; } } /* las tres opciones enteras en el móvil */
+@media (max-width: 520px) { .serv .fogon-list > button { flex: 1 1 0; min-width: 88px; max-width: 118px; } } /* las tres opciones enteras en el móvil */

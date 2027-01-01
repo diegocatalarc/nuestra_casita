@@ -13,6 +13,9 @@
 - Calidad: 23 tests Vitest pasan, `npm run lint` sin errores (12 avisos de directivas eslint-disable sin uso), build OK, test de humo manual con Playwright OK en la última sesión.
 - `game/actions/` dividido por dominio; datos de exploración en `game/exploreData.js`.
 
+## Expediente, cartas, escuela, molino y torre (v69, 01-01-2027)
+Segunda entrega de la sesión 6, con los textos de las cartas aprobados. Probado en modo demo con pantallas de ordenador, iPad y móvil; las partidas creadas con la versión del 13-12-2026 se abren bien. Falta: iPad de verdad y Firebase real. **Sigue:** tercera entrega (lecciones de fragua, tierra, semillas, pesca y construir).
+
 ## Lecciones y seguir una receta (v68, 29-12-2026)
 Primera entrega de «Aprender con las manos»: arreglos del comienzo, lecciones de la mesa y la olla, 📌 y libro reordenado. Probado en modo demo con pantallas de ordenador, iPad y móvil. Falta: iPad de verdad, dos personas a la vez y Firebase real. **Sigue:** segunda entrega (expediente, escuela, molino y torre); los textos de las cartas 215–218 se enseñan antes de añadirlas.
 

@@ -72,16 +72,15 @@ function Service({ id }) {
     return () => { delete document.documentElement.dataset.fogon; window.removeEventListener('keydown', key, true); leaveService(); const p = G().play; if (p?.kind === 'serv') endPlay(); };
   }, []);
   /** Cobra y enseña el final. Devuelve lo que ha pasado. */
-  const pay = async ({ after, ...o }) => { if (!o.good) calmRun(); const r = await serve(id, o); setEnd({ ok: r === true, why: r, good: !!(o.good || o.memory), duo: !!o.duo, ...summary(id), ...after?.(r) }); return r; };
+  const pay = async ({ after, ...o }) => { if (!o.good) calmRun(); const out = {}, r = await serve(id, o, out); setEnd({ ok: r === true, why: r, good: !!(o.good || o.memory), duo: !!o.duo, n: out.n, crops: out.crops, ...after?.(r, out) }); return r; };
   return (
     <div className={`fogon serv ${id}`} role="dialog" aria-modal="true" aria-label={TITLE[id]()}>
       <button className="fogon-pill exit" onClick={closeFogon}>← {t("Volver")}</button>
-      {frame && (end ? <End id={id} end={end} side={frame.side} back={() => { calmRun(); useFogon.getState().set({ item: null }); setEnd(null); }} /> : item ? <Gesture key={turn} id={id} item={item} f={frame} pay={pay} show={setEnd} again={() => { calmRun(); setTurn((n) => n + 1); }} /> : <Card id={id} pay={pay} side={frame.side} />)}
+      {frame && (end ? <End id={id} end={end} side={frame.side} back={() => { calmRun(); useFogon.getState().set({ item: null }); setEnd(null); }} /> : item ? <Gesture key={`${turn}${item.role || ''}`} id={id} item={item} f={frame} pay={pay} show={setEnd} again={() => { calmRun(); setTurn((n) => n + 1); }} /> : <Card id={id} pay={pay} side={frame.side} />)}
       <Toast />
     </div>
   );
 }
-const summary = (id) => { const s = G(), q = s.couple.services?.[id] || {}; return { n: q.n, crops: q.crops }; };
 
 // ---------- La tarjeta ----------
 /** Lo que falta para poder usarlo hoy: { text, hint } o null. */
@@ -108,7 +107,8 @@ function Card({ id, pay, side }) {
   const [sel, setSel] = useState(() => (id === 'school' ? schoolPick(c) : id === 'mill' ? millPick(c, n) : towerPick(c)));
   const lack = !q.done && serviceLack(id, s, hintContext()), known = knows(c, uid, id), mate = !q.done && serviceMate(id), asking = s.play?.kind === 'serv' && s.play.state === 'ask';
   const need = id === 'mill' ? millCost(n) : SCHOOL.crops, ok = !lack && (id === 'school' ? sel.length === need && sel.every((k) => starCrops(c).includes(k)) : id === 'mill' ? payCount(sel) === need : sel && (c.inventory?.[sel] || 0) >= TOWER.cost[sel]);
-  const go = async (o) => { if (busy || !ok) return; setBusy(true); await pay({ pay: sel, ...o }); setBusy(false); };
+  const uninvite = () => { if (G().play?.kind === 'serv') endPlay(); }, alone = () => { uninvite(); calmRun(); useFogon.getState().set({ item: { pay: sel } }); }; // empezar a solas retira la invitación
+  const go = async (o) => { if (busy || !ok) return; setBusy(true); uninvite(); await pay({ pay: sel, ...o }); setBusy(false); };
   if (q.done) return (
     <section className={`fogon-sheet serv-card ${side ? 'side' : ''}`}>
       <h2>{SERVICES[id].emoji} {TITLE[id]()}</h2>
@@ -134,9 +134,9 @@ function Card({ id, pay, side }) {
           {id === 'mill' && stock.map(([k, have]) => { const star = k.endsWith('*'), it = ITEMS[k.replace('*', '')], m = sel[k] || 0, add = (d) => { sfx('tick'); setSel({ ...sel, [k]: m + d }); }; return <div key={k} className={`serv-step ${m ? 'on' : ''}`} data-pay={k} role="group" aria-label={it.label}><span>{it.emoji}{star && '⭐'}</span><b>{it.label}</b><small>{t("hay {0}", [have])}</small><div><button disabled={!m} aria-label={t("Quitar {0}", [it.label])} onClick={() => add(-1)}>−</button><i>{m}</i><button disabled={m >= have || !left} aria-label={t("Añadir {0}", [it.label])} onClick={() => add(1)}>+</button></div></div>; })}
         </div>
         <div className="fogon-acts">
-          {known ? <button className="fogon-main hot" data-act="memoria" autoFocus disabled={busy || !ok} onClick={() => go({ memory: true })}>{t("De memoria ✨")}</button> : <button className="fogon-main hot" data-act="gesto" autoFocus disabled={!ok} onClick={() => { calmRun(); useFogon.getState().set({ item: { pay: sel } }); }}>{DO[id]()} ✨</button>}
+          {known ? <button className="fogon-main hot" data-act="memoria" autoFocus disabled={busy || !ok} onClick={() => go({ memory: true })}>{t("De memoria ✨")}</button> : <button className="fogon-main hot" data-act="gesto" autoFocus disabled={!ok} onClick={() => { alone(); }}>{DO[id]()} ✨</button>}
           <button className="fogon-skip" data-act="sin" disabled={busy || !ok} onClick={() => go({})}>{t("Sin gesto")}</button>
-          {known && <button className="fogon-skip" data-act="gesto" disabled={!ok} onClick={() => { calmRun(); useFogon.getState().set({ item: { pay: sel } }); }}>{DO[id]()}</button>}
+          {known && <button className="fogon-skip" data-act="gesto" disabled={!ok} onClick={() => { alone(); }}>{DO[id]()}</button>}
           {mate && !asking && <button className="fogon-skip" data-act="juntos" disabled={!ok} onClick={() => askService(id, sel)}>🤝 {t("Con {0}", [s.partner.name])}</button>}
         </div>
       </>}
@@ -179,11 +179,11 @@ function Gesture({ id, item, f, pay, show, again }) {
       if (id === 'mill' && Number.isFinite(d.o)) g.other = d.o;
       if (id === 'tower' && role0 === 'b') Object.assign(g, { v: +d.v || 0, set: !!d.s, n: Math.min(3, +d.n || 0), dots: Math.min(3, +d.n || 0), ...(d.n >= 3 ? { phase: 'end', good: true } : {}) });
       if (id === 'tower' && role0 === 'a' && d.k > seen.current) { seen.current = d.k; if (R.current) { const n = g.n; g.latch(); if (g.n > n) sfx('chop'); } }
-      if (d.r && role0 === 'b' && !paid.current) { paid.current = true; donePlay(); finish(d.r === 'ok' ? true : d.r); }
+      if (d.r && role0 === 'b' && !paid.current) { paid.current = true; donePlay(); finish(d.r === 'ok' ? true : d.r, d); }
     });
   }, []);
   /** El final de quien no ha cobrado. */
-  const finish = (r) => { if (!alive.current) return; const q = G().couple.services?.[id] || {}; show({ ok: r === true, why: r, good: true, duo: true, n: q.n, crops: q.crops || item.pay, drawn: id === 'school' && r === true }); };
+  const finish = (r, d) => { if (alive.current) show({ ok: r === true, why: r, good: true, duo: true, n: d.c, crops: item.pay, drawn: !!d.w }); };
   useEffect(() => { alive.current = true; return () => { alive.current = false; fogonRun.mate = null; }; }, []);
   // se ha ido a mitad: lo que quedaba pasa a quien sigue, con el vecino
   useEffect(() => {
@@ -240,13 +240,14 @@ function Gesture({ id, item, f, pay, show, again }) {
     if (!ui.all || paid.current || (R.current === 'b')) return;
     if (!role0 && !ui.good) { sfx('pop'); return; }
     paid.current = true; sfx('love'); const duo = !!role0;
-    setTimeout(() => pay({ pay: item.pay, good: true, duo, after: duo ? (r) => {
-      if (R.current) { sent.current.r = r === true ? 'ok' : r; sendPlay(sent.current); donePlay(); } // en el mismo objeto: el bucle puede volver a mandarlo antes de desmontarse
-      if (r !== true || id !== 'school') return {};
-      const c = G().couple; return { drawn: keepDrawing(lolaDrawing(item.pay, Object.values(c.players || {}).map((p) => p.name).slice(0, 2), c.services?.school?.week || 1)) };
+    setTimeout(() => pay({ pay: item.pay, good: true, duo, after: duo ? (r, out) => {
+      const drawn = r === true && id === 'school' && keepDrawing(lolaDrawing(out.crops, Object.values(G().couple.players || {}).map((p) => p.name).slice(0, 2), out.week));
+      if (R.current) { Object.assign(sent.current, { r: r === true ? 'ok' : r, c: out.n || 0, w: drawn ? 1 : 0 }); sendPlay(sent.current); donePlay(); } // en el mismo objeto: el bucle puede volver a mandarlo antes de desmontarse
+      return { drawn };
     } : null }), still() ? 0 : 700);
   }, [ui.all, ui.good, role]);
 
+  const plain = () => { if (paid.current) return; paid.current = true; pay({ pay: item.pay }); };
   const end = ui.phase === 'end', bad = end && !ui.good && !role0, b = id === 'tower' && role === 'b', size = Math.max(24, Math.min(50, f.u * 0.15)), a = f.u, P = (x, y, z) => project(f, [x, y, z]);
   const label = id === 'school' ? (ui.all ? t("¡Sembrado!") : end ? t("Falta la parte de {0}", [mateName]) : ui.down ? t("Despacio, por la raya…") : ui.dots ? t("El siguiente") : t("Arrastra desde el círculo"))
     : id === 'mill' ? (end ? t("¡Al viento!") : ui.al ? (role ? t("¡Ahí, sin moverla!") : ui.down ? t("¡Suelta ahora!") : t("Empuja la viga en redondo")) : ui.last === 'miss' ? t("Aún no: sigue la manga") : role ? t("Empujad hasta la manga") : t("Empuja la viga en redondo"))
@@ -266,9 +267,9 @@ function Gesture({ id, item, f, pay, show, again }) {
       </svg>
       <div className="fogon-pill name">{role ? `🤝 ${mateName}` : WHO[id]}<Dots n={id === 'mill' ? (end && ui.good ? 1 : 0) : ui.dots} of={role0 && id === 'school' ? 2 : DUO[id] === 4 ? 3 : DUO[id]} /></div>
       <div className="fogon-foot">
-        {bad ? <><p className="fogon-say" role="status">{tip} <small>{t("Aún no se ha gastado nada.")}</small></p><button className="fogon-again" autoFocus onClick={again}>{t("Repetir")}</button><button className="fogon-main plain" onClick={() => pay({ pay: item.pay })}>{t("Dejarlo así")}</button></>
+        {bad ? <><p className="fogon-say" role="status">{tip} <small>{t("Aún no se ha gastado nada.")}</small></p><button className="fogon-again" autoFocus onClick={again}>{t("Repetir")}</button><button className="fogon-main plain" onClick={plain}>{t("Dejarlo así")}</button></>
           : <><div className={`serv-grip ${ui.al || ui.set ? 'hot' : ''}`}>{b ? <button className={`fogon-main ${ui.set ? 'hot' : ''}`} onClick={(e) => e.preventDefault()}>{label}</button> : <p role="status">{label}<small>{keys}</small></p>}</div>
-            {!end && !role && <button className="fogon-skip" onClick={() => pay({ pay: item.pay })}>{t("Sin gesto")}</button>}</>}
+            {!end && !role && <button className="fogon-skip" onClick={plain}>{t("Sin gesto")}</button>}</>}
       </div>
     </>
   );

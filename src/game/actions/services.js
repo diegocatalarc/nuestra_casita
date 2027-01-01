@@ -10,7 +10,7 @@ import { serverNow } from '../time';
 import { buildingAt } from '../logic';
 import { t } from '../../i18n';
 import { addMemory, goAndDo } from './base';
-import { once, st, toast } from './core';
+import { once, st, statOp, toast } from './core';
 import { albumLimit } from './photos';
 import { proposePlay } from './play';
 
@@ -35,13 +35,15 @@ export function openService(id, { walk = false, item = null } = {}) {
 export const leaveService = () => { if (company.host?.key === 'service') company.host = null; };
 
 const PLANS = { school: schoolPlan, tower: towerPlan };
-/** Cobra y da, una sola vez entre las dos personas. Devuelve true, o el motivo: 'done', 'poor', 'pick', 'empty' o 'fail'. `duo`: el gesto ha sido entre dos. */
-export async function useService(id, { pay, good = false, memory = false, duo = false }) {
+/** Cobra y da, una sola vez entre las dos personas. Devuelve true, o el motivo: 'done', 'poor', 'pick', 'empty' o 'fail'. `duo`: el gesto ha sido entre dos. `out`: recibe lo que se ha apuntado (la copia local puede tardar en llegar). */
+export async function useService(id, { pay, good = false, memory = false, duo = false }, out = {}) {
   let why = 'fail';
   const s = st(), pu = duo && partnerUid(s), o = { good, memory, uids: [s.user.uid, ...(pu ? [pu] : [])], pay, crops: pay }, ids = id === 'mill' ? Object.keys(s.animals || {}) : [];
   const ok = await once(`service.${id}`, (c, docs) => {
     const now = serverNow(), r = id === 'mill' ? millPlan(c, ids.map((k, i) => [k, docs?.[i]]), { ...o, now }) : PLANS[id](c, { ...o, now });
-    if (typeof r === 'string') why = r; return r;
+    if (typeof r === 'string') { why = r; return r; }
+    Object.assign(out, r.find((x) => x.op === 'patch').data[`services.${id}`]);
+    return id === 'mill' ? [...r, statOp('feed', out.n)] : r; // para la meta semanal, moler es dar de comer a cada uno
   }, {}, ids.length ? { at: ids.map((k) => ['animals', k]) } : {});
   if (ok) sfx(id === 'tower' ? 'bell' : 'love');
   return ok || why;

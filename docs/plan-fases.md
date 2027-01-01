@@ -39,8 +39,8 @@ Presentación «Nuestra Casita: propuesta de la fase 2» (artefacto `123472f9-f5
    - Añadido a petición: pistas «¿Qué hago ahora?» (v67).
 6. **Aprobada (29-12-2026)** con las recomendaciones de la presentación https://claude.ai/artifact/6Cx6scbPQuUwnmjktLMXA4, en tres entregas:
    - ✅ Arreglos del comienzo, lecciones de la mesa y la olla, seguir una receta (v68).
-   - **Sigue.** Expediente de estación, escuela, molino y torre. Enseñar antes los textos de las cartas 215–218.
-   - Lecciones de fragua, tierra, semillas, pesca y construir.
+   - ✅ Expediente de estación con las cartas 215–218, escuela, molino y torre (v69).
+   - **Sigue.** Lecciones de fragua, tierra, semillas, pesca y construir.
 
 ## Decisiones tomadas
 - Corazones → **Renombre del Valle**, de toda la casita. Reutiliza `heartsTotal`; ventajas y escenas de nivel se conservan.

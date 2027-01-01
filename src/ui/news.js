@@ -544,6 +544,17 @@ export const NEWS = [
       { emoji: '🍲', text: t("Si el gesto de la olla o de la fragua no sale bien, se te dice qué hacer y puedes repetir sin gastar nada.") },
     ],
   },
+  {
+    v: 69, title: t("El pueblo echa una mano"),
+    items: [
+      { emoji: '📮', text: t("Remedios ha puesto una mesa junto al Ayuntamiento: al terminar el capítulo 5, cada estación trae seis encargos que se cuentan solos mientras juegas.") },
+      { emoji: '🔮', text: t("Con cuatro sellos te llevas una bola de la estación y 80 🪙. Con seis, un pendón en la plaza, 120 🪙 y una carta que llevaba años mal archivada.") },
+      { emoji: '🍎', text: t("Escuela: cambia tres cosechas ⭐ distintas por 6 de compost, una vez por semana. Lo que lleves crece en los bancales.") },
+      { emoji: '🌾', text: t("Molino: con restos o cosecha comen todos tus animales de una vez, cada día.") },
+      { emoji: '🕰️', text: t("Torre del reloj: con alerce, pizarra o cristales, las cinco fabricaciones siguientes tardan la mitad. Una vez por semana.") },
+      { emoji: '✋', text: t("Cada sitio tiene su gesto, que da un poco más. También puedes ir sin gesto, y a la cuarta ya te sale de memoria.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 

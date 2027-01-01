@@ -34,6 +34,8 @@ npm run costa                    # e2e: los diez rincones de Costa y Lago (con S
 npm run bosque                   # e2e: los diez rincones del Bosque Hondo y el Pico, en cuatro partes (con SHOTS=carpeta, fotos; ~9 min)
 npm run ayudas                   # e2e: 💡 «¿Qué hago ahora?», globos, ajuste, móvil, iPad e inglés (~6 min)
 npm run lecciones                # e2e: arreglos táctiles y lecciones de la mesa y la olla (SHOTS=carpeta, fotos; ONLY=1..5, por partes; ~10 min)
+npm run expediente               # e2e: expediente de estación y cartas 215–218 (SHOTS=carpeta, fotos; ONLY=1..6, por partes; ~15 min)
+npm run servicios                # e2e: escuela, molino y torre (SHOTS=carpeta, fotos; ONLY=1..5, por partes)
 npm run seguir                   # e2e: seguir una receta 📌, libro de la mesa y pantallas (con SHOTS=carpeta, fotos; ~8 min)
 node tools/sitios.mjs 200 4      # dónde caen los veinte rincones en 200 semillas: colocados, terreno, acceso y paso entre árboles (~15 s)
 npm run cocina                   # e2e: platos con cosecha ⭐ (estrellas, guardar la ⭐, comer; ~1 min)
@@ -55,6 +57,8 @@ python tools/blender/huerto.py   # regenera las plantas del huerto (4 fases por 
 python tools/blender/semillas.py # regenera las cuatro variedades del huerto (fases 2 y 3, y la luz del Tomate Farol)
 python tools/blender/costa.py    # regenera los diez rincones de la Costa y el Lago
 python tools/blender/bosque.py   # regenera los diez rincones del Bosque Hondo y el Pico
+python tools/blender/expediente.py # regenera tablón, mesa, bolas, pendones y vitrina del Ayuntamiento
+python tools/blender/servicios.py # regenera la escuela, el molino y la torre
 python tools/blender/borde.py    # regenera el paisaje de los bordes sur y este
 python tools/blender/casita.py   # regenera la casita y todo lo que se construye
 python tools/blender/interior.py # regenera los muebles de la casita y la cocina

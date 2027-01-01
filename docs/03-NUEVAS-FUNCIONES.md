@@ -521,3 +521,22 @@ Diez más, en el mismo sistema que los de Costa y Lago. Reglas en `game/nooksWil
 - **Libro de la mesa:** «Con lo que llevas» y «Falta poco» primero (`bookSections`), con el hueco de cada receta fijo mientras la mesa está abierta (`holdOrder`).
 - **Tutorial:** se queda en moverse, sembrar, regar, recoger y pedido; construir, comer, vender y pescar salen al desbloquearse.
 - Pruebas: `npm run lecciones`, `npm run seguir`, `tests/lessons.test.js` y `tests/pinned.test.js`.
+
+## Expediente de estación y cartas 215–218 (v69)
+- **Qué es:** tablón y mesa junto al Ayuntamiento, abiertos al terminar el capítulo 5. Seis encargos por estación (24 en total) que se cuentan solos; con 4 sellos, bola y 80 🪙; con 6, pendón, carta y 120 🪙; con las cuatro estaciones, vitrina y cierre. Lo que no dé tiempo sigue al año siguiente (28 días).
+- **Dónde está:** lógica en `game/expediente.js` (el sitio, en `game/expedienteSite.js`), acciones en `game/actions/expediente.js`, cartas en `game/story/letters.js`, escena en `scene/Expediente.jsx`, panel en `ui/ExpedientePanel.jsx`.
+- **Cómo cuenta:** cada acción añade `...nota(couple, tipo, id, n)` a sus operaciones. Lo que pide cosas distintas se guarda por clave, así que repetir no suma.
+- **Datos (opcionales):** `couple.expediente.<0-3>` = `{ n, ok, s4, s6, veces, bola, oro }` y `couple.expediente.cierre`.
+- Pruebas: `npm run expediente` y `tests/expediente.test.js`.
+
+## Escuela, molino y torre (v69)
+| Sitio | Cuándo | Pide | Da | Con buen gesto |
+|---|---|---|---|---|
+| Escuela (Celia) | tras su obra, cada semana | 3 cosechas ⭐ distintas | 6 de compost | +1 de compost |
+| Molino (Tomás) | tras la tienda, cada día | 1 resto o cosecha por animal (de 3 a 8) | comen todos | +1 de cariño a cada uno |
+| Torre (Íñigo) | tras su obra, cada semana | 2 de alerce, 2 de pizarra o 3 cristales | 5 fabricaciones en la mitad de tiempo | la primera, en un tercio |
+
+- Salen en ☀️ Hoy y en 💡 cuando se pueden hacer. «Sin gesto» da el premio principal entero; tras tres buenos sale de memoria.
+- **Dónde está:** `game/services.js`, `game/actions/services.js`, `scene/Services.jsx`, `ui/ServiceUI.jsx`.
+- **Datos (opcionales):** `couple.services.{school,mill,tower}` y `knack.<uid>.{school,mill,tower}`; los trabajos hechos con la torre llevan `tower: true`.
+- Pruebas: `npm run servicios` y `tests/services.test.js`.

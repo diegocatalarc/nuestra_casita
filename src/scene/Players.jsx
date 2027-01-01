@@ -7,6 +7,7 @@ import { blockedPoint, boatBlockedPoint } from '../game/movement';
 import { wake, updateFishing, leaveBoat, boatSpeedMult, leaveMount, updateDuo, updateClimb } from '../game/actions';
 import { buildingAt } from '../game/logic';
 import { landSled, updateBench, updateSled, updateSoak } from '../game/actions';
+import { useFogon } from '../store/fogonStore';
 import { getBackend } from '../services/backend';
 import { defaultAvatar, BOAT, MOUNTS } from '../game/constants';
 import { duoSlot, encodeDuo, parseDuo } from '../game/duo';
@@ -90,9 +91,10 @@ function LocalPlayer() {
   const user = useGame((s) => s.user);
   const avatar = useGame((s) => s.couple?.players?.[s.user.uid]?.avatar) || defaultAvatar(0);
 
-  useFrame((_, rawDt) => {
+  useFrame(({ size }, rawDt) => {
     const dt = Math.min(rawDt, 0.05);
     const { yaw } = cam;
+    if (g.current) g.current.visible = useFogon.getState().open !== 'school' || size.width > size.height; // en vertical, la cabeza tapaba los surcos de la escuela
     const fwd = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
     const rgt = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
     // visuales del bote

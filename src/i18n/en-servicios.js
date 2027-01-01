@@ -1,5 +1,14 @@
 // Escuela, molino y torre: los tres servicios del pueblo (game/services.js, ui/ServiceUI.jsx)
 export default {
+  "Un momento: se está apuntando el trabajo anterior": "One moment: the previous job is still being saved",
+  "El pueblo echa una mano": "The village lends a hand",
+  "Remedios ha puesto una mesa junto al Ayuntamiento: al terminar el capítulo 5, cada estación trae seis encargos que se cuentan solos mientras juegas.": "Remedios has set up a desk by the Town Hall: once chapter 5 is done, each season brings six tasks that count themselves as you play.",
+  "Con cuatro sellos te llevas una bola de la estación y 80 🪙. Con seis, un pendón en la plaza, 120 🪙 y una carta que llevaba años mal archivada.": "Four stamps earn you a season globe and 80 🪙. Six bring a banner to the square, 120 🪙 and a letter that had been misfiled for years.",
+  "Escuela: cambia tres cosechas ⭐ distintas por 6 de compost, una vez por semana. Lo que lleves crece en los bancales.": "School: trade three different ⭐ crops for 6 compost, once a week. What you bring grows in the school beds.",
+  "Molino: con restos o cosecha comen todos tus animales de una vez, cada día.": "Mill: scraps or crops feed all your animals at once, every day.",
+  "Torre del reloj: con alerce, pizarra o cristales, las cinco fabricaciones siguientes tardan la mitad. Una vez por semana.": "Clock tower: with larch, slate or crystals, your next five crafts take half the time. Once a week.",
+  "Cada sitio tiene su gesto, que da un poco más. También puedes ir sin gesto, y a la cuarta ya te sale de memoria.": "Each place has its own hand movement, which gives a little extra. You can also skip it, and by the fourth time you'll know it by heart.",
+
   "Aquí trabaja la gente del pueblo: hay que dejarlo libre": "The townsfolk work here: it has to stay clear",
   "🕰️ Fabricando {0} ({1}), al compás de la torre. Le quedan {2}": "🕰️ Crafting {0} ({1}), in time with the tower. {2} left",
   "El huerto de la escuela, por Lola": "The school garden, by Lola",
