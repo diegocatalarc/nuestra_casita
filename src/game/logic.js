@@ -1,6 +1,6 @@
 // Lógica pura del juego: todo se deriva de marcas de tiempo (simulación perezosa).
 import { CROPS, ANIMALS, NODE_DEFS, BUILDINGS, DECOR, TILE, MAP, HOUSE, VITALS, FAMILY, GOALS, FISH, DISHES, FISHING, PRICES, DEMAND_MULT, ORDER_PAY, NEIGHBORS, VISITORS, AVATAR_LOCKS, lockKey, skillLevel, UPGRADES, FESTIVALS, DIG, COLLECT, COLLECT_ITEMS, FRIEND_LEVELS, BOND_LEVELS, PET_TRAITS, MINE, RECIPES, STATIONS, CRAFT } from './constants';
-import { TIME_SCALE } from './time';
+import { TIME_SCALE, serverNow } from './time';
 import { tileAt, idx, ISLAND } from './worldGen';
 import { clamp, hashStr, mulberry32 } from './rng';
 import { coupleLevel, FAMILY_LEVEL, RENOWN } from './love';
@@ -10,6 +10,7 @@ import { blocksMesa, touchesMesa } from './mesaSite';
 import { siteCleared, touchesSite } from './sites';
 import { onIsle, seasonAt, inIsle, BLOCKED } from './austral';
 import { onSierra } from './sierra';
+import { towerDur, touchesService } from './services'; // en los dos sentidos: solo se usan dentro de funciones
 
 // ---------- Cultivos ----------
 export function cropRate(type, season, greenhouse) {
@@ -122,6 +123,7 @@ export function validateBuilding(world, st, type, x, z, now, ignoreId = null) {
   if (blocksMesa(st.couple, x, z, w, d)) return { ok: false, reason: t("Aquí está la mesa de trabajo") };
   if (touchesSite({ ...st, world }, x, z, w, d)) return { ok: false, reason: t("Aquí hay un rincón del Valle: no se puede tapar") };
   if (touchesVillageProp(x, z, w, d)) return { ok: false, reason: t("Hay una fuente o un puesto del pueblo") };
+  if (touchesService(x, z, w, d)) return { ok: false, reason: t("Aquí trabaja la gente del pueblo: hay que dejarlo libre") };
   for (const [bid, b] of Object.entries(st.buildings)) {
     if (bid === ignoreId) continue;
     if (x < b.x + b.w && x + w > b.x && z < b.z + b.d && z + d > b.z) return { ok: false, reason: t("Se solapa con otro edificio") };
@@ -150,6 +152,7 @@ export function validateDecor(world, st, type, x, z, rot, ignoreId, now) {
   const flat = DECOR[type].flat;
   if (touchesMesa(st.couple, x - w / 2 + 0.1, z - d / 2 + 0.1, w - 0.2, d - 0.2)) return { ok: false, reason: t("Aquí está la mesa de trabajo") };
   if (touchesSite({ ...st, world }, x - w / 2 + 0.05, z - d / 2 + 0.05, w - 0.1, d - 0.1)) return { ok: false, reason: t("Aquí hay un rincón del Valle: no se puede tapar") };
+  if (touchesService(x - w / 2, z - d / 2, w, d)) return { ok: false, reason: t("Aquí trabaja la gente del pueblo: hay que dejarlo libre") };
   for (const [id, o] of Object.entries(st.decor)) {
     if (id === ignoreId) continue;
     if (!!DECOR[o.type].flat !== !!flat) continue; // alfombras se superponen con todo
@@ -526,8 +529,8 @@ export function recipeStatus(couple, r, albumFn) {
   if (u.album) return couple?.albumClaimed?.[u.album] ? { ok: true } : { ok: false, why: t("Completa la página del álbum: {0}", [u.album === 'mineral' ? t("Minerales") : u.album]) };
   return { ok: true };
 }
-/** Duración real de una receta (la Artesanía acorta el tiempo) */
-export const craftDur = (couple, r) => r.simple ? r.dur : Math.max(5, Math.round(r.dur * (1 - 0.04 * (skillLv(couple, 'craft') - 1))));
+/** Duración real de una receta: la Artesanía acorta el tiempo, y la torre de Íñigo si está en marcha (game/services.js). Es la que se enseña y la que se escribe. */
+export const craftDur = (couple, r, now = serverNow()) => towerDur(couple, r.simple ? r.dur : Math.max(5, Math.round(r.dur * (1 - 0.04 * (skillLv(couple, 'craft') - 1)))), now);
 /** ¿Ya tiene la prenda que da esta receta? (las recetas de prenda no se repiten) */
 export const recipeOwned = (couple, r) => { const u = r?.out?.unlock; return !!u && ownsCosmetic(couple, u); };
 export const jobList = (crafts) => Object.values(crafts || {}).filter((j) => j.state === 'work');

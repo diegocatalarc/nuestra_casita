@@ -1,6 +1,7 @@
 import { partnerUid } from '../../store/gameStore';
 import { ITEMS, ALL_RECIPES as RECIPES, STATIONS, CRAFT, MINE, lockKey } from '../constants';
 import { serverNow, fmtDuration } from '../time';
+import { towerBoost, towerUse } from '../services';
 import { canAfford, newId, stationPlaced, recipeStatus, craftDur, jobList, recipeOwned } from '../logic';
 import { me } from '../runtime';
 import { sfx } from '../audio';
@@ -28,13 +29,22 @@ export function startCraft(id, fromRequest = null) {
   if (recipeOwned(s.couple, r)) return toast(t("Ya tienes esta prenda"));
   if (jobList(s.crafts).length >= CRAFT.slots) return toast(t("Ya hay {0} trabajos en marcha. Recoge alguno.", [CRAFT.slots]));
   if (!canAfford(s.couple.inventory, r.in)) return toast(t("Faltan materiales"));
-  const dur = craftDur(s.couple, r);
-  const ops = [...spend(r.in), { op: 'set', col: 'crafts', id: newId('k'), data: { recipe: id, by: s.user.uid, start: now, dur, end: now + dur * 1000, state: 'work', assisted: false } }];
-  if (fromRequest) { ops.push({ op: 'del', col: 'crafts', id: fromRequest }); }
-  commit(ops);
+  const key = newId('k'), ops = (c) => {
+    const dur = craftDur(c, r, now), use = towerUse(c, now); // con la torre en marcha: menos tiempo, y se gasta una en la misma operación
+    return [...spend(r.in), { op: 'set', col: 'crafts', id: key, data: { recipe: id, by: s.user.uid, start: now, dur, end: now + dur * 1000, state: 'work', assisted: false, ...(use.length ? { tower: true } : {}) } }, ...(fromRequest ? [{ op: 'del', col: 'crafts', id: fromRequest }] : []), ...use];
+  };
+  if (towerBoost(s.couple, now)) { // las que quedan son de las dos personas: decide el servidor
+    let dur = 0, left = null;
+    return once(null, (c, q) => { if (fromRequest && !q) return 'done'; if (!canAfford(c.inventory, r.in)) return 'mats'; const o = ops(c); dur = o.find((x) => x.op === 'set').data.dur; left = towerBoost(c, now)?.left ?? null; return o; },
+      { ...taken(), mats: t("Faltan materiales") }, fromRequest ? { at: ['crafts', fromRequest] } : {}).then((ok) => { if (ok) started(id, r, dur, left); return ok; });
+  }
+  commit(ops(s.couple));
+  started(id, r, craftDur(s.couple, r, now));
+}
+function started(id, r, dur, left = null) {
   pinDone('recipe', id);
   sfx('build'); doAnim('build', 1200);
-  toast(r.station === 'forge' ? t("🛠️ Fabricando {0} ({1}). En la fragua puedes terminarlo antes", [recipeLabel(id), fmtDuration(dur * 1000)]) : t("🛠️ Fabricando {0} ({1})", [recipeLabel(id), fmtDuration(dur * 1000)]));
+  toast(left ? t("🕰️ Fabricando {0} ({1}), al compás de la torre. Le quedan {2}", [recipeLabel(id), fmtDuration(dur * 1000), left - 1]) : r.station === 'forge' ? t("🛠️ Fabricando {0} ({1}). En la fragua puedes terminarlo antes", [recipeLabel(id), fmtDuration(dur * 1000)]) : t("🛠️ Fabricando {0} ({1})", [recipeLabel(id), fmtDuration(dur * 1000)]));
 }
 
 /** La otra persona acelera un trabajo (−30 % del tiempo restante, una vez por trabajo) */

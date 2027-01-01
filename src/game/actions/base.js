@@ -3,6 +3,7 @@ import { serverNow, dateKey, daysBetween, TIME_SCALE, fmtDuration } from '../tim
 import { cropInfo, isPlantable, nodeAlive, nodeAmount, animalStats, animalPos, validateBuilding, validateDecor, canAfford, newId, petTrait, doubleHarvestChance, tierOf, rareCrop, animalCapacity, buildingAt } from '../logic';
 import { findPath } from '../movement';
 import { touchesSite } from '../sites';
+import { touchesService } from '../services';
 import { getUp, me } from '../runtime';
 import { HOUSE_DOC } from '../initialState';
 import { localZone } from '../tz';
@@ -152,6 +153,7 @@ export function plantAt(tx, tz, pick) {
     if (!rareCrop(s.couple, cropId)) return toast(t("Esa semilla se desbloquea en el 🏪 Mercado"));
     if (!isPlantable(s.world, s.buildings, tx, tz, cropId, s.soil)) return toast(CROPS[cropId]?.shade ? t("Los hongos crecen en el suelo del bosque o en el Cobertizo de hongos") : t("Aquí no se puede plantar"));
     if (touchesSite(s, tx, tz)) return toast(t("Aquí hay un rincón del Valle: no se puede tapar"));
+    if (touchesService(tx, tz, 1, 1)) return toast(t("Aquí trabaja la gente del pueblo: hay que dejarlo libre"));
     const ex = s.crops[key];
     if (ex && !ex.harvested) return toast(t("Ya hay algo plantado ahí"));
     if (vr) return plantVariety(key, tx, tz, vr);

@@ -6,6 +6,7 @@ import { FIXED, blocksMesa } from './mesaSite';
 import { touchesSite } from './sites';
 import { touchesVillageProp } from './villageProps';
 import { waystoneSpot } from './travel';
+import { serviceBare, touchesService } from './services';
 
 export const KNACK = 3; // gestos buenos para sabérselo de memoria
 /** Cuánto se adelanta la pieza según los golpes acertados. Con menos de dos (o sin llegar a naranja), el tiempo de siempre. */
@@ -86,7 +87,8 @@ export function forgePlan(couple, j, { uid, id, hits = 0, memory = false, now })
   const cut = FORGE_CUT[memory ? FORGE_GOOD : Math.min(4, hits)];
   if (!cut) return 'no';
   const learn = !memory && hits >= FORGE_GOOD ? learnData(couple, uid, j.recipe) : {};
-  return [{ op: 'set', col: 'crafts', id, data: { forged: cut, end: now + (j.end - now) * (1 - cut) } }, ...(Object.keys(learn).length ? [{ op: 'patch', data: learn }] : [])];
+  const left = Math.max((j.end - now) * (1 - cut), j.tower ? Math.min(5000, j.end - now) : 0); // con la torre, nunca menos de 5 s
+  return [{ op: 'set', col: 'crafts', id, data: { forged: cut, end: now + left } }, ...(Object.keys(learn).length ? [{ op: 'patch', data: learn }] : [])];
 }
 
 // ---------- Sitio de la olla ----------
@@ -108,7 +110,7 @@ function potFits(st, x, z) {
   }
   if (Object.values(st.buildings || {}).some((b) => hit(b.x, b.z, b.x + b.w, b.z + b.d))) return false;
   if (Object.values(st.decor || {}).some((o) => { const D = DECOR[o.type]; if (!D) return false; const q = (o.rot || 0) % 2 ? [D.d, D.w] : [D.w, D.d]; return hit(o.x - q[0] / 2, o.z - q[1] / 2, o.x + q[0] / 2, o.z + q[1] / 2); })) return false;
-  if (blocksMesa(st.couple, x0, z0, w, d) || touchesSite(st, x0, z0, w, d) || touchesVillageProp(x0, z0, w, d)) return false;
+  if (blocksMesa(st.couple, x0, z0, w, d) || touchesSite(st, x0, z0, w, d) || touchesVillageProp(x0, z0, w, d) || touchesService(x0, z0, w, d)) return false;
   const h = waystoneSpot(world, WAYSTONES[0]);
   return ![...FIXED, ...(h ? [[h.x, h.z]] : [])].some(([a, b]) => a > x0 - 0.4 && a < x1 + 0.4 && b > z0 - 0.4 && b < z1 + 0.4);
 }
@@ -128,11 +130,12 @@ export function potSpot(st) {
 
 // ---------- Suelo sin hierba debajo ----------
 export const FORGE_S = 0.5, FORGE_DX = 0.105; // el modelo (3,84 × 1,85) a la huella de la fragua de siempre, centrado
-/** Rectángulos [x0, z0, x1, z1] de la olla y las fraguas: ahí no se dibujan hierba ni flores. */
+/** Rectángulos [x0, z0, x1, z1] de la olla, las fraguas y los servicios del pueblo: ahí no se dibujan hierba ni flores. */
 export function bareKey(st) {
   const out = [], p = potSpot(st);
   if (p) out.push([p.x + BOX.x0, p.z + BOX.z0, p.x + BOX.x1, p.z + BOX.z1]);
   for (const o of Object.values(st.decor || {})) if (o.type === 'st_forge') { const D = DECOR.st_forge, q = (o.rot || 0) % 2 ? [D.d, D.w] : [D.w, D.d]; out.push([o.x - q[0] / 2, o.z - q[1] / 2, o.x + q[0] / 2, o.z + q[1] / 2]); }
+  out.push(...serviceBare(st.couple));
   return out.map((r) => r.map((v) => v.toFixed(2)).join()).sort().join(';');
 }
 export const bareList = (key) => (key ? key.split(';').map((r) => r.split(',').map(Number)) : []);
