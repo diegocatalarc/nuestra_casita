@@ -155,6 +155,9 @@ try {
     await P.B.bringToFront(); check(await b.until(() => window.__fogon.set === true), 'la otra persona oye el clic'); await b.shot('4-torre'); await P.B.click('.serv-grip .fogon-main'); await P.A.bringToFront(); check(await a.until(() => window.__fogon.n === 1), 'al encajarlo, cuenta el tirón');
     await P.B.bringToFront(); await P.B.keyboard.press('Escape'); await P.A.bringToFront(); check(await a.until(() => window.__fogon.role === null), 'si la otra persona sale, se sigue con Íñigo'); await a.shot('4-se-va');
     await a.play('good'); await a.won(); c = await a.couple(); check(c.services.tower.left === 5 && c.services.tower.first && c.inventory.slate === 4, 'se termina a solas, con el mismo premio y un solo cobro'); await P.A.keyboard.press('Escape');
+    // invitar y empezar a solas: la invitación se retira
+    await a.patch({ 'services.school': null }); await P.A.bringToFront(); await a.open('school'); await a.act('juntos'); await P.B.bringToFront(); await P.B.waitForSelector('.duobar.ask button.primary', { timeout: 20000 }); await P.A.bringToFront(); await P.A.locator('[data-act="gesto"],[data-act="memoria"]').first().waitFor(); await a.act('gesto'); await a.ready();
+    await P.B.bringToFront(); check(await b.until(() => !window.__nc.useGame.getState().playAsk), 'empezar a solas retira la invitación'); await P.A.bringToFront(); await P.A.keyboard.press('Escape');
     // a la vez, sin acuerdo: paga una
     await a.patch({ 'services.school': null, 'inventory.compost': 0 }); const both = await Promise.all([a, b].map((q) => q.get(async () => (await import('/src/game/actions/index.js')).useService('school', { pay: ['carrot', 'tomato', 'pumpkin'] })))); c = await a.couple();
     check(both.filter((x) => x === true).length === 1 && both.includes('done') && c.inventory.compost === 6 && c.premium.pumpkin === 2, `dos a la vez: cobra una y la otra lo sabe (${both})`);
