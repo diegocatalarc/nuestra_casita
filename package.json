@@ -38,6 +38,7 @@
     "costa": "node tests/e2e/costa.mjs",
     "rincones": "node tests/e2e/rincones.mjs",
     "bosque": "node tests/e2e/bosque.mjs sitios && node tests/e2e/bosque.mjs bosque && node tests/e2e/bosque.mjs pico && node tests/e2e/bosque.mjs movil",
+    "servicios": "node tests/e2e/servicios.mjs",
     "fogones": "node tests/e2e/fogones.mjs",
     "pueblo": "node tests/e2e/pueblo.mjs",
     "ayudas": "node tests/e2e/ayudas.mjs",
