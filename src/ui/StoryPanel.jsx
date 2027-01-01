@@ -7,8 +7,9 @@ import { castById } from '../game/story/characters';
 import { replayScene, sceneExists } from '../game/story/director';
 import { stepHint } from '../game/story/stepHints';
 import { hintContext } from './hintActions';
-import { LETTERS, envelopeWon, letterReady, letterTitle } from '../game/story/letters';
+import { LETTERS, letterTitle, letterWon } from '../game/story/letters';
 import Modal from './Modal';
+import './expediente.css';
 import { t } from '../i18n';
 
 export const rewardChips = (rw = {}) => [
@@ -43,18 +44,16 @@ function Step({ row, inv, how }) {
 
 /** Las cartas de los expedientes de estación, para releerlas. */
 function Letters({ couple }) {
-  const won = LETTERS.map((l, k) => ({ ...l, k })).filter((l) => envelopeWon(couple, l.k)), wait = won.filter((l) => !letterReady(couple, l.k));
   return (
     <div>
       <h3>{t("Cartas del Ayuntamiento")}</h3>
-      {won.filter((l) => letterReady(couple, l.k)).map((l) => (
+      {LETTERS.map((l, k) => ({ ...l, k })).filter((l) => letterWon(couple, l.k)).map((l) => (
         <details key={l.k} className="goal done exp-mail" style={{ marginTop: 8 }}>
           <summary><b>✉️ {letterTitle(l.k)}</b></summary>
           <p className="hint" style={{ whiteSpace: 'pre-line' }}>{[...l.body, l.sign].join('\n')}</p>
           <button className="btn ghost" onClick={() => { useGame.getState().set({ panel: null }); replayScene(`exp.carta${l.k}`); }}>{t("▶ Ver la escena otra vez")}</button>
         </details>
       ))}
-      {wait.length > 0 && <p className="sub">✉️ {t("Remedios todavía está descifrando un sobre.")}</p>}
     </div>
   );
 }
@@ -109,7 +108,7 @@ export default function StoryPanel() {
             ))}
           </div>
         )}
-        {[0, 1, 2, 3].some((k) => envelopeWon(s.couple, k)) && <Letters couple={s.couple} />}
+        {[0, 1, 2, 3].some((k) => letterWon(s.couple, k)) && <Letters couple={s.couple} />}
       </div>
     </Modal>
   );

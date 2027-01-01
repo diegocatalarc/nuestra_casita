@@ -1,11 +1,11 @@
-// Expediente de estación: cuentas, sellos, premios, repetición anual, cartas pendientes y sitio en la plaza.
+// Expediente de estación: cuentas, sellos, premios, repetición anual, cartas y sitio en la plaza.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 vi.mock('../src/services/backend', async (f) => ({ ...(await f()), getBackend: vi.fn() }));
 import fs from 'node:fs';
 import { generateWorld } from '../src/game/worldGen';
 import { ALL_RECIPES, COLLECT, CROPS, DECOR, DISHES, FISH, ITEMS, NODE_DEFS, PRICES } from '../src/game/constants';
 import { FRONT, ORDEN, PRIZE, SEASONS, TASKS, TILES, bannerAt, countOf, daysLeft, fullKeys, isFull, needsNew, nota, partsFor, pending, prizePlan, renewPlan, seasonAt, sheetOf, stampPlan, stampsOf } from '../src/game/expediente';
-import { CARTAS, LETTERS, LETTERS_READY, letterScenes } from '../src/game/story/letters';
+import { LETTERS, letterScenes } from '../src/game/story/letters';
 import { SCENES, addSeen, dueLetterScene, loadSeen } from '../src/game/story/director';
 import { FRIENDS } from '../src/game/story/friendship';
 import { blockedPoint, findPath, rebuildCollision } from '../src/game/movement';
@@ -176,18 +176,17 @@ describe('las acciones del juego apuntan solas', () => {
   });
 });
 
-describe('cartas pendientes', () => {
-  afterEach(() => { CARTAS.ready = LETTERS_READY; });
+describe('cartas 215 a 218', () => {
   const c = pair(0, { expediente: { 0: { veces: 1 }, 2: { veces: 2 } } });
-  it('sin visto bueno no se entregan; al activarlas llegan todas las ya ganadas', () => {
-    CARTAS.ready = false; expect(letterScenes(c)).toEqual(['exp.abierto']); CARTAS.ready = true; expect(letterScenes(c)).toEqual(['exp.abierto', 'exp.carta0', 'exp.carta2']);
+  it('una por expediente cerrado, y el cierre con las cuatro', () => {
+    expect(letterScenes(pair(0))).toEqual(['exp.abierto']); expect(letterScenes(c)).toEqual(['exp.abierto', 'exp.carta0', 'exp.carta2']);
     expect(letterScenes({ ...c, expediente: { ...c.expediente, cierre: 1 } })).toContain('exp.cierre'); expect(letterScenes({ story: {} })).toEqual([]);
   });
   it('que una persona la lea no se la quita a la otra', () => {
-    CARTAS.ready = true; for (const id of letterScenes(c)) addSeen('cc', 'ana', [id]);
+    for (const id of letterScenes(c)) addSeen('cc', 'ana', [id]);
     expect(dueLetterScene(c, loadSeen('cc', 'ana'))).toBe(null); expect(dueLetterScene(c, loadSeen('cc', 'beto'))).toBe('exp.abierto');
   });
-  it('cuatro cartas, de la 215 a la 218, y cada escena existe', () => { expect(LETTERS.map((l) => l.no)).toEqual([215, 216, 217, 218]); CARTAS.ready = true; for (const id of [...letterScenes({ ...c, expediente: { 0: { veces: 1 }, 1: { veces: 1 }, 2: { veces: 1 }, 3: { veces: 1 }, cierre: 1 } })]) expect(SCENES[id], id).toBeTruthy(); });
+  it('cuatro cartas, de la 215 a la 218, y cada escena existe', () => { expect(LETTERS.map((l) => l.no)).toEqual([215, 216, 217, 218]); for (const id of [...letterScenes({ ...c, expediente: { 0: { veces: 1 }, 1: { veces: 1 }, 2: { veces: 1 }, 3: { veces: 1 }, cierre: 1 } })]) expect(SCENES[id], id).toBeTruthy(); });
 });
 
 describe('en la plaza', () => {

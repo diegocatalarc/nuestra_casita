@@ -1,13 +1,9 @@
 // Las cartas mal archivadas del Ayuntamiento (215 a 218), una por expediente de estación cerrado, y el cierre de las cuatro. También la escena de apertura.
-// BORRADOR: los textos de las cartas y del cierre están pendientes de visto bueno. Mientras LETTERS_READY sea false, los seis sellos entregan
-// sus monedas y su pendón y Remedios dice que sigue descifrando el sobre. Al ponerlo a true no hay que migrar nada: las cartas se deducen de los
-// expedientes cerrados (`veces`), así que quien ya los tuviera las recibe todas.
+// Textos aprobados por la persona dueña. No se guarda nada al entregarlas: se deducen de los expedientes cerrados (`veces`).
 import { t } from '../../i18n';
 
-export const LETTERS_READY = false;
-/** Lo que consulta el juego; las pruebas lo cambian para ver los dos estados. */
-export const CARTAS = { ready: LETTERS_READY };
-
+/** Lo que dice alguien va entre comillas, como en las demás escenas. */
+const say = (x) => t("«{0}»", [x]);
 const R = 'remedios', F = 'funcionario', N = 'narrator';
 /** Por estación: dónde estaba archivada (Remedios), la carta y quién la recibe. */
 export const LETTERS = [
@@ -70,32 +66,31 @@ export const LETTER_SCENES = {
     mood: 'day', title: t("Una mesa en la plaza"),
     pages: [
       { who: N, text: t("Junto a la escalinata del Ayuntamiento hay una mesa nueva. Encima, cuatro carpetas y un sello. Debajo, una caja de sobres devueltos.") },
-      { who: F, text: t("Consta que el clima era de la casita. No consta en ningún impreso. Sin impreso, una estación no ha pasado: solo ha hecho tiempo.") },
-      { who: R, text: t("Así que habrá un expediente por estación: seis encargos en el tablón, de los de cada día. Cosechar, cocinar, pescar, pasear. Con cuatro basta.") },
-      { who: R, text: t("No hay que entregar nada: se hace, se cuenta solo y aquí se estampa. Lo del sello es importante. El Funcionario duerme mejor.") },
+      { who: F, text: say(t("Consta que el clima era de la casita. No consta en ningún impreso. Sin impreso, una estación no ha pasado: solo ha hecho tiempo.")) },
+      { who: R, text: say(t("Así que habrá un expediente por estación: seis encargos en el tablón, de los de cada día. Cosechar, cocinar, pescar, pasear. Con cuatro basta.")) },
+      { who: R, text: say(t("No hay que entregar nada: se hace, se cuenta solo y aquí se estampa. Lo del sello es importante. El Funcionario duerme mejor.")) },
     ],
   },
   ...Object.fromEntries(LETTERS.map((l, k) => [`exp.carta${k}`, {
     mood: l.mood, title: letterTitle(k),
-    pages: [{ who: R, text: l.intro }, { who: N, text: l.body.join('\n'), letter: l }, { who: N, text: l.after }],
+    pages: [{ who: R, text: say(l.intro) }, { who: N, text: l.body.join('\n'), letter: l }, { who: N, text: l.after }],
   }])),
   'exp.cierre': {
     mood: 'dusk', title: t("Las cuatro estaciones"),
     pages: [
-      { who: F, text: t("Cuatro estaciones, cuatro expedientes, cuatro cartas. Falta la firma de la autoridad competente. He buscado en todos los cajones y no consta ninguna autoridad. Constan vecinos.") },
-      { who: F, text: t("Firmo como testigo. Es un cargo que no existe. Lo he inventado esta mañana y me queda bien.") },
-      { who: R, text: t("Pues que conste: las estaciones son de quien las cuenta a otra persona.") },
+      { who: F, text: say(t("Cuatro estaciones, cuatro expedientes, cuatro cartas. Falta la firma de la autoridad competente. He buscado en todos los cajones y no consta ninguna autoridad. Constan vecinos.")) },
+      { who: F, text: say(t("Firmo como testigo. Es un cargo que no existe. Lo he inventado esta mañana y me queda bien.")) },
+      { who: R, text: say(t("Pues que conste: las estaciones son de quien las cuenta a otra persona.")) },
     ],
   },
 };
 
-/** ¿Hay un sobre de esta estación ganado? ¿Y se puede leer ya? */
-export const envelopeWon = (couple, k) => couple?.expediente?.[k]?.veces > 0;
-export const letterReady = (couple, k) => CARTAS.ready && envelopeWon(couple, k);
+/** ¿Se ha ganado ya la carta de esta estación? */
+export const letterWon = (couple, k) => couple?.expediente?.[k]?.veces > 0;
 /** Escenas del expediente que corresponden a esta partida, en orden. No se escribe nada: lo visto se recuerda por persona y dispositivo (director.js). */
 export function letterScenes(couple) {
   if (!couple?.story?.claimed?.c5) return [];
-  const out = ['exp.abierto', ...[0, 1, 2, 3].filter((k) => letterReady(couple, k)).map((k) => `exp.carta${k}`)];
-  if (CARTAS.ready && couple.expediente?.cierre) out.push('exp.cierre');
+  const out = ['exp.abierto', ...[0, 1, 2, 3].filter((k) => letterWon(couple, k)).map((k) => `exp.carta${k}`)];
+  if (couple.expediente?.cierre) out.push('exp.cierre');
   return out;
 }
