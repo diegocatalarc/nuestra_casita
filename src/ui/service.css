@@ -1,0 +1,18 @@
+/* Escuela, molino y torre de cerca (ui/ServiceUI.jsx). Lo común está en fogon.css */
+.serv-card h2 { margin: 0; font-size: 21px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; }
+.serv-card p { max-width: 620px; line-height: 1.3; } .serv-card .serv-says { font-style: italic; color: #6d5443; font-size: 15px; }
+.serv-deal b, .serv-ask b { display: inline-block; background: #fdeebf; border-radius: 10px; padding: 0 9px; margin-right: 4px; } .serv-deal span { white-space: normal; }
+.serv-card small { font-size: 13px; font-weight: 700; color: #6d5443; } .serv-card .serv-back { font-weight: 800; } .serv-card .serv-lack { background: #fff3ef; border: 2px solid #eec3b4; border-radius: 16px; padding: 8px 14px; }
+.serv .fogon-list button:disabled { opacity: .45; }
+.serv-step { flex: 0 0 auto; width: 124px; border: 3px solid var(--line); border-radius: 18px; background: #fff; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px; } .serv-step.on { border-color: #c97a10; background: #fff6df; }
+.serv-step > span { font-size: 26px !important; } .serv-step > div { display: flex; align-items: center; gap: 4px; margin-top: 3px; } .serv-step i { font-style: normal; font-weight: 900; font-size: 19px; min-width: 22px; text-align: center; }
+.serv .serv-step button { width: 44px; min-height: 44px; border-radius: 50%; border: 2px solid var(--line); background: var(--paper); font-size: 24px; font-weight: 900; line-height: 1; padding: 0; }
+.serv-grip { pointer-events: none !important; } .serv-grip button { pointer-events: auto; }
+.serv-grip p { margin: 0; background: #c9546f; color: #fff; border: 4px solid #fff3e2; border-radius: 30px; padding: 10px 28px; font-weight: 900; font-size: 24px; line-height: 1.15; text-align: center; box-shadow: 0 8px 20px rgba(70, 30, 20, .3); } .serv-grip.hot p { background: #a8630a; }
+.serv-grip small { display: block; font-size: 13px; font-weight: 700; opacity: .95; margin-top: 2px; }
+.serv-nudge { animation: servNudge 1.3s ease-in-out infinite; } @keyframes servNudge { 50% { transform: translateY(12px); } }
+@media (pointer: coarse) { .serv-grip small { display: none; } }
+@media (max-width: 520px) { .serv-card h2 { font-size: 18px; } .serv-card p { font-size: 14.5px; } .serv-card .serv-says { font-size: 13.5px; } .serv-grip p { font-size: 20px; padding: 8px 20px; } .serv-card { gap: 7px; } .serv .fogon-list > button { min-height: 86px; } .serv .serv-step button { min-height: 44px; } }
+@media (max-height: 520px) { .serv-card.side { left: auto; right: calc(env(safe-area-inset-right, 0px) + 10px); transform: none; width: min(56vw, 620px); max-height: calc(100vh - 20px); padding: 9px 12px; gap: 5px; bottom: 10px; } .serv-card.side p { font-size: 14px; } .serv-card.side .serv-says { font-size: 13px; } .serv-card.side .fogon-main { min-width: 190px; min-height: 48px; font-size: 18px; } .serv-grip p { font-size: 18px; padding: 7px 20px; } .serv .fogon-foot { flex-wrap: nowrap; } .serv .fogon-say { max-width: 46vw; font-size: 15px; } .serv .fogon-again { min-width: 150px; } }
+@media (prefers-reduced-motion: reduce) { .serv-nudge { animation: none; } }
+@media (max-width: 520px) { .serv .fogon-list > button { flex: 1 1 0; min-width: 88px; max-width: 118px; } } /* las tres opciones enteras en el móvil */

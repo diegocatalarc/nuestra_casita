@@ -1,0 +1,23 @@
+// v57: copia de seguridad y partida de prueba
+export default {
+  "hoy": "today",
+  "ayer": "yesterday",
+  "hace {0} días": "{0} days ago",
+  "Ese archivo no es una copia de Nuestra Casita.": "That file is not a Nuestra Casita backup.",
+  "La copia es de una versión más nueva del juego. Recarga la página y prueba otra vez.": "This backup comes from a newer version of the game. Reload the page and try again.",
+  "No hay sitio en este navegador para la partida de prueba.": "There is no room in this browser for the practice game.",
+  "Copia lista. Guárdala en un sitio seguro, por ejemplo en iCloud o Drive.": "Backup ready. Keep it somewhere safe, such as iCloud or Drive.",
+  "No se ha guardado la copia.": "The backup was not saved.",
+  "Este navegador no deja guardar archivos. Abre el juego en un ordenador o en Safari y prueba otra vez.": "This browser does not allow saving files. Open the game on a computer or in Safari and try again.",
+  "🧪 Partida de prueba": "🧪 Practice game",
+  "Esto es una copia. Nada de lo que hagas aquí cambia vuestra partida, y se borra al salir.": "This is a copy. Nothing you do here changes your game, and it is deleted when you leave.",
+  "Volver a mi partida": "Back to my game",
+  "Copia de seguridad": "Backup",
+  "Guarda la partida entera en un archivo de tu dispositivo: casita, huerto, objetos, historia y fotos.": "Saves the whole game to a file on your device: cottage, garden, items, story and photos.",
+  "Última copia: {0}.": "Last backup: {0}.",
+  "Todavía no has hecho ninguna.": "You have not made one yet.",
+  "💾 Guardar una copia": "💾 Save a backup",
+  "También puedes abrir una copia como partida de prueba, solo en esta pestaña, para ver que está bien o probar cosas sin arriesgar la vuestra.": "You can also open a backup as a practice game, in this tab only, to check it or try things without risking yours.",
+  "🧪 Probar con una copia de ahora": "🧪 Try with a copy of the current game",
+  "📂 Abrir un archivo de copia": "📂 Open a backup file",
+};

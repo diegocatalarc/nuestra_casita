@@ -1,0 +1,25 @@
+// Traducciones del motor de la historia (Diario del Valle).
+export default {
+  '📜 Paso cumplido: {0}': '📜 Step done: {0}',
+  '📖 ¡Capítulo completado! {0}': '📖 Chapter complete! {0}',
+  '🕰️ Pieza del reloj': '🕰️ Clock piece',
+  'Desbloqueo': 'Unlock',
+  'Habla con el vecino en el pueblo': 'Talk to the neighbor in the village',
+  '¡Hecho!': 'Done!',
+  'Entregar': 'Deliver',
+  '📖 Diario del Valle': '📖 Valley Journal',
+  'Las primeras cartas del valle están por llegar…': 'The first letters of the valley are on their way…',
+  'Abrir el diario': 'Open the journal',
+  'Piezas del reloj': 'Clock pieces',
+  'De': 'From',
+  'Reclamar': 'Claim',
+  'Completa los pasos para reclamar': 'Complete the steps to claim',
+  '🌟 Habéis completado este libro. ¡Pronto más cartas!': "🌟 You've finished this book. More letters soon!",
+  'Capítulos anteriores': 'Previous chapters',
+  // Roles de characters.js (esqueleto del reparto; el chat de contenido puede repetirlos en en-historia.js)
+  'Alcaldesa': 'Mayor',
+  'Panadera': 'Baker',
+  'Relojero': 'Clockmaker',
+  'Maestra y hortelana': 'Teacher and gardener',
+  'Tendero y molinero': 'Shopkeeper and miller',
+};

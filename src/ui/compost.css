@@ -1,0 +1,10 @@
+.compost-bin { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; padding: 10px; border-radius: 12px; background: #7a5232; box-shadow: inset 0 3px 8px #0005; }
+.compost-bin i { height: 26px; border-radius: 7px; background: #0003; transition: background .2s; }
+.compost-bin i.on { background: #a7b45a; } .compost-bin i.mark { background: #6f9a45; }
+.compost-out { margin: 10px 2px; }
+.compost-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.compost-items button { min-height: 76px; border: 2px solid var(--line); border-radius: 14px; background: #fff; color: inherit; font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
+.compost-items button:disabled { opacity: .45; cursor: default; } .compost-items button:focus-visible { outline: 3px solid #5a9e4a; }
+.compost-items .emoji { font-size: 24px; } .compost-items small { font-size: 11px; color: var(--ink-l); }
+.compost-go { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; margin-top: 14px; }
+@media (max-width: 480px) { .compost-bin { grid-template-columns: repeat(6, 1fr); } .compost-go .btn { flex: 1; } }
