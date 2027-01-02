@@ -47,14 +47,15 @@ export function potGame({ calm = false, wait = 1700 } = {}) {
 }
 
 /** Fragua. phase: hold → strike (cuatro aros) → end. `hits`: golpes acertados; `last`: cómo fue el último. */
-export function forgeGame({ calm = false } = {}) {
-  const g = { phase: 'hold', v: 0, down: false, t: -700, good: false, why: '', dots: 0, calm, hits: 0, n: 0, done: false, last: '' };
+export function forgeGame({ calm = false, patient = false } = {}) {
+  const g = { phase: 'hold', v: 0, down: false, t: -700, good: false, why: '', dots: 0, calm, hits: 0, n: 0, done: false, last: '', patient, soft: 0 };
+  const first = () => g.patient && g.n === 0; // en la lección, el primer golpe espera: el aro se cierra y se queda, y darle antes de tiempo no cuenta
   const end = (why) => { g.phase = 'end'; g.good = g.hits >= 2; g.why = why || (g.good ? 'good' : 'miss'); g.down = false; };
   const strike = (ok) => { g.done = true; g.last = ok ? 'hit' : 'miss'; if (ok) { g.hits++; g.dots = g.hits; } };
   const aim = () => tune(g.calm).ring * RING_AT;
   g.setCalm = () => { if (g.phase === 'hold') g.calm = true; };
   g.cancel = () => { g.down = false; };
-  g.press = () => { if (g.phase === 'hold') g.down = true; else if (g.phase === 'strike' && !g.done && g.t > 0) strike(Math.abs(g.t - aim()) <= tune(g.calm).tol); };
+  g.press = () => { if (g.phase === 'hold') g.down = true; else if (g.phase === 'strike' && !g.done && g.t > 0) { const ok = Math.abs(g.t - aim()) <= tune(g.calm).tol; if (!ok && first()) { g.soft++; g.t = -200; } else strike(ok); } };
   g.release = () => { if (g.phase !== 'hold') return; const r = release(g, tune(g.calm)); if (r === 'over') end('over'); else if (r === 'good') { g.phase = 'strike'; g.t = -700; } };
   /** Radio del aro blanco: 1 cuando toca golpear. */
   g.ring = () => 1 + (1 - Math.max(0, g.t) / aim()) * 0.95;
@@ -62,6 +63,7 @@ export function forgeGame({ calm = false } = {}) {
     if (g.phase === 'hold') { if (holdStep(g, dt, tune(g.calm).heat)) end('over'); return; }
     if (g.phase !== 'strike') return;
     const T = tune(g.calm); g.t += dt;
+    if (!g.done && first()) g.t = Math.min(g.t, aim());
     if (!g.done && g.t > aim() + T.tol) strike(false);
     if (g.t >= T.ring && g.done) { g.n++; if (g.n >= 4) end(); else { g.t = 0; g.done = false; g.last = ''; } }
   };
@@ -151,7 +153,7 @@ export function fogonFrame(kind, w, h, side = 0, lesson = false) {
   const narrow = w / h < 0.9, top = lesson && narrow ? (w < 620 ? 168 : 200) : 0, low = w < 900, left = lesson && !narrow ? (low ? Math.min(270, w * 0.33) : Math.min(290, w * 0.27) + 24) : 0;
   const room = h - top - (h < 520 ? 96 : 170);
   const wide = kind === 'olla' ? 1.9 : narrow ? 1.9 : 3.05, u = Math.min((w - left) / wide, room / (kind === 'olla' ? 1.95 : 1.95));
-  const f = { w, h, u, cx: left && !low ? Math.max(w / 2, left + 0.98 * u) : left + (w - left) / 2, cy: top + (h - top) / 2 - (h < 520 ? 22 : 34), narrow, top, left, low };
+  const f = { w, h, u, cx: left && !low && kind === 'olla' ? Math.max(w / 2, left + 0.98 * u) : left + (w - left) / 2, cy: top + (h - top) / 2 - (h < 520 ? 22 : 34), narrow, top, left, low };
   return kind === 'olla' ? { ...f, fx: 0, fy: 0.78, fz: 0 } : { ...f, fx: narrow ? (side ? 0.45 : -0.75) : -0.12, fy: 0.62, fz: -0.1 };
 }
 export const project = (f, [x, y, z]) => [f.cx + (x - f.fx) * f.u, f.cy - ((y - f.fy) * C - (z - f.fz) * S) * f.u];

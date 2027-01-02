@@ -1,4 +1,4 @@
-// e2e: lo que cuesta ver o entender con el dedo (avisos, cancelar, repetir) y las lecciones de la mesa y la olla.
+// e2e: lo que cuesta ver o entender con el dedo (avisos, cancelar, repetir) y las lecciones (mesa, olla, fragua, tierra, semillas, pesca y construir).
 // Uso: npm run lecciones. Con SHOTS=carpeta guarda capturas; con ONLY=1,3 juega solo esas partes.
 import { startVite, launch, newContext, watchErrors, startGame } from './harness.mjs';
 
@@ -36,6 +36,37 @@ const pot = (g, mode) => g.get(async (mode) => {
   if (mode === 'good') while (p.phase === 'steam' && n < 5000) { if (p.gold()) { send('pointerdown'); send('pointerup'); } await step(); }
   await new Promise((r) => setTimeout(r, 120)); return { phase: p.phase, good: p.good, why: p.why };
 }, mode);
+
+/** En la olla y la fragua: la tarjeta cabe y no tapa el medidor ni los botones. Devuelve qué falla, o ''. */
+const fogonFits = (g) => g.get(() => {
+  const c = document.querySelector('.les-say'), r = c?.getBoundingClientRect(); if (!r) return 'no está'; if (r.left < 0 || r.top < 0 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5) return 'se sale';
+  const over = (q, m = 0) => q.left < r.right + m && q.right > r.left - m && q.top < r.bottom + m && q.bottom > r.top - m;
+  const p = c.querySelector('.les-tx').getBoundingClientRect(); if (p.bottom > r.bottom - 3 || p.top < r.top + 3) return `el texto no cabe (${Math.round(p.height)} en ${Math.round(r.height)})`;
+  for (const s of ['.fogon-main', '.fogon-again', '.fogon-pill']) for (const e of document.querySelectorAll(s)) if (over(e.getBoundingClientRect(), 1)) return `tapa ${s}`;
+  for (const e of document.querySelectorAll('.fg-line')) { const w = Number(e.getAttribute('stroke-width')) / 2; if (over(e.getBoundingClientRect(), w)) return 'tapa el medidor'; }
+  const tag = document.querySelector('.les-tag')?.getBoundingClientRect(); if (tag && (tag.left < 0 || tag.right > innerWidth || over(tag))) return 'la etiqueta no cabe';
+  const name = document.querySelector('.fogon-pill.name')?.getBoundingClientRect(), line = document.querySelector('.fg-line')?.getBoundingClientRect(); if (name?.width && line && line.left < name.right && line.right > name.left && line.top < name.bottom) return 'el nombre tapa el medidor'; return '';
+});
+
+/** Parcelas libres de la huerta, de tres en tres seguidas: [x, z] de la primera, la más cercana a quien juega. */
+const plot = (g) => g.get(() => { const { useGame, logic, runtime } = window.__nc, s = useGame.getState(), m = runtime.me, ok = (x, z) => logic.isPlantable(s.world, s.buildings, x, z, null, s.soil) && !s.crops[`${x}_${z}`]; let best = null; for (let z = 4; z < 46; z++) for (let x = 4; x < 44; x++) if (ok(x, z) && ok(x + 1, z) && ok(x + 2, z)) { const d = Math.hypot(x - m.x, z - m.z); if (!best || d < best[2]) best = [x, z, d]; } return best; });
+/** La tarjeta del jardín: dentro de la pantalla, sin pisar la barra ni a quien juega (en el centro). */
+const yardFits = (g) => g.get(() => {
+  const r = document.querySelector('.les-say')?.getBoundingClientRect(); if (!r) return 'no está'; if (r.left < 0 || r.right > innerWidth + 0.5 || r.bottom > innerHeight) return 'se sale';
+  for (const s of ['.toolbar', '.modebar', '.objective']) { const q = document.querySelector(s)?.getBoundingClientRect(); if (q?.height && q.left < r.right - 1 && q.right > r.left + 1 && q.top < r.bottom - 1 && q.bottom > r.top + 1) return `pisa ${s}`; }
+  for (const b of document.querySelectorAll('.les-say button')) { const q = b.getBoundingClientRect(); if (q.height < 43) return 'botón pequeño'; if (!b.contains(document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2))) return `botón tapado: ${b.textContent}`; }
+  return r.top < innerHeight * (innerHeight < 500 ? 0.42 : 0.5) ? `tapa el centro (${Math.round(r.top)} de ${innerHeight})` : '';
+});
+const SIZES = [['movil', 390, 844], ['tumbado', 844, 390], ['ipad', 820, 1180], ['ipad-tumbado', 1024, 768], ['ordenador', 1440, 900]];
+const says = (g, re, ms) => g.until((r) => new RegExp(r).test(document.querySelector('.les-say')?.textContent || ''), re, ms);
+/** Por todos los tamaños: cabe, y foto. Deja la pantalla como estaba. */
+async function sizes(g, name, fits = yardFits) {
+  const was = g.page.viewportSize(), bad = [];
+  for (const [n, w, h] of SIZES) { await g.page.setViewportSize({ width: w, height: h }); await g.page.waitForTimeout(700); let b = ''; for (let i = 0; i < 6 && (b = await fits(g)); i++) await g.page.waitForTimeout(400); if (b) bad.push(`${n}: ${b}`); await g.shot(`${name}-${n}`, 300); }
+  await g.page.setViewportSize(was); await g.page.waitForTimeout(400); check(!bad.length, `${name}: la tarjeta cabe en los cinco tamaños ${bad.join(' · ')}`);
+}
+const ends = async (g) => { check(!g.errors.length, `sin errores de página ${g.errors.slice(0, 3).join(' | ')}`); await g.ctx.close(); };
+const learnt = async (g, id) => (await g.couple()).lessons?.[g.uid]?.[id];
 
 try {
   // 1. Arreglos sueltos, en un iPad tumbado
@@ -165,15 +196,7 @@ try {
     // a quien ya sabe no le sale; y los tamaños de pantalla
     await g.write([{ op: 'patch', data: { [`lessons.${g.uid}`]: {}, [`knack.${g.uid}`]: { carrotsoup: 1 } } }]); await g.until((u) => !window.__nc.useGame.getState().couple.lessons[u].olla, g.uid); await open(); await page.waitForTimeout(700);
     check(!(await page.locator('.les-say').count()) && await page.locator('.learn').count() === 1, 'quien ya removía no la ve, y tiene el 🎓');
-    const fits = () => g.get(() => {
-      const c = document.querySelector('.les-say'), r = c?.getBoundingClientRect(); if (!r) return 'no está'; if (r.left < 0 || r.top < 0 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5) return 'se sale';
-      const over = (q, m = 0) => q.left < r.right + m && q.right > r.left - m && q.top < r.bottom + m && q.bottom > r.top - m;
-      const p = c.querySelector('.les-tx').getBoundingClientRect(); if (p.bottom > r.bottom - 3 || p.top < r.top + 3) return `el texto no cabe (${Math.round(p.height)} en ${Math.round(r.height)})`;
-      for (const s of ['.fogon-main', '.fogon-again', '.fogon-pill']) for (const e of document.querySelectorAll(s)) if (over(e.getBoundingClientRect(), 1)) return `tapa ${s}`;
-      for (const e of document.querySelectorAll('.fg-line')) { const w = Number(e.getAttribute('stroke-width')) / 2; if (over(e.getBoundingClientRect(), w)) return 'tapa el medidor'; }
-      const tag = document.querySelector('.les-tag')?.getBoundingClientRect(); if (tag && (tag.left < 0 || tag.right > innerWidth || over(tag))) return 'la etiqueta no cabe';
-      const name = document.querySelector('.fogon-pill.name')?.getBoundingClientRect(), line = document.querySelector('.fg-line')?.getBoundingClientRect(); if (name?.width && line && line.left < name.right && line.right > name.left && line.top < name.bottom) return 'el nombre tapa el medidor'; return '';
-    });
+    const fits = () => fogonFits(g);
     for (const [n, w, h] of [['movil', 390, 844], ['tumbado', 844, 390], ['ipad', 820, 1180], ['ipad-tumbado', 1024, 768], ['ordenador', 1440, 900]]) {
       await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(500); const bad = [];
       await page.click('.learn'); await step('Se lo digo'); await page.waitForTimeout(400); bad.push(await fits()); await g.shot(`4-${n}-1`, 1500);
@@ -186,6 +209,86 @@ try {
     // desde Ajustes
     await close(); await g.set({ panel: 'help' }); await page.click('[data-learn="olla"]'); await g.seen('.fogon-list'); await page.click('.fogon-list [data-dish="carrotsoup"]'); await page.locator('.fogon-sheet .fogon-main').first().click(); check(await step('Se lo digo'), 'desde Ajustes → Lecciones se elige plato y empieza');
     check(!g.errors.length, `sin errores de página ${g.errors.slice(0, 3).join(' | ')}`); await g.ctx.close();
+  }
+
+  // 6. La fragua, con Íñigo
+  if (part(6)) {
+    const g = await game({ lessons: true, hasTouch: true }), { page } = g, now = Date.now(); await g.set({ panel: null });
+    await g.write([{ op: 'set', col: 'decor', id: 'fr', data: { id: 'fr', type: 'st_forge', x: 31, z: 23.5, rot: 0, variant: 0, by: g.uid } }, ...['j1', 'j2'].map((id) => ({ op: 'set', col: 'crafts', id, data: { id, recipe: 'ingot', by: g.uid, start: now, dur: 3600, end: now + 36e5, state: 'work', assisted: false } }))]);
+    await g.until(() => !!window.__nc.useGame.getState().crafts.j2 && !!window.__nc.useGame.getState().decor.fr);
+    const open = async (job = 'j1') => { await g.get((job) => { window.__fogon = null; window.__nc.actions.openForge({ job }); }, job); await g.seen('.fogon.fragua .fogon-main', 30000); return g.until(() => !!window.__fogon); };
+    const heat = () => g.get(async () => { const p = window.__fogon, b = document.querySelector('.fogon-main'), send = (k) => b.dispatchEvent(new PointerEvent(k, { pointerId: 7, bubbles: true, button: 0 })); send('pointerdown'); while (p.v < 0.78) p.step(20); send('pointerup'); await new Promise((r) => setTimeout(r, 100)); return p.phase; });
+    await open(); check(await says(g, 'El hierro también tiene su hora'), 'la primera vez que se forja, enseña Íñigo'); await g.until(() => !!document.querySelector('.les-face img'), null, 60000); await sizes(g, '6-fuelle', fogonFits);
+    check(await heat() === 'strike' && await says(g, 'El primer golpe no tiene prisa'), 'tras el fuelle, los golpes'); await page.waitForTimeout(6000);
+    check(await g.get(() => window.__fogon.phase === 'strike' && window.__fogon.n === 0 && !window.__fogon.done), 'el primer golpe espera sin prisa'); await sizes(g, '6-golpe', fogonFits);
+    await g.get(async () => { const p = window.__fogon, b = document.querySelector('.fogon-main'), hit = () => { for (const k of ['pointerdown', 'pointerup']) b.dispatchEvent(new PointerEvent(k, { pointerId: 7, bubbles: true, button: 0 })); }; hit(); for (let i = 0; i < 3000 && p.phase === 'strike'; i++) { if (!p.done && p.t > 0 && p.ring() <= 1.05) hit(); p.step(20); if (i % 12 === 0) await new Promise((r) => setTimeout(r, 0)); } });
+    check(await says(g, 'Puntual') && await g.until(() => window.__nc.useGame.getState().crafts.j1.forged > 0) && await learnt(g, 'fragua') === 'done', 'bien hecho: la pieza se adelanta y la lección queda hecha'); await sizes(g, '6-bien', fogonFits);
+    await page.locator('.fogon-foot .fogon-main').click(); await g.seen('.fogon-jobs'); await page.click('[data-job="j2"] [data-act="gesto"]'); await page.waitForTimeout(700); check(!(await page.locator('.les-say').count()) && await page.locator('.learn').count() === 1, 'no vuelve a salir sola; queda el 🎓');
+    await page.click('.learn'); check(await says(g, 'El hierro también'), 'con 🎓 se repite'); await page.waitForTimeout(300); await pot(g, 'over'); check(await says(g, 'No se ha perdido nada') && !(await g.get(() => window.__nc.useGame.getState().crafts.j2.forged)), 'si se pasa de calor, lo dice y no se ha escrito nada'); await g.shot('6-mal');
+    await page.click('.fogon-again'); await says(g, 'El hierro también'); await page.click('.les-skip'); check(await g.gone('.les-say') && await learnt(g, 'fragua') === 'done', 'saltar la repetición no cambia lo apuntado'); await ends(g);
+  }
+
+  // 7. La tierra, con Celia
+  if (part(7)) {
+    const g = await game({ lessons: true, hasTouch: true }), { page } = g, [x, z] = await plot(g), at = (i) => `${x + i}_${z}`; await g.set({ panel: null });
+    const old = Date.now() - 36e5, tired = (i, o = {}) => ({ op: 'set', col: 'crops', id: at(i), data: { x: x + i, z, type: 'lettuce', plantedAt: old, wateredAt: old, lastWaterAt: old, rate: 1, waters: 1, by: g.uid, harvested: false, cured: true, risk: null, vr: null, land: 20, landAt: old, ...o } });
+    await g.write([tired(0), tired(1), tired(2), { op: 'patch', data: { seeds: { lettuce: 3, carrot: 2, rose: 1 } } }]); await g.until((k) => !!window.__nc.useGame.getState().crops[k], at(2));
+    const have = async () => JSON.stringify([(await g.couple()).coins, (await g.couple()).seeds]), t0 = await have();
+    await g.get((k) => window.__nc.actions.cropInteract(k), at(0)); check(await says(g, '¿Ves las grietas', 30000) && await have() === t0, 'al cosechar una parcela cansada, lo cuenta Celia, sin gastar nada'); await g.until(() => !!document.querySelector('.les-face img'), null, 60000); await sizes(g, '7-mirar');
+    await page.click('[data-act="other"]'); check(await says(g, 'Una flor, muy bien') && await g.get(() => window.__nc.useGame.getState().seedSel === 'rose'), 'deja elegida una flor de la mochila'); await sizes(g, '7-cambiar');
+    await g.get(() => window.__nc.useGame.getState().set({ seedSel: 'lettuce' })); check(await says(g, 'la cansaría todavía más'), 'si se elige lo mismo, avisa');
+    await g.get(([x, z]) => window.__nc.actions.plantAt(x, z, 'rose'), [x, z]); check(await says(g, 'Ya está un poco mejor') && await learnt(g, 'tierra') === undefined, 'sembrada la flor, se ve cómo mejora'); await sizes(g, '7-cura');
+    await page.click('[data-act="ok"]'); check(await g.gone('.les-say') && await g.until((u) => window.__nc.useGame.getState().couple.lessons[u].tierra === 'done', g.uid), 'queda hecha');
+    await g.get(() => window.__nc.useGame.getState().setTool('interact')); await g.get((k) => window.__nc.actions.cropInteract(k), at(1)); await g.until((k) => window.__nc.useGame.getState().crops[k].harvested, at(1)); await page.waitForTimeout(600); check(!(await page.locator('.les-say').count()), 'no vuelve a salir sola');
+    // repetida con compost, y sin otras semillas
+    await g.write([{ op: 'patch', data: { lessons: {}, seeds: { lettuce: 1, carrot: 0, rose: 0 }, 'inventory.compost': 0 } }]); await g.until((u) => !window.__nc.useGame.getState().couple.lessons?.[u], g.uid);
+    await g.set({ panel: 'help' }); await page.click('[data-learn="tierra"]'); check(await says(g, '¿Ves las grietas') && !(await page.locator('[data-act="other"]').count()), 'sin semillas de otra cosa no propone comprarlas: descansar'); await g.shot('7-descansar');
+    await g.write([{ op: 'patch', data: { 'inventory.compost': 1 } }]); await page.click('[data-act="compost"]'); await says(g, 'Compost: lo mejor'); await g.get(([x, z]) => window.__nc.actions.spreadCompost(x + 1, z), [x, z]); check(await says(g, 'Mira cómo sube'), 'con compost, sube a buena'); await g.shot('7-compost', 900); await ends(g);
+  }
+
+  // 8. Las semillas, con Celia
+  if (part(8)) {
+    const g = await game({ lessons: true, hasTouch: true }), { page } = g, [x, z] = await plot(g), at = (i) => `${x + i}_${z}`; await g.set({ panel: null });
+    await g.get(() => window.__nc.useGame.getState().setTool('plant', { seedSel: 'save' })); await page.waitForTimeout(600); check(!(await page.locator('.les-say').count()), 'sin plantas maduras no sale nada solo');
+    await page.click('.modebar .learn'); check(await says(g, 'no hay ninguna planta lista'), 'y con 🎓 lo explica'); await g.shot('8-ninguna'); await page.click('[data-act="ok"]');
+    await g.get(() => window.__nc.useGame.getState().setTool('interact')); const old = Date.now() - 36e5, ripe = (i, type, waters) => ({ op: 'set', col: 'crops', id: at(i), data: { x: x + i, z, type, plantedAt: old, wateredAt: old, lastWaterAt: old, rate: 1, waters, by: g.uid, harvested: false, cured: true, risk: null, vr: null, land: 70, landAt: old } });
+    await g.write([ripe(0, 'strawberry', 1), ripe(1, 'carrot', 1), ripe(2, 'lettuce', 0)]); await g.until((k) => !!window.__nc.useGame.getState().crops[k], at(2)); const seeds = (await g.couple()).seeds?.strawberry || 0;
+    await g.get(() => window.__nc.useGame.getState().setTool('plant', { seedSel: 'save' })); check(await says(g, 'Una planta madura guarda la siguiente'), 'con 🫙 y algo maduro, enseña Celia'); await g.until(() => !!document.querySelector('.les-face img'), null, 60000); await sizes(g, '8-tocar');
+    await g.get((k) => window.__nc.actions.openSeeds(k), at(2)); check(await says(g, 'A esta le faltó agua', 30000), 'una que no se regó: dice por qué no da semilla'); await g.set({ panel: null }); await says(g, 'Una planta madura');
+    await g.get((k) => window.__nc.actions.openSeeds(k), at(0)); check(await says(g, 'Aquí está. Y mira', 30000) && await page.locator('.seed-act').count() === 2, 'en la ventana señala el botón y deja cruzar'); await sizes(g, '8-ventana', (q) => q.get(() => { const r = document.querySelector('.les-say')?.getBoundingClientRect(); return !r ? 'no está' : r.left < 0 || r.right > innerWidth ? 'se sale' : ''; }));
+    await page.click('[data-act="save"]'); check(await says(g, 'a esta planta le sienta bien') && /zanahorias o .*lechugas/.test(await g.text('.les-say')) && !/Miel|Nieve/.test(await g.text('.les-say')), 'después, sus vecinas, sin decir qué variedad sale');
+    check(((await g.couple()).seeds?.strawberry || 0) === seeds + 2 && await learnt(g, 'semillas') === 'done', 'dos semillas, una vez, y queda hecha'); await sizes(g, '8-vecinas'); await page.click('[data-act="book"]'); check(await g.seen('.seed-card') && !(await page.locator('.les-say').count()), 'del cuaderno se sale sin la lección'); await ends(g);
+  }
+
+  // 9. La pesca, con Pablo
+  if (part(9)) {
+    const g = await game({ lessons: true, hasTouch: true }), { page } = g; await g.set({ panel: null }); const river = await g.get(async () => { const { TILE } = await import('/src/game/constants.js'), { tileAt, riverX } = await import('/src/game/worldGen.js'), w = window.__nc.useGame.getState().world; for (let z = 27; z < 34; z++) { const x = Math.floor(riverX(z + 0.5)); for (const d of [-2, -1, 0]) if (tileAt(w, x + d, z) === TILE.WATER) return [x + d, z]; } return null; });
+    const cast = () => g.get(([x, z]) => window.__nc.actions.castLine(x, z), river), state = (s, ms) => g.until((s) => window.__nc.useGame.getState().fishState === s, s, ms);
+    await g.get(() => window.__nc.useGame.getState().setTool('fish')); check(await says(g, 'Al agua le da igual la prisa'), 'al coger la caña, enseña Pablo'); await g.until(() => !!document.querySelector('.les-face img'), null, 60000); await sizes(g, '9-lanzar');
+    await g.get(() => window.__nc.useGame.getState().setTool('interact')); check(await g.gone('.les-say') && await learnt(g, 'pesca') === undefined, 'guardar la caña la quita sin apuntar nada'); await g.get(() => window.__nc.useGame.getState().setTool('fish')); await says(g, 'Al agua');
+    await cast(); check(await state('wait', 40000) && await says(g, 'Ahora, calma'), 'caña echada: a esperar'); await g.shot('9-esperar');
+    await g.get(() => { window.__nc.runtime.me.fish.biteAt = performance.now() + 9e5; window.__nc.actions.reelIn(); }); check(await says(g, 'Todavía no') && await state('wait'), 'tirar antes de tiempo solo lo avisa');
+    await g.get(() => { window.__nc.runtime.me.fish.biteAt = performance.now(); }); check(await state('bite') && await says(g, '¡Ahora! Tira'), 'pica'); await page.waitForTimeout(5000); check(await state('bite'), 'el primer pez no se escapa'); await sizes(g, '9-tirar');
+    await g.get(() => document.querySelector('.actionbar .pulse').click()); check(await says(g, 'al ❗, tira enseguida') && await learnt(g, 'pesca') === 'done', 'lo que sale se cobra como siempre y queda hecha'); await sizes(g, '9-sale'); await page.click('[data-act="ok"]'); await g.gone('.les-say');
+    await cast(); await state('wait', 40000); check(!(await page.locator('.les-say').count()), 'no vuelve a salir sola'); await g.get(() => { window.__nc.runtime.me.fish.biteAt = performance.now(); }); check(await state('bite') && await state('idle', 9000), 'y el siguiente sí se escapa');
+    await page.click('.modebar .learn'); await says(g, 'Al agua'); await cast(); await state('wait', 40000); await g.get(() => { window.__nc.runtime.me.fish.biteAt = performance.now(); }); await state('bite'); await page.waitForTimeout(3000); check(await g.get(async () => { const { runtime } = window.__nc; document.querySelector('.les-skip').click(); await new Promise((r) => setTimeout(r, 60)); return runtime.me.fish?.state === 'bite' && runtime.me.fish.missAt > performance.now(); }), 'al saltarla con el pez picando, queda el tiempo de siempre para tirar'); await ends(g);
+  }
+
+  // 10. Construir: la silueta ya colocada. Con ratón y con dedo, y en inglés
+  if (part(10)) {
+    const g = await game({ lessons: true, hasTouch: true }), { page } = g, n = () => g.get(() => Object.values(window.__nc.useGame.getState().buildings).filter((b) => b.type !== 'house').length); await g.set({ panel: null });
+    await g.write([{ op: 'patch', data: { 'inventory.wood': 90, 'inventory.stone': 90, 'inventory.flower': 30, 'inventory.clay': 30 } }]); await g.until(() => window.__nc.useGame.getState().couple.inventory.wood === 90);
+    await g.get(() => window.__nc.useGame.getState().setTool('build', { buildSel: 'terrace' })); check(await says(g, 'la silueta ya está puesta') && await n() === 0, 'la silueta sale ya colocada y no se ha gastado nada'); await sizes(g, '10-silueta');
+    await page.click('.mb-cancel'); check(await g.gone('.les-say') && await learnt(g, 'construir') === undefined, 'cancelar no apunta nada'); await g.get(() => window.__nc.useGame.getState().setTool('build', { buildSel: 'terrace' })); await g.seen('[data-act="here"]');
+    const spot = await g.get(async () => (await import('/src/store/lessonStore.js')).useLesson.getState().mark); await page.click('[data-act="here"]');
+    check(await g.until(([x, z]) => Object.values(window.__nc.useGame.getState().buildings).some((b) => b.type === 'terrace' && b.x === x && b.z === z), [spot.x, spot.z]) && await n() === 1 && (await g.couple()).inventory.wood === 76, 'se construye ahí, una vez y al precio de siempre');
+    check(await g.gone('.les-say') && await learnt(g, 'construir') === 'done', 'y queda hecha'); await g.shot('10-hecho', 1500);
+    await g.get(() => window.__nc.useGame.getState().setTool('build', { buildSel: 'kitchen' })); await page.waitForTimeout(500); check(!(await page.locator('.les-say').count()), 'no vuelve a salir sola'); await page.click('.modebar .learn'); check(await says(g, 'la silueta ya está puesta'), 'con 🎓 se repite'); await page.click('.les-skip'); check(await g.gone('.les-say') && await g.get(() => window.__nc.useGame.getState().tool === 'build'), 'saltarla deja seguir construyendo'); await page.click('.mb-cancel');
+    // desde Ajustes, y a quien ya lo hacía no le sale
+    await g.set({ panel: 'help' }); await g.seen('.les-list'); check(await page.locator('.les-list button').count() === 7 && await page.locator('[data-learn="fragua"]').isDisabled(), 'Ajustes tiene las siete, y la de la fragua espera a una pieza'); await page.locator('.les-list').scrollIntoViewIfNeeded(); await g.shot('10-ajustes'); await ends(g);
+    const h = await game({ lessons: true }); await h.set({ panel: null }); await h.write([kitchen, { op: 'patch', data: { 'fishLog.carp': 2, 'inventory.wood': 90 } }]); await h.until(() => !!window.__nc.useGame.getState().buildings.bk && !!window.__nc.useGame.getState().couple.fishLog?.carp);
+    await h.get(() => window.__nc.useGame.getState().setTool('build', { buildSel: 'terrace' })); await h.page.waitForTimeout(500); const a = await h.page.locator('.les-say').count(); await h.get(() => window.__nc.useGame.getState().setTool('fish')); await h.page.waitForTimeout(500); check(!a && !(await h.page.locator('.les-say').count()), 'en una casita que ya construía y pescaba, nada sale solo');
+    await h.get(() => localStorage.setItem('nc_lang', 'en')); await h.page.reload(); await h.page.waitForSelector('.toolbar', { timeout: 120000 }); await h.page.setViewportSize({ width: 390, height: 844 }); await h.get(() => window.__nc.useGame.getState().setTool('fish', { panel: null })); await h.page.click('.modebar .learn'); check(await says(h, 'Water doesn'), 'en inglés también'); const e = await yardFits(h); check(!e, `y cabe en el móvil ${e}`); await h.shot('10-ingles'); await ends(h);
   }
 } catch (e) { console.log('FALLO:', e.message.slice(0, 600)); ok = false; } finally { await browser.close(); await v.close(); }
 process.exit(ok ? 0 : 1);

@@ -11,6 +11,7 @@ import { goAndDo } from './base';
 import { coinOp, commit, doAnim, fx, gain, logActivity, once, payOnce, st, statOp, toast, xpOp } from './core';
 import { nota } from './expediente';
 import { wake } from './vitals';
+import { fishEarly, fishGot, fishing } from '../../store/lessonStore';
 
 // =====================================================================
 //  PESCA
@@ -35,7 +36,7 @@ export function castLine(tx, tz) {
     if (me.sleeping) return;
     const x = tx + 0.2 + Math.random() * 0.6, z = tz + 0.2 + Math.random() * 0.6;
     me.rot = Math.atan2(x - me.x, z - me.z);
-    me.path = []; me.pending = null;
+    me.path = []; me.pending = null; me.moving = false; // ya ha llegado: si no, el fotograma siguiente recogía la caña
     me.fish = { x, z, state: 'wait', biteAt: performance.now() + biteWait(s.env) * fishMods(s.couple).wait * 1000, missAt: 0, win: fishMods(s.couple).window };
     setFishState('wait');
     rawAnim('reel', 700);
@@ -53,7 +54,7 @@ export function updateFishing() {
     f.state = 'bite'; f.missAt = now + (f.win || FISHING.biteWindow) * 1000;
     setFishState('bite'); sfx('bite');
     try { navigator.vibrate?.(60); } catch { /* noop */ }
-  } else if (f.state === 'bite' && now > f.missAt) {
+  } else if (f.state === 'bite' && now > f.missAt && !fishing()) { // con Pablo delante, el pez espera
     cancelFish(t("🐟 Se escapó… ¡sé más rápida/o!"));
   }
 }
@@ -62,6 +63,7 @@ export function updateFishing() {
 export function reelIn() {
   const f = me.fish;
   if (!f) return;
+  if (f.state === 'wait' && fishing()) return fishEarly();
   if (f.state === 'wait') return cancelFish(t("Aún no pica. Espera al ❗ y tira justo entonces."));
   catchFish(f);
 }
@@ -70,7 +72,7 @@ export async function catchFish(f) {
   if (f.land) { me.fish = null; setFishState('idle'); doAnim('reel', 900); sfx('catch'); return f.land(); } // pesca con dueño: la hoya del koi (actions/nooks.js)
   const s = st();
   const r = rollCatch(s.env, Math.random, fishMods(s.couple).rare);
-  me.fish = null; setFishState('idle');
+  me.fish = null; fishGot(r.kind === 'junk' || r.kind === 'treasure' ? r.kind : r.id); setFishState('idle');
   doAnim('reel', 900);
   sfx('catch');
   if (r.kind === 'junk') {

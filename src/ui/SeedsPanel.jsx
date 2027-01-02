@@ -6,6 +6,7 @@ import { crossSeeds, saveSeed } from '../game/actions';
 import { t } from '../i18n';
 import Modal from './Modal';
 import { Thing } from './Thing';
+import { SeedSay } from './FieldLesson';
 import './seeds.css';
 
 const WHY = { young: t("Aún no está madura."), lost: t("Se ha perdido."), dry: t("Nadie la regó mientras crecía.") };
@@ -21,6 +22,7 @@ export default function SeedsPanel() {
   const list = crossesFor(crops, c, now), name = cropName(couple, c);
   return (
     <Modal title={`🫙 ${name}`}>
+      <SeedSay />
       {why === 'dry' && <p className="seed-warn">{t("💧 A esta planta nadie la regó mientras crecía, y así no da semilla. Coséchala con ✋ y riega la próxima a media crecida.")}</p>}
       <button className="seed-act" data-act="save" disabled={busy || !!why} onClick={run(() => saveSeed(at))}>
         <span className="emoji">{faceOf(c)}</span>

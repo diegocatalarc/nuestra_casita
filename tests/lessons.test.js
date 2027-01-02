@@ -1,7 +1,9 @@
-import { fogonFrame, project } from '../src/game/fogones';
+import { fogonFrame, forgeGame, project } from '../src/game/fogones';
 import { describe, it, expect } from 'vitest';
-import { MESA_STEPS, SEAT, STOOL, WOOD_NEED, forStory, lessonData, mayAuto, mesaStep, potStep, squareFor } from '../src/game/lessons';
-import { ALL_RECIPES, DECOR } from '../src/game/constants';
+import { buildSpot, fishStep, forgeStep, landStep, matesOf, otherSeed, seedPlant, isTired, MESA_STEPS, SEAT, STOOL, WOOD_NEED, forStory, lessonData, mayAuto, mesaStep, potStep, squareFor } from '../src/game/lessons';
+import { generateWorld } from '../src/game/worldGen';
+import { validateBuilding } from '../src/game/logic';
+import { ALL_RECIPES, BUILDINGS, DECOR } from '../src/game/constants';
 import { gridFor, knowsRecipe } from '../src/game/patterns';
 
 const E = Array(9).fill(null), W = (...at) => E.map((_, i) => (at.includes(i) ? 'wood' : null));
@@ -68,4 +70,56 @@ describe('la olla deja sitio a quien enseña', () => {
     }
   });
   it('sin lección, el encuadre es el de siempre', () => { for (const [w, h] of [[390, 844], [844, 390]]) expect(fogonFrame('olla', w, h, 0, false)).toMatchObject({ top: 0, left: 0, cx: w / 2 }); });
+});
+
+describe('lecciones del jardín y la fragua', () => {
+  const NOW = 1e9, H = 3600000;
+  it('no salen solas a quien ya conoce el oficio', () => {
+    for (const id of ['fragua', 'tierra', 'semillas', 'pesca', 'construir']) expect(mayAuto({}, 'a', id, {}, { house: { type: 'house' } })).toBe(true);
+    expect(mayAuto({ knack: { b: { ingot: 1 } } }, 'a', 'fragua')).toBe(false); expect(mayAuto({ compost: { n: 1 } }, 'a', 'tierra')).toBe(false);
+    expect(mayAuto({ varBook: { miel: { by: 'b' } } }, 'a', 'semillas')).toBe(false); expect(mayAuto({ fishLog: { carp: 2 } }, 'a', 'pesca')).toBe(false);
+    expect(mayAuto({}, 'a', 'construir', {}, { b: { type: 'porch', by: 'b' } })).toBe(false);
+  });
+  it('si la otra persona aprendió con la lección, a esta también le sale', () => {
+    const l = (id) => ({ lessons: { b: { [id]: 'done' } } });
+    expect(mayAuto({ ...l('pesca'), fishLog: { carp: 2 } }, 'a', 'pesca')).toBe(true);
+    expect(mayAuto(l('construir'), 'a', 'construir', {}, { b: { type: 'porch', by: 'b' } })).toBe(true); expect(mayAuto(l('construir'), 'a', 'construir', {}, { b: { type: 'porch', by: 'a' } })).toBe(false);
+  });
+  it('forjar no cuenta como saber cocinar, ni al revés', () => {
+    expect(mayAuto({ knack: { a: { ingot: 2, school: 1 } } }, 'a', 'olla', {})).toBe(true); expect(mayAuto({ knack: { a: { omelette: 2 } } }, 'a', 'fragua', {})).toBe(true);
+  });
+  it('en la fragua, el primer golpe espera; los otros, no', () => {
+    const run = (g, n) => { for (let i = 0; i < n; i++) g.step(20); }, heat = (g) => { g.press(); while (g.v < 0.8) g.step(20); g.release(); };
+    const g = forgeGame({ calm: true, patient: true }); heat(g); run(g, 1000); expect(g.n).toBe(0); expect(g.ring()).toBe(1);
+    g.press(); expect(g.hits).toBe(1); run(g, 1000); expect(g.phase).toBe('end'); expect(g.hits).toBe(1);
+    const e = forgeGame({ patient: true }); heat(e); run(e, 40); e.press(); expect([e.soft, e.done]).toEqual([1, false]); // antes de tiempo no cuenta
+    const p = forgeGame(); heat(p); run(p, 1000); expect(p.phase).toBe('end'); expect(p.hits).toBe(0); // sin lección, como siempre
+  });
+  it('pasos de la fragua y de la pesca', () => {
+    expect(forgeStep({ phase: 'hold', down: true, zone: true })).toBe('now'); expect(forgeStep({ phase: 'strike', n: 0 })).toBe('first'); expect(forgeStep({ phase: 'strike', n: 2 })).toBe('beat'); expect(forgeStep({ phase: 'end', why: 'over' })).toBe('over');
+    expect(['idle', 'wait', 'bite'].map((state) => fishStep({ state }))).toEqual(['cast', 'wait', 'bite']); expect(fishStep({ state: 'idle', got: 'carp' })).toBe('got');
+  });
+  it('la tierra: cada cosa que se hace tiene su respuesta', () => {
+    const c = { type: 'lettuce', land: 20, landAt: NOW - 1, harvestedAt: NOW - 1, harvested: true, plantedAt: NOW - H }, s = (o, tool = 'interact', now = NOW) => landStep({ c: { ...c, ...o }, from: 20, since: NOW, crop: 'lettuce', tool, now });
+    expect(isTired(c, NOW)).toBe(true); expect(s({})).toBe('look'); expect(s({}, 'plant')).toBe('change');
+    const sown = (type) => s({ type, harvested: false, plantedAt: NOW + 5 }, 'plant', NOW + 9);
+    expect([sown('lettuce'), sown('rose'), sown('carrot')]).toEqual(['same', 'flower', 'other']);
+    expect(s({ land: 60, landAt: NOW + 5 }, 'plant', NOW + 9)).toBe('compost'); expect(s({}, 'interact', NOW + 5 * H)).toBe('rest');
+  });
+  it('propone sembrar una flor si queda; nunca lo mismo ni algo que haya que comprar', () => {
+    expect(otherSeed({ lettuce: 4, carrot: 2, rose: 1 }, 'lettuce')).toBe('rose'); expect(otherSeed({ lettuce: 4, carrot: 2 }, 'lettuce')).toBe('carrot'); expect(otherSeed({ lettuce: 4, carrot: 0 }, 'lettuce')).toBe(null);
+  });
+  it('semillas: señala una planta madura y regada, y dice sus vecinas sin desvelar qué sale', () => {
+    expect(matesOf('strawberry').sort()).toEqual(['carrot', 'lettuce']); expect(matesOf('corn')).toEqual([]);
+    const ripe = (x, type, waters = 1) => ({ x, z: 0, type, plantedAt: 1, wateredAt: 1, waters }), me = { x: 0, z: 0 };
+    expect(seedPlant({ a: ripe(1, 'carrot', 0), b: ripe(4, 'carrot') }, me, NOW).key).toBe('b'); expect(seedPlant({ a: ripe(1, 'carrot', 0) }, me, NOW)).toBe(null);
+  });
+  it('la silueta sale donde de verdad se puede construir, cerca y sin tapar a nadie', () => {
+    const world = generateWorld(1234, {}), st = { buildings: {}, decor: {}, crops: {}, soil: {}, nodes: {}, couple: {} }, me = { x: 20, z: 24 };
+    for (const type of ['porch', 'kitchen', 'barn'].filter((k) => BUILDINGS[k])) {
+      const p = buildSpot(world, st, type, me, NOW, Math.PI / 4), { w, d } = BUILDINGS[type];
+      expect(validateBuilding(world, st, type, p.x, p.z, NOW).ok).toBe(true); expect(Math.hypot(p.x + w / 2 - me.x, p.z + d / 2 - me.z)).toBeLessThan(14);
+      expect(me.x > p.x - 1 && me.x < p.x + w + 1 && me.z > p.z - 1 && me.z < p.z + d + 1).toBe(false);
+    }
+  });
 });

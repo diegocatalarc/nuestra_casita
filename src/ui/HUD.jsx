@@ -11,7 +11,8 @@ import StoryPanel from './StoryPanel';
 import StoryScene from './StoryScene';
 import InstallPrompt from './InstallPrompt';
 import Objective from './Objective';
-import { LessonHud } from './Lesson';
+import { LearnButton, LessonHud } from './Lesson';
+import { FieldLessons } from './FieldLesson';
 import Emotes from './Emotes';
 import Pinned, { PinWatch } from './Pinned';
 import { DuoBar } from './Duo';
@@ -160,12 +161,13 @@ function ModeBar() {
         {(compostCount(couple) > 0 || seed === 'compost') && <button className={`seed ${seed === 'compost' ? 'on' : ''}`} onClick={() => g().set({ seedSel: 'compost' })} title={t("Enriquece una parcela")}>🌿<small>{t("Compost")}</small><small className="stock">×{compostCount(couple)}</small></button>}
         <button className={`seed ${seed === 'till' ? 'on' : ''}`} onClick={() => g().set({ seedSel: 'till' })} title={t("Convierte hierba y pradera en tierra de cultivo")}>⛏️<small>{t("Arar")}</small></button>
         <button className={`seed ${seed === 'untill' ? 'on' : ''}`} onClick={() => g().set({ seedSel: 'untill' })} title={t("Deshace la tierra arada")}>↩️<small>{t("Quitar")}</small></button>
+        {seed === 'save' && <LearnButton id="semillas" className="seed" />}
         <small className="hint">{seed === 'till' ? t("Toca hierba o pradera para arar") : seed === 'untill' ? t("Toca tierra arada para quitarla") : seed === 'compost' ? t("Toca una parcela para echarle compost, vacía o sembrada") : seed === 'save' ? t("Toca una planta madura para guardar su semilla o cruzarla") : vr ? (varSeedCount(couple, vr) ? t("{0}: toca la tierra labrada", [varietyName(couple, vr)]) : t("No quedan semillas de esta variedad")) : CROPS[seed]?.shade ? t("Hongos: suelo del bosque o Cobertizo de hongos") : (seedCount(couple, seed) ? t("Toca la tierra labrada") : t("Sin semillas: cada una se compra al plantar"))} {touch ? t("· ✋ Mano para salir") : t("· Esc para salir")}</small>
       </div>
     );
   }
-  if (tool === 'fish') return <div className="modebar"><b>{t("🎣 Pesca")}</b><small className="hint">{touch ? t("Toca el agua para lanzar y tócala otra vez cuando salga ❗ · ✋ Mano para salir") : t("Clic en el agua para lanzar · Espacio/clic para tirar cuando salga ❗ · Esc salir")}</small><button className="btn ghost" onClick={() => g().set({ panel: 'fishing' })}>{t("📖 Diario")}</button></div>;
-  if (tool === 'build' && buildSel) return <div className="modebar"><b>{BUILDINGS[buildSel].emoji} {BUILDINGS[buildSel].label}</b><small className="hint">{touch ? (buildMoving ? t("Toca el sitio nuevo para mover el edificio") : t("Toca el terreno donde lo quieres construir")) : buildMoving ? t("Toca el sitio nuevo para mover el edificio · Esc cancela") : t("Clic para construir · Esc cancela")}</small><Cancel /></div>;
+  if (tool === 'fish') return <div className="modebar"><b>{t("🎣 Pesca")}</b><small className="hint">{touch ? t("Toca el agua para lanzar y tócala otra vez cuando salga ❗ · ✋ Mano para salir") : t("Clic en el agua para lanzar · Espacio/clic para tirar cuando salga ❗ · Esc salir")}</small><button className="btn ghost" onClick={() => g().set({ panel: 'fishing' })}>{t("📖 Diario")}</button><LearnButton id="pesca" className="btn ghost" /></div>;
+  if (tool === 'build' && buildSel) return <div className="modebar"><b>{BUILDINGS[buildSel].emoji} {BUILDINGS[buildSel].label}</b><small className="hint">{touch ? (buildMoving ? t("Toca el sitio nuevo para mover el edificio") : t("Toca el terreno donde lo quieres construir")) : buildMoving ? t("Toca el sitio nuevo para mover el edificio · Esc cancela") : t("Clic para construir · Esc cancela")}</small>{!buildMoving && <LearnButton id="construir" className="btn ghost" />}<Cancel /></div>;
   if (tool === 'decor') {
     const editing = !decorSel;
     const name = decorSel ? `${DECOR[decorSel].emoji} ${DECOR[decorSel].label}` : selType ? `${DECOR[selType].emoji} ${DECOR[selType].label}` : t("🛋️ Editar decoración");
@@ -477,6 +479,7 @@ export default function HUD({ onSignOut, onSwitchHouse, onStartOver }) {
       </Suspense>
       <Tutorial />
       <LessonHud />
+      <FieldLessons />
       <AwayModal />
       <Suspense fallback={null}>{panel === 'family' && <FamilyPanel />}</Suspense>
       <SleepOverlay />

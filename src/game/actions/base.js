@@ -17,7 +17,8 @@ import { cancelFish } from './fishing';
 import { wake } from './vitals';
 import { landText } from './soil';
 import { nota } from './expediente';
-import { useLesson } from '../../store/lessonStore';
+import { didBuild, tiredPlot, useLesson } from '../../store/lessonStore';
+import { isTired } from '../lessons';
 import { pinDone } from '../../store/pinStore';
 
 /** Velocidad de lo que hay en una parcela, contando la variedad y cómo está la tierra. */
@@ -185,6 +186,7 @@ export function cropInteract(key) {
   goAndDo(c.x + 0.5, c.z + 0.5, async () => {
     const s = st();
     const c2 = s.crops[key];
+    if (isTired(c2, serverNow()) && c2.type && tiresLandAt(s, c2) && tiredPlot(key, c2.type, landNow(c2, serverNow()), serverNow())) return undefined; // Celia lo explica
     if (!c2 || c2.harvested) return toast(c2 && tiresLandAt(s, c2) ? landText(c2, serverNow()) : t("La parcela está vacía. Elige 🌱 para plantar."));
     const now = serverNow();
     const info = cropInfo(c2, now);
@@ -219,6 +221,7 @@ export function cropInteract(key) {
       })) return;
       logActivity('harvest', cropName(s.couple, c2));
       fx(`+${n} ${def.emoji}${mark}${dbl ? '✨' : ''}${star ? ' ⭐' : ''}${more.flower ? ' +🌸' : ''} +🍂`, c2.x + 0.5, c2.z + 0.5);
+      if (tiresLandAt(s, c2) && landLevel(landNow(c2, now)) === 0) tiredPlot(key, c2.type, landNow(c2, now), now);
       return;
     }
     if (!c2.wateredAt) {
@@ -266,6 +269,7 @@ export function placeBuilding(type, x, z) {
   pinDone('build', type);
   logActivity('build', def.label);
   fx(`¡${def.label}!`, x + def.w / 2, z + def.d / 2);
+  didBuild();
   s.setTool('interact');
 }
 

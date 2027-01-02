@@ -46,6 +46,7 @@ import { MooredBoat, FishingGear, BiteMark } from './Boat';
 import { ParkedMounts, Waystones } from './Mount';
 import Mesa from './Mesa';
 import PlotHand from './PlotHand';
+import LessonMarks from './LessonMarks';
 import PinMarks from './PinMarks';
 import Sites from './Sites';
 import { activeSites, stepOut } from '../game/sites';
@@ -137,6 +138,7 @@ export default memo(function GameCanvas() {
         <Buildings />
         <Mesa />
         <PlotHand />
+        <LessonMarks />
         <PinMarks />
         <Fogones />
         <Services />

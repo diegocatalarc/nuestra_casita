@@ -11,8 +11,8 @@ import { fmtDuration, serverNow } from '../game/time';
 import { sfx } from '../game/audio';
 import { t } from '../i18n';
 import { RecipeThing } from './Thing';
-import { LearnButton, PotEat, PotLesson, PressHand } from './Lesson';
-import { endLesson, startLesson, useLesson } from '../store/lessonStore';
+import { ForgeLesson, LearnButton, PotEat, PotLesson, PressHand } from './Lesson';
+import { endLesson, record, startLesson, useLesson } from '../store/lessonStore';
 import { forStory } from '../game/lessons';
 import './fogon.css';
 
@@ -28,13 +28,13 @@ export default function FogonUI() {
 
 function Fogon({ kind }) {
   const item = useFogon((s) => s.item), frame = useFogon((s) => s.frame), root = useRef(), [side, setSide] = useState(0), [done, setDone] = useState(null), [turn, setTurn] = useState(0);
-  const pot = kind === 'olla', lesson = useLesson((s) => s.id === 'olla') && pot, [ate, setAte] = useState(null); // ate: el plato que acaba de salir en la lección
+  const pot = kind === 'olla', lesson = useLesson((s) => s.id === kind), [ate, setAte] = useState(null); // ate: el plato que acaba de salir en la lección
   useEffect(() => {
     const fit = () => useFogon.getState().set({ frame: fogonFrame(kind, window.innerWidth, window.innerHeight, side, lesson && !!item) });
     fit(); window.addEventListener('resize', fit); return () => window.removeEventListener('resize', fit);
   }, [kind, side, lesson && !!item]);
-  useEffect(() => { if (pot && item) startLesson('olla'); }, [item]);
-  useEffect(() => () => { const s = useLesson.getState(); if (s.id === 'olla') endLesson(); else if (s.next === 'olla') useLesson.setState({ next: null }); }, []); // a medias: volverá a salir
+  useEffect(() => { if (item) startLesson(kind); }, [item]);
+  useEffect(() => () => { const s = useLesson.getState(); if (s.id === kind) endLesson(); else if (s.next === kind) useLesson.setState({ next: null }); }, []); // a medias: volverá a salir
   useEffect(() => {
     document.documentElement.dataset.fogon = '1'; document.body.style.cursor = '';
     const key = (e) => { // echar a andar cierra (CameraRig); lo demás no llega al juego
@@ -55,7 +55,7 @@ function Fogon({ kind }) {
   return (
     <div className={`fogon ${kind}`} ref={root} role="dialog" aria-modal="true" aria-label={kind === 'olla' ? t("Olla") : t("Fragua")}>
       <button className="fogon-pill exit" onClick={closeFogon}>← {t("Volver")}</button>
-      {pot && item && <LearnButton id="olla" className="fogon-pill" then={again} />}
+      {item && <LearnButton id={kind} className="fogon-pill" then={again} />}
       {frame && (item ? <Play key={`${item.id || item}.${turn}`} kind={kind} item={item} f={frame} again={again} toAnvil={() => setSide(1)} back={back} lesson={lesson} served={served} /> : pot ? (ate ? <PotEat {...ate} close={() => setAte(null)} /> : <PickDish done={done} />) : <PickJob done={done} />)}
       <Toast />
     </div>
@@ -78,7 +78,7 @@ const arc = (g, q0, q1) => { const [x0, y0] = spot(g, q0), [x1, y1] = spot(g, q1
 /** El gesto. El juego corre con tiempo acotado por fotograma: si el aparato se atasca, no se pierde por eso. */
 function Play({ kind, item, f, toAnvil, back, again, lesson, served }) {
   const pot = kind === 'olla', recipe = pot ? item : item.recipe, name = pot ? DISHES[item].label : recipeInfo(recipe).label;
-  const game = useRef(null); game.current ||= pot ? potGame({ calm: still(), wait: 1300 + Math.random() * 1200 }) : forgeGame({ calm: still() });
+  const game = useRef(null); game.current ||= pot ? potGame({ calm: still(), wait: 1300 + Math.random() * 1200 }) : forgeGame({ calm: still(), patient: lesson });
   const [ui, setUi] = useState({ phase: 'hold', dots: 0 }), [res, setRes] = useState(null), busy = useRef(false), main = useRef();
   const fill = useRef(), knob = useRef(), ring = useRef(), ringBg = useRef(), F = useRef(f); F.current = f;
   const couple = useGame((s) => s.couple), best = useGame((s) => s.cookBest);
@@ -96,8 +96,8 @@ function Play({ kind, item, f, toAnvil, back, again, lesson, served }) {
       if (g.down && now - beat > 420) { beat = now; sfx(pot ? 'water' : 'reel', 0.35); }
       if (fill.current) { const a = G(h), [x, y] = spot(a, g.v); fill.current.setAttribute('d', arc(a, 0, Math.max(0.001, g.v))); knob.current.setAttribute('transform', `translate(${x} ${y})`); }
       if (ring.current) { const r = Math.max(0.5, g.ring()), rx = 0.22 * h.u * r; for (const e of [ring.current, ringBg.current]) { e.setAttribute('rx', rx); e.setAttribute('ry', rx * 0.85); } }
-      const k = [g.phase, g.dots, g.down, zone, gold, g.n, g.last, g.calm].join();
-      if (k !== key) { key = k; if (gold) sfx('tick', 1.6); setUi({ phase: g.phase, dots: g.dots, down: g.down, zone, gold, n: g.n, last: g.last, calm: g.calm, good: g.good, why: g.why, hits: g.hits }); }
+      const k = [g.phase, g.dots, g.down, zone, gold, g.n, g.last, g.calm, g.soft].join();
+      if (k !== key) { key = k; if (gold) sfx('tick', 1.6); setUi({ phase: g.phase, dots: g.dots, down: g.down, zone, gold, n: g.n, last: g.last, calm: g.calm, good: g.good, why: g.why, hits: g.hits, soft: g.soft }); }
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop); main.current?.focus({ preventScroll: true });
@@ -119,12 +119,12 @@ function Play({ kind, item, f, toAnvil, back, again, lesson, served }) {
     return () => { window.removeEventListener('pointerdown', down); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); window.removeEventListener('keydown', kd, true); window.removeEventListener('keyup', ku, true); window.removeEventListener('blur', lost); document.removeEventListener('visibilitychange', hide); };
   }, [pot]);
 
-  useEffect(() => { if (lesson) game.current.setCalm(); }, [lesson]); // la primera vez, con la franja ancha y más tiempo
+  useEffect(() => { if (lesson) game.current.setCalm(); game.current.patient = lesson; }, [lesson]); // la primera vez, con la franja ancha y más tiempo
   useEffect(() => { if (ui.phase === 'strike') toAnvil(); }, [ui.phase]);
   useEffect(() => {
     if (ui.phase !== 'end') return;
     sfx(ui.good ? 'love' : 'pop');
-    if (!pot) { if (ui.good) forgeJob(item.id, { hits: ui.hits }).then(setRes); else setRes('miss'); }
+    if (!pot) { if (ui.good) { forgeJob(item.id, { hits: ui.hits }).then(setRes); if (lesson && useLesson.getState().note) record('fragua', 'done'); } else setRes('miss'); }
   }, [ui.phase]);
 
   const serve = async (hand) => { // gasta los ingredientes ahora, no antes; un segundo toque no cocina otro
@@ -160,16 +160,16 @@ function Play({ kind, item, f, toAnvil, back, again, lesson, served }) {
         {end && !pot && <Big x={f.w / 2} y={f.h * 0.42} s={ui.good ? size : size * 0.8}>{ui.good ? t("¡Bien forjado!") : bad}</Big>}
       </svg>
       <div className="fogon-pill name">{name}<Dots n={ui.dots} of={pot || ui.phase === 'hold' ? 2 : 4} /></div>
-      {lesson && <PotLesson f={f} ui={ui} gauge={gauge} />}
-      <div className={`fogon-foot${lesson && ui.phase === 'steam' ? ' up' : ''}`} style={f.left ? { left: 2 * f.cx - f.w } : undefined}>
+      {lesson && (pot ? <PotLesson f={f} ui={ui} gauge={gauge} /> : <ForgeLesson f={f} ui={ui} cut={typeof res === 'number' ? res : 0} />)}
+      <div className={`fogon-foot${lesson && pot && ui.phase === 'steam' ? ' up' : ''}`} style={f.left ? { left: 2 * f.cx - f.w } : undefined}>
         {!end ? <>
           <button key="juega" ref={main} className={`fogon-main ${hot ? 'hot' : ''} ${ui.down ? 'down' : ''}`} onContextMenu={(e) => e.preventDefault()}><span role="status">{label}</span>{lesson && (ui.phase === 'hold' || ui.gold) && <PressHand down={ui.down} />}</button>
-          {ui.phase === 'hold' && <button className="fogon-skip" onClick={() => (pot ? serve(null) : back())}>{pot ? t("Cocinar sin gesto") : t("Sin gesto: que termine a su hora")}</button>}
+          {ui.phase === 'hold' && <button className="fogon-skip" onClick={() => { if (pot) { serve(null); return; } if (lesson) endLesson('skip'); back(); }}>{pot ? t("Cocinar sin gesto") : t("Sin gesto: que termine a su hora")}</button>}
         </> : <>
           {!lesson && <p className="fogon-say" role="status">{retry ? <>{tip} <small>{pot ? t("Aún no se ha gastado nada.") : t("La pieza sigue en marcha, a su hora de siempre.")}</small></> : pot ? (stars > 1 ? t("Al comerlo da +{0} ⚡ extra", [STAR_ENERGY[stars]]) : '')
             : typeof res === 'number' ? t("Estará lista un {0} % antes", [pct(res)]) : res === 'late' ? t("La pieza ya estaba lista") : res === 'twice' ? t("Esta pieza ya estaba forjada") : res ? t("Estará lista a la hora de siempre") : '…'}</p>}
           {retry && <button className="fogon-again" autoFocus onClick={again}>{t("Repetir")}</button>}
-          <button key="fin" className={`fogon-main ${retry ? 'plain' : 'hot'}`} autoFocus={!retry} disabled={!pot && !res} onClick={() => (pot ? serve(ui.good ? 'good' : null) : back(typeof res === 'number' ? `⚒️ ${name} · ${t("Estará lista un {0} % antes", [pct(res)])}` : null))}>{pot ? (retry ? t("Servir así") : t("Servir")) : retry ? t("Dejarlo así") : t("Listo")}</button>
+          <button key="fin" className={`fogon-main ${retry ? 'plain' : 'hot'}`} autoFocus={!retry} disabled={!pot && !res} onClick={() => { if (pot) { serve(ui.good ? 'good' : null); return; } if (lesson) endLesson(ui.good ? 'done' : 'skip'); back(typeof res === 'number' ? `⚒️ ${name} · ${t("Estará lista un {0} % antes", [pct(res)])}` : null); }}>{pot ? (retry ? t("Servir así") : t("Servir")) : retry ? t("Dejarlo así") : t("Listo")}</button>
         </>}
       </div>
     </>
@@ -205,19 +205,20 @@ function PickDish({ done }) {
 
 function PickJob({ done }) {
   const crafts = useGame((s) => s.crafts), now = useGame((s) => s.now), couple = useGame((s) => s.couple), uid = useGame((s) => s.user.uid), jobs = forgeJobs(crafts, Math.max(now, serverNow())), [busy, setBusy] = useState(false), [msg, setMsg] = useState(done);
+  const asked = useLesson((s) => s.next === 'fragua');
   const memo = async (j) => { if (busy) return; setBusy(true); const r = await forgeJob(j.id, { memory: true }); setBusy(false); if (typeof r === 'number') { sfx('love'); fogonRun.hit = performance.now(); setMsg(`⚒️ ${recipeInfo(j.recipe).label} · ${t("Estará lista un {0} % antes", [pct(r)])}`); } else if (r === 'late') setMsg(t("La pieza ya estaba lista")); };
   const temper = async (j) => { if (busy) return; setBusy(true); const r = await temperJob(j.id); setBusy(false); if (r === true) { sfx('love'); fogonRun.hit = performance.now(); setMsg(t("🔷 {0}: ya está. Mineral azul que queda: {1}", [recipeInfo(j.recipe).label, useGame.getState().couple?.inventory?.azurite || 0])); } else if (r === 'late') setMsg(t("La pieza ya estaba lista")); };
   return (
     <section className="fogon-sheet">
       {msg && <p className="fogon-done" role="status">{msg}</p>}
       {jobs.length ? <p>{t("Fuelle y cuatro golpes: la pieza se termina entre un {0} y un {1} % antes. Si no, acaba a su hora.", [pct(FORGE_CUT[2]), pct(FORGE_CUT[4])])}</p> : <p>{t("Ahora mismo no hay ninguna pieza en la fragua.")}</p>}
-      <div className="fogon-jobs">{jobs.map((j) => { const known = knows(couple, uid, j.recipe); return (
+      <div className="fogon-jobs">{jobs.map((j) => { const known = knows(couple, uid, j.recipe) && !asked; return (
         <div key={j.id} data-job={j.id}><RecipeThing id={j.recipe} /><span><b>{recipeInfo(j.recipe).label}</b><small>⏳ {fmtDuration(Math.max(0, j.end - now))}</small><Mem n={knack(couple, uid, j.recipe)} /></span>
           {known && <button className="go hot" data-act="memoria" disabled={busy} onClick={() => memo(j)}>{t("De memoria: −{0} %", [pct(FORGE_CUT[FORGE_GOOD])])}</button>}
           {couple?.inventory?.azurite > 0 && <button data-act="templar" disabled={busy} onClick={() => temper(j)}>{t("🔷 Templar: ya está")}</button>}
           <button className={known ? '' : 'go'} data-act="gesto" onClick={() => useFogon.getState().set({ item: { id: j.id, recipe: j.recipe } })}>{t("Forjar")}</button></div>
       ); })}</div>
-      <div className="fogon-acts"><button className="fogon-skip" onClick={() => { closeFogon(); openMesa({ station: 'forge' }); }}>{t("🛠️ Fabricar otra cosa")}</button><button className="fogon-skip" onClick={closeFogon}>{t("Sin gesto: que termine a su hora")}</button></div>
+      <div className="fogon-acts">{jobs.length > 0 && !asked && <button className="fogon-skip" data-act="leccion" onClick={() => { useLesson.setState({ next: 'fragua' }); useFogon.getState().set({ item: { id: jobs[0].id, recipe: jobs[0].recipe } }); }}>{t("🎓 Que me enseñe Íñigo")}</button>}<button className="fogon-skip" onClick={() => { closeFogon(); openMesa({ station: 'forge' }); }}>{t("🛠️ Fabricar otra cosa")}</button><button className="fogon-skip" onClick={closeFogon}>{t("Sin gesto: que termine a su hora")}</button></div>
     </section>
   );
 }

@@ -1,14 +1,17 @@
-// Lecciones guiadas (Íñigo, la mesa; Rosa, la olla). Los pasos salen de lo que hay delante (game/lessons.js): no bloquean nada, se puede tocar otra cosa,
+// Lecciones guiadas de la mesa y la fragua (Íñigo) y de la olla (Rosa); las del jardín, en ui/FieldLesson.jsx. Los pasos salen de lo que hay delante (game/lessons.js): no bloquean nada, se puede tocar otra cosa,
 // saltarlas o irse a medias. La que se está dando, en store/lessonStore.js.
 import { useEffect, useRef, useState } from 'react';
 import { useGame } from '../store/gameStore';
 import { useMesa } from '../store/mesaStore';
 import { useFogon } from '../store/fogonStore';
 import { endLesson, record, startLesson, useLesson, waiting } from '../store/lessonStore';
-import { LESSONS, MESA_STEPS, SEAT, STOOL, WOOD, WOOD_NEED, lessonOf, mesaStep, squareFor, potStep } from '../game/lessons';
-import { zoneOf } from '../game/fogones';
+import { LESSONS, MESA_STEPS, SEAT, STOOL, WOOD, WOOD_NEED, lessonOf, mesaStep, squareFor, potStep, forgeStep, isTired } from '../game/lessons';
+import { forgeJobs, zoneOf } from '../game/fogones';
 import { ITEMS } from '../game/constants';
-import { closeMesa, eatItem, openMesa, openPot } from '../game/actions';
+import { closeMesa, eatItem, openForge, openMesa, openPot } from '../game/actions';
+import { landNow } from '../game/soil';
+import { me } from '../game/runtime';
+import { serverNow } from '../game/time';
 import { castById } from '../game/story/characters';
 import { useScene } from '../game/story/director';
 import { itemHint } from '../game/hintNeeds';
@@ -37,11 +40,11 @@ function Teacher({ who }) { const url = useThumb(`npc.${who}`); return <span cla
 
 /** Lo que dice quien enseña, con los pasos y la salida siempre a mano. `text` va entre comillas; `tip`, el gesto. */
 export function Say({ id, text, tip, step, of, style, kind = '', onSkip, children }) {
-  const who = LESSONS[id].who;
+  const who = LESSONS[id].who, name = who ? castById[who].name : t("Construir");
   return (
-    <section className={`les-say ${kind}`} style={style} data-lesson={id} data-step={step} aria-label={t("Lección de {0}", [castById[who].name])}>
-      <Teacher who={who} />
-      <div className="les-tx"><b>{castById[who].name}</b><p role="status">{text}</p>{tip && <small>{tip}</small>}{children && <div className="les-acts">{children}</div>}</div>
+    <section className={`les-say ${kind}`} style={style} data-lesson={id} data-step={step} aria-label={t("Lección de {0}", [name])}>
+      {who ? <Teacher who={who} /> : <span className="les-face">🔨</span>}
+      <div className="les-tx"><b>{name}</b><p role="status">{text}</p>{tip && <small>{tip}</small>}{children && <div className="les-acts">{children}</div>}</div>
       <div className="les-side"><span className="les-dots" aria-hidden="true">{Array.from({ length: of }, (_, i) => <i key={i} className={i < step ? 'done' : i === step ? 'cur' : ''} />)}</span>{onSkip && <button className="les-skip" onClick={onSkip}>{t("Saltar")}</button>}</div>
     </section>
   );
@@ -60,7 +63,7 @@ function Focus({ w, h, holes }) {
 const mid = (r) => [r.x + r.w / 2, r.y + r.h / 2];
 const around = (list) => { const x = Math.min(...list.map((r) => r.x)), y = Math.min(...list.map((r) => r.y)); return { x, y, w: Math.max(...list.map((r) => r.x + r.w)) - x, h: Math.max(...list.map((r) => r.y + r.h)) - y }; };
 
-/** Botón 🎓 de la mesa y la olla: repetir la lección cuando se quiera. */
+/** Botón 🎓 de cada oficio: repetir la lección cuando se quiera. */
 export function LearnButton({ id, className, then }) {
   const on = useLesson((s) => s.id === id);
   return on ? null : <button className={`${className} learn`} onClick={() => { startLesson(id, { ask: true }); then?.(); }} aria-label={t("🎓 Repetir la lección")} title={t("🎓 Repetir la lección")}>🎓</button>;
@@ -183,6 +186,21 @@ export function PotLesson({ f, ui, gauge }) {
     <Say id="olla" text={text} tip={tip} step={n} of={4} style={style} kind={kind + (f.low && !f.narrow ? ' low' : '')} onSkip={() => endLesson('skip')} />
   </>);
 }
+/** Fuelle, soltar en lo amarillo y cuatro golpes: el primero espera lo que haga falta (forgeGame con `patient`). `cut`: lo que se ha adelantado. */
+export function ForgeLesson({ f, ui, cut }) {
+  const k = forgeStep(ui), [text, tip, n] = {
+    start: [t("«El hierro también tiene su hora. Mantenga el fuelle y deje que suba el calor.»"), t("Mantén pulsado el botón."), 0],
+    stir: [t("«Así, sin prisa. Cuando se ponga naranja, suelte.»"), t("Mantén el dedo hasta la franja amarilla."), 0],
+    now: [t("«¡Ahora, suelte!»"), null, 0],
+    first: ui.soft ? [t("«Un poco antes de tiempo. No cuenta: espere a que el aro se cierre.»"), t("Toca cuando el aro blanco llegue al amarillo."), 1] : [t("«El primer golpe no tiene prisa: el aro se cierra y le espera.»"), t("Toca cuando el aro blanco llegue al amarillo."), 1],
+    beat: [t("«Tic… tac. Los otros tres ya no esperan: siga el aro.»"), t("Aciertos: {0} de 4.", [ui.hits || 0]), 2],
+    good: [t("«Puntual. ¿Ve? La pieza terminará antes, y quedará igual de bien.»"), cut ? t("Estará lista un {0} % antes", [Math.round(cut * 100)]) : null, 3],
+    over: [t("«Demasiado calor. No se ha perdido nada: la pieza sigue en marcha. ¿Otra vez?»"), t("Suelta antes, en lo amarillo."), 3],
+    miss: [t("«El martillo iba por su cuenta. La pieza sigue en marcha. ¿Otra vez?»"), t("Toca cuando el aro blanco llegue al amarillo."), 3],
+  }[k];
+  const kind = f.narrow ? (f.w < 620 ? 'tall' : 'tall big') : 'column', style = f.narrow ? { left: 10, right: 10, top: 74, height: f.top - (f.w < 620 ? 28 : 0) } : f.low ? { left: 12, top: 72, width: f.left - 22 } : { left: 14, top: 76, width: f.left - 24 };
+  return <Say id="fragua" text={text} tip={tip} step={n} of={4} style={style} kind={kind + (f.low && !f.narrow ? ' low' : '')} onSkip={() => endLesson('skip')} />;
+}
 /** Recién servido: comerlo o guardarlo. `mine`: es la tortilla del capítulo 2 y Rosa la espera. */
 export function PotEat({ dish, mine, close }) {
   return (
@@ -192,16 +210,16 @@ export function PotEat({ dish, mine, close }) {
   );
 }
 
-/** Nada delante: ni paneles, ni escenas, ni conversaciones. */
-function clear() {
+/** Nada delante: ni paneles, ni escenas, ni conversaciones. `busy`: vale estar con una herramienta o con la caña en la mano. */
+export function clear(busy) {
   const s = G(), sc = useScene.getState();
-  return !s.panel && !s.sleeping && !s.chatOpen && !s.photoMode && !s.play && !s.playAsk && !s.duo && !s.duoAsk && !s.newsOpen && !s.away && !s.giftFound && !s.ferry && !s.travelFrom && !s.viewMemory && s.fishState === 'idle' && s.tool === 'interact'
+  return !s.panel && !s.sleeping && !s.chatOpen && !s.photoMode && !s.play && !s.playAsk && !s.duo && !s.duoAsk && !s.newsOpen && !s.away && !s.giftFound && !s.ferry && !s.travelFrom && !s.viewMemory && (busy || (s.fishState === 'idle' && s.tool === 'interact'))
     && !useMesa.getState().open && !useFogon.getState().open && !sc.cur && !sc.queue.length && !dialogueNpc();
 }
 /** Fuera de la mesa: espera a que el taburete esté hecho, ofrece ponerlo y se entera de que ya está puesto. */
 export function LessonHud() {
   const placing = useLesson((s) => s.placing), pending = useGame(recorded), made = useLesson((s) => s.made) || pending;
-  const seats = useGame((s) => s.couple?.inventory?.[SEAT] || 0), busy = useGame((s) => myStools(s).length > 0), [free, setFree] = useState(false);
+  const other = useLesson((s) => !!s.id && s.id !== 'mesa'), seats = useGame((s) => s.couple?.inventory?.[SEAT] || 0), busy = useGame((s) => myStools(s).length > 0), [free, setFree] = useState(false);
   useEffect(() => {
     if (!made) return undefined;
     let none = 0; const id = setInterval(() => {
@@ -219,23 +237,27 @@ export function LessonHud() {
       if (Object.entries(s.decor || {}).some(([k, o]) => !had.has(k) && o.type === SEAT && o.by === s.user?.uid)) { over = true; useLesson.setState({ placing: false }); finish(); s.setTool('interact'); } else if (s.tool !== 'decor' || s.decorSel !== SEAT) { over = true; useLesson.setState({ placing: false }); }
     });
   }, [placing]);
-  return made && !placing && seats > 0 && !busy && free ? <SeatCard kind="yard" /> : null;
+  return made && !placing && !other && seats > 0 && !busy && free ? <SeatCard kind="yard" /> : null;
 }
 
 /** ⚙️ Ajustes → Lecciones. */
 export function LessonList() {
-  const kitchen = useGame((s) => Object.values(s.buildings || {}).some((b) => b.type === 'kitchen'));
-  const pot = () => { G().set({ panel: null }); useLesson.setState({ next: 'olla' }); openPot(); };
-  const go = () => { G().set({ panel: null }); useLesson.setState({ next: 'mesa' }); openMesa(); };
+  const has = (type) => (s) => Object.values(s.buildings || {}).some((b) => b.type === type), kitchen = useGame(has('kitchen')), crafts = useGame((s) => s.crafts), now = useGame((s) => s.now), forge = useGame((s) => Object.values(s.decor || {}).some((o) => o.type === 'st_forge'));
+  const open = hintContext().unlocked, hot = forge && forgeJobs(crafts, Math.max(now, serverNow())).length > 0;
+  const go = (id, run) => () => { G().set({ panel: null }); useLesson.setState({ next: id }); run(); };
+  const land = () => { const s = G(), t0 = serverNow(), c = Object.entries(s.crops || {}).map(([key, o]) => ({ ...o, key })).filter((o) => o.type && isTired(o, t0) && Math.hypot(o.x - me.x, o.z - me.z) < 14)[0]; s.setTool('interact'); startLesson('tierra', { ask: true, data: c ? { key: c.key, crop: c.type, from: landNow(c, t0), since: t0 } : {} }); };
+  const list = [
+    ['mesa', t("🎓 La mesa de trabajo, con Íñigo"), true, () => openMesa()], ['olla', t("🎓 La olla, con Rosa"), kitchen, () => openPot()], ['fragua', t("🎓 La fragua, con Íñigo"), hot, () => openForge()],
+    ['tierra', t("🎓 La tierra, con Celia"), true, land], ['semillas', t("🎓 Las semillas, con Celia"), true, () => { G().setTool('plant', { seedSel: 'save' }); startLesson('semillas', { ask: true }); }],
+    ['pesca', t("🎓 Pescar, con Pablo"), open('fish'), () => { G().setTool('fish'); startLesson('pesca', { ask: true }); }], ['construir', t("🎓 Construir"), open('build'), () => G().set({ panel: 'build' })],
+  ];
   return (
     <>
       <h3>{t("Lecciones")}</h3>
       <p className="sub">{t("Un vecino te enseña el oficio paso a paso, con tus manos. También están en el botón 🎓 de cada sitio.")}</p>
-      <div className="row">
-        <button className="btn ghost" data-learn="mesa" onClick={go}>{t("🎓 La mesa de trabajo, con Íñigo")}</button>
-        <button className="btn ghost" data-learn="olla" disabled={!kitchen} onClick={pot}>{t("🎓 La olla, con Rosa")}</button>
-      </div>
+      <div className="row les-list">{list.map(([id, label, ok, run]) => <button key={id} className="btn ghost" data-learn={id} disabled={!ok} onClick={go(id, run)}>{label}</button>)}</div>
       {!kitchen && <p className="hint">{t("La de la olla espera a que haya Cocina.")}</p>}
+      {!hot && <p className="hint">{t("La de la fragua espera a que haya una pieza haciéndose en ella.")}</p>}
     </>
   );
 }
