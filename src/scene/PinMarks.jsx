@@ -16,7 +16,7 @@ import { hintContext } from '../ui/hintActions';
 import { Thing } from '../ui/Thing';
 
 const MAX = 3, EDGE = 34, TOP = { tree: 2.7, larch: 2.7, rock: 1.1, slate: 1.1, crystal: 1.3 };
-const COVER = '.ob-wrap, .ob-wrap > .pin-card, .ob-wrap > .pin-line, .hud .top-left > *, .top-right > *, .toolbar, .chatfab-wrap, .touchctl, .tutorial, .modebar, .signout, .hint-card, .hint-bubble, .chatdock';
+const COVER = '.ob-wrap, .ob-wrap > .pin-card, .ob-wrap > .pin-line, .hud .top-left > *, .top-right > *, .toolbar, .chatfab-wrap, .emotes > .medal, .touchctl, .tutorial, .modebar, .signout, .hint-card, .hint-bubble, .chatdock';
 const v = new THREE.Vector3(), yOf = (p) => (TOP[p.type] || 0.6) + groundY(p.x, p.z);
 
 export default function PinMarks() {

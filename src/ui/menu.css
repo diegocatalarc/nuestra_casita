@@ -85,7 +85,8 @@
 .hud .actionbar { bottom: calc(var(--bar-top) + 92px); }
 .hud .chatdock { right: calc(84px + env(safe-area-inset-right, 0px)); bottom: calc(var(--bar-top) + 12px); }
 
-@media (min-width: 701px) and (max-width: 900px) and (max-height: 480px) { .hud .ob-wrap { top: calc(10px + env(safe-area-inset-top, 0px)); left: calc(186px + env(safe-area-inset-left, 0px)); right: auto; transform: none; width: calc(100vw - 548px); max-width: none; min-width: 0; } } /* tumbado: entre los dos letreros */
+@media (min-width: 701px) and (max-width: 900px) and (max-height: 480px) { .hud .ob-wrap { top: calc(10px + env(safe-area-inset-top, 0px)); left: calc(186px + env(safe-area-inset-left, 0px)); right: auto; transform: none; width: calc(100vw - 548px); max-width: none; min-width: 0; }
+  .hud .top-left > *:not(.plank) { position: relative; top: calc(var(--ob-end, 118px) - 52px); } .hud:has(.pin-line.under) .top-left > *:not(.plank) { margin-top: 48px; } .hud:has(.pin-card.under) .top-left > *:not(.plank), html[data-hint] .top-left > *:not(.plank) { display: none; } } /* tumbado: entre los dos letreros, y los avisos de la izquierda por debajo */
 /* las semillas, en una fila baja que no tape el huerto */
 .hud .modebar:has(.seed) { width: max-content; max-width: calc(100vw - 180px); }
 .hud .ob-main small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -93,7 +94,8 @@
 @media (max-width: 1200px) { .hud .modebar:has(.seed) > b { display: none; } }
 @media (max-width: 1000px) { .hud .plank .wide { display: none; } }
 @media (min-width: 701px) and (max-width: 900px) { .hud .toolbar { width: min(520px, calc(100vw - 190px)); } }
-@media (min-width: 701px) and (max-width: 900px) and (min-height: 481px) { .hud .ob-wrap { top: calc(138px + env(safe-area-inset-top, 0px)); } } /* debajo de los letreros de la izquierda */
+@media (min-width: 701px) and (max-width: 900px) and (min-height: 481px) { .hud .ob-wrap { top: calc(62px + env(safe-area-inset-top, 0px)); left: calc(12px + env(safe-area-inset-left, 0px)); width: calc(100vw - 370px); max-width: 420px; }
+  .hud .top-left > *:not(.plank) { position: relative; top: calc(var(--ob-end, 118px) - 52px); } .hud:has(.pin-line.under) .top-left > *:not(.plank) { margin-top: 48px; } .hud:has(.pin-card.under) .top-left > *:not(.plank), html[data-hint] .top-left > *:not(.plank) { display: none; } } /* iPad vertical: bajo el letrero, y los avisos debajo */
 @media (max-width: 700px) {
   .hud { --bar-b: 8px; --bar-h: 86px; }
   .hud .toolbar { width: min(400px, calc(100vw - 12px)); border-width: 10px; } .hud .tb .ico { width: 42px; height: 42px; } .hud .tb small { font-size: 12px; letter-spacing: -.1px; }

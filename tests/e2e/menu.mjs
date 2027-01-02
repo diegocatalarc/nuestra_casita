@@ -21,6 +21,7 @@ try {
     const [width, height] = SCREENS[n], mouse = n === 'pc', ctx = await newContext(browser, { viewport: { width, height }, hasTouch: !mouse, isMobile: !mouse }), page = await ctx.newPage(), errors = watchErrors(page), press = (q) => (mouse ? page.click(q) : page.tap(q));
     const shot = (k) => SHOTS && page.screenshot({ path: `${SHOTS}/menu-${n}-${k}.png` }), panel = () => page.evaluate(() => window.__nc.useGame.getState().panel), clear = () => page.evaluate(() => window.__nc.useGame.getState().setTool('interact', { panel: null }));
     await startGame(page, vite.url, { name: 'Ana' });
+    await page.waitForTimeout(600); { const a = (await clash(page)).filter((x) => !/modebar/.test(x)); check(!a.length, `${n}: a solas, con el código para invitar, nada se pisa ${a.join(' · ')}`); await shot('solas'); }
     // partida con otra persona, cartas y familia: todo lo que puede salir
     await page.evaluate(async () => { const { useGame, backend } = window.__nc, g = useGame.getState(), u = g.user.uid, now = Date.now(); localStorage.setItem(`nc_tut_${u}`, 'skip');
       await backend.getBackend().write(g.coupleId, [{ op: 'patch', data: { members: [u, 'beto'], 'players.beto': { name: 'Beto' }, coins: 12345, 'inventory.wood': 250, 'inventory.stone': 180 } }, { op: 'set', col: 'mailbox', id: 'l1', data: { from: 'beto', to: u, text: 'Hola', at: now, createdAt: now, readAt: null } }, { op: 'set', col: 'children', id: 'c1', data: { name: 'Pía', bornAt: now - 9e8, fedAt: now, playedAt: 0, home: { x: 26, z: 26 }, gender: 'f' } }]); });
