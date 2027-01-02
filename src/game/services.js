@@ -38,8 +38,9 @@ export function serviceSpot(id, town = TOWN_NOW) {
 export const serviceBlocks = (couple, town = TOWN_NOW) => (couple ? openServices(couple).flatMap((id) => { const [dx, dz] = serviceOff(id, town); return SPOT[id].block.map((k) => { const [x, z] = k.split('_'); return `${+x + dx}_${+z + dz}`; }); }) : []);
 export const serviceBare = (couple, town = TOWN_NOW) => (couple ? openServices(couple).flatMap((id) => { const [p, q] = serviceOff(id, town); return SPOT[id].bare.map(([a, b, c, d]) => [a + p, b + q, c + p, d + q]); }) : []);
 /** ¿Algo nuevo en (x, z, w, d) taparía un servicio o su acceso? Se reserva desde antes de abrirlo, y también su sitio nuevo si el edificio sigue en el de antes. */
+const USED = Object.fromEntries(SERVICE_IDS.map((id) => [id, [...SPOT[id].block.map((k) => k.split('_').map(Number)), ...[SPOT[id].go, SPOT[id].host].map((p) => p.map(Math.floor))]]));
 export const touchesService = (x, z, w, d, st) => { const town = townOf(st); return SERVICE_IDS.some((id) => spotsOf(town, SPOT[id].group).some(([p, q]) => SPOT[id].bare.some(([a, b, c, e]) => x < c + p && x + w > a + p && z < e + q + 0.6 && z + d > b + q)
-  || [SPOT[id].go, SPOT[id].host].some(([a, b]) => x < Math.floor(a) + p + 1 && x + w > Math.floor(a) + p && z < Math.floor(b) + q + 1 && z + d > Math.floor(b) + q))); }; // y las casillas desde las que se usa y se atiende
+  || USED[id].some(([a, b]) => x < a + p + 1 && x + w > a + p && z < b + q + 1 && z + d > b + q))); }; // y enteras, las casillas que ocupa (con algo en ellas el edificio vuelve a su sitio de antes) y desde las que se usa y se atiende
 
 // ---------- Cuándo ----------
 const DAY = 86400000, msToWeek = (now) => (weekIdx(now) + 1) * 7 * DAY + 4 * DAY - now;

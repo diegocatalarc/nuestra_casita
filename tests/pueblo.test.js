@@ -1,6 +1,6 @@
 // El pueblo con sitio entre edificios: dónde está cada uno, que se llega a todo y que una partida antigua manda.
 import { beforeEach, describe, expect, it } from 'vitest';
-import { HOUSE, NEIGHBORS, TILE, TOWN_BUILDINGS, TOWN_LANDMARKS, ZONES } from '../src/game/constants';
+import { DECOR, HOUSE, NEIGHBORS, TILE, TOWN_BUILDINGS, TOWN_LANDMARKS, ZONES } from '../src/game/constants';
 import { CAST } from '../src/game/story/characters';
 import { PLACES, placeOf, presenceMet } from '../src/game/story/conditions';
 import { objectivePos } from '../src/game/story/director';
@@ -14,6 +14,7 @@ import { generateWorld, idx } from '../src/game/worldGen';
 import { blockedPoint, findPath, parkedAt, rebuildCollision, tileBlocked } from '../src/game/movement';
 import { validateBuilding, validateDecor } from '../src/game/logic';
 import { pavingKey } from '../src/scene/paving';
+import { NEW_TREES, TOWN_PROPS, hiddenProps, orchardKey, propRect } from '../src/game/townProps';
 
 const SEEDS = Array.from({ length: 200 }, (_, i) => 1 + i * 7919), FEW = SEEDS.slice(0, 6);
 const done = Object.fromEntries(['fountain', 'bakery', 'store', 'school_garden', 'clock', 'cafe', 'festival'].map((k) => [k, { done: true }]));
@@ -145,5 +146,59 @@ describe('no se tapa el pueblo', () => {
   it('todo lo que haría quedarse a un edificio está reservado: nada nuevo lo echa atrás', () => {
     for (let z = 2; z < 48; z++) for (let x = 36; x < 79; x++) if (townOf(empty({ soil: { [`${x}_${z}`]: { x, z } } })).key) expect(touchesTown(x, z, 1, 1) || touchesDesk(x, z, 1, 1) || touchesService(x, z, 1, 1), `${x},${z}`).toBe(true);
   });
+  it('ningún objeto que se acepte cambia la disposición: cada media casilla, todos los tamaños y los dos giros', () => {
+    const sizes = [...new Map(Object.entries(DECOR).flatMap(([k, q]) => [[`${q.w}x${q.d}`, [k, 0]], [`${q.d}x${q.w}`, [k, 1]]])).values()]; expect(sizes.length).toBeGreaterThan(10); // cada rectángulo distinto, una vez
+    const bare = { ...w, nodes: [], byTile: new Map(), byKey: new Map() }, bad = []; let near = 0, ok = 0, i = 0;
+    for (const stay of [null, '76_29', '74_17']) { // con todo en su sitio de ahora y con alguien en el de antes
+      const soil = stay ? { [stay]: { x: 0, z: 0 } } : {}, st = empty({ soil }), before = townOf(st).key, moves = new Set();
+      for (let z = 2; z < 48; z++) for (let x = 36; x < 79; x++) if (townOf({ ...st, soil: { ...soil, [`${x}_${z}`]: {} } }).key !== before) moves.add(`${x}_${z}`); // casillas que no se pueden ocupar
+      expect(moves.size).toBeGreaterThan(100);
+      for (const [type, rot] of sizes) for (let z = 4; z < 46; z += 0.5) for (let x = 38; x < 79; x += 0.5) {
+        const q = DECOR[type], [W, D] = rot ? [q.d, q.w] : [q.w, q.d]; let hit = false;
+        for (let j = Math.floor(z - D / 2); j < z + D / 2; j++) for (let k = Math.floor(x - W / 2); k < x + W / 2; k++) hit ||= moves.has(`${k}_${j}`);
+        if (!hit && i++ % 40) continue; // de los que no rozan ninguna, una muestra
+        if (hit) near++; if (!validateDecor(bare, st, type, x, z, rot, null, 0).ok) continue;
+        ok++; if (townOf({ ...st, decor: { n: { type, x, z, rot } } }).key !== before) bad.push(`${stay} ${type} ${x},${z},${rot}`);
+      }
+    }
+    expect(near).toBeGreaterThan(5000); expect(ok).toBeGreaterThan(1000); expect(bad).toEqual([]);
+  }, 120000);
+  it('los tres sitios del informe: bancos de la torre, bancales y cobertizo; lo que ya estaba se respeta', () => {
+    for (const [x, z] of [[65, 16], [75, 21], [72, 30.5]]) expect(validateDecor(w, empty(), 'lamp', x, z, 0, null, 0).ok, `${x},${z}`).toBe(false);
+    const st = empty({ decor: { l: { type: 'lamp', x: 65, z: 16, rot: 0 } } }); expect(townOf(st).old.has('clock')).toBe(true); expect(Object.keys(st.decor)).toEqual(['l']);
+  });
+  it('en un sitio guardado y todavía vacío, el aviso lo dice', () => {
+    const KEPT = 'Este sitio está guardado para un edificio del pueblo.', st = empty({ soil: { '43_29': { x: 43, z: 29 } } }), all = empty({ soil: Object.fromEntries(TOWN_NOW.prints.map((p) => [`${p.x}_${p.z}`, {}])) });
+    expect(validateBuilding(w, st, 'terrace', 43, 28, 0).reason).not.toBe('Aquí hay una casa o un edificio del pueblo'); expect(validateDecor(w, st, 'lamp', 44.5, 30.5, 0, null, 0).reason).toBe(KEPT);
+    expect(validateDecor(w, st, 'lamp', 47.5, 20.5, 0, null, 0).reason).toBe('Aquí hay una casa o un edificio del pueblo'); // donde sí está ahora
+    expect(validateDecor(w, all, 'lamp', 72.5, 20.5, 0, null, 0).reason).toBe('Aquí trabaja la gente del pueblo: hay que dejarlo libre'); // sitio nuevo de los bancales, pero ahí sigue la mesa de la escuela de antes
+    expect(validateDecor(w, all, 'lamp', 77.5, 20.6, 0, null, 0).reason).toBe(KEPT);
+  });
   it('los lugares con nombre siguen teniendo su edificio', () => { expect(TOWN_LANDMARKS.map((l) => l.id)).toEqual(['square', 'orchard', 'playground']); expect(Object.keys(WAS).sort()).toEqual([...GROUPS].sort()); });
+});
+
+describe('los adornos no se dibujan encima de nada', () => {
+  const mid = (r) => [Math.floor((r[0] + r[2]) / 2), Math.floor((r[1] + r[3]) / 2)];
+  it('con algo de la partida debajo, ese adorno se esconde y los demás no', () => {
+    expect(hiddenProps(empty())).toBe('');
+    for (const id of TOWN_PROPS) {
+      const q = propRect(id, TOWN_NOW), [x, z] = mid(q), k = `${x}_${z}`;
+      const table = [0, 1, 2].map((d) => ({ x: x - d, z })).find((m) => townOf(empty({ couple: { mesa: m } })) === TOWN_NOW); // la mesa, de tres casillas, sin tocar ninguna casa
+      for (const o of [{ soil: { [k]: { x, z } } }, { crops: { [k]: { type: 'carrot' } } }, { buildings: { b: { x, z, w: 1, d: 1 } } }, { decor: { d: { type: 'lamp', x: (q[0] + q[2]) / 2, z: (q[1] + q[3]) / 2, rot: 0 } } }, { couple: { mesa: table } }]) {
+        const st = empty(o), off = hiddenProps(st).split(','); expect(off, `${id} ${Object.keys(o)}`).toContain(id); expect(off.length).toBeLessThan(TOWN_PROPS.length);
+      }
+      expect(hiddenProps(empty({ crops: { [k]: { harvested: true } } }))).toBe('');
+    }
+  });
+  it('en 200 semillas: ni recursos en el huerto de Marta y los árboles, ni manzanos sobre uno', () => {
+    for (const seed of SEEDS) {
+      const world = openWorld(seed, {}), st = empty({ world });
+      for (const id of TOWN_PROPS) { const [x0, z0, x1, z1] = propRect(id, TOWN_NOW), c = id === 'garden' ? [0, 0] : [0.5, 0.5]; for (const n of world.nodes) expect(c[0] ? n.x + 0.5 > x0 && n.x + 0.5 < x1 && n.z + 0.5 > z0 && n.z + 0.5 < z1 : n.x < x1 && n.x + 1 > x0 && n.z < z1 && n.z + 1 > z0, `${seed} ${id} ${n.key}`).toBe(false); }
+      const on = orchardKey(st).split(' ').map((q) => q.split(',').map(Number)), fresh = on.filter(([x, z]) => NEW_TREES.some((q) => q[0] === x && q[1] === z)); expect(fresh.length, seed).toBeGreaterThanOrEqual(4);
+      for (const [x, z] of fresh) for (const n of world.nodes) expect(Math.hypot(n.x + 0.5 - x, n.z + 0.5 - z), `${seed} ${x},${z}`).toBeGreaterThanOrEqual(0.85);
+    }
+  }, 60000);
+  it('los selectores no se recalculan si no cambia lo que leen', () => {
+    for (const f of [pavingKey, orchardKey, hiddenProps]) { let n = 0; const st = empty({ soil: new Proxy({}, { get: (o, k) => { n++; return o[k]; } }), world: openWorld(1, {}) }); f(st); const first = n; f({ ...st, now: 1 }); f({ ...st, now: 2 }); expect(first).toBeGreaterThan(0); expect(n).toBe(first); }
+  });
 });

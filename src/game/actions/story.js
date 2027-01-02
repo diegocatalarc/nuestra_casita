@@ -132,8 +132,8 @@ function placeHost(cond, obs) {
   const npc = cond?.host, p = placeOf(cond, obs.dock, obs.town);
   if (company.host?.until > Date.now()) return; // acaba de cumplirse el paso: se queda un rato
   if (!npc || !p || obs.others.length || ISLE_CAST.some((c) => c.id === npc) || Math.hypot(obs.me.x - p.x, obs.me.z - p.z) > p.r + HOST_SEEN) { company.host = null; return; }
-  const key = cond.type === 'dusk' ? 'dusk' : cond.what;
-  if (company.host?.key !== key) company.host = { key, npc, ...((key === 'clock' ? withTown(obs.town, 'clock', HOST_SPOT.clock) : HOST_SPOT[key]) || { x: p.x - 1.6, z: p.z - 0.6 }) };
+  const spot = cond.type === 'dusk' ? 'dusk' : cond.what, key = `${spot}|${obs.town.key}`; // si un edificio cambia de sitio, quien espera también
+  if (company.host?.key !== key) company.host = { key, npc, ...((spot === 'clock' ? withTown(obs.town, 'clock', HOST_SPOT.clock) : HOST_SPOT[spot]) || { x: p.x - 1.6, z: p.z - 0.6 }) };
 }
 
 /** Gesto de cariño hecho ahora cerca de alguien → { key, npc, id } o null. */

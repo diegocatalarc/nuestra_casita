@@ -4,7 +4,7 @@ import { cropInfo, isPlantable, nodeAlive, nodeAmount, animalStats, animalPos, v
 import { findPath } from '../movement';
 import { touchesSite } from '../sites';
 import { touchesService } from '../services';
-import { touchesTown } from '../townLayout';
+import { touchesTown, townText } from '../townLayout';
 import { getUp, me } from '../runtime';
 import { HOUSE_DOC } from '../initialState';
 import { localZone } from '../tz';
@@ -156,8 +156,8 @@ export function plantAt(tx, tz, pick) {
     if (!rareCrop(s.couple, cropId)) return toast(t("Esa semilla se desbloquea en el 🏪 Mercado"));
     if (!isPlantable(s.world, s.buildings, tx, tz, cropId, s.soil)) return toast(CROPS[cropId]?.shade ? t("Los hongos crecen en el suelo del bosque o en el Cobertizo de hongos") : t("Aquí no se puede plantar"));
     if (touchesSite(s, tx, tz)) return toast(t("Aquí hay un rincón del Valle: no se puede tapar"));
-    if (touchesTown(tx, tz, 1, 1, s) && !s.soil[key]) return toast(t("Aquí hay una casa o un edificio del pueblo"));
-    if (touchesService(tx, tz, 1, 1, s) && !s.soil[key]) return toast(t("Aquí trabaja la gente del pueblo: hay que dejarlo libre")); // lo que ya estaba arado se puede seguir usando
+    if (touchesTown(tx, tz, 1, 1, s) && !s.soil[key]) return toast(townText(tx, tz, 1, 1, s, t("Aquí hay una casa o un edificio del pueblo")));
+    if (touchesService(tx, tz, 1, 1, s) && !s.soil[key]) return toast(townText(tx, tz, 1, 1, s, t("Aquí trabaja la gente del pueblo: hay que dejarlo libre"))); // lo que ya estaba arado se puede seguir usando
     const ex = s.crops[key];
     if (ex && !ex.harvested) return toast(t("Ya hay algo plantado ahí"));
     if (vr) return plantVariety(key, tx, tz, vr);

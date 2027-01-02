@@ -22,10 +22,14 @@ try {
   const scene = async (id, n) => { // la escena, tal y como la ve quien juega
     await page.evaluate(async (id) => (await import('/src/game/story/director.js')).replayScene(id), id); await page.waitForSelector('.story-scene');
     let text = '';
+    // página a página, como quien juega: un toque completa el texto, se lee y solo entonces otro pasa a la siguiente
     for (let i = 0; i < 20 && await page.locator('.story-scene').count(); i++) {
-      text += await page.locator('.ss-body').innerText({ timeout: 1000 }).catch(() => '') + '\n';
+      await page.evaluate(() => { const q = document.querySelector('.ss-next'); if (q && !q.textContent) document.querySelector('.story-scene').click(); });
+      await page.waitForFunction(() => !document.querySelector('.ss-say') || document.querySelector('.ss-next')?.textContent, null, { timeout: 10000 });
+      text += await page.locator('.ss-body').innerText({ timeout: 10000 }) + '\n';
       if (i === 1) await shot(n);
-      await page.evaluate(() => document.querySelector('.story-scene')?.click()); await page.waitForTimeout(250);
+      await page.evaluate(() => { window.__page = document.querySelector('.ss-body'); document.querySelector('.story-scene').click(); });
+      await page.waitForFunction(() => document.querySelector('.ss-body') !== window.__page, null, { timeout: 10000 });
     }
     return text;
   };

@@ -9,6 +9,7 @@ import { SiteBuilding, PlazaProject, SchoolGarden } from './ProjectVisuals';
 import { PartsList } from './Decor';
 import { usePaving } from './paving';
 import { townOf } from '../game/townLayout';
+import { orchardKey } from '../game/townProps';
 import { updateNightMats } from './nightmats';
 import { rbGeo } from './rb';
 import ContactShadow from './shadow';
@@ -45,13 +46,6 @@ function TownCobbles() {
   return <group>{TOWN_TILES.map(([x, z], i) => <Cob key={i} x={x} z={z} c={['#d6cdbb', '#cfc5b0', '#dcd3c2'][(x * 3 + z) % 3]} />)}</group>;
 }
 
-/** Los manzanos, como texto: los de siempre que no pise un edificio y, con el Ayuntamiento en su sitio de ahora, otras dos filas detrás de él donde no haya nada de nadie. */
-const OLD_TREES = [0, 1, 2, 3, 4, 5].flatMap((i) => [0, 1, 2].map((j) => [52.5 + i * 1.9, 8.5 + j * 2.2])), NEW_TREES = [53, 55, 57, 59, 61, 63].flatMap((x) => [4.6, 6.8].map((z) => [x, z]));
-function orchardKey(st) {
-  const town = townOf(st), hit = (list, x, z, m) => list.some((b) => x > b.x - m && x < b.x + b.w + m && z > b.z - m && z < b.z + b.d + m), key = (x, z) => `${Math.floor(x)}_${Math.floor(z)}`;
-  const mine = ([x, z]) => hit(Object.values(st.buildings), x, z, 0.5) || st.soil[key(x, z)] || Object.values(st.decor).some((o) => Math.hypot(o.x - x, o.z - z) < 1);
-  return [...OLD_TREES, ...(town.old.has('hall') ? [] : NEW_TREES.filter((p) => !mine(p)))].filter(([x, z]) => !hit(town.prints, x, z, 0.85)).map((p) => p.map((v) => v.toFixed(1)).join()).join(' ');
-}
 function Orchard() {
   const key = useGame(orchardKey);
   const parts = useMemo(() => {

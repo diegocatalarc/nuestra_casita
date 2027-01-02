@@ -4,7 +4,8 @@
 import { DECOR, HOUSE, NODE_DEFS, TILE, WAYSTONES } from './constants';
 import { idx, inBounds } from './worldGen';
 import { waystoneSpot } from './travel';
-import { touchesTown } from './townLayout'; // en los dos sentidos: solo se usa dentro de funciones
+import { touchesDesk, touchesTown } from './townLayout';
+import { touchesService } from './services'; // en los dos sentidos: solo se usa dentro de funciones
 
 export const MESA_W = 3, MESA_D = 2;
 /** Preferidos, por orden: al lado de la casita, y si no, alrededor. Después se busca en anillos. */
@@ -39,7 +40,7 @@ export function mesaFits(world, st, s) {
     const front = z === s.z + MESA_D, k = `${x}_${z}`, tl = world.tiles[idx(x, z)], n = world.byTile.get(k), c = st.crops?.[k];
     if (!LAND.includes(tl) && !(front && tl === TILE.PATH)) return false;
     if (n && (NODE_DEFS[n.type].blocks || (!front && n.type !== 'flower'))) return false; // las flores no se dibujan debajo
-    if (st.soil?.[k] || (c && !c.harvested) || touchesTown(x, z, 1, 1, st)) return false;
+    if (st.soil?.[k] || (c && !c.harvested) || touchesTown(x, z, 1, 1, st) || touchesDesk(x, z, 1, 1, st) || touchesService(x, z, 1, 1, st)) return false;
     if (Object.values(st.buildings || {}).some((b) => x < b.x + b.w && x + 1 > b.x && z < b.z + b.d && z + 1 > b.z)) return false;
   }
   const h = waystoneSpot(world, WAYSTONES[0]);

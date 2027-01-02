@@ -1,7 +1,7 @@
 // Losas de los dos pueblos (casillas), según dónde esté cada edificio (game/townLayout.js). Las dibujan Village.jsx y Discover.jsx, y Grass.jsx las deja sin hierba.
 import { useMemo } from 'react';
 import { useGame } from '../store/gameStore';
-import { GROUPS, TOWN_NOW, layoutOf, townOf } from '../game/townLayout';
+import { GROUPS, TOWN_NOW, keep, layoutOf, townOf } from '../game/townLayout';
 import { PATHS, TOWN_PATHS } from '../game/townPaths';
 
 const plaza = [];
@@ -25,9 +25,9 @@ function build(key) {
 }
 const paving = (key) => { if (!made.has(key)) made.set(key, build(key)); return made.get(key); };
 /** Qué losas hay, como texto: los edificios que siguen en su sitio de antes y las casillas de camino donde alguien ya tiene tierra arada o un edificio. */
-export function pavingKey(st) {
+export const pavingKey = keep((st) => [townOf(st), st.soil, st.buildings], (st) => {
   const shut = TOWN_PATHS.filter(([x, z]) => st.soil?.[`${x}_${z}`] || Object.values(st.buildings || {}).some((b) => x >= b.x && x < b.x + b.w && z >= b.z && z < b.z + b.d));
   return `${townOf(st).key}|${shut.map(K).join(' ')}`;
-}
+});
 export function usePaving() { const key = useGame(pavingKey); return useMemo(() => paving(key), [key]); }
 export const { PLAZA_TILES, TOWN_TILES, PAVED } = paving(`${TOWN_NOW.key}|`);
