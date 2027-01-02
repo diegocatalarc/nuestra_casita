@@ -577,6 +577,16 @@ export const NEWS = [
       { emoji: '✋', text: t("Los carteles de «Cerrado» solo salen de cerca.") },
     ],
   },
+  {
+    v: 72, title: t("Un menú de madera"),
+    items: [
+      { emoji: '🪵', text: t("Seis botones fijos abajo: Mano, Plantar, Construir, Mochila, Diario y Valle.") },
+      { emoji: '📖', text: t("En el Diario están la historia, los pedidos, las metas y los recuerdos. En el Valle, el mapa, el mercado, la pesca y los eventos.") },
+      { emoji: '🙂', text: t("Los gestos, la cámara y los regalos están juntos en la medalla de la carita.") },
+      { emoji: '🔴', text: t("Un sello rojo avisa si hay una carta sin leer, una meta por recoger o un capítulo terminado.") },
+      { emoji: '⚡', text: t("Toca la barra de energía para dormir y la del pan para comer. El sonido está en Ajustes.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 
@@ -585,7 +595,7 @@ export const newsSeen = () => { try { return +localStorage.getItem(KEY) || 0; } 
 export const markNewsSeen = () => { try { localStorage.setItem(KEY, String(NEWS_VERSION)); } catch { /* noop */ } };
 
 /** Botones de la barra marcados con 🆕 hasta que se abren por primera vez. */
-const NEW_TABS = ['photo', 'album', 'minigames', 'orders', 'market', 'events', 'land', 'gifts', 'explore', 'map'];
+const NEW_TABS = []; // ids de menú recién añadidos al juego; lo que abre la historia se marca aparte (ui/Menu.jsx, useNewMark)
 const seenTabs = () => { try { return JSON.parse(localStorage.getItem(TABS) || '[]'); } catch { return []; } };
 /** ¿Se abrió ya esta función (botón/entrada de menú)? Para el 🆕 de las funciones que se van desbloqueando. */
 export const tabSeen = (id) => seenTabs().includes(id);

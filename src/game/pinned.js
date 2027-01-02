@@ -103,7 +103,7 @@ const far = (ctx, p) => Math.hypot(p.x - ctx.me.x, p.z - ctx.me.z);
 export function sourceHint(st, ctx, k, n = 1) {
   const c = st.couple;
   if (NODE_OF[k]) return nodeSource(st, ctx, k, n);
-  if (CROPS[k] && !rareCrop(c, k)) return gate(ctx, { how: t("La semilla de {0} se compra una vez en el 🏪 Mercado, y desde entonces se puede sembrar.", [`${CROPS[k].emoji} ${CROPS[k].label}`]), action: { type: 'panel', panel: 'market' } });
+  if (CROPS[k] && !rareCrop(c, k)) return gate(ctx, { how: t("La semilla de {0} se compra una vez en Valle › Mercado, y desde entonces se puede sembrar.", [`${CROPS[k].emoji} ${CROPS[k].label}`]), action: { type: 'panel', panel: 'market' } });
   if (CROPS[k]?.shade) return { how: t("{0} crece a la sombra: siémbralo en el suelo oscuro del bosque o en el 🍄 Cobertizo de hongos.", [itemText(k)]), action: { type: 'plant', crop: k } };
   if (COLLECT.mineral.some((m) => m.id === k)) {
     const z = ZONES.southeast;
@@ -118,14 +118,14 @@ const toMesa = (st, ctx, how, opts) => { const m = st.couple?.mesa, h = { how, a
 /** Al tocar una estación en el libro: se puede colocar ya, lo que falta, o cuándo llega Decorar. */
 export function stationLine(st, ctx, id) {
   const d = DECOR[STATIONS[id].decor], name = `${d.emoji} ${d.label}`, lack = lackOf(st.couple?.inventory, d.cost).map(([k, short]) => ({ k, short }));
-  if (!ctx.unlocked('decor')) return { text: t("{0} se coloca con 🛋️ Decorar, que llega en el capítulo {1}", [name, FEATURE_CHAPTER.decor]) };
+  if (!ctx.unlocked('decor')) return { text: t("{0} se coloca con Construir › Decorar, que llega en el capítulo {1}", [name, FEATURE_CHAPTER.decor]) };
   return lack.length ? { lack } : { ready: true, text: t("Coloca aquí {0}: ya tienes los materiales", [name]) };
 }
 /** Una estación sin colocar: con su nombre de verdad, lo que cuesta y qué falta. */
 export function stationHint(st, ctx, id) {
   const d = DECOR[STATIONS[id].decor], name = `${d.emoji} ${d.label}`, lack = lackOf(st.couple?.inventory, d.cost);
-  if (!ctx.unlocked('decor')) return later(t("Hace falta {0}. Se coloca con 🛋️ Decorar, que llega en el capítulo {1} de la historia.", [name, FEATURE_CHAPTER.decor]));
-  if (!lack.length) return { how: t("Hace falta {0} en el jardín, y ya tienes los materiales: está en 🛋️ Decorar.", [name]), action: { type: 'panel', panel: 'decor' } };
+  if (!ctx.unlocked('decor')) return later(t("Hace falta {0}. Se coloca con Construir › Decorar, que llega en el capítulo {1} de la historia.", [name, FEATURE_CHAPTER.decor]));
+  if (!lack.length) return { how: t("Hace falta {0} en el jardín, y ya tienes los materiales: está en Construir › Decorar.", [name]), action: { type: 'panel', panel: 'decor' } };
   const h = sourceHint(st, ctx, ...lack[0]);
   return { ...h, how: `${t("Hace falta {0} en el jardín. Falta por reunir: {1}.", [name, lackText(lack)])} ${h.how}` };
 }

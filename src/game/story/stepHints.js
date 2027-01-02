@@ -49,9 +49,9 @@ export function ordersNow(st, ctx) {
 const sum = (lack) => lack.reduce((n, [k, v]) => n + v * (DISHES[k] ? 3 : 1), 0);
 export function orderHint(st, ctx) {
   const { left, ready, next } = ordersNow(st, ctx);
-  if (ready) return { how: t("Ya tienes lo que pide {0}: abre 📋 Pedidos y pulsa Entregar.", [ready.npc.name]), action: { type: 'panel', panel: 'orders' } };
+  if (ready) return { how: t("Ya tienes lo que pide {0}: abre Diario › Pedidos y pulsa Entregar.", [ready.npc.name]), action: { type: 'panel', panel: 'orders' } };
   if (!left) return { how: t("Los pedidos de hoy ya están entregados: mañana llegan otros cuatro."), action: null, wait: true };
-  if (!next) return { how: t("Mira en 📋 Pedidos qué piden hoy y elige el más fácil."), action: { type: 'panel', panel: 'orders' } };
+  if (!next) return { how: t("Mira en Diario › Pedidos qué piden hoy y elige el más fácil."), action: { type: 'panel', panel: 'orders' } };
   const h = itemHint(st, ctx, next.lack[0][0], next.lack[0][1]);
   return { ...h, how: t("Para el pedido de {0} falta: {1}.", [next.o.npc.name, lackText(next.lack)]) + ' ' + h.how };
 }
@@ -59,9 +59,9 @@ export function orderHint(st, ctx) {
 const STAT = {
   harvest: (st, ctx, left) => growHint(st, ctx, null, left),
   order: orderHint,
-  sell: (st, ctx) => (sellable(st) ? { how: t("Abre 🏪 Mercado (en Comercio) y vende cosecha de la mochila."), action: { type: 'panel', panel: 'market' } } : prefix(t("Para vender hace falta cosecha."), growHint(st, ctx, null, 3))),
-  fish: () => ({ how: t("Abre 🎣 Pescar (en Mundo), toca el agua y tira cuando salga ❗."), action: { type: 'panel', panel: 'fishing' } }),
-  memory: () => ({ how: t("Abre 🖼️ Recuerdos (en Juntos), elige foto, nota, audio o fecha, ponle título y guárdalo."), action: { type: 'panel', panel: 'memories' } }),
+  sell: (st, ctx) => (sellable(st) ? { how: t("Abre Valle › Mercado y vende cosecha de la mochila."), action: { type: 'panel', panel: 'market' } } : prefix(t("Para vender hace falta cosecha."), growHint(st, ctx, null, 3))),
+  fish: () => ({ how: t("Abre Valle › Pesca, toca el agua y tira cuando salga ❗."), action: { type: 'panel', panel: 'fishing' } }),
+  memory: () => ({ how: t("Abre Diario › Recuerdos, elige foto, nota, audio o fecha, ponle título y guárdalo."), action: { type: 'panel', panel: 'memories' } }),
   gather: (st, ctx) => { const n = nearNode(st, ctx); return { how: t("Toca árboles, rocas, barro o flores: cada uno que recojas cuenta."), action: n ? { type: 'node', node: null, key: n.key, x: n.x + 0.5, z: n.z + 0.5 } : null, wait: !n }; },
   wild: (st, ctx) => {
     const day = dayUTC(ctx.now), left = WILD_SLOTS.map((s, i) => ({ sp: s.sp, slot: i, ...wildAt(i, ctx.now) })).filter((w) => st.couple?.wild?.[w.sp]?.day !== day);
@@ -83,7 +83,7 @@ export function condHint(ch, step, st, ctx) {
     }
     case 'deliver': {
       const lack = c.n - (inv[c.item] || 0);
-      if (lack <= 0) return { how: t("Ya lo tienes: abre el 📖 Diario del Valle y pulsa Entregar. Vale desde cualquier sitio."), action: { type: 'panel', panel: 'story' } };
+      if (lack <= 0) return { how: t("Ya lo tienes: abre Diario › Historia y pulsa Entregar. Vale desde cualquier sitio."), action: { type: 'panel', panel: 'story' } };
       return DISHES[c.item] ? dishHint(st, ctx, c.item) : prefix(t("Falta: {0}.", [itemText(c.item, lack)]), itemHint(st, ctx, c.item, lack));
     }
     case 'stat': {
@@ -121,7 +121,7 @@ export function condHint(ch, step, st, ctx) {
       if (Math.hypot(ctx.me.x - p.x, ctx.me.z - p.z) < Math.min(4, p.r - 1)) return { how: night ? how : `${t("Es justo aquí: espera un momento.")} ${who}`, action: null, wait: true };
       return across(st, ctx, p, { how, action: { type: 'go', x: p.x, z: p.z, reach: Math.min(3, p.r - 2) }, wait: night });
     }
-    default: return { how: t("Abre el 📖 Diario del Valle para ver qué pide este paso."), action: { type: 'panel', panel: 'story' } };
+    default: return { how: t("Abre Diario › Historia para ver qué pide este paso."), action: { type: 'panel', panel: 'story' } };
   }
 }
 /** Pista de un paso de la historia. `progress`: lo que ya lleva hecho. */

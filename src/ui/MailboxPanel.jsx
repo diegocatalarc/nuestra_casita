@@ -26,7 +26,7 @@ export default function MailboxPanel() {
     </div>
   );
 
-  if (!all.length) return <Modal title={t("📬 Buzón")}><p className="sub">{t("El buzón está vacío. El valle escribe cuando tiene algo que contar: míralo en 📖 Diario del Valle.")}</p></Modal>;
+  if (!all.length) return <Modal title={t("📬 Buzón")}><p className="sub">{t("El buzón está vacío. El valle escribe cuando tiene algo que contar: míralo en Diario › Historia.")}</p></Modal>;
   const list = tab === 'in' ? inbox : sent;
   return (
     <Modal title={t("📬 Cartas guardadas")} wide>

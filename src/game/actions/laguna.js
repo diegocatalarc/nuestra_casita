@@ -39,7 +39,7 @@ export function putStone() {
     const s = st(), uid = s.user.uid, day = dayUTC(serverNow()), h = hitoInfo(s.couple, day), pu = partnerUid(s), theirs = !!(pu && h.today[pu]);
     // `patch` escribe siempre lo mismo: si los dos llegan a 10 a la vez, el adorno sigue siendo uno
     const gift = (n) => (n >= HITO.lamp && !s.couple.sierra?.gift ? [{ op: 'patch', data: { 'sierra.gift': serverNow(), 'inventory.d_stonelantern': 1 } }] : []);
-    const given = () => { sfx('love'); logActivity('discover', t("🏮 Farolillo de piedra")); toast(t("🏮 ¡{0} piedras en el hito! Ya tiene farolillo, y hay otro para la casita: está en 🛋️ Decorar.", [HITO.lamp])); };
+    const given = () => { sfx('love'); logActivity('discover', t("🏮 Farolillo de piedra")); toast(t("🏮 ¡{0} piedras en el hito! Ya tiene farolillo, y hay otro para la casita: está en Construir › Decorar.", [HITO.lamp])); };
     if (h.today[uid]) {
       const g = gift(h.total);
       if (g.length && !again('gift')) { commit(g); return given(); }

@@ -30,7 +30,7 @@ export default {
   "La maleta": "The suitcase",
   "Gente de la casita: la maleta sigue en el muelle. Creo que ya se sabe de quién es. Toca preparar el día, despedirse con cariño y abrirla en casa. —Remedios": "People of the little house: the suitcase is still on the dock. I think we all know whose it is by now. Time to get the day ready, say a warm goodbye and open it at home. —Remedios",
   "Entregar 3 pedidos del Tablón para dejar el día libre.": "Deliver 3 Board orders to clear the day.",
-  "Despedirse con 2 gestos distintos cerca de alguien: saludo, abrazo, baile… (menú 😊; vale un vecino).": "Say goodbye with 2 different gestures near someone: a wave, a hug, a dance… (😊 menu; a neighbour counts).",
+  "Despedirse con 2 gestos distintos cerca de alguien: saludo, abrazo, baile… (medalla de gestos; vale un vecino).": "Say goodbye with 2 different gestures near someone: a wave, a hug, a dance… (gestures medal; a neighbour counts).",
   "Abrir la maleta en casa (a solas, viene Remedios).": "Open the suitcase at home (on your own, Remedios drops by).",
   "Quienes Marcaron «Otros»": "Those Who Ticked “Other”",
   "La casa del revés": "The Upside-Down House",

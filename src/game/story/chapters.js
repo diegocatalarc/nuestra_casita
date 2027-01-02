@@ -139,7 +139,7 @@ export const CHAPTERS = [
     letter: t("Gente de la casita: la maleta sigue en el muelle. Creo que ya se sabe de quién es. Toca preparar el día, despedirse con cariño y abrirla en casa. —Remedios"),
     steps: [
       { id: 'a', text: t("Entregar 3 pedidos del Tablón para dejar el día libre."), cond: { type: 'stat', metric: 'order', n: 3 } },
-      { id: 'b', text: t("Despedirse con 2 gestos distintos cerca de alguien: saludo, abrazo, baile… (menú 😊; vale un vecino)."), cond: { type: 'gesture', n: 2 } },
+      { id: 'b', text: t("Despedirse con 2 gestos distintos cerca de alguien: saludo, abrazo, baile… (medalla de gestos; vale un vecino)."), cond: { type: 'gesture', n: 2 } },
       { id: 'c', text: t("Abrir la maleta en casa (a solas, viene Remedios)."), cond: { type: 'together', what: 'home', host: 'remedios' } },
     ],
     reward: { coins: 500, hearts: 40, items: { crystal: 5, rose: 3 }, unlock: 'home:suitcase', title: t("Quienes Marcaron «Otros»") },

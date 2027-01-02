@@ -55,7 +55,7 @@ const LIST = [
   {
     calidad: star('lettuce', 4), cocina: dish('stew', t("Lleva setas y zanahoria. La zanahoria no es de invierno: crece despacio y puede helarse, pero se cura.")), tierra: compost,
     pesca: fish('carp', 2, t("Pescar 2 carpas"), t("Es el pez más corriente del río.")), paseo: mush(3),
-    otra: { tipo: 'regalo', n: 3, distinct: true, emoji: '🎁', text: t("Hacer un regalo a 3 vecinos"), how: t("Desde 🗺️ Explorar, en Vecinos. Uno al día por vecino; tienen que ser tres distintos.") },
+    otra: { tipo: 'regalo', n: 3, distinct: true, emoji: '🎁', text: t("Hacer un regalo a 3 vecinos"), how: t("Desde Valle › Mapa y vecinos. Uno al día por vecino; tienen que ser tres distintos.") },
   },
 ];
 /** Encargos de una estación, en el orden del tablón: [{ key, tipo, id?, n, distinct?, text, how, emoji }]. */

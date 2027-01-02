@@ -1,6 +1,6 @@
 export default {
   "🛠️ Fabricando {0} ({1}). En la fragua puedes terminarlo antes": "🛠️ Crafting {0} ({1}). You can finish it sooner at the forge",
-  "Coloca antes la fragua con 🛋️ Decorar": "Place the forge first with 🛋️ Decorate",
+  "Coloca antes la fragua con Construir › Decorar": "Place the forge first with Build › Decorate",
   "Olla": "Cooking pot",
   "Volver": "Back",
   "en la mochila": "in the backpack",

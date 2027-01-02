@@ -25,7 +25,7 @@ export function startCraft(id, fromRequest = null) {
   const s = st(), r = RECIPES[id], now = serverNow();
   if (!r) return;
   if (flying) return toast(t("Un momento: se está apuntando el trabajo anterior"));
-  if (!stationPlaced(s.decor, r.station)) return toast(t("Necesitas colocar «{0}» con 🛋️ Decorar", [STATIONS[r.station].label]));
+  if (!stationPlaced(s.decor, r.station)) return toast(t("Necesitas colocar «{0}» con Construir › Decorar", [STATIONS[r.station].label]));
   if (!recipeStatus(s.couple, r).ok) return toast(t("Receta aún bloqueada"));
   if (r.work && !workOpen(s.couple.story, WORK_BY_ID[r.work], CHAPTERS)) return toast(t("🔒 Esta obra se abre más adelante en la historia"));
   if (recipeOwned(s.couple, r)) return toast(t("Ya tienes esta prenda"));

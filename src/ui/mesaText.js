@@ -15,7 +15,7 @@ export function problemText(p) {
   switch (p?.kind) {
     case 'closed': return t("🔒 Esta obra se abre más adelante en la historia");
     case 'owned': return t("✅ Esta prenda ya está en el Vestidor");
-    case 'station': return !canDecor() ? t("Hace falta «{0}»: se podrá colocar más adelante, en el capítulo 3", [stationName(p.station)]) : t("Hace falta «{0}»: se coloca en el jardín con 🛋️ Decorar", [stationName(p.station)]);
+    case 'station': return !canDecor() ? t("Hace falta «{0}»: se podrá colocar más adelante, en el capítulo 3", [stationName(p.station)]) : t("Hace falta «{0}»: se coloca en el jardín con Construir › Decorar", [stationName(p.station)]);
     case 'locked': return t("🔒 Hace falta: {0}", [p.why]);
     case 'lack': return t("Falta: {0}", [lackText(p.lack)]);
     case 'slots': return t("Ya hay {0} trabajos en marcha: espera a que acabe uno", [CRAFT.slots]);

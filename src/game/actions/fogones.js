@@ -37,7 +37,7 @@ export function tapForge(o) {
 export function openForge({ decor = null, job = null, walk = false } = {}) {
   const s = st(), list = Object.values(s.decor).filter((o) => o.type === 'st_forge').sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z));
   const o = decor || list[0], j = job && s.crafts[job];
-  if (!o) return toast(t("Coloca antes la fragua con 🛋️ Decorar"));
+  if (!o) return toast(t("Coloca antes la fragua con Construir › Decorar"));
   const go = (at, id) => open({ open: 'fragua', at, decorId: id, item: j ? { id: job, recipe: j.recipe } : null });
   if (!walk && !canWalk(o)) return go(afar(FORGE_S), null);
   s.set({ panel: null }); if (s.tool !== 'interact') s.setTool('interact');

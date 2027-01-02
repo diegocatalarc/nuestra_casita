@@ -60,7 +60,7 @@ export default {
   "Con lo que hay:": "With what you have:",
   "Ir a la mesa": "Go to the workbench",
   "✅ Esta prenda ya está en el Vestidor": "✅ This item is already in the Wardrobe",
-  "Hace falta «{0}»: se coloca en el jardín con 🛋️ Decorar": "“{0}” is needed: place it in the garden with 🛋️ Decorate",
+  "Hace falta «{0}»: se coloca en el jardín con Construir › Decorar": "“{0}” is needed: place it in the garden with Build › Decorate",
   "🔒 Hace falta: {0}": "🔒 Needed: {0}",
   "Falta: {0}": "Missing: {0}",
   "Ya hay {0} trabajos en marcha: espera a que acabe uno": "There are already {0} jobs in progress: wait for one to finish",

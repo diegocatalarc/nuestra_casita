@@ -108,7 +108,7 @@ function Fish() {
     cast: [t("«Al agua le da igual la prisa. Lanza donde quieras.»"), t("Toca el agua."), 0],
     wait: [early > first.current ? t("«Todavía no. Solo está mirando el anzuelo.»") : t("«Ahora, calma. Mira el flotador y no digas nada. Yo tampoco.»"), t("Espera al ❗, sin moverte."), 1],
     bite: [t("«¡Ahora! Tira.»"), isTouchDevice() ? t("Toca el agua o el botón «¡Tira!». Hoy te espera.") : t("Haz clic en el agua o pulsa Espacio. Hoy te espera."), 2],
-    got: [def ? t("«{0}. Buen comienzo. El próximo no esperará tanto: al ❗, tira enseguida.»", [`${def.emoji} ${def.label}`]) : got === 'junk' ? t("«Una bota. También alguien tenía que sacarla. El próximo no esperará tanto: al ❗, tira enseguida.»") : t("«Un cristal. Diez años pescando y a mí nunca me ha salido. El próximo no esperará tanto: al ❗, tira enseguida.»"), t("Según la hora, la estación y la lluvia, pican peces distintos. Están en 🎣 Pescar."), 3],
+    got: [def ? t("«{0}. Buen comienzo. El próximo no esperará tanto: al ❗, tira enseguida.»", [`${def.emoji} ${def.label}`]) : got === 'junk' ? t("«Una bota. También alguien tenía que sacarla. El próximo no esperará tanto: al ❗, tira enseguida.»") : t("«Un cristal. Diez años pescando y a mí nunca me ha salido. El próximo no esperará tanto: al ❗, tira enseguida.»"), t("Según la hora, la estación y la lluvia, pican peces distintos. Están en Valle › Pesca."), 3],
   }[step];
   return <Card id="pesca" step={n} of={4} last={step === 'got'} text={text} tip={tip}>{step === 'got' && <Done />}</Card>;
 }

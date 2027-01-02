@@ -24,8 +24,8 @@ try {
   await page.click('.btn.primary.big:has-text("Empezar")');
   await page.waitForSelector('.toolbar', { timeout: 180000 });
   const coins0 = await page.evaluate(() => window.__nc.useGame.getState().couple.coins || 0);
-  await page.click('button.tb.group[title="🌍 Mundo"]');
-  await page.click('.menu-list >> text=Minijuegos');
+  await page.click('[data-menu="valle"]');
+  await page.click('[data-item="minigames"]');
   await page.waitForSelector('text=▶ Jugar', { timeout: 30000 });
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/mini-panel.png` });
   await page.click('text=▶ Jugar');

@@ -10,11 +10,12 @@ try {
   const page = await (await newContext(browser, { viewport: { width: 860, height: 600 } })).newPage(), errors = watchErrors(page);
   const shot = (n) => SHOTS && page.screenshot({ path: `${SHOTS}/${n}.png` });
   const open = (id) => page.evaluate((x) => window.__nc.useGame.getState().set({ panel: x }), id);
-  const group = page.locator('.toolbar button:has-text("Juntos")').first();
-  const menu = async () => { await group.click(); await page.waitForTimeout(300); const x = await page.evaluate(() => document.body.innerText); return ['Abrazar', 'Regalos', 'Cartas guardadas', 'Saludar', 'Metas'].filter((k) => x.includes(k)).join(); };
+  const close = async () => { await page.keyboard.press('Escape'); await page.waitForTimeout(200); };
+  // «Metas» y «Cartas guardadas» están en el Diario; los gestos y los regalos, en la medalla de gestos
+  const menu = async () => { await page.click('[data-menu="diario"]'); await page.waitForTimeout(300); const a = await page.innerText('.menu-pop'); await close(); await page.click('.emotes > .medal'); await page.waitForTimeout(300); const b = await page.innerText('.emotes-pop'); return [['Abrazo de dos', b], ['Regalos', b], ['Cartas guardadas', a], ['Saludar', b], ['Metas', a]].filter(([k, x]) => x.includes(k)).map(([k]) => k).join(); };
   await startGame(page, vite.url, { name: 'Ana' });
   await shot('hud');
-  let m = await menu(); check(m === 'Saludar,Metas', `a solas, sin gestos de dos ni cartas (${m})`); await shot('juntos-solo'); await page.click('.menu-catch', { position: { x: 5, y: 5 } });
+  let m = await menu(); check(m === 'Saludar,Metas', `a solas, sin gestos de dos ni cartas (${m})`); await shot('juntos-solo'); await close();
 
   await page.evaluate(async () => {
     const { useGame, backend } = window.__nc, g = useGame.getState(), u = g.user.uid, now = Date.now();
@@ -26,7 +27,7 @@ try {
   });
   const old = await page.waitForFunction(() => { const c = window.__nc.useGame.getState().couple; return c.date === null && c.heartsTotal === 1250; }, null, { timeout: 8000 }).then(() => true).catch(() => false);
   check(old, 'partida de antes: conserva los 1250 puntos y cierra la cita que quedó a medias');
-  m = await menu(); check(m.includes('Cartas guardadas') && m.includes('Abrazar') && m.includes('Regalos'), `con más gente y cartas, salen (${m})`); await shot('juntos'); await page.click('.menu-catch', { position: { x: 5, y: 5 } });
+  m = await menu(); check(m.includes('Cartas guardadas') && m.includes('Abrazo de dos') && m.includes('Regalos'), `con más gente y cartas, salen (${m})`); await shot('juntos'); await close();
 
   // «project» necesita un edificio elegido (lo prueba story.mjs)
   // HelpPanel queda fuera a propósito: lo lleva otra tarea

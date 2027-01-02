@@ -95,7 +95,7 @@ function Diary() {
     <div className="evcard"><div className="ev-head"><span className="npc">⛏️</span><div><b>{t("La mina")}</b><small>{t("Mejor piso: {0}", [couple.mineBest || 0])}</small></div></div>
       <p>{zoneOwned(couple, 'southeast') ? t("La entrada está en las Colinas del Sureste. Cada visita cuesta ⚡ energía y tiene golpes limitados.") : t("🔒 Necesitas las Colinas del Sureste para llegar a la mina.")}</p></div>
     <div className="evcard"><div className="ev-head"><span className="npc">🏆</span><div><b>{t("Concurso de mascotas")}</b><small>{t("Todos los domingos")}</small></div></div>
-      <p>{t("Apunta a tu mascota desde 🐾 Animales. Cuanto más vínculo y felicidad, mejor. Premios: {0} 🪙 al primer puesto.", [PET_CONTEST.rewards[0].coins])}</p></div>
+      <p>{t("Apunta a tu mascota desde Valle › Animales. Cuanto más vínculo y felicidad, mejor. Premios: {0} 🪙 al primer puesto.", [PET_CONTEST.rewards[0].coins])}</p></div>
   </>);
 }
 

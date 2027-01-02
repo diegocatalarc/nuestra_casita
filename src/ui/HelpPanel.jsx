@@ -12,11 +12,13 @@ import Modal from './Modal';
 import LangSwitch from './LangSwitch';
 import BackupSection from './BackupSection';
 import { LessonList } from './Lesson';
+import { isMuted, toggleMute } from '../game/audio';
 import { t } from '../i18n';
 
 const Row = ({ ok, label, children }) => <li className={ok === false ? t("no") : ok ? 'ok' : ''}>{ok === undefined ? '•' : ok ? '✅' : '❌'} <b>{label}</b> {children}</li>;
 
 export default function HelpPanel({ onSignOut, onSwitchHouse, onStartOver }) {
+  const [muted, setMuted] = useState(isMuted);
   const s = useGame();
   const [res, setRes] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -169,6 +171,7 @@ export default function HelpPanel({ onSignOut, onSwitchHouse, onStartOver }) {
       <div className="row">
         <button className="btn ghost" onClick={() => s.set({ newsOpen: true, panel: null })}>{t("🆕 Novedades")}</button>
         <button className="btn ghost" onClick={() => { try { localStorage.removeItem(`nc_tut_${s.user.uid}`); localStorage.removeItem(`nc_tut_${s.user.uid}_no`); } catch { /* noop */ } s.set({ tutorialSkip: Date.now(), panel: null }); }}>{t("🎓 Repetir tutorial")}</button>
+        <button className="btn ghost" aria-pressed={!muted} onClick={() => setMuted(toggleMute())}>{muted ? t("🔇 Activar sonido") : t("🔊 Silenciar")}</button>
         <button className="btn ghost" onClick={onSignOut}>{t("⏏ Cerrar sesión")}</button>
       </div>
     </Modal>

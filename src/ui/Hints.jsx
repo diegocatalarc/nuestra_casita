@@ -14,6 +14,7 @@ import { isTyping } from '../game/input';
 import { me, npcPos } from '../game/runtime';
 import { hintContext, runHint } from './hintActions';
 import { dialogueNpc } from './DialogueModal';
+import { Ico } from './Ico';
 import { t } from '../i18n';
 import './hints.css';
 
@@ -88,7 +89,7 @@ function take(h) { const s = G(); saveHintMemory(s, used(loadHintMemory(s, today
 export function HintButton({ label }) {
   const open = useHints((s) => s.open);
   const toggle = () => { const s = G(); if (!open) saveHintMemory(s, used(loadHintMemory(s, today()))); useHints.setState({ open: !open, bubble: null }); };
-  return <button className={`hint-btn ${open ? 'on' : ''}`} onClick={toggle} aria-expanded={open} aria-label={t("¿Qué hago ahora?")} title={t("¿Qué hago ahora?")}>💡{label && <span>{t("¿Qué hago ahora?")}</span>}</button>;
+  return <button className={`hint-btn ${open ? 'on' : ''}`} onClick={toggle} aria-expanded={open} aria-label={t("¿Qué hago ahora?")} title={t("¿Qué hago ahora?")}><Ico id="pista" />{label && <span>{t("¿Qué hago ahora?")}</span>}</button>;
 }
 
 function Card() {

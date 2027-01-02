@@ -38,10 +38,10 @@ function urgent(st, ctx, add) {
 
 /** La pista del paso actual de la historia (o de reclamar, o de abrir el diario), o null si la historia ha terminado. */
 export function storyHint(st, ctx) {
-  if (!hasStory(st)) return { id: 'story.start', kind: 'story', emoji: '📖', title: t("Empieza la historia del Valle"), how: t("Abre el Diario del Valle: la primera carta ya está dentro."), action: panel('story') };
+  if (!hasStory(st)) return { id: 'story.start', kind: 'story', emoji: '📖', title: t("Empieza la historia del Valle"), how: t("Abre Diario › Historia: la primera carta ya está dentro."), action: panel('story') };
   const obj = objectiveFor(st);
   if (!obj) return null;
-  if (obj.ready) return { id: `story.${obj.chapter.id}.claim`, kind: 'story', emoji: '🎁', title: obj.text, how: t("Abre el 📖 Diario del Valle y pulsa Reclamar."), action: panel('story') };
+  if (obj.ready) return { id: `story.${obj.chapter.id}.claim`, kind: 'story', emoji: '🎁', title: obj.text, how: t("Abre Diario › Historia y pulsa Reclamar."), action: panel('story') };
   return { id: `story.${obj.chapter.id}.${obj.step.id}`, kind: 'story', emoji: '📖', title: obj.text, ...stepHint(obj.chapter, obj.step, st, ctx, obj.progress) };
 }
 
@@ -68,18 +68,18 @@ function ready(st, ctx, add) {
 function untried(st, ctx, add) {
   const c = st.couple, inv = c.inventory || {}, valley = regionOf(ctx.me.x, ctx.me.z) === 'valley' && !ctx.me.boat, on = ctx.unlocked, did = (m) => totalStat(c, m) > 0;
   const has = (type) => Object.values(st.buildings || {}).some((b) => b.type === type);
-  if (on('market') && !did('sell') && sellable(st)) add('try.sell', '🏪', t("Ya puedes vender"), { how: t("En 🏪 Mercado, cada cosa que vendes da 🪙 para semillas y mejoras."), action: panel('market') });
-  if (on('build') && !has('kitchen') && canAfford(inv, BUILDINGS.kitchen.cost)) add('try.kitchen', '🍳', t("Puedes construir la Cocina"), { how: t("Está en 🔨 Construir: con ella salen platos que quitan el hambre y pagan mejor."), action: panel('build') });
+  if (on('market') && !did('sell') && sellable(st)) add('try.sell', '🏪', t("Ya puedes vender"), { how: t("En Valle › Mercado, cada cosa que vendes da 🪙 para semillas y mejoras."), action: panel('market') });
+  if (on('build') && !has('kitchen') && canAfford(inv, BUILDINGS.kitchen.cost)) add('try.kitchen', '🍳', t("Puedes construir la Cocina"), { how: t("Está en Construir › Edificios: con ella salen platos que quitan el hambre y pagan mejor."), action: panel('build') });
   const dish = on('food') && has('kitchen') && !(c.skills?.cook > 0) && Object.keys(DISHES).find((k) => canAfford(inv, DISHES[k].need));
   if (dish) add('try.cook', DISHES[dish].emoji, t("Puedes cocinar: {0}", [DISHES[dish].label]), { how: t("Elige el plato en la olla y remueve hasta que esté en su punto."), action: { type: 'pot', dish } });
-  if (on('animals') && !Object.keys(st.animals || {}).length && (c.coins || 0) >= ANIMALS.chicken.cost) add('try.hens', '🐔', t("Hay sitio para una gallina"), { how: t("Cuesta {0} 🪙 en 🐾 Animales y da huevos para cocinar.", [ANIMALS.chicken.cost]), action: panel('animals') });
-  if (on('fish') && !Object.keys(c.fishLog || {}).length) add('try.fish', '🎣', t("Prueba a pescar"), { how: t("Abre 🎣 Pescar, toca el agua y tira cuando salga ❗."), action: panel('fishing') });
+  if (on('animals') && !Object.keys(st.animals || {}).length && (c.coins || 0) >= ANIMALS.chicken.cost) add('try.hens', '🐔', t("Hay sitio para una gallina"), { how: t("Cuesta {0} 🪙 en Valle › Animales y da huevos para cocinar.", [ANIMALS.chicken.cost]), action: panel('animals') });
+  if (on('fish') && !Object.keys(c.fishLog || {}).length) add('try.fish', '🎣', t("Prueba a pescar"), { how: t("Abre Valle › Pesca, toca el agua y tira cuando salga ❗."), action: panel('fishing') });
   const sug = on('craft') && valley && !did('craft') && craftSuggestion(c, st.decor || {});
   if (sug?.kind === 'ready') { const r = recipeName(sug.id); add('try.craft', '🛠️', t("Puedes fabricar: {0}", [`${r.emoji} ${r.label}`]), { how: t("Se coloca sola en la mesa de trabajo: solo queda pulsar «Fabricar»."), action: { type: 'mesa', opts: { recipe: sug.id } } }); }
   if (valley && (inv.scraps || 0) >= 3 && !inv.compost && !c.compost?.at) {
     const bin = Object.entries(st.decor || {}).find(([, d]) => d.type === 'd_composter'), title = t("Los restos 🍂 sirven para algo");
     if (bin) add('try.compost', '🍂', title, { how: t("Échalos al compostador: dan compost, y la tierra crece mejor."), action: { type: 'composter', id: bin[0], x: bin[1].x, z: bin[1].z } });
-    else if (inv.d_composter > 0 && on('decor')) add('try.compost', '🍂', title, { how: t("Coloca el compostador que llevas con 🛋️ Decorar."), action: panel('decor') });
+    else if (inv.d_composter > 0 && on('decor')) add('try.compost', '🍂', title, { how: t("Coloca el compostador que llevas con Construir › Decorar."), action: panel('decor') });
     else if (canAfford(inv, SIMPLE_RECIPES.s_composter.in)) add('try.compost', '🍂', title, { how: t("Fabrica un compostador en la mesa: ya tienes los materiales."), action: { type: 'mesa', opts: { recipe: 's_composter' } } });
   }
   if (!Object.keys(c.varBook || {}).length) {
@@ -87,7 +87,7 @@ function untried(st, ctx, add) {
     if (pair) add('try.cross', '🫙', t("Dos plantas vecinas se llevan bien"), { how: t("Con 🌱 Plantar y 🫙 Semillas, toca una de las dos: puede salir una variedad nueva."), action: { type: 'plant', crop: 'save', x: pair.x + 0.5, z: pair.z + 0.5 } });
   }
   const b = on('build') && has('kitchen') && !Object.values(st.buildings).some((q) => !['house', 'kitchen'].includes(q.type)) && canBuild(st);
-  if (b) add('try.build', BUILDINGS[b].emoji, t("Puedes construir: {0}", [BUILDINGS[b].label]), { how: t("Ya tienes los materiales: está en 🔨 Construir."), action: panel('build') });
+  if (b) add('try.build', BUILDINGS[b].emoji, t("Puedes construir: {0}", [BUILDINGS[b].label]), { how: t("Ya tienes los materiales: está en Construir › Edificios."), action: panel('build') });
 }
 
 function explore(st, ctx, add) {
@@ -112,7 +112,7 @@ function explore(st, ctx, add) {
   if (hidden) add('secret', '🤫', t("Se cuenta algo por el Valle"), { how: t("Dicen que en {0} queda algún rincón que no sale en ningún mapa.", [ZONES[SITE[hidden].zone]?.label || t("el Valle")]), action: null, kind: 'secret' });
   const n = nearNode(st, ctx);
   if (n && here !== 'sierra') add('gather', '🪵', t("Recoge materiales por el camino"), { how: t("Árboles, rocas y flores: con madera y piedra se construye casi todo."), action: { type: 'node', node: null, key: n.key, x: n.x + 0.5, z: n.z + 0.5 } });
-  if (ctx.unlocked('today')) add('today', '☀️', t("Mira lo que hay para hoy"), { how: t("En ☀️ Hoy están la meta de la semana, los pedidos y lo que pasa en el pueblo."), action: panel('today') });
+  if (ctx.unlocked('today')) add('today', '☀️', t("Mira lo que hay para hoy"), { how: t("En Diario › Hoy están la meta de la semana, los pedidos y lo que pasa en el pueblo."), action: panel('today') });
 }
 
 const same = (a, b) => !!a && !!b && a.type === b.type && (a.key || a.id || a.panel || a.x) === (b.key || b.id || b.panel || b.x) && a.dish === b.dish && JSON.stringify(a.opts) === JSON.stringify(b.opts);
@@ -152,16 +152,16 @@ export const used = (m) => ({ ...m, skips: 0 });
 export const FAILS = [
   { id: 'fail.mats', keys: () => [t("Faltan recursos"), t("Faltan materiales")], hint: (st, ctx) => { const inv = st.couple.inventory || {}, k = ['wood', 'stone', 'clay'].sort((a, b) => (inv[a] || 0) - (inv[b] || 0))[0]; return { emoji: ITEMS[k].emoji, title: t("Faltan materiales para eso"), ...itemHint(st, ctx, k) }; } },
   { id: 'fail.food', keys: () => [t("Faltan ingredientes")], hint: () => ({ emoji: '🍳', title: t("A ese plato le falta algo"), how: t("En 🍽️ Comer, Cocinar, se ve qué lleva cada plato y cuánto falta."), action: panel('food', { foodTab: 'cook' }) }) },
-  { id: 'fail.coins', keys: () => [t("Faltan monedas 🪙"), t("Una semilla de {0} cuesta {1} 🪙 y no os llega. Vended algo en el 🏪 Mercado.")], hint: (st, ctx) => ({ emoji: '🪙', title: t("Faltan monedas"), ...(sellable(st) && ctx.unlocked('market') ? { how: t("Lo que sobra de la cosecha se vende en 🏪 Mercado."), action: panel('market') } : { how: t("Los pedidos de los vecinos pagan bien."), action: panel('orders') }) }) },
+  { id: 'fail.coins', keys: () => [t("Faltan monedas 🪙"), t("Una semilla de {0} cuesta {1} 🪙 y no os llega. Vended algo en Valle › Mercado.")], hint: (st, ctx) => ({ emoji: '🪙', title: t("Faltan monedas"), ...(sellable(st) && ctx.unlocked('market') ? { how: t("Lo que sobra de la cosecha se vende en Valle › Mercado."), action: panel('market') } : { how: t("Los pedidos de los vecinos pagan bien."), action: panel('orders') }) }) },
   { id: 'fail.order', keys: () => [t("Aún os faltan cosas para este pedido")], hint: (st, ctx) => { const n = ordersNow(st, ctx).next; return n && { emoji: '📋', title: t("Al pedido de {0} le faltan cosas", [n.o.npc.name]), ...itemHint(st, ctx, n.lack[0][0], n.lack[0][1]), how: `${t("Falta: {0}.", [lackText(n.lack)])} ${itemHint(st, ctx, n.lack[0][0], n.lack[0][1]).how}` }; } },
-  { id: 'fail.kitchen', keys: () => [t("Necesitáis construir la Cocina")], hint: (st, ctx) => { const lack = lackOf(st.couple.inventory, BUILDINGS.kitchen.cost); return { emoji: '🍳', title: t("Antes hace falta la Cocina"), ...(lack.length ? itemHint(st, ctx, lack[0][0], lack[0][1]) : { action: panel('build') }), how: lack.length ? t("Falta: {0}.", [lackText(lack)]) : t("Ya tienes los materiales: está en 🔨 Construir.") }; } },
+  { id: 'fail.kitchen', keys: () => [t("Necesitáis construir la Cocina")], hint: (st, ctx) => { const lack = lackOf(st.couple.inventory, BUILDINGS.kitchen.cost); return { emoji: '🍳', title: t("Antes hace falta la Cocina"), ...(lack.length ? itemHint(st, ctx, lack[0][0], lack[0][1]) : { action: panel('build') }), how: lack.length ? t("Falta: {0}.", [lackText(lack)]) : t("Ya tienes los materiales: está en Construir › Edificios.") }; } },
   { id: 'fail.way', keys: () => [t("No puedo llegar hasta ahí")], hint: () => ({ emoji: '🧭', title: t("Por ahí no hay paso"), how: t("El agua, las casas y las rocas cortan el camino: busca un puente o rodea tocando el suelo más cerca."), action: null }) },
   { id: 'fail.boat', keys: () => [t("El bote solo navega por el agua")], hint: () => ({ emoji: '⚓', title: t("El bote no sale del agua"), how: t("Pulsa «Bajar del bote» junto a la orilla para seguir a pie."), action: null }) },
-  { id: 'fail.zone', keys: () => [t("🔒 Terreno sin comprar")], hint: (st, ctx) => ({ emoji: '📐', title: t("Ese terreno todavía no es tuyo"), ...(ctx.unlocked('land') ? { how: t("En 📐 Terreno se ve qué zonas se pueden abrir y cuánto cuestan."), action: panel('land') } : { how: t("Se podrá abrir más adelante, según avance la historia."), action: null }) }) },
+  { id: 'fail.zone', keys: () => [t("🔒 Terreno sin comprar")], hint: (st, ctx) => ({ emoji: '📐', title: t("Ese terreno todavía no es tuyo"), ...(ctx.unlocked('land') ? { how: t("En Construir › Terreno se ve qué zonas se pueden abrir y cuánto cuestan."), action: panel('land') } : { how: t("Se podrá abrir más adelante, según avance la historia."), action: null }) }) },
   { id: 'fail.soil', keys: () => [t("Aquí no se puede plantar"), t("Solo se ara la hierba o la pradera"), t("La parcela está vacía. Elige 🌱 para plantar.")], hint: (st, ctx) => { const at = freeSoil(st, ctx), id = bestCrop(st, ctx); return { emoji: '🌱', title: t("Se siembra en la tierra marrón"), how: t("Con 🌱 Plantar, toca una parcela marrón vacía. Si no quedan, ⛏️ Arar convierte hierba en huerto."), action: at && id ? { type: 'plant', crop: id, ...at } : { type: 'plant', crop: 'till' } }; } },
   { id: 'fail.shade', keys: () => [t("Los hongos crecen en el suelo del bosque o en el Cobertizo de hongos")], hint: () => ({ emoji: '🍄', title: t("Los hongos quieren sombra"), how: t("Siémbralos entre los árboles, en el suelo oscuro del bosque."), action: null }) },
   { id: 'fail.tool', keys: () => [t("Ya hay algo plantado ahí")], hint: () => ({ emoji: '✋', title: t("Tienes las semillas en la mano"), how: t("Para regar o cosechar, cambia a ✋ Mano y toca la planta."), action: { type: 'hand' } }) },
-  { id: 'fail.tired', keys: () => [t("Estás demasiado cansada/o para picar. ¡Descansa!"), t("🥱 Estás agotada/o: ve a dormir (botón 😴)")], hint: () => ({ emoji: '😴', title: t("Queda poca energía"), how: t("Un rato en la cama la llena en segundos."), action: { type: 'sleep' } }) },
+  { id: 'fail.tired', keys: () => [t("Estás demasiado cansada/o para picar. ¡Descansa!"), t("🥱 Estás agotada/o: ve a dormir (Mochila › Dormir)")], hint: () => ({ emoji: '😴', title: t("Queda poca energía"), how: t("Un rato en la cama la llena en segundos."), action: { type: 'sleep' } }) },
 ];
 const head = (s) => s.split('{')[0].trim();
 export const failOf = (text) => FAILS.find((f) => f.keys().some((k) => String(text || '').startsWith(head(k)))) || null;

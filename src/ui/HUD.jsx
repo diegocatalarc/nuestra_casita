@@ -1,8 +1,8 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { useGame } from '../store/gameStore';
 import { rareCrop } from '../game/logic';
-import { CROPS, RESOURCES, SEASONS, WEATHER_EMOJI, WEATHER_LABEL, DECOR, BUILDINGS } from '../game/constants';
-import { fmtHour, fmtDuration, serverNow } from '../game/time';
+import { CROPS, DECOR, BUILDINGS } from '../game/constants';
+import { fmtDuration, serverNow } from '../game/time';
 import MemoriesPanel, { MemoryViewer } from './MemoriesPanel';
 import ChatPanel from './ChatPanel';
 import ChatFab from './ChatFab';
@@ -28,18 +28,16 @@ import { eventsFor, meteorActive, dayUTC } from '../game/logic';
 import NewsModal from './NewsModal';
 import DaySummaryModal from './DaySummaryModal';
 import TravelModal from './TravelModal';
-import { isNewTab, markTab, tabSeen } from './news';
 import { useUnlocked } from './useUnlocked';
-import { loveProgress } from '../game/love';
+import Menu, { DaySign, PurseSign } from './Menu';
+import { Ico } from './Ico';
 import LovePanel from './LovePanel';
 import { seedCount, seedPrice } from '../game/garden';
 import { compostCount } from '../game/soil';
 import { VARIETIES, pickedVariety, varietyName, varSeedCount } from '../game/varieties';
-import { FEATURE_CHAPTER, progressiveMode } from '../game/unlocks';
 import Tutorial from './Tutorial';
 import AwayModal from './AwayModal';
-import { hasFamily } from '../game/logic';
-import { openMesa, hug, wave, openCamera, goSleep, wake, reelIn, cancelFish, leaveBoat, leaveMount, rotateDecor, recolorDecor, startMoveDecor, deleteSelectedDecor } from '../game/actions';
+import { openMesa, wake, reelIn, cancelFish, leaveBoat, leaveMount, rotateDecor, recolorDecor, startMoveDecor, deleteSelectedDecor } from '../game/actions';
 import { vitals } from '../game/logic';
 import { localEnv, seasonAt, ISLE } from '../game/austral';
 import FerryModal from './FerryModal';
@@ -105,13 +103,13 @@ function PartnerChip() {
   const code = useGame((s) => s.couple?.inviteCode);
   const now = useGame((s) => s.now);
   if (members < 2) return (
-    <div className="chip-top col">
+    <div className="chip-top col partner-chip">
       <span>🏡 {t("Código para invitar a alguien")} <b>{code}</b></span>
       <button className="link" onClick={() => useGame.getState().set({ panel: 'help' })}>{t("Unirme a otra casita con su código")}</button>
     </div>
   );
   return (
-    <div className="chip-top">
+    <div className="chip-top partner-chip">
       <span className={`dot ${p.online ? 'on' : 'off'}`} />
       <b>{p.name}</b> {p.online ? t("está en la casita") : p.lastSeen ? t("· visto hace {0}", [fmtDuration(now - p.lastSeen)]) : t("· desconectada/o")}
     </div>
@@ -189,16 +187,6 @@ function ModeBar() {
     );
   }
   return null;
-}
-
-function Vitals() {
-  const me = useGame((s) => s.couple?.players?.[s.user.uid]);
-  const now = useGame((s) => s.now);
-  const v = vitals(me, now);
-  const Bar = ({ icon, val, warn }) => (
-    <div className={`vbar ${warn ? 'warn' : ''}`} title={`${Math.round(val)} %`}><span>{icon}</span><div><i style={{ width: `${val}%` }} /></div></div>
-  );
-  return <div className="vitals"><Bar icon="⚡" val={v.energy} warn={v.tired} /><Bar icon="🍽️" val={v.full} warn={v.hungry} /></div>;
 }
 
 function SleepOverlay() {
@@ -293,89 +281,18 @@ export default function HUD({ onSignOut, onSwitchHouse, onStartOver }) {
   const couple = useGame((s) => s.couple);
   const tool = useGame((s) => s.tool);
   const panel = useGame((s) => s.panel);
-  const love = loveProgress(couple?.heartsTotal || 0);
   const first = useGame((s) => !s.couple?.players?.[s.user.uid]?.avatar);
   const set = useGame.getState().set;
   const [hint, setHint] = useState(true);
   useEffect(() => { const id = setTimeout(() => setHint(false), 14000); return () => clearTimeout(id); }, []);
-  const inv = couple?.inventory || {};
   const open = (p) => () => set({ panel: panel === p ? null : p });
-  const hl = useGame((s) => s.tutorialHl);
   const unlocked = useUnlocked();
-  const prog = progressiveMode(couple);
-  // 🆕: las funciones nuevas del modo progresivo se marcan hasta que se abren por primera vez
-  const isNew = (id) => isNewTab(id) || (prog && (FEATURE_CHAPTER[id] || 0) > 1 && !tabSeen(id));
   const photoMode = useGame((s) => s.photoMode);
   const chatOpen = useGame((s) => s.chatOpen);
-  const family = useGame(hasFamily), letters = useGame((s) => Object.keys(s.mailbox).length > 0), company = useGame((s) => (s.couple?.members?.length || 1) > 1);
-  const unread = useGame((s) => Object.values(s.mailbox).filter((m) => m.to === s.user.uid && !m.readAt).length);
-  const tb = (id, icon, label, on, active) => (
-    <button key={id} className={`tb ${active ? 'on' : ''} ${hl === id ? 'hl' : ''}`} onClick={() => { if (isNew(id)) { markTab(id); } on(); }} title={label}><span>{icon}{isNew(id) ? <em className="badge new">🆕</em> : null}{id === 'mail' && unread > 0 ? <em className="badge">{unread}</em> : null}</span><small>{label}</small></button>
-  );
-
-  const [menu, setMenu] = useState(null);
-  useEffect(() => { const k = (e) => { if (e.code === 'Escape') setMenu(null); }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, []);
-  const G = useGame.getState;
-  // [id, icono, nombre, acción, activo, descripción corta]
-  const GROUPS = [
-    { id: 'home', icon: '🏡', short: t("Hogar"), label: t("🏡 Hogar"), items: [
-      ['sleep', '😴', t("Dormir"), goSleep, false, t("Recupera energía en una cama")],
-      ['food', '🍽️', t("Comer"), open('food'), panel === 'food', t("Cocina y come para no tener hambre")],
-      ['inv', '🎒', t("Mochila"), open('inventory'), panel === 'inventory', t("Todo lo que lleváis")],
-      ['animals', '🐾', t("Animales"), open('animals'), panel === 'animals', t("Cuida y recoge sus productos")],
-      ['family', '👶', t("Familia"), open('family'), panel === 'family', t("Vuestros peques")],
-      ['avatar', '👗', t("Vestidor"), open('avatar'), panel === 'avatar', t("Cambia tu aspecto")],
-    ] },
-    { id: 'love', icon: '🫶', short: t("Juntos"), label: t("🫶 Juntos"), items: [
-      ['hug', '🤗', t("Abrazar"), hug, false, t("Se lo propones y os abrazáis")],
-      ['wave', '👋', t("Saludar"), wave, false, t("Di hola con la mano")],
-      ['quests', '🎯', t("Metas"), open('quests'), panel === 'quests', t("Las metas de esta semana y su premio")],
-      ['gifts', '🎁', t("Regalos"), open('gifts'), panel === 'gifts', t("Esconde algo para que lo encuentren")],
-      ['photo', '📷', t("Cámara"), openCamera, false, t("Posad y haceos una foto")],
-      ['album', '📸', t("Álbum"), open('album'), panel === 'album', t("Vuestras fotos, con fecha y frase")],
-      ['mem', '🖼️', t("Recuerdos"), open('memories'), panel === 'memories', t("Vuestra sala de fotos y notas")],
-      ['mail', '📬', t("Cartas guardadas"), open('mailbox'), panel === 'mailbox', t("Las que ya os escribisteis, para releerlas")],
-    ] },
-    { id: 'world', icon: '🌍', short: t("Mundo"), label: t("🌍 Mundo"), items: [
-      ['story', '📖', t("Diario del Valle"), open('story'), panel === 'story', t("La historia del pueblo y sus misiones")],
-      ['explore', '🧭', t("Explorar"), () => G().set({ panel: panel === 'explore' ? null : 'explore', exploreTab: null, neighborFocus: null }), panel === 'explore' || panel === 'map', t("Mapa, excavar, mina, vecinos y mascotas")],
-      ['fish', '🎣', t("Pescar"), open('fishing'), tool === 'fish' || panel === 'fishing', t("Caña, bote y diario de peces")],
-      ['land', '📐', t("Terreno"), open('land'), panel === 'land', t("Ampliar la parcela y arar")],
-      ['events', '🎪', t("Eventos"), open('events'), panel === 'events', t("Festivales y visitantes")],
-      ['minigames', '🎮', t("Minijuegos"), open('minigames'), panel === 'minigames', t("Carrera del burro y remar juntos (hechos con Godot)")],
-    ] },
-    { id: 'trade', icon: '🏪', short: t("Comercio"), label: t("🏪 Comercio"), items: [
-      ['orders', '📋', t("Pedidos"), open('orders'), panel === 'orders', t("Encargos de los vecinos")],
-      ['market', '🏪', t("Mercado"), open('market'), panel === 'market', t("Vende cosecha y compra semillas")],
-    ] },
-  ];
-  // lo que solo tiene sentido si ya existe (familia, cartas) o si vive alguien más en la casita
-  const RELEVANT = { family, mail: letters, hug: company, gifts: company };
-  const shown = (id) => unlocked(id) && RELEVANT[id] !== false;
-  const VISIBLE = GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => shown(i[0])) })).filter((g) => g.items.length);
-  // aviso cuando se desbloquea algo nuevo (no al cargar)
-  const dataReady = useGame((s) => ['animals', 'children', 'buildings', 'decor', 'memories', 'questLog', 'mailbox'].every((k) => s.loaded[k]));
-  const known = useRef(null);
-  const unlockKey = unlocked.ids().join(',');
-  useEffect(() => {
-    if (!dataReady) return; // las colecciones llegan después de la casita: no avisar por lo que ya se tenía al cargar
-    const now = unlockKey ? unlockKey.split(',') : [];
-    if (known.current && prog) {
-      const added = now.filter((id) => !known.current.includes(id));
-      const names = GROUPS.flatMap((g) => g.items).filter((it) => added.includes(it[0]) && shown(it[0])).map((it) => `${it[1]} ${it[2]}`);
-      if (names.length) useGame.getState().toast(t("🆕 Desbloqueado: {0}", [names.join(', ')]));
-    }
-    known.current = now;
-  }, [unlockKey, dataReady]);
   return (
     <div className={`hud ${photoMode ? 'photo' : ''}`}>
       <div className="top-left">
-        <div className="pill-box">
-          <span>{SEASONS[here.season].emoji} {SEASONS[here.season].label}</span>
-          <span>{t("Día")} {env.day}</span>
-          <span>🕒 {fmtHour(env.hour)}</span>
-          <span>{WEATHER_EMOJI[here.weather]} {WEATHER_LABEL[here.weather]}</span>
-        </div>
+        <DaySign here={here} env={env} />
         <PartnerChip />
         {unlocked('events') && <EventChip />}
         {unlocked('gifts') && <GiftChip />}
@@ -384,47 +301,14 @@ export default function HUD({ onSignOut, onSwitchHouse, onStartOver }) {
       </div>
 
       <div className="top-right">
-        <div className="hearts"><button className="love" onClick={() => useGame.getState().set({ panel: panel === 'love' ? null : 'love' })} title={t("Renombre del Valle: lo que el pueblo aprecia a la casita. No se gasta")} aria-label={t("Renombre del Valle: nivel {0}", [love.level])}>🌟 <b>{love.level}</b><i><u style={{ width: `${Math.round(love.p * 100)}%` }} /></i></button><span className="coins" title={t("Monedas")}>🪙 <b>{Math.max(0, couple?.coins ?? 0)}</b></span></div>
-        {unlocked('vitals') && <Vitals />}
-        <div className="res">
-          {Object.entries(RESOURCES).filter(([k]) => !prog || (unlocked('build') && (inv[k] || 0) > 0)).map(([k, r]) => <span key={k} title={r.label}>{r.emoji} {inv[k] || 0}</span>)}
-        </div>
+        <PurseSign unlocked={unlocked} />
       </div>
 
       <ModeBar />
       <Toast />
       {hint && <div className="helper">{isTouchDevice() ? t("Toca el suelo para moverte · pellizca para el zoom · gira dos dedos para la cámara · toca árboles, rocas y cultivos para actuar") : t("WASD o clic para moverte · Q/E girar cámara · rueda: zoom · clic en árboles, rocas y cultivos para actuar")}</div>}
 
-      {menu && <div className="menu-catch" onClick={() => setMenu(null)} />}
-      {menu && (() => { const g = VISIBLE.find((x) => x.id === menu); if (!g) return null; return (
-        <div className="menu-pop">
-          <div className="menu-title">{g.label}</div>
-          <div className="menu-list">{g.items.map(([id, icon, label, on, active, desc]) => (
-            <button key={id} className={`mrow ${active ? 'on' : ''} ${hl === id ? 'hl' : ''}`} onClick={() => { setMenu(null); if (isNew(id)) markTab(id); on(); }}>
-              <span className="mi">{icon}{id === 'mail' && unread > 0 ? <em className="badge">{unread}</em> : isNew(id) ? <em className="badge new">🆕</em> : null}</span>
-              <span className="mt"><b>{label}</b><small>{desc}</small></span>
-            </button>
-          ))}</div>
-        </div>
-      ); })()}
-      <div className="toolbar">
-        {tb('hand', '✋', t("Mano"), () => { setMenu(null); useGame.getState().setTool('interact', { panel: null }); }, tool === 'interact')}
-        {tb('plant', '🌱', t("Plantar"), () => { setMenu(null); useGame.getState().setTool('plant', { panel: null }); }, tool === 'plant')}
-        {unlocked('build') && tb('build', '🔨', t("Construir"), () => { setMenu(null); open('build')(); }, tool === 'build' || panel === 'build')}
-        {unlocked('decor') && tb('decor', '🛋️', t("Decorar"), () => { setMenu(null); open('decor')(); }, tool === 'decor' || panel === 'decor')}
-        <span className="tb-sep" />
-        {unlocked('today') && tb('today', '☀️', t("Hoy"), open('today'), panel === 'today')}
-        {VISIBLE.map((g) => {
-          const ids = g.items.map((i) => i[0]);
-          const badge = g.items.reduce((n, [id]) => n + (id === 'mail' ? unread : 0) + (isNew(id) ? 1 : 0), 0);
-          const act = g.items.some((i) => i[4]);
-          return (
-            <button key={g.id} className={`tb group ${menu === g.id || act ? 'on' : ''} ${ids.includes(hl) ? 'hl' : ''}`} onClick={() => setMenu(menu === g.id ? null : g.id)} title={g.label}>
-              <span>{g.icon}{badge > 0 ? <em className="badge">{badge}</em> : null}</span><small>{g.short}</small>
-            </button>
-          );
-        })}
-      </div>
+      <Menu unlocked={unlocked} />
 
       <Suspense fallback={null}>
       {panel === 'love' && <LovePanel />}
@@ -464,12 +348,12 @@ export default function HUD({ onSignOut, onSwitchHouse, onStartOver }) {
       <FerryModal />
       {chatOpen && <ChatPanel />}
       <ChatFab />
-      {unlocked('emotes') && <Emotes />}
+      {unlocked('emotes') && <Emotes unlocked={unlocked} />}
       <Objective />
       <PinWatch />
       <DialogueModal />
       <TouchControls />
-      <button className="signout gear" onClick={open('help')} title={t("Ajustes y ayuda")}>⚙️</button>
+      <button className="signout gear" onClick={open('help')} title={t("Ajustes y ayuda")} aria-label={t("Ajustes y ayuda")}><Ico id="ajustes" /></button>
       <ActionBar />
       <DuoBar />
       <Play />

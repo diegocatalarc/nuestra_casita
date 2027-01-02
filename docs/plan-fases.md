@@ -43,6 +43,13 @@ Presentación «Nuestra Casita: propuesta de la fase 2» (artefacto `123472f9-f5
    - ✅ Lecciones de fragua, tierra, semillas, pesca y construir (v70).
    - ✅ Añadido a petición: más sitio entre los edificios del pueblo (v71).
 
+## Fase 3, aprobada el 02-01-2027 (https://claude.ai/artifact/1Zx6YUX3ViuDm5Qja7nu7t)
+1. ✅ Pueblo más separado (v71) y menú de madera (v72).
+2. Talleres: antes, imagen de muestra.
+3. La Vega.
+4. Cultivo.
+5. Molino y feria: antes, enseñar los textos.
+
 ## Decisiones tomadas
 - Corazones → **Renombre del Valle**, de toda la casita. Reutiliza `heartsTotal`; ventajas y escenas de nivel se conservan.
 - Buzón, citas, misiones de pareja, besos e ir de la mano se quitan. Las cartas ya enviadas se pueden leer. Se quedan abrazo, saludo, baile y chocar las manos. El menú «Pareja» pasa a «Juntos».

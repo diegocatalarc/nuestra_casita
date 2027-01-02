@@ -45,7 +45,7 @@ export default {
   "Pescar 2 carpas": "Catch 2 carp",
   "Es el pez más corriente del río.": "It's the most common fish in the river.",
   "Hacer un regalo a 3 vecinos": "Give a present to 3 neighbours",
-  "Desde 🗺️ Explorar, en Vecinos. Uno al día por vecino; tienen que ser tres distintos.": "From 🗺️ Explore, under Neighbours. One a day per neighbour; they must be three different ones.",
+  "Desde Valle › Mapa y vecinos. Uno al día por vecino; tienen que ser tres distintos.": "From Valley › Map and neighbours. One a day per neighbour; they must be three different ones.",
   "Hay un premio del expediente por recoger": "There's a season file prize to collect",
   "Está en la mesa de Remedios, junto al Ayuntamiento.": "It's on Remedios's desk, by the Town Hall.",
   "Hay encargos listos para estampar ({0})": "There are errands ready to stamp ({0})",

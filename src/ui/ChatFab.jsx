@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useGame, partnerUid } from '../store/gameStore';
 import { isTyping } from '../game/input';
+import { Ico } from './Ico';
 import { t } from '../i18n';
 
 /** Acceso permanente al chat: botón flotante con contador, vista previa del último mensaje y atajo Enter. */
@@ -19,6 +20,7 @@ export default function ChatFab() {
   useEffect(() => {
     const k = (e) => {
       if (e.code !== 'Enter' || e.repeat || isTyping() || useGame.getState().chatOpen) return;
+      if (document.activeElement?.matches('button:focus-visible, a:focus-visible')) return; // con el teclado, Intro pulsa el botón
       if (document.querySelector('.modal, .overlay')) return; // no robar el Enter a un diálogo abierto
       e.preventDefault();
       useGame.getState().set({ chatOpen: true });
@@ -36,11 +38,10 @@ export default function ChatFab() {
       )}
       <button className={`chatfab ${open ? 'on' : ''} ${unread.length && !open ? 'ring' : ''}`} onClick={toggle}
         title={t("Chat de la casita (Enter)")} aria-label={t("Chat de la casita")}>
-        <span className="emo">{open ? '✕' : '💬'}</span>
+        <span className="emo">{open ? '✕' : <Ico id="charla" />}</span>
         {hasPartner && <i className={`dot ${online ? 'on' : 'off'}`} />}
         {!open && unread.length > 0 && <em className="badge">{unread.length > 9 ? '9+' : unread.length}</em>}
-        {!open && <small>{t("Chat")}</small>}
-      </button>
+              </button>
     </div>
   );
 }

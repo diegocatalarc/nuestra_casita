@@ -53,7 +53,7 @@ export default {
   "{0} te invita": "{0} invites you",
   "Hacen falta tres cosechas ⭐ de cultivos distintos: hay {0}. Salen más a menudo regando las plantas mientras crecen y cambiando de cultivo.": "You need three ⭐ crops of different kinds: you have {0}. They come up more often if you water plants while they grow and rotate your crops.",
   "En la casita aún no hay animales. Cuando llegue el primero, aquí se muele su comida.": "There are no animals at home yet. When the first one arrives, its food is milled here.",
-  "Se eligen en 🐾 Animales.": "You can pick them in 🐾 Animals.",
+  "Se eligen en Valle › Animales.": "You can pick them in Valley › Animals.",
   "Hacen falta {1} cosas entre restos 🍂 y cosecha (animales en casa: {0}): hay {2}.": "You need {1} items between scraps 🍂 and crops (animals at home: {0}): you have {2}.",
   "Falta algo para las pesas: {0}.": "Something is needed for the weights: {0}.",
   "Esta semana crecen aquí: {0}.": "Growing here this week: {0}.",

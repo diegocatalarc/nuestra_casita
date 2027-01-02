@@ -14,7 +14,7 @@ const Swatches = ({ list, value = 0, onPick }) => (
 const Pills = ({ list, value = 0, onPick, lock }) => (
   <div className="pills">{list.map((c, i) => {
     const locked = lock ? lock(i) : false;
-    return <button key={i} className={`pill ${value === i ? 'on' : ''} ${locked ? 'locked' : ''}`} disabled={locked} title={locked ? t("Se desbloquea en el 🏪 Mercado o con visitantes del 📋 Tablón") : undefined} onClick={() => onPick(i)}>{locked ? '🔒 ' : ''}{c}</button>;
+    return <button key={i} className={`pill ${value === i ? 'on' : ''} ${locked ? 'locked' : ''}`} disabled={locked} title={locked ? t("Se desbloquea en Valle › Mercado o con visitantes del 📋 Tablón") : undefined} onClick={() => onPick(i)}>{locked ? '🔒 ' : ''}{c}</button>;
   })}</div>
 );
 

@@ -24,7 +24,7 @@ export default function NewsModal() {
           <ul className="news-list">{n.items.map((i, k) => <li key={k}><span>{i.emoji}</span> {i.text}</li>)}</ul>
         </div>
       ))}
-      <p className="hint">{t("Lo nuevo está en la barra de abajo, marcado con 🆕.")}</p>
+      <p className="hint">{t("Puedes releerlas en ⚙️ Ajustes → 🆕 Novedades.")}</p>
       <button className="btn primary big" onClick={close}>{t("¡Genial!")}</button>
     </Modal>
   );

@@ -171,7 +171,7 @@ h2 { margin: 0 0 6px; } h3 { margin: 0; }
 .goals { display: flex; flex-direction: column; gap: 12px; } .goal { background: #fff; border: 2px solid var(--line); border-radius: var(--r); padding: 12px; display: flex; flex-direction: column; gap: 8px; } .goal.done { border-color: var(--sage); opacity: .8; }
 .g-top, .g-bot { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .tutorial { position: absolute; left: 12px; bottom: 100px; width: min(310px, calc(100vw - 24px)); background: var(--paper); border-radius: 18px; padding: 12px 14px; box-shadow: var(--shadow); border: 2px solid var(--rose); }
-.modebar { z-index: 1; } @media (min-height: 600px) { .hud:has(.modebar) .tutorial { bottom: calc(166px + env(safe-area-inset-bottom, 0px)) !important; } } /* la barra de lo que se está haciendo (y su ✕), siempre a la vista */
+.modebar { z-index: 1; } @media (min-height: 481px) and (max-width: 1560px) { .hud:has(.modebar) .tutorial { bottom: auto !important; top: calc(178px + env(safe-area-inset-top, 0px)); } } @media (min-height: 481px) and (max-width: 900px) { .hud:has(.modebar) .tutorial { top: calc(var(--ob-end, 118px) + 8px); } } /* la barra de lo que se está haciendo (y su ✕), siempre a la vista */
 .tutorial h4 { margin: 4px 0; } .tutorial p { margin: 0 0 4px; font-size: 14px; color: var(--ink-l); }
 .t-dots { display: flex; gap: 5px; } .t-dots i { width: 22px; height: 6px; border-radius: 99px; background: var(--line); } .t-dots i.done { background: var(--sage); } .t-dots i.cur { background: var(--rose); }
 .away-list { margin: 4px 0 12px; padding-left: 4px; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 16px; }

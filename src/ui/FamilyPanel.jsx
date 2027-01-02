@@ -71,7 +71,7 @@ export default function FamilyPanel() {
           <h3>{t("Tener otro bebé")}</h3>
           <ul className="checks">
             <Check ok={st.hasBedroom}>{t("Construir un Dormitorio")}</Check>
-            <Check ok={st.hasCrib}>{t("Colocar una Cuna 🍼 (Decorar)")}</Check>
+            <Check ok={st.hasCrib}>{t("Colocar una Cuna 🍼 (Construir › Decorar)")}</Check>
             <Check ok={st.hearts}>{t("Renombre del Valle: nivel {0}", [FAMILY_LEVEL])}</Check>
             <Check ok={st.money}>{FAMILY.cost} 🪙 ({s.couple.coins || 0})</Check>
             <Check ok={st.space}>{t("Hasta")} {FAMILY.maxChildren} {t("peques (")}{st.kids})</Check>

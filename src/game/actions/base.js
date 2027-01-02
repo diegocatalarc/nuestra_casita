@@ -153,7 +153,7 @@ export function plantAt(tx, tz, pick) {
   goAndDo(tx + 0.5, tz + 0.5, () => {
     const s = st();
     const key = `${tx}_${tz}`;
-    if (!rareCrop(s.couple, cropId)) return toast(t("Esa semilla se desbloquea en el 🏪 Mercado"));
+    if (!rareCrop(s.couple, cropId)) return toast(t("Esa semilla se desbloquea en Valle › Mercado"));
     if (!isPlantable(s.world, s.buildings, tx, tz, cropId, s.soil)) return toast(CROPS[cropId]?.shade ? t("Los hongos crecen en el suelo del bosque o en el Cobertizo de hongos") : t("Aquí no se puede plantar"));
     if (touchesSite(s, tx, tz)) return toast(t("Aquí hay un rincón del Valle: no se puede tapar"));
     if (touchesTown(tx, tz, 1, 1, s) && !s.soil[key]) return toast(townText(tx, tz, 1, 1, s, t("Aquí hay una casa o un edificio del pueblo")));
@@ -163,7 +163,7 @@ export function plantAt(tx, tz, pick) {
     if (vr) return plantVariety(key, tx, tz, vr);
     // la semilla sale de la mochila; si no quedan, se compra al momento
     const have = seedCount(s.couple, cropId) > 0, price = seedPrice(cropId, s.couple), now = serverNow();
-    if (!have && (s.couple.coins || 0) < price) { if (!seedGift()) toast(t("Una semilla de {0} cuesta {1} 🪙 y no os llega. Vended algo en el 🏪 Mercado.", [CROPS[cropId].label.toLowerCase(), price])); return; }
+    if (!have && (s.couple.coins || 0) < price) { if (!seedGift()) toast(t("Una semilla de {0} cuesta {1} 🪙 y no os llega. Vended algo en Valle › Mercado.", [CROPS[cropId].label.toLowerCase(), price])); return; }
     const data = sowing(s, ex, tx, tz, cropId, null, now, Math.random());
     doAnim('dig');
     commit([

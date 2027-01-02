@@ -434,3 +434,13 @@ Se reutilizan las ⭐⭐/⭐⭐⭐ de cocinar a dúo en lugar de crear otra esca
 - **Respecto a la maqueta:** Marta un paso al este (sus tejas tapaban el mirador), Ayuntamiento dos al oeste y torre y escuela uno al este (la torre tapaba la esquina), y la casita del sur una más abajo (pisaba el santuario).
 - **Árboles, rocas y flores de los solares, los caminos, el huerto de Marta, su árbol rosa y el caballete de Luna se quitan en `openWorld`,** no en `generateWorld`. Es una lista fija (`TOWN_CLEAR`): en una partida donde Marta o Luna sigan en su sitio de antes, esas casillas también se quedan sin recursos. No entran en `world.cleared`, que también decide dónde se excava.
 - **Los tejadillos del tablón y del cobertizo del molino medían vez y media más** y salían hacia la izquierda: `slope` va de −1 a 1 y se le pasaba de 0 a 1. Con los edificios pegados no se notaba.
+
+## El menú de madera (v72)
+- **Iconos como objetos de Blender y marcos como imagen de borde:** la primera maqueta, con tarjetas lisas, parecía ajena al juego.
+- **Sombras con `box-shadow`, no con `filter`, y avisos que laten solo con `transform`:** el filtro se recalcula con cada fotograma del juego que hay debajo.
+- **Solo sube de capa la barra con un tablón abierto.** Si sube siempre, tapa los botones de las ventanas.
+- **En pantallas estrechas, las medallas se esconden con las semillas a la vista:** no caben las dos cosas.
+- **Salir y silenciar pasan a Ajustes:** sueltos, chocaban con las medallas.
+- **En el móvil se esconden el zoom y el giro (quedan los dos dedos), los materiales, el renombre y quién está en casa;** por debajo de 410 px, también el tiempo que hace, que sale en Hoy.
+- **Los textos nombran el camino entero («Valle › Mercado»), sin el emoji de antes.** `tests/menu.test.js` lo vigila.
+- **Las semillas van en una fila baja** (se desliza en el móvil): en varias filas tapaban medio huerto. Al plantar, el tutorial sube arriba a la izquierda.

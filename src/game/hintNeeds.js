@@ -56,9 +56,9 @@ export function bestCrop(st, ctx) {
 const sow = (st, ctx, id) => {
   const at = freeSoil(st, ctx), late = !CROPS[id].seasons.includes(season(st, ctx));
   if (!at) return regionOf(ctx.me.x, ctx.me.z) === 'austral'
-    ? { how: t("Pulsa 🌱 Plantar, elige ⛏️ Arar y prepara un trozo de hierba de la isla. Luego, siembra."), action: { type: 'plant', crop: 'till' } }
+    ? { how: t("Pulsa Plantar, elige ⛏️ Arar y prepara un trozo de hierba de la isla. Luego, siembra."), action: { type: 'plant', crop: 'till' } }
     : { how: t("El huerto está lleno: cosecha algo antes de sembrar más."), action: null, wait: true };
-  return { how: join(t("Pulsa 🌱 Plantar, elige {0} y toca la tierra marrón. Después, riega con ✋.", [`${CROPS[id].emoji} ${CROPS[id].label}`]), late && t("Ahora está fuera de temporada: tardará más.")), action: { type: 'plant', crop: id, ...at } };
+  return { how: join(t("Pulsa Plantar, elige {0} y toca la tierra marrón. Después, riega con ✋.", [`${CROPS[id].emoji} ${CROPS[id].label}`]), late && t("Ahora está fuera de temporada: tardará más.")), action: { type: 'plant', crop: id, ...at } };
 };
 /** Cosechar `n` de un cultivo (o de lo que sea, sin `type`): lo maduro, lo que pide agua, esperar o sembrar. */
 export function growHint(st, ctx, type, n = 1) {
@@ -70,7 +70,7 @@ export function growHint(st, ctx, type, n = 1) {
   if (f.all.length < n && id && afford(st, id)) { const s = sow(st, ctx, id); if (!s.wait) return s; }
   if (f.all.length) return { how: f.soon ? t("Ya está creciendo: lo primero estará listo en {0}.", [fmtDuration(f.soon)]) : t("Ya está creciendo."), action: null, wait: true };
   if (id && afford(st, id)) return sow(st, ctx, id);
-  return { how: t("No llega para semillas: vende algo en el 🏪 Mercado o recoge lo que haya por el campo."), action: sellable(st) && ctx.unlocked('market') ? { type: 'panel', panel: 'market' } : null };
+  return { how: t("No llega para semillas: vende algo en Valle › Mercado o recoge lo que haya por el campo."), action: sellable(st) && ctx.unlocked('market') ? { type: 'panel', panel: 'market' } : null };
 }
 
 /** ¿Hay algo que vender? (cosecha, peces, platos…) */
@@ -102,10 +102,10 @@ function animalHint(st, ctx, type) {
   if (ready) return go(ready, t("{0} {1} ya tiene {2} para ti: acércate y toca.", [def.emoji, ready.a.name, prod]));
   if (hungry) return go(hungry, t("{0} {1} tiene hambre: acércate con algo de comida en la mochila y toca.", [def.emoji, hungry.a.name]));
   if (list.length) return { how: t("{0} {1}: el siguiente llegará en {2}.", [def.emoji, prod, fmtDuration(Math.min(...list.map((o) => o.s.readyIn)))]), action: null, wait: true };
-  if (def.needsBarn && !Object.values(st.buildings || {}).some((b) => b.type === 'barn')) return { how: t("Para tener {0} hace falta una {1}, y antes un Granero: está en 🔨 Construir.", [prod, `${def.emoji} ${def.label}`]), action: { type: 'panel', panel: 'build' } };
+  if (def.needsBarn && !Object.values(st.buildings || {}).some((b) => b.type === 'barn')) return { how: t("Para tener {0} hace falta una {1}, y antes un Granero: está en Construir › Edificios.", [prod, `${def.emoji} ${def.label}`]), action: { type: 'panel', panel: 'build' } };
   const poor = def.cost - (st.couple?.coins || 0);
   const sell = poor > 0 && sellable(st) && ctx.unlocked('market');
-  return { how: poor > 0 ? join(t("Para tener {0} hace falta una {1}: cuesta {2} 🪙 y faltan {3}.", [prod, `${def.emoji} ${def.label}`, def.cost, poor]), sell ? t("Lo que sobra de la cosecha se vende en 🏪 Mercado.") : t("Los pedidos de los vecinos pagan bien.")) : t("Para tener {0} hace falta una {1}: se adopta en 🐾 Animales por {2} 🪙.", [prod, `${def.emoji} ${def.label}`, def.cost]),
+  return { how: poor > 0 ? join(t("Para tener {0} hace falta una {1}: cuesta {2} 🪙 y faltan {3}.", [prod, `${def.emoji} ${def.label}`, def.cost, poor]), sell ? t("Lo que sobra de la cosecha se vende en Valle › Mercado.") : t("Los pedidos de los vecinos pagan bien.")) : t("Para tener {0} hace falta una {1}: se adopta en Valle › Animales por {2} 🪙.", [prod, `${def.emoji} ${def.label}`, def.cost]),
     action: poor > 0 ? (sell ? { type: 'panel', panel: 'market' } : { type: 'panel', panel: 'orders' }) : { type: 'panel', panel: 'animals' } };
 }
 
@@ -114,7 +114,7 @@ export function dishHint(st, ctx, id) {
   const inv = st.couple?.inventory || {}, d = DISHES[id], name = `${d.emoji} ${d.label}`;
   if (!Object.values(st.buildings || {}).some((b) => b.type === 'kitchen')) {
     const lack = lackOf(inv, BUILDINGS.kitchen.cost);
-    if (!lack.length) return { how: t("Para cocinar hace falta la 🍳 Cocina, y ya tienes los materiales: está en 🔨 Construir."), action: { type: 'panel', panel: 'build' } };
+    if (!lack.length) return { how: t("Para cocinar hace falta la 🍳 Cocina, y ya tienes los materiales: está en Construir › Edificios."), action: { type: 'panel', panel: 'build' } };
     const next = itemHint(st, ctx, lack[0][0], lack[0][1]);
     return { ...next, how: join(t("Para cocinar hace falta la 🍳 Cocina. Falta por reunir: {0}.", [lackText(lack)]), next.how) };
   }
@@ -128,11 +128,11 @@ export function dishHint(st, ctx, id) {
 export function itemHint(st, ctx, item, n = 1) {
   if (CROPS[item] && !CROPS[item].shade) return growHint(st, ctx, item, n);
   if (DISHES[item]) return dishHint(st, ctx, item);
-  if (FISH[item]) return ctx.unlocked('fish') ? { how: t("Se pesca: abre 🎣 Pescar, toca el agua y tira cuando salga ❗."), action: { type: 'panel', panel: 'fishing' } } : { how: t("Se pesca, pero la caña llega más adelante en la historia."), action: null, wait: true };
+  if (FISH[item]) return ctx.unlocked('fish') ? { how: t("Se pesca: abre Valle › Pesca, toca el agua y tira cuando salga ❗."), action: { type: 'panel', panel: 'fishing' } } : { how: t("Se pesca, pero la caña llega más adelante en la historia."), action: null, wait: true };
   const an = Object.keys(ANIMALS).find((k) => ANIMALS[k].prod.item === item && ['egg', 'milk'].includes(item));
   if (an) return animalHint(st, ctx, an);
   if (NODE_HOW[item]) return nodeHint(st, ctx, item);
-  return { how: t("Mira en 🎒 Mochila qué tienes y en 🏪 Mercado qué se compra."), action: null, wait: true };
+  return { how: t("Mira en Mochila › Mis cosas qué tienes y en Valle › Mercado qué se compra."), action: null, wait: true };
 }
 
 /** Un edificio que se puede levantar ya con lo que hay. */

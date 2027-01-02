@@ -93,7 +93,7 @@ export function serviceLack(id, s, ctx) {
   }
   if (id === 'mill') {
     const n = Object.values(s.animals || {}).filter((a) => ANIMALS[a.type]).length;
-    if (!n) return { text: t("En la casita aún no hay animales. Cuando llegue el primero, aquí se muele su comida."), hint: ctx.unlocked('animals') ? { how: t("Se eligen en 🐾 Animales."), action: { type: 'panel', panel: 'animals' } } : null };
+    if (!n) return { text: t("En la casita aún no hay animales. Cuando llegue el primero, aquí se muele su comida."), hint: ctx.unlocked('animals') ? { how: t("Se eligen en Valle › Animales."), action: { type: 'panel', panel: 'animals' } } : null };
     const all = millStock(c).reduce((a, [, k]) => a + k, 0), need = millCost(n);
     return all >= need ? null : { text: t("Hacen falta {1} cosas entre restos 🍂 y cosecha (animales en casa: {0}): hay {2}.", [n, need, all]), hint: growHint(s, ctx, null) };
   }

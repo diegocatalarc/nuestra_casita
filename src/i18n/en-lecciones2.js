@@ -47,7 +47,7 @@ export default {
   "«{0}. Buen comienzo. El próximo no esperará tanto: al ❗, tira enseguida.»": "“{0}. Good start. The next one won't wait as long: at the ❗, pull right away.”",
   "«Una bota. También alguien tenía que sacarla. El próximo no esperará tanto: al ❗, tira enseguida.»": "“A boot. Someone had to get it out too. The next one won't wait as long: at the ❗, pull right away.”",
   "«Un cristal. Diez años pescando y a mí nunca me ha salido. El próximo no esperará tanto: al ❗, tira enseguida.»": "“A crystal. Ten years fishing and I've never caught one. The next one won't wait as long: at the ❗, pull right away.”",
-  "Según la hora, la estación y la lluvia, pican peces distintos. Están en 🎣 Pescar.": "Different fish bite depending on the hour, the season and the rain. They're in 🎣 Fish.",
+  "Según la hora, la estación y la lluvia, pican peces distintos. Están en Valle › Pesca.": "Different fish bite depending on the hour, the season and the rain. They're in Valley › Fishing.",
   "{0} {1} cabe justo ahí: la silueta ya está puesta.": "{0} {1} fits right there: the outline is already in place.",
   "Por aquí no hay sitio. Camina hasta un claro y la silueta aparecerá sola.": "There's no room around here. Walk to a clearing and the outline will appear by itself.",
   "¿Otro sitio? Toca donde la quieras. Luego, moverla es gratis.": "Somewhere else? Tap where you want it. Moving it later is free.",

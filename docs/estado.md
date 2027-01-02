@@ -13,6 +13,9 @@
 - Calidad: 23 tests Vitest pasan, `npm run lint` sin errores (12 avisos de directivas eslint-disable sin uso), build OK, test de humo manual con Playwright OK en la última sesión.
 - `game/actions/` dividido por dominio; datos de exploración en `game/exploreData.js`.
 
+## Menú de madera (v72, 02-01-2027)
+Aspecto aprobado por la persona dueña sobre maqueta. Probado en modo demo en seis tamaños de pantalla (`npm run menu`). Falta: iPad y móvil de verdad. Siguen con emojis las fichas de dentro de las ventanas, las semillas y los gestos.
+
 ## Lecciones de fragua, tierra, semillas, pesca y construir (v70, 02-01-2027)
 Tercera y última entrega de la sesión 6. Probado en modo demo con pantallas de ordenador, iPad y móvil (`npm run lecciones`). Falta: iPad de verdad, dos personas a la vez, Firebase real, y llevarlo al artifact y al zip.
 

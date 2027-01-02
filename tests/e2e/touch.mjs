@@ -97,7 +97,10 @@ export async function runTouch(browser, url, check) {
   // --- Plantar tocando la tierra ---
   await page.evaluate(() => { window.__camTarget.px = 0; window.__camTarget.pz = 0; const r = window.__nc.runtime; r.me.x = 17; r.me.z = 24; window.__nc.useGame.getState().setTool('plant', {}); window.__nc.useGame.setState({ seedSel: 'lettuce' }); });
   await page.waitForTimeout(2500);
-  await send('touchStart', [await toScreen(14.5, 26.5)]); await page.waitForTimeout(60); await send('touchEnd', []);
+  let spot = null; // una casilla del huerto que se vea: ni bajo la tarjeta del tutorial ni bajo la barra
+  for (const [x, z] of [[14.5, 26.5], [15.5, 27.5], [15.5, 28.5], [14.5, 28.5]]) { const q = await toScreen(x, z); if (await page.evaluate(([a, b]) => document.elementFromPoint(a, b)?.tagName === 'CANVAS', q)) { spot = q; break; } }
+  check(!!spot, 'al plantar se ve tierra del huerto donde tocar');
+  await send('touchStart', [spot || [0, 0]]); await page.waitForTimeout(60); await send('touchEnd', []);
   await page.waitForTimeout(3500);
   const crops = await page.evaluate(() => Object.keys(window.__nc.useGame.getState().crops).length);
   check(crops >= 1, `plantar tocando la tierra funciona (cultivos: ${crops})`);

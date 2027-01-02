@@ -13,14 +13,14 @@ import { t } from '../i18n';
  */
 const STEPS = [
   { id: 'move', hl: null, title: t("Muévete"), text: isTouchDevice() ? t("Toca el suelo para caminar. Pellizca para acercar o alejar, y gira dos dedos para mover la cámara.") : t("Usa WASD o haz clic en el suelo para caminar. Q/E giran la cámara y la rueda hace zoom."), done: (s, ctx) => ctx.moved },
-  { id: 'plant', hl: 'plant', title: t("Siembra algo"), text: t("Pulsa 🌱 Plantar, elige una semilla de la mochila y toca la tierra marrón del huerto. Cuando se acaben, se compran."), done: (s) => Object.values(s.crops).some((c) => c.by === s.user.uid) },
-  { id: 'water', hl: 'hand', title: t("Riega tu cultivo"), text: t("Vuelve a ✋ Mano y toca la planta para regarla. Si la riegas también mientras crece, saldrá más cosecha ⭐."), done: (s) => Object.values(s.crops).some((c) => c.wateredAt) },
+  { id: 'plant', hl: 'plant', title: t("Siembra algo"), text: t("Pulsa Plantar, elige una semilla de la mochila y toca la tierra marrón del huerto. Cuando se acaben, se compran."), done: (s) => Object.values(s.crops).some((c) => c.by === s.user.uid) },
+  { id: 'water', hl: 'hand', title: t("Riega tu cultivo"), text: t("Vuelve a Mano y toca la planta para regarla. Si la riegas también mientras crece, saldrá más cosecha ⭐."), done: (s) => Object.values(s.crops).some((c) => c.wateredAt) },
   { id: 'gather', hl: 'hand', title: t("Recoge recursos"), text: t("Toca un árbol o una roca: tu personaje irá solo y los recogerá."), done: (s) => Object.keys(s.nodes).length > 0 },
-  { id: 'order', hl: 'orders', title: t("Completa un pedido"), text: t("Entrega lo que piden los vecinos en 📋 Pedidos (Comercio): pagan más que el Mercado y dan 🌟 renombre a la casita. El renombre no se gasta: sube de nivel y abre ventajas (tócalo arriba a la derecha)."), done: (s) => Object.values(s.couple?.orders || {}).some((day) => Object.values(day || {}).includes(s.user.uid)) },
-  { id: 'build', later: true, hl: 'build', title: t("Construye"), text: t("Pulsa 🔨 Construir y levanta tu primera habitación (la Terraza es barata)."), done: (s) => Object.values(s.buildings).some((b) => b.type !== 'house') },
-  { id: 'eat', later: true, hl: 'food', title: t("Come algo"), text: t("Come en 🍽️ Comer (Hogar). Con hambre, la ⚡ energía se gasta el doble; con poca, andas más lento."), done: (s) => !!s.couple?.players?.[s.user.uid]?.lastEatAt },
-  { id: 'sell', later: true, hl: 'market', title: t("Vende tu cosecha"), text: t("En 🏪 Mercado (Comercio) vende tu cosecha. Las 🪙 monedas compran semillas, mejoras y terreno."), done: (s) => Object.values(s.couple?.stats || {}).some((w) => (w?.sell || 0) > 0) },
-  { id: 'fish', later: true, hl: 'fish', title: t("Pesca un pez"), text: t("En 🎣 Pescar (Mundo) pesca en el agua. Cada especie queda anotada en el diario."), done: (s) => Object.keys(s.couple?.fishLog || {}).length > 0 },
+  { id: 'order', hl: 'orders', title: t("Completa un pedido"), text: t("Entrega lo que piden los vecinos en Diario › Pedidos: pagan más que el Mercado y dan 🌟 renombre a la casita. El renombre no se gasta: sube de nivel y abre ventajas (míralas en Diario › Renombre)."), done: (s) => Object.values(s.couple?.orders || {}).some((day) => Object.values(day || {}).includes(s.user.uid)) },
+  { id: 'build', later: true, hl: 'build', title: t("Construye"), text: t("Pulsa Construir y levanta tu primera habitación (la Terraza es barata)."), done: (s) => Object.values(s.buildings).some((b) => b.type !== 'house') },
+  { id: 'eat', later: true, hl: 'food', title: t("Come algo"), text: t("Toca la barra del pan, arriba, o Mochila › Comer. Con hambre, la ⚡ energía se gasta el doble; con poca, andas más lento."), done: (s) => !!s.couple?.players?.[s.user.uid]?.lastEatAt },
+  { id: 'sell', later: true, hl: 'market', title: t("Vende tu cosecha"), text: t("Vende tu cosecha en Valle › Mercado. Las 🪙 monedas compran semillas, mejoras y terreno."), done: (s) => Object.values(s.couple?.stats || {}).some((w) => (w?.sell || 0) > 0) },
+  { id: 'fish', later: true, hl: 'fish', title: t("Pesca un pez"), text: t("Pesca en el agua con Valle › Pesca. Cada especie queda anotada en el diario."), done: (s) => Object.keys(s.couple?.fishLog || {}).length > 0 },
 ];
 // Función del juego que exige cada paso: en el modo progresivo (game/unlocks.js) solo se enseña lo ya desbloqueado.
 const STEP_FEATURE = { plant: 'plant', water: 'hand', gather: 'hand', build: 'build', sell: 'market', order: 'orders', fish: 'fish', eat: 'food' };
@@ -75,7 +75,7 @@ export default function Tutorial() {
   return (<>
     <div className="tutorial">
       <div className="t-dots">{list.map((st, i) => <i key={st.id} className={i < idx ? 'done' : i === idx ? 'cur' : ''} />)}</div>
-      {step ? (<><h4>{idx + 1}/{list.length} · {step.title}</h4><p>{step.text}</p></>) : (<><h4>{t("🎉 ¡Ya sabes lo básico!")}</h4><p>{t("En ☀️ Hoy tienes lo pendiente del día, y en 🎯 Metas, las de la semana.")}</p></>)}
+      {step ? (<><h4>{idx + 1}/{list.length} · {step.title}</h4><p>{step.text}</p></>) : (<><h4>{t("🎉 ¡Ya sabes lo básico!")}</h4><p>{t("En Diario › Hoy tienes lo pendiente del día, y en 🎯 Metas, las de la semana.")}</p></>)}
       <button className="link" onClick={close}>{step ? t("Saltar tutorial") : t("Cerrar")}</button>
     </div>
     <ButtonHand step={step?.id} />

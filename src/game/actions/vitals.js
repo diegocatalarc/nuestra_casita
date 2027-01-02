@@ -81,7 +81,7 @@ let warnedTired = false, warnedHungry = false;
 export function vitalsNotices() {
   const v = myVitals();
   me.tired = v.tired;
-  if (v.tired && !warnedTired && !me.sleeping) { warnedTired = true; toast(t("🥱 Estás agotada/o: ve a dormir (botón 😴)")); }
+  if (v.tired && !warnedTired && !me.sleeping) { warnedTired = true; toast(t("🥱 Estás agotada/o: ve a dormir (Mochila › Dormir)")); }
   if (!v.tired) warnedTired = false;
   if (v.hungry && !warnedHungry) { warnedHungry = true; toast(t("🍽️ Tienes hambre: abre Comer")); }
   if (!v.hungry) warnedHungry = false;

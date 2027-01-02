@@ -574,3 +574,20 @@ Diez más, en el mismo sistema que los de Costa y Lago. Reglas en `game/nooksWil
 - **El cartel «Cerrado»** solo sale al acercarse (7 casillas).
 - **Dónde está:** `game/townLayout.js` (qué va en cada sitio), `game/townPaths.js` (caminos), `game/serviceSites.js` (medidas de los servicios), `scene/paving.js` (losas).
 - Pruebas: `tests/pueblo.test.js` (200 semillas).
+
+## El menú de madera (v72)
+Seis botones fijos, con objetos hechos en Blender, en vez de los grupos con emojis.
+
+| Botón | Qué hay dentro |
+|---|---|
+| Mano · Plantar | herramientas directas |
+| Construir | Edificios, Decorar, Terreno (con una sola opción, se abre directa) |
+| Mochila | Mis cosas, Comer, Dormir, Vestidor |
+| Diario | Hoy, Historia, Pedidos, Metas, Renombre, Recuerdos, Álbum, Cartas guardadas |
+| Valle | Mapa y vecinos, Mercado, Animales, Pesca, Eventos, Minijuegos, Familia |
+| Medalla de gestos | Cámara, Regalos, gestos y lo que se hace entre dos |
+
+- Cada opción aparece en el mismo capítulo que antes (`game/unlocks.js`). Un sello rojo avisa de cartas, historia o metas por recoger; «Nuevo», de lo recién abierto.
+- Tocar la barra de energía lleva a dormir; la del pan, a comer. El sonido está en Ajustes.
+- **Dónde está:** reparto en `game/menu.js`, barra y tableros en `ui/Menu.jsx`, aspecto en `ui/menu.css`, iconos y marcos en `assets/menu/` (`python tools/blender/menu.py [nombres…]`).
+- Pruebas: `npm run menu` (seis pantallas; `ONLY=movil,pc` por partes, `SHOTS=carpeta` con fotos) y `tests/menu.test.js`.

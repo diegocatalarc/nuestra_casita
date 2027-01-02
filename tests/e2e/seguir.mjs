@@ -20,7 +20,7 @@ const clean = (p, sel) => p.evaluate((q) => {
   if (r.left < 0 || r.top < 0 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5) return `se sale (${[r.left, r.top, r.right, r.bottom].map(Math.round)})`;
   if (b.scrollWidth > b.clientWidth + 1) return 'se desborda a lo ancho';
   for (const k of b.matches('button') ? [b] : b.querySelectorAll('button')) { const s = k.getBoundingClientRect(); if (s.height < 40) return `botón bajo: ${k.textContent} ${s.height}`; const e = document.elementFromPoint(s.x + s.width / 2, s.y + s.height / 2); if (!k.contains(e)) return `tapado: ${k.textContent} por ${e?.className}`; }
-  for (const k of ['.objective', '.pill-box', '.top-left > *', '.top-right > *', '.toolbar', '.chatfab', '.hint-btn', '.touchctl', '.res', '.toast', '.modebar', '.signout', '.gearbtn']) for (const e of document.querySelectorAll(k)) {
+  for (const k of ['.objective', '.emotes > .medal', '.top-left > *', '.top-right > *', '.toolbar', '.chatfab', '.hint-btn', '.touchctl', '.res', '.toast', '.modebar', '.signout', '.gearbtn']) for (const e of document.querySelectorAll(k)) {
     const s = e.getBoundingClientRect(); if (!s.width || b.contains(e) || e.contains(b) || getComputedStyle(e).visibility === 'hidden') continue;
     if (Math.min(r.right, s.right) - Math.max(r.left, s.left) > 2 && Math.min(r.bottom, s.bottom) - Math.max(r.top, s.top) > 2) return `pisa ${k} «${e.textContent.slice(0, 20)}»`;
   }
@@ -33,7 +33,7 @@ const open = async (opts) => {
   await T(page, () => !!window.__nc.useGame.getState().couple?.mesa, null, 30000);
   return { ctx, page, errors };
 };
-const marks = (p) => p.evaluate(() => [...document.querySelectorAll('.pin-mark')].map((m) => { const r = m.getBoundingClientRect(), e = [...document.querySelectorAll('.ob-wrap, .pin-card, .toolbar, .pill-box, .res')].find((q) => { const s = q.getBoundingClientRect(); return s.width && s.left < r.right && s.right > r.left && s.top < r.bottom && s.bottom > r.top; }); return { x: r.x, y: r.y, w: r.width, over: e?.className || '' }; }));
+const marks = (p) => p.evaluate(() => [...document.querySelectorAll('.pin-mark')].map((m) => { const r = m.getBoundingClientRect(), e = [...document.querySelectorAll('.ob-wrap, .pin-card, .toolbar, .top-left > *, .res')].find((q) => { const s = q.getBoundingClientRect(); return s.width && s.left < r.right && s.right > r.left && s.top < r.bottom && s.bottom > r.top; }); return { x: r.x, y: r.y, w: r.width, over: e?.className || '' }; }));
 try {
   // ---------- 1. Ordenador: de la mesa al árbol y vuelta ----------
   const { page, errors, ctx } = await open({ viewport: { width: 1280, height: 800 } });

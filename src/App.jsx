@@ -7,7 +7,7 @@ import { computeEnv, serverNow } from './game/time';
 import { expedienteTick, exploreTick, findSites, autoCollectCrafts, recipeInfo, datesTick, checkGifts, ensureHouse, ensureMesa, dailyLogin, rainWater, checkStars, checkBirth, autoFeedAnimals, checkSleepTogether, healCoins, economyUpdate, gardenNotices, loveNotices, vitalsNotices, tickStory, syncTimezone, resetTimezoneSync, upkeepTick, sierraTick } from './game/actions';
 import { me, others, doAnim } from './game/runtime';
 import { SPAWN } from './game/constants';
-import { startAudio, updateAudio, toggleMute, isMuted, sfx } from './game/audio';
+import { startAudio, updateAudio, sfx } from './game/audio';
 import { notify } from './game/notify';
 import { eventsFor } from './game/logic';
 import { explainError } from './game/errors';
@@ -126,7 +126,6 @@ function Game() {
   const lastHug = couple?.lastHug;
   const prevHug = useRef(lastHug);
   const myEntry = couple?.players?.[user.uid];
-  const [muted, setMuted] = useState(isMuted());
 
   // Reloj del mundo + estado de la casita + tareas periódicas (1 vez por segundo)
   useEffect(() => {
@@ -269,8 +268,6 @@ function Game() {
       <ServiceUI />
       <LoadingScreen />
       {inPractice() && <button className="practice" onClick={leavePractice}>{t("🧪 Partida de prueba")} · {t("Volver a mi partida")}</button>}
-      <button className="signout" onClick={signOut} title={t("Salir")}>⏏</button>
-      <button className="signout sound" onClick={() => setMuted(toggleMute())} title={muted ? t("Activar sonido") : t("Silenciar")}>{muted ? '🔇' : '🔊'}</button>
     </div>
   );
 }

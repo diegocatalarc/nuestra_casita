@@ -43,7 +43,8 @@ npm run fogones                  # e2e: la olla y la fragua (gesto bueno y malo,
 npm run pueblo                   # e2e: historias de los vecinos, panadería, tienda y café (~1 min)
 npm run monte                    # e2e con dos jugadores: materiales de la Sierra y muebles de montaña (~7 min)
 npm run solo                     # e2e con una sola persona: capítulo 3 y «La maleta» en solitario, con el vecino que acompaña
-npm run juntos                   # e2e: menú Juntos a solas y con partida antigua, todos los paneles sin textos de pareja
+npm run juntos                   # e2e: gestos y metas a solas y con partida antigua, todos los paneles sin textos de pareja
+npm run menu                     # e2e: menú de madera en seis pantallas (ONLY=movil,pc por partes; SHOTS=carpeta, fotos; ~1,5 min cada una)
 npm run libro2                   # e2e con dos jugadores: Libro II entero, del muelle a la maleta
 npm run bench                    # medición orientativa de ms por fotograma
 npm run perf -- --label x        # arnés de rendimiento (draw calls, JS por fotograma, carga, paneles); ver docs/rendimiento.md
@@ -68,6 +69,7 @@ python tools/blender/olla.py     # regenera la olla y la fragua (olla.glb)
 python tools/blender/persona.py  # regenera el cuerpo y la ropa de los personajes
 python tools/blender/sierra.py   # regenera la Sierra: modelos y alturas/casillas (src/game/sierraData.js, no editar a mano; ver docs/sierra.md)
 python tools/blender/sierra2.py  # regenera el segundo tramo, la Laguna Espejo (src/game/sierra2Data.js; el primero queda congelado)
+python tools/blender/menu.py     # regenera iconos y marcos del menú (src/assets/menu; admite nombres sueltos)
 python tools/blender/minis.py    # modelos de los minijuegos de Godot (después, exportar; ver docs/godot.md)
 node tools/i18n-missing.cjs      # lista textos t("…") sin traducción al inglés (vacío = OK)
 ```

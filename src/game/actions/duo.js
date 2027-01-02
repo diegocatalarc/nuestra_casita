@@ -38,7 +38,7 @@ export function proposeDuo(kind) {
   return true;
 }
 
-/** Abrazar (tecla H y menú Juntos). */
+/** Abrazar (tecla H y menú de gestos). */
 export const hug = () => proposeDuo('hug');
 
 /** Aceptar la propuesta de la otra persona: caminar hasta su lado y empezar. */

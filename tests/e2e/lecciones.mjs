@@ -122,12 +122,12 @@ try {
     check(await step(4, 60000), 'a los veinte segundos, está hecho'); await g.shot('2-hecho', 600);
     await close(); check(await g.seen('.les-say.yard'), 'si ya se ha ido de la mesa, se lo dice en el jardín'); await g.shot('2-hecho-jardin');
     await page.reload(); await page.waitForSelector('.toolbar', { timeout: 120000 }); check(await g.seen('.les-say.yard', 60000), 'tras recargar, sigue pendiente de ponerlo');
-    await page.click('[data-act="put"]'); check(await g.seen('.decorbar') && !/Decorar/.test(await g.text('.toolbar')), 'se elige sitio, sin que aparezca Decorar en la barra'); await g.shot('2-poner', 500);
+    await page.click('[data-act="put"]'); check(await g.seen('.decorbar'), 'se elige sitio'); await g.shot('2-poner', 500);
     await page.click('.mb-cancel'); check(await g.seen('.les-say.yard'), 'cancelar no lo pierde'); await page.click('[data-act="put"]');
     const placed = () => g.get(() => Object.values(window.__nc.useGame.getState().decor).filter((o) => o.type === 'd_stool').length);
     for (const [x, y] of [[0.62, 0.62], [0.5, 0.72], [0.7, 0.5], [0.36, 0.7], [0.78, 0.66], [0.6, 0.8], [0.3, 0.55]]) { if (await placed()) break; await page.mouse.move(1024 * x, 768 * y, { steps: 4 }); await page.waitForTimeout(500); await page.mouse.click(1024 * x, 768 * y); await page.waitForTimeout(700); }
     check(await placed() === 1 && await g.until((u) => window.__nc.useGame.getState().couple.lessons[u].mesa === 'done', g.uid), 'el taburete está en el jardín y la lección, hecha'); await g.shot('2-en-el-jardin', 900);
-    check(await g.get(() => window.__nc.useGame.getState().tool === 'interact') && !/Decorar/.test(await g.text('.toolbar')), 'y Decorar sigue esperando al capítulo 3');
+    check(await g.get(async () => { if (window.__nc.useGame.getState().tool !== 'interact') return false; const b = document.querySelector('[data-menu="construir"]'); if (!b) return true; b.click(); await new Promise((r) => setTimeout(r, 300)); const ok = !document.querySelector('[data-item="decor"]') && window.__nc.useGame.getState().panel !== 'decor'; window.__nc.useGame.getState().set({ panel: null }); if (document.querySelector('.menu-pop')) b.click(); return ok; }), 'y Decorar sigue esperando al capítulo 3');
     await open(); await page.waitForTimeout(800); check(!(await page.locator('.les-say').count()), 'no vuelve a salir sola');
     await page.click('.learn'); check(await step(0), 'con 🎓 se repite'); await page.click('.les-skip'); check(await g.gone('.les-say') && await stored() === 'done', 'saltar la repetición no cambia lo apuntado');
     // sin madera: propone ir a por ella
