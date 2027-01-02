@@ -421,3 +421,6 @@ Se reutilizan las ⭐⭐/⭐⭐⭐ de cocinar a dúo en lugar de crear otra esca
 - **Tierra y semillas, si se dejan a medias, no vuelven solas en la misma visita.**
 - **La caña se recogía sola al llegar andando al agua** cuando el fotograma siguiente aún marcaba movimiento. `castLine` deja de moverse antes de lanzar.
 - **En el móvil tumbado, durante la lección se esconde la barra de menús:** no caben las dos barras y la tarjeta. La de semillas pasa a una fila que se desliza, en todos los tamaños.
+- **Tras la revisión:** solo espera el primer pez. La tarjeta final se cierra, y cuenta como hecha, al volver a lanzar o al coger otra herramienta. Si la pieza de la fragua ya estaba lista o no se pudo apuntar, sale el texto de siempre y nadie felicita.
+- **Tocar el suelo mientras se espera, durante la lección, recoge la caña y camina;** solo tocar el agua avisa de que es pronto.
+- **Pistas:** la ayuda por tres fallos sustituye al globo de quietud que esté a la vista. Antes esperaba detrás y caducaba a los 12 s. En las pruebas, borrar `nc_hints_*` de localStorage no basta: la memoria también está en `store/hintStore.js`.
