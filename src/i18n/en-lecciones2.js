@@ -69,6 +69,7 @@ export default {
   "🎓 Pescar, con Pablo": "🎓 Fishing, with Pablo",
   "🎓 Construir": "🎓 Building",
   "La de la fragua espera a que haya una pieza haciéndose en ella.": "The forge lesson waits until a piece is being made in it.",
+  "Está en el huerto: ve hasta allí y toca la planta señalada.": "It's in the garden: walk over and tap the marked plant.",
   // novedades v70
   "Cinco oficios, paso a paso": "Five crafts, step by step",
   "Fragua: Íñigo te acompaña con el fuelle y los cuatro golpes. El primero espera lo que haga falta.": "Forge: Íñigo walks you through the bellows and the four blows. The first one waits as long as you need.",

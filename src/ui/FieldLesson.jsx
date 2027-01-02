@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useGame } from '../store/gameStore';
 import { endLesson, startLesson, useLesson } from '../store/lessonStore';
-import { buildSpot, fishStep, landStep, matesOf, otherSeed, seedPlant } from '../game/lessons';
+import { SEED_REACH, buildSpot, fishStep, landStep, matesOf, near, otherSeed, seedPlant } from '../game/lessons';
 import { landNow, LAND } from '../game/soil';
 import { BUILDINGS, CROPS, FISH } from '../game/constants';
 import { crossesFor } from '../game/varieties';
@@ -26,14 +26,10 @@ const Done = ({ children }) => <button className="btn primary" data-act="ok" onC
 function Card(p) {
   const [bottom, set] = useState(null);
   useLayoutEffect(() => {
-    const put = () => { const tops = [...document.querySelectorAll(`.hud .toolbar, .hud .modebar${window.innerHeight <= 480 ? ', .hud .actionbar' : ''}`)].map((e) => e.getBoundingClientRect()).filter((r) => r.height).map((r) => r.top); set(tops.length ? Math.round(window.innerHeight - Math.min(...tops) + 8) : 10); };
+    const put = () => { const tops = [...document.querySelectorAll(`.hud .toolbar, .hud .modebar${window.innerHeight <= 480 ? ', .hud .actionbar' : ''}${p.id === 'pesca' && !p.last && window.innerWidth <= 520 ? ', .chatfab' : ''}`)].map((e) => e.getBoundingClientRect()).filter((r) => r.height).map((r) => r.top); set(tops.length ? Math.round(window.innerHeight - Math.min(...tops) + 8) : 10); };
     put(); const id = setInterval(put, 250); window.addEventListener('resize', put); return () => { clearInterval(id); window.removeEventListener('resize', put); };
   }, []);
-  return <Say kind={`yard field${p.last ? ' last' : ''}`} style={bottom == null ? undefined : { bottom }} onSkip={p.last ? null : () => skip(p.id)} {...p} />;
-}
-function skip(id) {
-  if (id === 'pesca' && me.fish) me.fish.missAt = performance.now() + (me.fish.win || 1) * 1000; // vuelve a contar el tiempo de siempre
-  endLesson('skip');
+  return <Say kind={`yard field${p.last ? ' last' : ''}`} style={bottom == null ? undefined : { bottom }} onSkip={p.last ? null : () => endLesson('skip')} {...p} />;
 }
 
 // ---------- Tierra ----------
@@ -49,14 +45,15 @@ function Meter({ from, v }) {
 }
 function Land() {
   const { key, crop, from = 0, since = 0 } = useLesson((s) => s.data), c = useGame((s) => s.crops[key]), tool = useGame((s) => s.tool), seed = useGame((s) => s.seedSel), couple = useGame((s) => s.couple), now = Math.max(useGame((s) => s.now), serverNow());
-  const step = key ? landStep({ c, from, since, crop, tool, now }) : 'none', v = key ? landNow(c, now) : from, point = ['look', 'change', 'same'].includes(step);
+  const step = key ? landStep({ c, from, since, crop, tool, now }) : 'none', v = key ? landNow(c, now) : from, point = ['look', 'change', 'same'].includes(step), last = !['none', 'look', 'change'].includes(step);
+  useEffect(() => { useLesson.setState((s) => (s.id === 'tierra' ? { data: { ...s.data, end: last } } : s)); }, [last]); // con la tarjeta final a la vista, irse a otra cosa ya es haberla hecho
   useEffect(() => { mark(point && step !== 'same' && c ? { kind: 'plot', x: c.x, z: c.z } : null); return () => mark(null); }, [point, step, key]);
   useEffect(() => { // se ha ido lejos: otro día
     if (!key || !c) return undefined; const id = setInterval(() => { if (Math.hypot(me.x - c.x, me.z - c.z) > 14) endLesson(['look', 'change'].includes(step) ? undefined : 'done'); }, 700); return () => clearInterval(id);
   }, [key, step, !c]);
   const other = otherSeed(couple?.seeds, crop, (k) => CROPS[k] && !CROPS[k].shade && rareCrop(couple, k)), compost = compostCount(couple) > 0;
   const plant = (seedSel) => { sfx('pop'); G().setTool('plant', { seedSel, panel: null }); };
-  if (step === 'none') return <Card id="tierra" step={0} of={3} last text={t("«Ahora no hay ninguna parcela cansada, ¡qué bien! Pasa al repetir siempre la misma planta.»")} tip={t("Cambia de cultivo. Si se cansa, la curan el descanso, una flor o el compost.")}><Done /></Card>;
+  if (step === 'none') return <Card id="tierra" step={0} of={3} last text={t("«Ahora no hay ninguna parcela cansada, ¡qué bien! Pasa al repetir siempre la misma planta.»")} tip={t("Cambia de cultivo. Si se cansa, la curan el descanso, una flor o el compost.")}><button className="btn primary" data-act="ok" onClick={() => endLesson()}>{t("Entendido")}</button></Card>;
   if (step === 'look') return (
     <Card id="tierra" step={0} of={3} text={t("«¿Ves las grietas? De tanto repetir {0}, la tierra se ha cansado. Aquí todo crecerá más despacio.»", [low(crop)])} tip={other || compost ? null : t("Vacía, descansa sola. Y a la próxima, siembra otra cosa.")}>
       <Meter from={from} v={v} />
@@ -81,7 +78,7 @@ function Land() {
 
 // ---------- Semillas ----------
 function Seeds() {
-  const kept = useLesson((s) => s.data.kept), crops = useGame((s) => s.crops), now = useGame((s) => s.now), panel = useGame((s) => s.panel), key = seedPlant(crops, me, now)?.key, c = crops[key];
+  const kept = useLesson((s) => s.data.kept), crops = useGame((s) => s.crops), now = useGame((s) => s.now), panel = useGame((s) => s.panel), key = (seedPlant(crops, me, now, SEED_REACH) || seedPlant(crops, me, now))?.key, c = crops[key];
   useEffect(() => { mark(!kept && !panel && c ? { kind: 'plant', x: c.x, z: c.z } : null); return () => mark(null); }, [kept, panel, key]);
   if (kept) {
     const mates = matesOf(kept).map((k) => `${CROPS[k].emoji} ${low(k)}`);
@@ -93,7 +90,7 @@ function Seeds() {
     );
   }
   if (!c) return <Card id="semillas" step={0} of={3} last text={t("«Ahora no hay ninguna planta lista para dar semilla.»")} tip={t("Riega una planta también a media crecida. Cuando madure, tócala con 🫙.")}><button className="btn primary" data-act="ok" onClick={() => endLesson()}>{t("Entendido")}</button></Card>;
-  return <Card id="semillas" step={0} of={3} text={t("«Una planta madura guarda la siguiente. Se queda sin dar cosecha, pero te da dos semillas.»")} tip={t("Toca la planta señalada.")} />;
+  return <Card id="semillas" step={0} of={3} text={t("«Una planta madura guarda la siguiente. Se queda sin dar cosecha, pero te da dos semillas.»")} tip={near(c, me) ? t("Toca la planta señalada.") : t("Está en el huerto: ve hasta allí y toca la planta señalada.")} />;
 }
 /** Dentro de la ventana de 🫙: qué botón es y qué se gasta. */
 export function SeedSay() {
@@ -154,14 +151,14 @@ export function FieldLessons() {
     if (s.tool === 'fish' && p.tool !== 'fish') startLesson('pesca');
     if (s.fishState === 'wait' && p.fishState !== 'wait' && !me.fish?.land) startLesson('pesca');
     if (s.tool === 'build' && s.buildSel && !s.moveBuildId && s.buildSel !== p.buildSel) startLesson('construir');
-    if ((s.seedSel !== p.seedSel || s.tool !== p.tool) && s.tool === 'plant' && s.seedSel === 'save' && seedPlant(s.crops, me, serverNow())) startLesson('semillas');
+    if ((s.seedSel !== p.seedSel || s.tool !== p.tool) && s.tool === 'plant' && s.seedSel === 'save' && seedPlant(s.crops, me, serverNow(), SEED_REACH)) startLesson('semillas');
     if (s.panel === 'seeds' && p.panel !== 'seeds' && s.crops[s.seedAt]?.waters > 0) startLesson('semillas');
   }), []);
   useEffect(() => { // dejada a medias: se suelta la caña, se cancela la silueta, se guarda el tarro…
     if (!id) return undefined;
     const look = () => {
       const s = G(), d = L().data; setFree(clear(true));
-      if (d.got || d.kept) return;
+      if (d.got || d.kept || d.end) { if (!WITH[id].includes(s.tool)) endLesson('done'); return; } // la tarjeta final no se queda encima de la herramienta nueva
       if (!WITH[id].includes(s.tool) || (id === 'construir' && (!s.buildSel || s.moveBuildId)) || (id === 'pesca' && s.tool !== 'fish' && s.fishState === 'idle') || (id === 'semillas' && s.seedSel !== 'save' && s.panel !== 'seeds')) endLesson();
     };
     look(); const n = setInterval(look, 200); return () => clearInterval(n);

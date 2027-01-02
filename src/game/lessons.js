@@ -112,10 +112,13 @@ export function otherSeed(seeds, crop, allowed = () => true) {
 // ---------- Semillas (Celia) ----------
 /** Con qué cultivos se entiende una planta (sin decir qué sale: eso es cosa del cuaderno). */
 export const matesOf = (type) => [...new Set(Object.values(VARIETIES).filter((v) => v.parents.includes(type)).map((v) => v.parents.find((p) => p !== type)))];
+/** Más lejos, la planta no se ve en pantalla. */
+export const SEED_REACH = 14;
+export const near = (c, me, reach = SEED_REACH) => Math.hypot(c.x + 0.5 - me.x, c.z + 0.5 - me.z) <= reach;
 /** La planta madura y regada más cercana a la que se le puede guardar la semilla; mejor si tiene con quién cruzarse. */
-export function seedPlant(crops, me, now) {
+export function seedPlant(crops, me, now, reach = Infinity) {
   const far = (c) => Math.hypot(c.x + 0.5 - me.x, c.z + 0.5 - me.z) + (matesOf(c.type).length ? 0 : 6);
-  return Object.entries(crops || {}).filter(([, c]) => !seedBlock(c, now)).map(([key, c]) => ({ ...c, key })).sort((a, b) => far(a) - far(b))[0] || null;
+  return Object.entries(crops || {}).filter(([, c]) => !seedBlock(c, now) && near(c, me, reach)).map(([key, c]) => ({ ...c, key })).sort((a, b) => far(a) - far(b))[0] || null;
 }
 
 // ---------- Pesca (Pablo) ----------

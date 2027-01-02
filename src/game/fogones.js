@@ -54,6 +54,8 @@ export function forgeGame({ calm = false, patient = false } = {}) {
   const strike = (ok) => { g.done = true; g.last = ok ? 'hit' : 'miss'; if (ok) { g.hits++; g.dots = g.hits; } };
   const aim = () => tune(g.calm).ring * RING_AT;
   g.setCalm = () => { if (g.phase === 'hold') g.calm = true; };
+  /** Quitar la paciencia (al saltar la lección) con el golpe esperando: el aro vuelve a empezar. */
+  g.setPatient = (on) => { if (!on && first() && g.phase === 'strike' && !g.done) g.t = -700; g.patient = on; };
   g.cancel = () => { g.down = false; };
   g.press = () => { if (g.phase === 'hold') g.down = true; else if (g.phase === 'strike' && !g.done && g.t > 0) { const ok = Math.abs(g.t - aim()) <= tune(g.calm).tol; if (!ok && first()) { g.soft++; g.t = -200; } else strike(ok); } };
   g.release = () => { if (g.phase !== 'hold') return; const r = release(g, tune(g.calm)); if (r === 'over') end('over'); else if (r === 'good') { g.phase = 'strike'; g.t = -700; } };

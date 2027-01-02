@@ -1,6 +1,6 @@
 import { fogonFrame, forgeGame, project } from '../src/game/fogones';
 import { describe, it, expect } from 'vitest';
-import { buildSpot, fishStep, forgeStep, landStep, matesOf, otherSeed, seedPlant, isTired, MESA_STEPS, SEAT, STOOL, WOOD_NEED, forStory, lessonData, mayAuto, mesaStep, potStep, squareFor } from '../src/game/lessons';
+import { buildSpot, fishStep, forgeStep, landStep, matesOf, otherSeed, seedPlant, isTired, MESA_STEPS, SEAT, STOOL, WOOD_NEED, forStory, lessonData, mayAuto, mesaStep, potStep, squareFor, SEED_REACH } from '../src/game/lessons';
 import { generateWorld } from '../src/game/worldGen';
 import { validateBuilding } from '../src/game/logic';
 import { ALL_RECIPES, BUILDINGS, DECOR } from '../src/game/constants';
@@ -93,6 +93,7 @@ describe('lecciones del jardín y la fragua', () => {
     const g = forgeGame({ calm: true, patient: true }); heat(g); run(g, 1000); expect(g.n).toBe(0); expect(g.ring()).toBe(1);
     g.press(); expect(g.hits).toBe(1); run(g, 1000); expect(g.phase).toBe('end'); expect(g.hits).toBe(1);
     const e = forgeGame({ patient: true }); heat(e); run(e, 40); e.press(); expect([e.soft, e.done]).toEqual([1, false]); // antes de tiempo no cuenta
+    const q = forgeGame({ calm: true, patient: true }); heat(q); run(q, 400); q.setPatient(false); run(q, 50); expect([q.n, q.done, q.last]).toEqual([0, false, '']); run(q, 300); expect(q.n).toBeGreaterThan(0); // al saltarla, el aro vuelve a empezar y ya no espera
     const p = forgeGame(); heat(p); run(p, 1000); expect(p.phase).toBe('end'); expect(p.hits).toBe(0); // sin lección, como siempre
   });
   it('pasos de la fragua y de la pesca', () => {
@@ -113,6 +114,7 @@ describe('lecciones del jardín y la fragua', () => {
     expect(matesOf('strawberry').sort()).toEqual(['carrot', 'lettuce']); expect(matesOf('corn')).toEqual([]);
     const ripe = (x, type, waters = 1) => ({ x, z: 0, type, plantedAt: 1, wateredAt: 1, waters }), me = { x: 0, z: 0 };
     expect(seedPlant({ a: ripe(1, 'carrot', 0), b: ripe(4, 'carrot') }, me, NOW).key).toBe('b'); expect(seedPlant({ a: ripe(1, 'carrot', 0) }, me, NOW)).toBe(null);
+    expect(seedPlant({ a: ripe(30, 'carrot') }, me, NOW, SEED_REACH)).toBe(null); expect(seedPlant({ a: ripe(30, 'carrot') }, me, NOW).key).toBe('a'); // lejos: no sale sola
   });
   it('la silueta sale donde de verdad se puede construir, cerca y sin tapar a nadie', () => {
     const world = generateWorld(1234, {}), st = { buildings: {}, decor: {}, crops: {}, soil: {}, nodes: {}, couple: {} }, me = { x: 20, z: 24 };

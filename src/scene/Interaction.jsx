@@ -12,7 +12,7 @@ import { ISLE } from '../game/austral';
 import { SIERRA, groundY, hitGround, onSierra } from '../game/sierra';
 import { me } from '../game/runtime';
 import { isPlantable, validateBuilding, validateDecor, decorSize } from '../game/logic';
-import { walkTo, plantAt, placeBuilding, moveBuilding, placeDecor, moveDecor, removeDecor, hug, wave, tillAt, untillAt, spreadCompost, openSeeds, rotateDecor, recolorDecor, deleteSelectedDecor, castLine, reelIn, cancelFish, leaveBoat } from '../game/actions';
+import { walkTo, plantAt, placeBuilding, moveBuilding, placeDecor, moveDecor, removeDecor, hug, wave, tillAt, untillAt, spreadCompost, openSeeds, rotateDecor, recolorDecor, deleteSelectedDecor, castLine, reelIn, tapFishing, cancelFish, leaveBoat } from '../game/actions';
 import { serverNow } from '../game/time';
 import { pickedCrop, seedBlock } from '../game/varieties';
 import { isTyping } from '../game/input';
@@ -90,8 +90,8 @@ export default function Interaction() {
     const g = useGame.getState();
     const tx = Math.floor(e.point.x), tz = Math.floor(e.point.z);
     if (!inMap(tx, tz)) return;
-    if (me.fish && (g.tool === 'fish' || g.tool === 'interact')) { reelIn(); return; }
     const water = tileAt(g.world, tx, tz) === TILE.WATER && !ctx.deck.has(idx(tx, tz)); // las tablas del embarcadero se pisan
+    if (me.fish && (g.tool === 'fish' || g.tool === 'interact')) { if (!tapFishing(water)) walkTo(tx, tz); return; }
     if (g.tool === 'fish') { if (water) castLine(tx, tz); else if (me.boat) walkTo(tx, tz); else { g.toast(t("🎣 Lanza la caña al agua 🌊")); walkTo(tx, tz); } }
     else if (g.tool === 'interact') { if (water && !me.boat) castLine(tx, tz); else walkTo(tx, tz); }
     else if (g.tool === 'plant') { if (g.seedSel === 'till') tillAt(tx, tz); else if (g.seedSel === 'untill') untillAt(tx, tz); else if (g.seedSel === 'compost') spreadCompost(tx, tz); else if (g.seedSel === 'save') openSeeds(`${tx}_${tz}`); else plantAt(tx, tz, g.seedSel); }

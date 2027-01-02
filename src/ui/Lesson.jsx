@@ -194,7 +194,7 @@ export function ForgeLesson({ f, ui, cut }) {
     now: [t("«¡Ahora, suelte!»"), null, 0],
     first: ui.soft ? [t("«Un poco antes de tiempo. No cuenta: espere a que el aro se cierre.»"), t("Toca cuando el aro blanco llegue al amarillo."), 1] : [t("«El primer golpe no tiene prisa: el aro se cierra y le espera.»"), t("Toca cuando el aro blanco llegue al amarillo."), 1],
     beat: [t("«Tic… tac. Los otros tres ya no esperan: siga el aro.»"), t("Aciertos: {0} de 4.", [ui.hits || 0]), 2],
-    good: [t("«Puntual. ¿Ve? La pieza terminará antes, y quedará igual de bien.»"), cut ? t("Estará lista un {0} % antes", [Math.round(cut * 100)]) : null, 3],
+    good: !cut ? ['…', null, 3] : [t("«Puntual. ¿Ve? La pieza terminará antes, y quedará igual de bien.»"), t("Estará lista un {0} % antes", [Math.round(cut * 100)]), 3],
     over: [t("«Demasiado calor. No se ha perdido nada: la pieza sigue en marcha. ¿Otra vez?»"), t("Suelta antes, en lo amarillo."), 3],
     miss: [t("«El martillo iba por su cuenta. La pieza sigue en marcha. ¿Otra vez?»"), t("Toca cuando el aro blanco llegue al amarillo."), 3],
   }[k];

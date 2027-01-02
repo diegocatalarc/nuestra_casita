@@ -80,7 +80,7 @@ async function switchHouse(code) {
   if (id !== old) { try { await be.leaveHouse(s.user, old); } catch (e) { console.warn('No se pudo salir de la casita anterior', e); } }
   unsubWorld?.(); if (id !== old) goHome();
   resetTimezoneSync();
-  useGame.setState({ crops: {}, buildings: {}, decor: {}, animals: {}, memories: {}, nodes: {}, questLog: {}, children: {}, mailbox: {}, activity: {}, chat: {}, soil: {}, gifts: {}, crafts: {}, loaded: {}, couple: null, world: null, panel: null, away: null, phase: 'loading', coupleId: id });
+  useGame.setState({ crops: {}, buildings: {}, decor: {}, animals: {}, memories: {}, nodes: {}, questLog: {}, children: {}, mailbox: {}, activity: {}, chat: {}, soil: {}, gifts: {}, crafts: {}, loaded: {}, couple: null, world: null, panel: null, away: null, tool: 'interact', fishState: 'idle', phase: 'loading', coupleId: id });
   enterGame(id);
 }
 

@@ -119,7 +119,7 @@ function Play({ kind, item, f, toAnvil, back, again, lesson, served }) {
     return () => { window.removeEventListener('pointerdown', down); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); window.removeEventListener('keydown', kd, true); window.removeEventListener('keyup', ku, true); window.removeEventListener('blur', lost); document.removeEventListener('visibilitychange', hide); };
   }, [pot]);
 
-  useEffect(() => { if (lesson) game.current.setCalm(); game.current.patient = lesson; }, [lesson]); // la primera vez, con la franja ancha y más tiempo
+  useEffect(() => { if (lesson) game.current.setCalm(); game.current.setPatient?.(lesson); }, [lesson]); // la primera vez, con la franja ancha y más tiempo
   useEffect(() => { if (ui.phase === 'strike') toAnvil(); }, [ui.phase]);
   useEffect(() => {
     if (ui.phase !== 'end') return;
@@ -132,6 +132,7 @@ function Play({ kind, item, f, toAnvil, back, again, lesson, served }) {
     const got = await cook(item, 1, hand); sfx(got > 1 ? 'love' : 'harvest'); if (got) served(item, game.current.phase === 'end' ? 'done' : 'skip');
     back(got ? `${DISHES[item].emoji} ${name}${got > 1 ? ` ${'⭐'.repeat(got)}` : ''} · ${t("en la mochila")}` : null);
   };
+  const say = lesson && !(!pot && ui.good && typeof res === 'string'); // bien golpeada, pero ya estaba lista, ya estaba forjada o no se pudo: lo cuenta el texto de siempre
   const end = ui.phase === 'end', stars = pot ? cookPlan(couple, DISHES[item].need, ui.good ? 2 : 1, best).stars : 0, z = zoneOf(ui.calm);
   const label = ui.phase === 'hold' ? (ui.down && ui.zone ? (pot ? t("¡Suelta ahora!") : t("¡Suelta: ya está naranja!")) : pot ? t("Mantén para remover") : t("Mantén el fuelle"))
     : ui.phase === 'steam' ? (ui.gold ? t("¡Toca ahora!") : t("Espera a que el vapor se dore"))
@@ -160,13 +161,13 @@ function Play({ kind, item, f, toAnvil, back, again, lesson, served }) {
         {end && !pot && <Big x={f.w / 2} y={f.h * 0.42} s={ui.good ? size : size * 0.8}>{ui.good ? t("¡Bien forjado!") : bad}</Big>}
       </svg>
       <div className="fogon-pill name">{name}<Dots n={ui.dots} of={pot || ui.phase === 'hold' ? 2 : 4} /></div>
-      {lesson && (pot ? <PotLesson f={f} ui={ui} gauge={gauge} /> : <ForgeLesson f={f} ui={ui} cut={typeof res === 'number' ? res : 0} />)}
+      {say && (pot ? <PotLesson f={f} ui={ui} gauge={gauge} /> : <ForgeLesson f={f} ui={ui} cut={typeof res === 'number' ? res : 0} />)}
       <div className={`fogon-foot${lesson && pot && ui.phase === 'steam' ? ' up' : ''}`} style={f.left ? { left: 2 * f.cx - f.w } : undefined}>
         {!end ? <>
           <button key="juega" ref={main} className={`fogon-main ${hot ? 'hot' : ''} ${ui.down ? 'down' : ''}`} onContextMenu={(e) => e.preventDefault()}><span role="status">{label}</span>{lesson && (ui.phase === 'hold' || ui.gold) && <PressHand down={ui.down} />}</button>
           {ui.phase === 'hold' && <button className="fogon-skip" onClick={() => { if (pot) { serve(null); return; } if (lesson) endLesson('skip'); back(); }}>{pot ? t("Cocinar sin gesto") : t("Sin gesto: que termine a su hora")}</button>}
         </> : <>
-          {!lesson && <p className="fogon-say" role="status">{retry ? <>{tip} <small>{pot ? t("Aún no se ha gastado nada.") : t("La pieza sigue en marcha, a su hora de siempre.")}</small></> : pot ? (stars > 1 ? t("Al comerlo da +{0} ⚡ extra", [STAR_ENERGY[stars]]) : '')
+          {!say && <p className="fogon-say" role="status">{retry ? <>{tip} <small>{pot ? t("Aún no se ha gastado nada.") : t("La pieza sigue en marcha, a su hora de siempre.")}</small></> : pot ? (stars > 1 ? t("Al comerlo da +{0} ⚡ extra", [STAR_ENERGY[stars]]) : '')
             : typeof res === 'number' ? t("Estará lista un {0} % antes", [pct(res)]) : res === 'late' ? t("La pieza ya estaba lista") : res === 'twice' ? t("Esta pieza ya estaba forjada") : res ? t("Estará lista a la hora de siempre") : '…'}</p>}
           {retry && <button className="fogon-again" autoFocus onClick={again}>{t("Repetir")}</button>}
           <button key="fin" className={`fogon-main ${retry ? 'plain' : 'hot'}`} autoFocus={!retry} disabled={!pot && !res} onClick={() => { if (pot) { serve(ui.good ? 'good' : null); return; } if (lesson) endLesson(ui.good ? 'done' : 'skip'); back(typeof res === 'number' ? `⚒️ ${name} · ${t("Estará lista un {0} % antes", [pct(res)])}` : null); }}>{pot ? (retry ? t("Servir así") : t("Servir")) : retry ? t("Dejarlo así") : t("Listo")}</button>

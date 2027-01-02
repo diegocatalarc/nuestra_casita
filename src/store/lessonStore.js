@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { GAP, lessonData, lessonOf, mayAuto } from '../game/lessons';
 import { useScene } from '../game/story/director';
 import { commit } from '../game/actions/core';
+import { me } from '../game/runtime';
 import { useGame } from './gameStore';
 
 const START = { id: null, note: false, made: false, placing: false, next: null, data: {}, mark: null };
@@ -34,6 +35,7 @@ export function startLesson(id, { ask = false, data = {} } = {}) {
 /** Acaba: 'done', 'skip', o sin nada (a medias: la próxima vez vuelve a salir). */
 export function endLesson(how) {
   const { id, note } = useLesson.getState();
+  if (id === 'pesca' && me.fish?.state === 'bite') me.fish.missAt = performance.now() + (me.fish.win || 1) * 1000; // se acabe como se acabe, el pez que esperaba tiene su tiempo de siempre
   if (how && id && (note || lessonOf(G().couple, uid(), id) === 'made')) record(id, how);
   if (!how && !byHand && ONCE.has(id)) left.add(id);
   if (how && last.id === id) Object.assign(last, { at: performance.now(), skipped: how === 'skip' });
@@ -45,7 +47,10 @@ const giving = (id) => useLesson.getState().id === id;
 const tell = (id, data, how) => { if (!giving(id)) return; useLesson.setState((s) => ({ data: { ...s.data, ...data } })); if (how && useLesson.getState().note) record(id, how); };
 /** Se ha tocado o cosechado una parcela y queda cansada: si toca, lo cuenta Celia. Devuelve si la lección está en marcha. */
 export const tiredPlot = (key, crop, from, since) => startLesson('tierra', { data: { key, crop, from, since } }) && useLesson.getState().data.key === key;
-export const fishing = () => giving('pesca');
+/** ¿Espera el pez? Solo el primero de la lección. */
+export const fishing = () => giving('pesca') && !useLesson.getState().data.got;
+/** Vuelve a lanzar con la tarjeta final delante: ya sabe. */
+export const fishCast = () => { if (giving('pesca') && useLesson.getState().data.got) endLesson('done'); };
 /** En la lección, tirar antes de tiempo solo lo avisa. */
 export const fishEarly = () => tell('pesca', { early: (useLesson.getState().data.early || 0) + 1 });
 export const fishGot = (got) => tell('pesca', { got }, 'done');

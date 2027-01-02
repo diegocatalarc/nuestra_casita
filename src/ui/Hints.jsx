@@ -57,10 +57,15 @@ function useHelper() {
       const ui = useHints.getState(), s = G();
       if (hintsBusy()) { w.idle = 0; if (ui.bubble || ui.open) useHints.setState({ bubble: null, open: false }); return; }
       const did = useful();
+      if (w.due && now - w.due.at > 12000) w.due = null;
+      if (w.due && ui.bubble && !ui.bubble.id.startsWith('fail.')) { // lo que acaba de fallar tres veces importa más que el globo que ya estaba
+        if (s.toastMsg && Date.now() - s.toastMsg.id < 3800) return;
+        const m = loadHintMemory(s, today()), h = failHint(w.due.f, s, hintContext()); w.due = null;
+        if (h && !m.shown.includes(h.id)) { saveHintMemory(s, offered(m, h.id, serverNow())); w.idle = 0; w.stay = 0; useHints.setState({ bubble: h }); return; }
+      }
       if (ui.bubble) { w.idle = 0; w.stay += dt; if (did && w.stay > 6000 && me.actUntil > now - 1500) useHints.setState({ bubble: null }); else if (w.stay > RULES.stay) dismiss(); return; }
       if (did || ui.open) w.idle = 0; else w.idle += dt;
       if (hintMode() !== 'auto') { w.due = null; return; }
-      if (w.due && now - w.due.at > 12000) w.due = null;
       if (!w.due && w.idle < RULES.idle) return;
       const m = loadHintMemory(s, today()), at = serverNow();
       if (!mayOffer(m, at)) { w.due = null; return; }

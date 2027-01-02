@@ -11,7 +11,7 @@ import { goAndDo } from './base';
 import { coinOp, commit, doAnim, fx, gain, logActivity, once, payOnce, st, statOp, toast, xpOp } from './core';
 import { nota } from './expediente';
 import { wake } from './vitals';
-import { fishEarly, fishGot, fishing } from '../../store/lessonStore';
+import { fishCast, fishEarly, fishGot, fishing } from '../../store/lessonStore';
 
 // =====================================================================
 //  PESCA
@@ -37,6 +37,7 @@ export function castLine(tx, tz) {
     const x = tx + 0.2 + Math.random() * 0.6, z = tz + 0.2 + Math.random() * 0.6;
     me.rot = Math.atan2(x - me.x, z - me.z);
     me.path = []; me.pending = null; me.moving = false; // ya ha llegado: si no, el fotograma siguiente recogía la caña
+    fishCast();
     me.fish = { x, z, state: 'wait', biteAt: performance.now() + biteWait(s.env) * fishMods(s.couple).wait * 1000, missAt: 0, win: fishMods(s.couple).window };
     setFishState('wait');
     rawAnim('reel', 700);
@@ -57,6 +58,12 @@ export function updateFishing() {
   } else if (f.state === 'bite' && now > f.missAt && !fishing()) { // con Pablo delante, el pez espera
     cancelFish(t("🐟 Se escapó… ¡sé más rápida/o!"));
   }
+}
+
+/** Toque en el mundo con la caña echada. En la lección, tocar el suelo mientras se espera recoge y camina; lo demás es tirar. Devuelve si el toque ya está gastado. */
+export function tapFishing(water) {
+  if (!water && me.fish?.state === 'wait' && fishing()) { cancelFish(); return false; }
+  reelIn(); return true;
 }
 
 /** Tira de la caña: si pica, captura; si no, recoge la línea. */

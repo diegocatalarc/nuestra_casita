@@ -58,13 +58,20 @@ try {
   await page.click('.hint-btn'); await page.click('.hint-btn'); check(await bubble(page), 'y vuelve al pedir ayuda con 💡');
   // ---------- 3. No molesta ----------
   await ui(page, { panel: 'orders' }); check(await gone(page), 'al abrir un panel se aparta');
+  await rules(page, { idle: 1e9 }); // que no salga otro por quietud mientras se abre y se cierra todo
   for (const [k, on, off] of [['panel', 'orders', null], ['chatOpen', true, false], ['photoMode', true, false], ['fishState', 'wait', 'idle'], ['sleeping', true, false], ['duo', { kind: 'hug' }, null]]) {
     const busy = await page.evaluate(([q, a, b]) => { const g = window.__nc.useGame, old = g.getState()[q]; g.setState({ [q]: a }); const r = window.__nc.hints.busy(); g.setState({ [q]: b ?? old }); return r; }, [k, on, off]); check(busy, `callada con ${k}`);
     await ui(page, { [k]: off });
   }
   await ui(page, { panel: null }); await rules(page, { idle: 1e9, gap: 4 * 60000 });
+  // un globo de quietud a la vista no esconde la pista de lo que está fallando
+  const fresh = () => page.evaluate(async () => (await import('/src/store/hintStore.js')).saveHintMemory(window.__nc.useGame.getState(), {})); // borrar localStorage no basta: la memoria está también en el módulo
+  await fresh(); await rules(page, { idle: 1500, gap: 0 }); check(await bubble(page), 'hay un globo de quietud a la vista'); await rules(page, { idle: 1e9, gap: 4 * 60000 });
+  for (let i = 0; i < 3; i++) { await page.evaluate(() => window.__nc.useGame.getState().toast('Faltan ingredientes')); await page.waitForTimeout(900); }
+  check(await bubble(page, 'fail.food', 12000), 'tres fallos sustituyen al globo que ya estaba');
   // ---------- 4. Atasco por fallos ----------
-  await page.evaluate(() => { const s = window.__nc.useGame.getState(); for (const k of Object.keys(localStorage)) if (k.startsWith('nc_hints_')) localStorage.removeItem(k); return s; });
+  if (await page.locator('.hint-bubble').count()) { await page.click('.hint-bubble .hint-x'); await gone(page); }
+  await fresh();
   await rules(page, { gap: 0 });
   await set(page, { 'inventory.wood': 0, 'inventory.stone': 9, 'inventory.clay': 9 });
   for (let i = 0; i < 3; i++) { await page.evaluate(() => window.__nc.actions.placeBuilding('kitchen', 8, 8)); await page.waitForTimeout(900); }
