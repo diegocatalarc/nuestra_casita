@@ -33,7 +33,7 @@ npm run rincones                 # e2e: lo que se hace en esos diez rincones, bo
 npm run costa                    # e2e: los diez rincones de Costa y Lago (con SHOTS=carpeta, fotos en dos semillas; ~2,5 min)
 npm run bosque                   # e2e: los diez rincones del Bosque Hondo y el Pico, en cuatro partes (con SHOTS=carpeta, fotos; ~9 min)
 npm run ayudas                   # e2e: 💡 «¿Qué hago ahora?», globos, ajuste, móvil, iPad e inglés (~6 min)
-npm run lecciones                # e2e: arreglos táctiles y lecciones de la mesa y la olla (SHOTS=carpeta, fotos; ONLY=1..5, por partes; ~10 min)
+npm run lecciones                # e2e: arreglos táctiles y las siete lecciones (SHOTS=carpeta, fotos; ONLY=1..10, por partes; ~20 min)
 npm run expediente               # e2e: expediente de estación y cartas 215–218 (SHOTS=carpeta, fotos; ONLY=1..6, por partes; ~15 min)
 npm run servicios                # e2e: escuela, molino y torre (SHOTS=carpeta, fotos; ONLY=1..5, por partes)
 npm run seguir                   # e2e: seguir una receta 📌, libro de la mesa y pantallas (con SHOTS=carpeta, fotos; ~8 min)

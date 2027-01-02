@@ -413,3 +413,11 @@ Se reutilizan las ⭐⭐/⭐⭐⭐ de cocinar a dúo en lugar de crear otra esca
 - **La apertura del expediente no dice que el clima era de la casita:** se abre tras el capítulo 5 y eso se descubre en el 7.
 - **Sobre la mesa y los servicios no se construye ni se ara** (`touchesDesk`). Si una partida antigua ya tenía algo delante, el panel se abre sin llegar andando.
 - **«Mejorar parcelas con compost» en vez de «recuperar parcelas cansadas»,** para no castigar a quien ya rota bien.
+
+## Lecciones de fragua, tierra, semillas, pesca y construir (v70)
+- **Saber forjar ya no cuenta como saber cocinar, ni al revés:** cada lección mira solo sus propios datos.
+- **La pesca no regala un pez:** solo se quita el límite de tiempo del primer tirón. Puede salir una bota, con su propio texto.
+- **Celia no dice que cambiar de cultivo cure la tierra:** solo deja de cansarla. Curan las flores, el descanso y el compost.
+- **Tierra y semillas, si se dejan a medias, no vuelven solas en la misma visita.**
+- **La caña se recogía sola al llegar andando al agua** cuando el fotograma siguiente aún marcaba movimiento. `castLine` deja de moverse antes de lanzar.
+- **En el móvil tumbado, durante la lección se esconde la barra de menús:** no caben las dos barras y la tarjeta. La de semillas pasa a una fila que se desliza, en todos los tamaños.

@@ -13,6 +13,9 @@
 - Calidad: 23 tests Vitest pasan, `npm run lint` sin errores (12 avisos de directivas eslint-disable sin uso), build OK, test de humo manual con Playwright OK en la última sesión.
 - `game/actions/` dividido por dominio; datos de exploración en `game/exploreData.js`.
 
+## Lecciones de fragua, tierra, semillas, pesca y construir (v70, 02-01-2027)
+Tercera y última entrega de la sesión 6. Probado en modo demo con pantallas de ordenador, iPad y móvil (`npm run lecciones`). Falta: iPad de verdad, dos personas a la vez, Firebase real, y llevarlo al artifact y al zip.
+
 ## Caña de Pablo y pueblo apretado (02-01-2027)
 Avisos de la persona dueña. **Arreglado:** el hilo y el flotador de Pablo se dibujaban siempre; ahora solo mientras pesca (`PabloLine` en `scene/Village.jsx`, lee `npcPos.pablo.anim`). Falta llevarlo al artifact y al zip. **Pendiente de su visto bueno:** separar los edificios del pueblo. Huecos actuales: 1 casilla (reloj–escuela, las dos casitas), 2 (Marta–Pablo, panadería–ayuntamiento, tienda–café, café–casita) y 3 (Pablo–Luna, Luna–panadería); hay prado vacío al norte (z < 11) y al sur (z > 30).
 

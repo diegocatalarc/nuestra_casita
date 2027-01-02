@@ -555,6 +555,18 @@ export const NEWS = [
       { emoji: '✋', text: t("Cada sitio tiene su gesto, que da un poco más. También puedes ir sin gesto, y a la cuarta ya te sale de memoria.") },
     ],
   },
+  {
+    v: 70, title: t("Cinco oficios, paso a paso"),
+    items: [
+      { emoji: '🔥', text: t("Fragua: Íñigo te acompaña con el fuelle y los cuatro golpes. El primero espera lo que haga falta.") },
+      { emoji: '🌱', text: t("Tierra: la primera vez que cojas una cosecha de una parcela cansada, Celia te enseña a curarla.") },
+      { emoji: '🫙', text: t("Semillas: guarda tu primera semilla con Celia y te dirá qué planta vecina le va bien.") },
+      { emoji: '🎣', text: t("Pesca: con Pablo, el primer pez no se escapa.") },
+      { emoji: '🔨', text: t("Construir: la primera vez, la silueta sale ya colocada, con un botón «Construir aquí».") },
+      { emoji: '🎓', text: t("Si ya sabías hacerlo, no sale nada. Para repasar, 🎓 en cada sitio o en ⚙️ Ajustes.") },
+      { emoji: '🪝', text: t("Arreglado: Pablo recoge el hilo al irse. Ya no pesca mientras duerme.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 

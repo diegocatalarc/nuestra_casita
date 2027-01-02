@@ -540,3 +540,18 @@ Diez más, en el mismo sistema que los de Costa y Lago. Reglas en `game/nooksWil
 - **Dónde está:** `game/services.js`, `game/actions/services.js`, `scene/Services.jsx`, `ui/ServiceUI.jsx`.
 - **Datos (opcionales):** `couple.services.{school,mill,tower}` y `knack.<uid>.{school,mill,tower}`; los trabajos hechos con la torre llevan `tower: true`.
 - Pruebas: `npm run servicios` y `tests/services.test.js`.
+
+## Lecciones de fragua, tierra, semillas, pesca y construir (v70)
+| Lección | Cuándo sale sola | Qué hace | Queda hecha |
+|---|---|---|---|
+| Fragua (Íñigo) | al abrir el gesto de la fragua | fuelle y cuatro golpes; el primero espera con el aro cerrado | al forjar bien |
+| Tierra (Celia) | al cosechar o tocar una parcela cansada | enseña las grietas y deja elegida otra semilla de la mochila, compost o descanso | al ver cómo mejora |
+| Semillas (Celia) | al elegir 🫙 con una planta madura | guardar la primera semilla y qué vecinas le van bien (no dice la variedad) | al guardar o cruzar |
+| Pesca (Pablo) | al coger la caña | lanzar, esperar y tirar; el pez no se escapa y tirar antes solo avisa | con lo primero que salga |
+| Construir | al elegir el primer edificio | silueta ya colocada y «Construir aquí»; tocar otro sitio construye allí, como siempre | al construir |
+
+- **A quién no le sale:** a quien ya lo ha hecho según la partida (`mayAuto` en `game/lessons.js`), con `nc_nolessons=1`, o con otra lección, el modo foto o la caña echada.
+- **No cambia nada más:** mismos precios, recompensas y probabilidades de pesca. Dato opcional de siempre: `couple.lessons.<uid>.<oficio>`.
+- **Repasar:** 🎓 en la barra de cada herramienta, en la fragua y en ⚙️ Ajustes → Lecciones (la de la fragua necesita una pieza en marcha).
+- **Dónde está:** reglas en `game/lessons.js`, estado en `store/lessonStore.js`, tarjetas del jardín en `ui/FieldLesson.jsx`, fragua en `ui/Lesson.jsx`, marcas del suelo en `scene/LessonMarks.jsx`.
+- Pruebas: `ONLY=6..10 npm run lecciones` y `tests/lessons.test.js`.
