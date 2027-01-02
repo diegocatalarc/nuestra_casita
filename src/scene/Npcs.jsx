@@ -118,7 +118,7 @@ export default function Npcs() {
         st.anim = 'idle'; st.rot = Math.atan2(me.x - st.x, me.z - st.z);
       }
       if (company.back?.npc === id && performance.now() < company.back.until) { st.anim = company.back.anim; st.rot = Math.atan2(me.x - st.x, me.z - st.z); }
-      const np = npcPos[id] || (npcPos[id] = {}); np.x = st.x; np.z = st.z; np.hidden = !!st.hidden;
+      const np = npcPos[id] || (npcPos[id] = {}); np.x = st.x; np.z = st.z; np.hidden = !!st.hidden; np.anim = st.anim; np.rot = st.rot;
       g.current.visible = !st.hidden;
       g.current.position.set(st.x, 0, st.z);
       g.current.rotation.y = st.rot;

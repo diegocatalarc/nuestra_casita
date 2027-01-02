@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { useGame } from '../store/gameStore';
 import { NEIGHBORS } from '../game/constants';
 import { L } from '../game/lighting';
+import { npcPos } from '../game/runtime';
 import { goAndDo } from '../game/actions';
 import { rbGeo } from './rb';
 import Npcs from './Npcs';
@@ -73,11 +74,14 @@ function Pier() {
     </group>
   );
 }
+/** El hilo y el flotador de Pablo: solo mientras está en la orilla con la caña en la mano. */
 function PabloLine() {
-  const geo = useMemo(() => new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(37.1, 1.35, 17.75), new THREE.Vector3(36.7, -0.1, 17.95)]), []);
+  const g = useRef();
+  const line = useMemo(() => new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(37.1, 1.35, 17.75), new THREE.Vector3(36.7, -0.1, 17.95)]), new THREE.LineBasicMaterial({ color: '#f6efe6' })), []);
+  useFrame(() => { const p = npcPos.pablo; if (g.current) g.current.visible = !!p && !p.hidden && p.anim === 'fish'; });
   return (
-    <group>
-      <primitive object={new THREE.Line(geo, new THREE.LineBasicMaterial({ color: '#f6efe6' }))} />
+    <group ref={g} name="hiloPablo" visible={false}>
+      <primitive object={line} />
       <mesh position={[36.7, -0.2, 17.95]}><sphereGeometry args={[0.07, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshBasicMaterial color="#e0524a" toneMapped={false} /></mesh>
     </group>
   );
