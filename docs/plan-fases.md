@@ -15,7 +15,7 @@ La persona dueña aprobó este plan a **ritmo equilibrado**: 6 sesiones hasta el
 | Fase | Qué trae | Sesiones | Estado |
 |---|---|---|---|
 | 1. Las manos en la tierra | Copia de seguridad y partida de prueba · fuera lo de pareja · 10 misiones adaptadas e historia en solitario · mesa de 3×3 · tierra viva, rotación, compost, calidad en la cocina | 4 | hecha (v60) |
-| 2. Un valle con motivos | 25 historias de vecinos sin mostrar (`STORIES_NEW`) · servicios del pueblo · objetivos de estación · 16-20 sitios en Costa, Bosque Hondo, Lago y Pico · semillas con linaje y cruces · olla y fragua con gesto | 4 | |
+| 2. Un valle con motivos | 25 historias de vecinos sin mostrar (`STORIES_NEW`) · servicios del pueblo · objetivos de estación · 16-20 sitios en Costa, Bosque Hondo, Lago y Pico · semillas con linaje y cruces · olla y fragua con gesto | 6 | hecha (v70) |
 | 3. La Vega del Sauce | Regiones por rectángulo · x 0-100, z 120-148 · acequias, aliados, feria · telar, carpintería y cristal; se retira el Taller | 3 | |
 | 4. Libro I con calma | Jornadas, pistas y decisiones en los capítulos 1 a 7 | 3 | |
 | 5. Más gente y más mundo | Libro II como casa compartida · Verano Atrasado (x 160-250, z 0-56) · hasta cuatro personas (reglas de Firestore: con copia y visto bueno expreso) | 5 | |
