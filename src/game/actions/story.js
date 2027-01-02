@@ -1,4 +1,5 @@
 // Acciones de la historia del Valle (motor de misiones). Escribe solo con commit(); los campos viven en couple.story.
+import { townOf, withTown } from '../townLayout';
 import { CHAPTERS } from '../story/chapters';
 import { currentChapter, chapterStatus, canClaim, stepMark, hasStory, storyOf } from '../story/engine';
 import { totalsSnapshot, presenceWho, placeOf, stepGot, HOST_SPOT, WARM_EMOTES, WARM_DUOS, DUO_HUG, ACTION_TYPES } from '../story/conditions';
@@ -119,7 +120,7 @@ function peopleOnline(s) {
   return list.length || !s.partner?.online ? list : [{}];
 }
 /** Observación de presencia con lo que hay en el runtime (no React). */
-const observe = (s) => ({ others: peopleOnline(s), me: { x: me.x, z: me.z }, hour: s.env?.hour ?? 0, chatOpen: !!s.chatOpen, dock: valleyDock(s.world) });
+const observe = (s) => ({ others: peopleOnline(s), me: { x: me.x, z: me.z }, hour: s.env?.hour ?? 0, chatOpen: !!s.chatOpen, dock: valleyDock(s.world), town: townOf(s) });
 
 // En solitario hay que estar un momento en el sitio: da tiempo a ver llegar al vecino y a saber si hay alguien más conectado (al entrar tarda un poco).
 const ALONE_MS = 4000;
@@ -128,11 +129,11 @@ const HOST_SEEN = 14; // casillas alrededor del sitio desde las que se ve espera
 
 /** Coloca al vecino que acompaña en el sitio del paso (los de la isla ya están en el suyo). */
 function placeHost(cond, obs) {
-  const npc = cond?.host, p = placeOf(cond, obs.dock);
+  const npc = cond?.host, p = placeOf(cond, obs.dock, obs.town);
   if (company.host?.until > Date.now()) return; // acaba de cumplirse el paso: se queda un rato
   if (!npc || !p || obs.others.length || ISLE_CAST.some((c) => c.id === npc) || Math.hypot(obs.me.x - p.x, obs.me.z - p.z) > p.r + HOST_SEEN) { company.host = null; return; }
   const key = cond.type === 'dusk' ? 'dusk' : cond.what;
-  if (company.host?.key !== key) company.host = { key, npc, ...(HOST_SPOT[key] || { x: p.x - 1.6, z: p.z - 0.6 }) };
+  if (company.host?.key !== key) company.host = { key, npc, ...((key === 'clock' ? withTown(obs.town, 'clock', HOST_SPOT.clock) : HOST_SPOT[key]) || { x: p.x - 1.6, z: p.z - 0.6 }) };
 }
 
 /** Gesto de cariño hecho ahora cerca de alguien → { key, npc, id } o null. */

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { generateWorld, idx } from '../src/game/worldGen';
+import { TOWN_CLEAR } from '../src/game/townLayout';
 import { SITES, activeSites, deckY, openTrails, openWorld, placeSites, siteFits, siteLights, siteTaken, stepOut, touchesSite } from '../src/game/sites';
 import { boatTileBlocked, findPath, rebuildCollision, tileBlocked } from '../src/game/movement';
 import { validateBuilding, validateDecor, digSpots } from '../src/game/logic';
@@ -33,11 +34,12 @@ describe('rincones de las cuatro zonas (el barrido grande: tools/sitios.mjs)', (
     const a = generateWorld(4242, ALL), before = hash(a); placeSites(a); openWorld(4242, ALL); expect(hash(a)).toEqual(before); expect(hash(generateWorld(4242, ALL))).toEqual(before);
     expect(w0.tiles).toEqual(a.tiles); expect(w0.pois).toEqual(a.pois); expect(w0.zk).toBe(a.zk);
     const kept = new Set(w0.nodes.map((n) => n.key)), gone = a.nodes.filter((n) => !kept.has(n.key));
-    expect(gone.length).toBeGreaterThan(5); for (const n of gone) { expect(w0.cleared.has(`${n.x}_${n.z}`)).toBe(true); expect(n.x >= 80 || n.z >= 80).toBe(true); expect(w0.byKey.has(n.key)).toBe(false); }
+    expect(gone.length).toBeGreaterThan(5); for (const n of gone) { const k = `${n.x}_${n.z}`; expect(w0.cleared.has(k) ? n.x >= 80 || n.z >= 80 : TOWN_CLEAR.has(k)).toBe(true); expect(w0.byKey.has(n.key)).toBe(false); }
     expect(w0.nodes.length + gone.length).toBe(a.nodes.length);
   });
   it('sin esas zonas no hay ninguno, y el mundo es el de siempre', () => {
-    const w = openWorld(4242, {}), a = generateWorld(4242, {}); expect(w.sites).toEqual([]); expect(hash(w)).toEqual(hash(a)); expect(digSpots(w, 4242, '2026-12-29')).toEqual(digSpots(a, 4242, '2026-12-29')); expect(activeSites({ world: w })).toEqual([]);
+    const w = openWorld(4242, {}), g = generateWorld(4242, {}), nodes = g.nodes.filter((n) => !TOWN_CLEAR.has(`${n.x}_${n.z}`)), a = { ...g, nodes, tufts: g.tufts.filter((q) => !TOWN_CLEAR.has(`${Math.floor(q.x)}_${Math.floor(q.z)}`)), byTile: new Map(nodes.map((n) => [`${n.x}_${n.z}`, n])) }; expect(w.sites).toEqual([]); // salvo los solares del pueblo
+    expect(hash(w)).toEqual(hash(a)); expect(digSpots(w, 4242, '2026-12-29')).toEqual(digSpots(a, 4242, '2026-12-29')); expect(activeSites({ world: w })).toEqual([]);
   });
   it('partida con cosas en la huella: manda lo de la gente, y vuelve al quedar libre', () => {
     const s = site('merendero'), [x, z] = xz(s.block[4]), k = `${x}_${z}`;

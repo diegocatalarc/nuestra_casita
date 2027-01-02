@@ -9,7 +9,8 @@ import { msToSeason, seasonNo } from './nooksWild';
 import { computeEnv } from './time';
 import { t } from '../i18n';
 
-export { SPOT, FRONT, TILES, BARE, onSpot, touchesDesk } from './expedienteSite';
+export { SPOT, FRONT, TILES, BARE } from './expedienteSite';
+export { touchesDesk } from './townLayout';
 
 export const SEASONS = [
   { name: t("Primavera"), emoji: '🌸', globe: 'd_globe0' }, { name: t("Verano"), emoji: '☀️', globe: 'd_globe1' },

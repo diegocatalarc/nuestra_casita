@@ -1,6 +1,7 @@
 import { useGame } from '../../store/gameStore';
 import { getBackend } from '../../services/backend';
-import { ITEMS, EXPLORE, DISCOVERIES_FIXED, COLLECT, COLLECT_ITEMS, COLLECT_PAGES, DIG, MINE } from '../constants';
+import { townOf } from '../townLayout';
+import { ITEMS, EXPLORE, COLLECT, COLLECT_ITEMS, COLLECT_PAGES, DIG, MINE } from '../constants';
 import { serverNow } from '../time';
 import { digLoot, weekIdx, chestReady, albumProgress, dayUTC } from '../logic';
 import { ISLAND } from '../worldGen';
@@ -91,7 +92,7 @@ export async function mineFinish(items, floor) {
 //  EXPLORACIÓN: niebla y descubrimientos
 // =====================================================================
 /** Todo lo descubrible del mundo actual (puntos de interés + pueblo) */
-export const allDiscoveries = () => [...(st().world?.pois || []), ...DISCOVERIES_FIXED];
+export const allDiscoveries = () => [...(st().world?.pois || []), ...townOf(st()).discoveries];
 
 /** Cada segundo: recoge los descubrimientos (rincones y edificios del pueblo) cuando alguien pasa cerca. */
 export function exploreTick() {

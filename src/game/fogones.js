@@ -1,6 +1,7 @@
 // Olla y fragua con gesto: reglas, sitio de la olla y encuadre. Puro (sin React ni red). Acciones en actions/fogones.js; dibujo en scene/Fogones.jsx; pantalla en ui/FogonUI.jsx.
 // Datos (opcionales): `couple.knack.<uid>.<receta>` cuenta los gestos buenos de cada persona (hasta KNACK) y `crafts.<id>.forged` lo que se adelantó ese trabajo.
 import { BARE } from './expedienteSite';
+import { touchesDesk, touchesTown, townOf } from './townLayout';
 import { ALL_RECIPES, DECOR, NODE_DEFS, TILE, WAYSTONES } from './constants';
 import { idx, inBounds } from './worldGen';
 import { FIXED, blocksMesa } from './mesaSite';
@@ -115,7 +116,7 @@ function potFits(st, x, z) {
   }
   if (Object.values(st.buildings || {}).some((b) => hit(b.x, b.z, b.x + b.w, b.z + b.d))) return false;
   if (Object.values(st.decor || {}).some((o) => { const D = DECOR[o.type]; if (!D) return false; const q = (o.rot || 0) % 2 ? [D.d, D.w] : [D.w, D.d]; return hit(o.x - q[0] / 2, o.z - q[1] / 2, o.x + q[0] / 2, o.z + q[1] / 2); })) return false;
-  if (blocksMesa(st.couple, x0, z0, w, d) || touchesSite(st, x0, z0, w, d) || touchesVillageProp(x0, z0, w, d) || touchesService(x0, z0, w, d)) return false;
+  if (blocksMesa(st.couple, x0, z0, w, d) || touchesSite(st, x0, z0, w, d) || touchesVillageProp(x0, z0, w, d) || touchesService(x0, z0, w, d, st) || touchesTown(x0, z0, w, d, st) || touchesDesk(x0, z0, w, d, st)) return false;
   const h = waystoneSpot(world, WAYSTONES[0]);
   return ![...FIXED, ...(h ? [[h.x, h.z]] : [])].some(([a, b]) => a > x0 - 0.4 && a < x1 + 0.4 && b > z0 - 0.4 && b < z1 + 0.4);
 }
@@ -137,10 +138,10 @@ export function potSpot(st) {
 export const FORGE_S = 0.5, FORGE_DX = 0.105; // el modelo (3,84 × 1,85) a la huella de la fragua de siempre, centrado
 /** Rectángulos [x0, z0, x1, z1] de la olla, las fraguas, la mesa del Ayuntamiento y los servicios del pueblo: ahí no se dibujan hierba ni flores. */
 export function bareKey(st) {
-  const out = [BARE], p = potSpot(st);
+  const town = townOf(st), [dx, dz] = town.off('hall'), out = [[BARE[0] + dx, BARE[1] + dz, BARE[2] + dx, BARE[3] + dz]], p = potSpot(st);
   if (p) out.push([p.x + BOX.x0, p.z + BOX.z0, p.x + BOX.x1, p.z + BOX.z1]);
   for (const o of Object.values(st.decor || {})) if (o.type === 'st_forge') { const D = DECOR.st_forge, q = (o.rot || 0) % 2 ? [D.d, D.w] : [D.w, D.d]; out.push([o.x - q[0] / 2, o.z - q[1] / 2, o.x + q[0] / 2, o.z + q[1] / 2]); }
-  out.push(...serviceBare(st.couple));
+  out.push(...serviceBare(st.couple, town));
   return out.map((r) => r.map((v) => v.toFixed(2)).join()).sort().join(';');
 }
 export const bareList = (key) => (key ? key.split(';').map((r) => r.split(',').map(Number)) : []);

@@ -11,7 +11,8 @@ import { LOVE_SCENES } from './loveScenes';
 import { LETTER_SCENES, letterScenes } from './letters';
 import { dockHere, onIsle, valleyDock } from '../austral';
 import { LOVE_LEVELS } from '../love';
-import { PLACES } from './conditions';
+import { placeOf, PLACES } from './conditions';
+import { TOWN_NOW, stopAt } from '../townLayout';
 import { currentChapter, chapterStatus, hasStory, storyOf } from './engine';
 import { stepGot } from './conditions';
 import { castById } from './characters';
@@ -104,17 +105,17 @@ export function objectiveFor(state, chapters = CHAPTERS) {
 }
 
 /** Posición en el mundo del objetivo: un vecino (posición viva si se pasa npcPos) o un lugar fijo. */
-export function objectivePos(obj, npcPos = {}) {
+export function objectivePos(obj, npcPos = {}, town = TOWN_NOW) {
   if (!obj) return null;
   if (obj.npc && npcPos[obj.npc] && !npcPos[obj.npc].hidden && npcPos[obj.npc].x != null) return npcPos[obj.npc];
-  if (obj.npc && castById[obj.npc]?.stops?.work) return castById[obj.npc].stops.work;
-  if (obj.place && PLACES[obj.place]) return PLACES[obj.place];
+  if (obj.npc && castById[obj.npc]?.stops?.work) return stopAt(town, obj.npc, castById[obj.npc].stops.work);
+  if (obj.place && PLACES[obj.place]) return placeOf({ what: obj.place }, null, town);
   return null;
 }
 /** Hacia dónde apunta la flecha: el objetivo o, si está al otro lado del mar, el transbordador ({ ferry: true }). */
-export function guidePos(obj, npcPos, world, mx, mz = 0) {
+export function guidePos(obj, npcPos, world, mx, mz = 0, town = TOWN_NOW) {
   if (onSierra(mx, mz)) return { ...(inCirque(mx, mz) ? SPOT2.tunE : SPOT.gate), pass: true }; // desde la Sierra se vuelve por el paso; desde la laguna, primero por el túnel
-  const p = obj?.place === 'dock' ? valleyDock(world) : objectivePos(obj, npcPos);
+  const p = obj?.place === 'dock' ? valleyDock(world) : objectivePos(obj, npcPos, town);
   if (!p || p.x == null || onIsle(p.x) === onIsle(mx)) return p;
   const d = dockHere(world, mx);
   return d && { ...d, ferry: true };

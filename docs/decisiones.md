@@ -424,3 +424,12 @@ Se reutilizan las ⭐⭐/⭐⭐⭐ de cocinar a dúo en lugar de crear otra esca
 - **Tras la revisión:** solo espera el primer pez. La tarjeta final se cierra, y cuenta como hecha, al volver a lanzar o al coger otra herramienta. Si la pieza de la fragua ya estaba lista o no se pudo apuntar, sale el texto de siempre y nadie felicita.
 - **Tocar el suelo mientras se espera, durante la lección, recoge la caña y camina;** solo tocar el agua avisa de que es pronto.
 - **Pistas:** la ayuda por tres fallos sustituye al globo de quietud que esté a la vista. Antes esperaba detrás y caducaba a los 12 s. En las pruebas, borrar `nc_hints_*` de localStorage no basta: la memoria también está en `store/hintStore.js`.
+
+## Separar los edificios del pueblo (v71)
+- **Elegimos:** los datos (`TOWN_BUILDINGS`, `NEIGHBORS`, `SPOT`…) llevan el sitio nuevo y `townOf(st)` dice dónde está cada uno en esa partida. Se decide como los rincones (`siteTaken`): manda lo que haya puesto la gente. Sale del estado compartido, así que las dos personas ven lo mismo sin guardar nada.
+- **No leer `b.x` de esas listas para dibujar, chocar o ir andando:** pedirlo a `townOf(st)`, `serviceSpot`, `stopAt` o `withTown`.
+- **Cada edificio se mueve con lo suyo** (`WAS` es la diferencia con el sitio de antes). Si uno que se queda chocaría con otro ya mudado, ese se queda también (`CLASH`).
+- **Todo lo que haría quedarse a un edificio está reservado** (`touchesTown`, `touchesDesk`, `touchesService`): si no, arar una casilla mudaría una casa en plena partida. Lo comprueba un test casilla por casilla.
+- **Respecto a la maqueta:** Marta un paso al este (sus tejas tapaban el mirador), Ayuntamiento dos al oeste y torre y escuela uno al este (la torre tapaba la esquina), y la casita del sur una más abajo (pisaba el santuario).
+- **Árboles, rocas y flores de los solares se quitan en `openWorld`,** no en `generateWorld`. No entran en `world.cleared`, que también decide dónde se excava.
+- **Los tejadillos del tablón y del cobertizo del molino medían vez y media más** y salían hacia la izquierda: `slope` va de −1 a 1 y se le pasaba de 0 a 1. Con los edificios pegados no se notaba.

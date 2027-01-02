@@ -8,7 +8,7 @@ import { me } from '../game/runtime';
 import { makeChunks, useChunkSet, ChunkLayer } from './chunks';
 import { WIND } from './wind';
 import { applyCloudShade } from './clouds';
-import { PAVED } from './paving';
+import { usePaving } from './paving';
 import { mesaAt } from '../game/mesaSite';
 import { bareKey, bareList, isBare } from '../game/fogones';
 import { activeSites } from '../game/sites';
@@ -117,6 +117,7 @@ export default function Grass() {
   const bk = useGame(bareKey); // olla y fraguas
   const mesa = useGame((s) => s.couple?.mesa), mk = mesa ? `${mesa.x},${mesa.z}` : ''; // la pareja cambia a menudo; el sitio de la mesa, no
   const sites = useGame(activeSites);
+  const { PAVED } = usePaving();
   const geo = useMemo(clumpGeometry, []);
   const mat = useMemo(grassMaterial, []);
   useEffect(() => () => { geo.dispose(); mat.dispose(); }, [geo, mat]);
@@ -135,7 +136,7 @@ export default function Grass() {
       }
     }
     return o;
-  }, [world]);
+  }, [world, PAVED]);
   const plan = useMemo(() => makeChunks(spots.map(([x, z]) => [x, z])), [spots]);
   // color y altura del suelo bajo cada mata (solo cambian con el mundo o la estación, no al construir o decorar)
   const ground = useMemo(() => {

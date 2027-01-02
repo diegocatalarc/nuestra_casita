@@ -41,6 +41,7 @@ Presentación «Nuestra Casita: propuesta de la fase 2» (artefacto `123472f9-f5
    - ✅ Arreglos del comienzo, lecciones de la mesa y la olla, seguir una receta (v68).
    - ✅ Expediente de estación con las cartas 215–218, escuela, molino y torre (v69).
    - ✅ Lecciones de fragua, tierra, semillas, pesca y construir (v70).
+   - ✅ Añadido a petición: más sitio entre los edificios del pueblo (v71).
 
 ## Decisiones tomadas
 - Corazones → **Renombre del Valle**, de toda la casita. Reutiliza `heartsTotal`; ventajas y escenas de nivel se conservan.

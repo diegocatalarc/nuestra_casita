@@ -6,6 +6,7 @@ import { useMesa } from '../store/mesaStore';
 import { useFogon } from '../store/fogonStore';
 import { firstTime, hintMode, loadHintMemory, saveHintMemory, useHints } from '../store/hintStore';
 import { RULES, cardHints, countFail, failHint, hintsFor, mayOffer, offered, pickOffer, skipped, used } from '../game/hints';
+import { townOf } from '../game/townLayout';
 import { guidePos, objectiveFor, useScene } from '../game/story/director';
 import { dayUTC } from '../game/logic';
 import { serverNow } from '../game/time';
@@ -45,7 +46,7 @@ function useHelper() {
       if (s.toastMsg !== p.toastMsg && s.toastMsg && hintMode() === 'auto') { const f = countFail(w.fail, s.toastMsg.text, performance.now()); if (f) w.due = { f, at: performance.now() }; }
     });
     const useful = () => { // sembrar, recoger, fabricar, abrir algo, ir de camino o acercarse al objetivo
-      const s = G(), obj = objectiveFor(s), id = obj && `${obj.chapter.id}.${obj.step?.id}`, p = obj && guidePos(obj, npcPos, s.world, me.x, me.z), found = Object.keys(s.couple?.discovered || {}).length;
+      const s = G(), obj = objectiveFor(s), id = obj && `${obj.chapter.id}.${obj.step?.id}`, p = obj && guidePos(obj, npcPos, s.world, me.x, me.z, townOf(s)), found = Object.keys(s.couple?.discovered || {}).length;
       let yes = me.actUntil !== w.act || s.fx[s.fx.length - 1] !== w.fx || s.panel !== w.panel || found !== w.found || me.path.length > 0 || !!me.pending;
       if (id !== w.goal) { w.goal = id; w.best = Infinity; yes = true; }
       if (p?.x != null) { const d = Math.hypot(p.x - me.x, p.z - me.z); if (d < w.best - 3) { w.best = d; yes = true; } }

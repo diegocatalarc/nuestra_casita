@@ -3,6 +3,7 @@
 // a cada vecino en el mismo sitio a la misma hora. Las rutas se calculan UNA vez con findPath (A* de game/movement.js)
 // y después solo se interpola a lo largo de la polilínea: cero pathfinding por fotograma.
 import { CAST } from './characters';
+import { TOWN_NOW, stopAt } from '../townLayout';
 import { friendStory } from './friendship';
 import { currentChapter, nextStep, canClaim } from './engine';
 
@@ -14,12 +15,13 @@ export const CHAT_DIST = 2.8;
 
 // ---------- Lugares ----------
 // rot: hacia dónde miran (atan2(dx, dz)); anim: animación de Avatar.jsx.
+// Con cada casa en su sitio de ahora (townLayout.js); el puesto de Pablo es el embarcadero y no se mueve con ella (`still`).
 // Casas de Marta/Pablo/Luna: la puerta está en la fila de abajo (z + 3), como en Village.jsx.
 const OLD = {
-  marta: { home: { x: 41.5, z: 16.5, rot: 0 }, work: { x: 42.4, z: 12.1, rot: Math.PI, anim: 'water' }, icon: '🌱' },
+  marta: { home: { x: 49.5, z: 13.5, rot: 0 }, work: { x: 50.4, z: 9.1, rot: Math.PI, anim: 'water' }, icon: '🌱' },
   // El embarcadero está sobre el agua (casilla bloqueada): Pablo pesca desde la orilla, en la casilla pegada al muelle.
-  pablo: { home: { x: 46.5, z: 16.5, rot: 0 }, work: { x: 39.5, z: 17.5, rot: -Math.PI / 2, anim: 'fish' }, icon: '🎣' },
-  luna: { home: { x: 47.5, z: 22.5, rot: 0 }, work: { x: 45.5, z: 20.9, rot: -2.3, anim: 'build' }, icon: '🎨' },
+  pablo: { home: { x: 41.5, z: 15.5, rot: 0 }, still: true, work: { x: 39.5, z: 17.5, rot: -Math.PI / 2, anim: 'fish' }, icon: '🎣' },
+  luna: { home: { x: 43.5, z: 31.5, rot: 0 }, work: { x: 41.5, z: 29.9, rot: -2.3, anim: 'build' }, icon: '🎨' },
 };
 // Animación de trabajo y icono de los vecinos del pueblo (su puesto = `stops.work` de characters.js, delante de su edificio)
 const TOWN_WORK = {
@@ -72,7 +74,7 @@ export function nudgeFree(p, isBlocked) {
 }
 
 /** Lugares resueltos por vecino: { home, doorstep, work, social, ...SHARED } con cada punto ya transitable. */
-export function resolvePlaces(isBlocked) {
+export function resolvePlaces(isBlocked, town = TOWN_NOW) {
   const fix = (p) => nudgeFree(p, isBlocked);
   const shared = Object.fromEntries(Object.entries(SHARED).map(([k, p]) => [k, fix(p)]));
   const out = {}, moved = [];
@@ -80,12 +82,12 @@ export function resolvePlaces(isBlocked) {
     let home, work, social, icon;
     if (OLD[c.id]) {
       ({ icon } = OLD[c.id]);
-      home = OLD[c.id].home; work = OLD[c.id].work;
+      home = stopAt(town, c.id, OLD[c.id].home); work = OLD[c.id].still ? OLD[c.id].work : stopAt(town, c.id, OLD[c.id].work);
       social = null;
     } else if (c.stops) {
       icon = TOWN_WORK[c.id]?.icon || c.emoji;
-      home = { ...c.stops.home, rot: 0 };
-      work = { ...c.stops.work, rot: 0, anim: TOWN_WORK[c.id]?.anim || 'idle' };
+      home = { ...stopAt(town, c.id, c.stops.home), rot: 0 };
+      work = { ...stopAt(town, c.id, c.stops.work), rot: 0, anim: TOWN_WORK[c.id]?.anim || 'idle' };
       social = { ...c.stops.social, rot: 0 };
     } else continue;
     const f = (k, p) => { if (!p) return p; const q = fix(p); if (q !== p) moved.push(`${c.id}.${k}: (${p.x},${p.z}) → (${q.x},${q.z})`); return q; };
@@ -153,8 +155,8 @@ function compile(id, entries, P, findPath, cache, speed) {
  * @param findPath  findPath(sx,sz,gx,gz,reach) de game/movement.js (o equivalente)
  * @param isBlocked (x,z) → bool, casilla bloqueada (tileBlocked de game/movement.js)
  */
-export function buildRoutines(findPath, isBlocked, speed = SPEED) {
-  const { places, moved } = resolvePlaces(isBlocked);
+export function buildRoutines(findPath, isBlocked, speed = SPEED, town = TOWN_NOW) {
+  const { places, moved } = resolvePlaces(isBlocked, town);
   const cache = new Map();
   const out = { npcs: {}, moved, issues: [] };
   for (const id of Object.keys(SCHEDULES)) {

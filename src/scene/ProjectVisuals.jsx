@@ -1,6 +1,6 @@
 // Estado ROTO/ARREGLADO de los proyectos del pueblo, visible en el mundo (ver game/story/projects.js).
 // Los edificios son de Blender (Facades.jsx); la fuente y el huerto, listas de piezas memorizadas.
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import { useGame } from '../store/gameStore';
@@ -8,12 +8,21 @@ import { PLAZA_PARTS } from '../game/worldParts';
 import { PROJECTS, PROJECT_BY_SITE, projectDone } from '../game/story/projects';
 import { SHOPS, shopPending } from '../game/town';
 import { dayUTC } from '../game/logic';
+import { me } from '../game/runtime';
+import { sinceWas, townOf } from '../game/townLayout';
 import { goAndDo } from '../game/actions';
 import { PartsList } from './Decor';
 import Facade from './Facades';
 import ContactShadow from './shadow';
 import { t } from '../i18n';
 
+/** ¿Hay alguien de esta pantalla a menos de `r` casillas? Se mira cuatro veces por segundo. */
+const SIGN_NEAR = 7;
+function useNear([x, z], r = SIGN_NEAR) {
+  const [near, set] = useState(false), at = useRef(0);
+  useFrame((s) => { if (s.clock.elapsedTime < at.current) return; at.current = s.clock.elapsedTime + 0.25; const d = Math.hypot(me.x - x, me.z - z); if (near ? d > r + 1 : d < r) set(!near); });
+  return near;
+}
 const PI = Math.PI, W2 = '#8a5e3c', W3 = '#d9b384', WH = '#f6efe6';
 
 /** ¿Está arreglado este proyecto? (sin estado = descuidado) */
@@ -63,7 +72,7 @@ export function SiteBuilding({ q }) {
       <Facade k={q.style} open={open} />
       {q.style === 'clock' && <ClockHands q={q} done={done} />}
       {open && MOVING[q.style] && <PartsList parts={MOVING[q.style]} />}
-      {id && !done && <ConstructionSign id={id} y={q.style === 'clock' ? 2.3 : 2.35} z={q.d / 2 + 0.8} />}
+      {id && !done && <ConstructionSign id={id} at={[q.x + q.w / 2, q.z + q.d]} y={q.style === 'clock' ? 2.3 : 2.35} z={q.d / 2 + 0.8} />}
       {done && SHOPS[id] && <ShopSign id={id} z={q.d / 2 + 0.8} go={click} />}
     </group>
   );
@@ -81,9 +90,9 @@ function ShopSign({ id, z, go }) {
   );
 }
 
-/** Cartel de obra ✋ tocable: abre el panel del proyecto */
-function ConstructionSign({ id, y, z = 0 }) {
-  return (
+/** Cartel de obra ✋ tocable: abre el panel del proyecto. Solo sale de cerca: `at` es el sitio en el mundo. */
+function ConstructionSign({ id, at, y, z = 0 }) {
+  return useNear(at) && (
     <Html position={[0, y, z]} center zIndexRange={[4, 0]} style={{ pointerEvents: 'none' }}>
       <button className="btn primary" style={{ pointerEvents: 'auto', padding: '4px 10px', fontSize: 13, borderRadius: 12, whiteSpace: 'nowrap' }} onClick={(e) => { e.stopPropagation(); openProject(id); }}>
         ✋ {t("Cerrado")}
@@ -125,7 +134,7 @@ export function PlazaProject() {
       <ContactShadow w={3} d={3} />
       <PartsList parts={fountain ? PLAZA_PARTS : FOUNTAIN_DRY} />
       {festival && <PartsList parts={FESTIVAL_LIGHTS} />}
-      {!fountain && <ConstructionSign id="fountain" y={2.5} />}
+      {!fountain && <ConstructionSign id="fountain" at={[60, 19.5]} y={2.5} />}
       {fountain && !festival && <FestivalSign />}
     </>
   );
@@ -152,10 +161,11 @@ const GARDEN_BROKEN = [
 ];
 export function SchoolGarden() {
   const done = useProjectDone('school_garden'); // arreglado, lo dibuja Services.jsx con lo que crece esa semana
+  const off = sinceWas(useGame(townOf), 'school');
   return done ? null : (
-    <group position={[67.6, 0, 20.9]}>
+    <group position={[67.6 + off[0], 0, 20.9 + off[2]]}>
       <PartsList parts={GARDEN_BROKEN} />
-      <ConstructionSign id="school_garden" y={1.7} />
+      <ConstructionSign id="school_garden" at={[67.6 + off[0], 20.9 + off[2]]} y={1.7} />
     </group>
   );
 }

@@ -7,6 +7,7 @@ import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { useGame } from '../store/gameStore';
 import { me } from '../game/runtime';
+import { townOf, withTown } from '../game/townLayout';
 import { SPOT, partsFor, pending, seasonAt } from '../game/expediente';
 import { openExpediente } from '../game/actions';
 import { LAMPMAT } from './nightmats';
@@ -20,7 +21,7 @@ const BODY = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8
 const GLASS = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.05, transparent: true, opacity: 0.2, depthWrite: false });
 const none = () => null, touch = new THREE.MeshBasicMaterial(), BOX = new THREE.BoxGeometry(1, 1, 1);
 
-function Desk() {
+function Desk({ at }) {
   // solo cambia al sellar, al recoger un premio o con la estación
   const key = useGame((s) => { const p = partsFor(s.couple, seasonAt(s.couple, s.now), s.now); return `${p.solid.join()}|${p.glass.join()}`; });
   const call = useGame((s) => { const p = pending(s.couple); return p.stamps.length + p.prizes.length; });
@@ -30,7 +31,7 @@ function Desk() {
     onPointerOver: (e) => { if (useGame.getState().tool === 'interact') { e.stopPropagation(); document.body.style.cursor = 'pointer'; } }, onPointerOut: () => { document.body.style.cursor = ''; },
   };
   return (
-    <group name="expediente" position={[SPOT.x, 0, SPOT.z]} rotation={[0, SPOT.rot, 0]}>
+    <group name="expediente" position={[at.x, 0, at.z]} rotation={[0, at.rot, 0]}>
       <ContactShadow w={2.8} d={1.6} k={1.25} />
       <mesh geometry={placeAll(solid, F)} material={BODY} castShadow receiveShadow raycast={none} />
       <mesh geometry={place('exp.techo', F)} material={ROOF} castShadow receiveShadow raycast={none} />
@@ -43,10 +44,10 @@ function Desk() {
 }
 
 export default function Expediente() {
-  const [near, setNear] = useState(false), tick = useRef(60);
-  useFrame(() => { if (++tick.current < 30) return; tick.current = 0; const n = Math.hypot(me.x - SPOT.x, me.z - SPOT.z) < NEAR; if (n !== near) setNear(n); });
+  const [near, setNear] = useState(false), tick = useRef(60), at = withTown(useGame(townOf), 'hall', SPOT);
+  useFrame(() => { if (++tick.current < 30) return; tick.current = 0; const n = Math.hypot(me.x - at.x, me.z - at.z) < NEAR; if (n !== near) setNear(n); });
   const ok = usePlaces(near ? F : null) && near;
-  return ok ? <Desk /> : null;
+  return ok ? <Desk at={at} /> : null;
 }
 
 /** La bola de una estación como adorno. La peana es dorada si ese expediente se ha cerrado más de una vez. */

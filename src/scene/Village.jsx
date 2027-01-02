@@ -11,7 +11,8 @@ import { rbGeo } from './rb';
 import Npcs from './Npcs';
 import { t } from '../i18n';
 import ContactShadow from './shadow';
-import { PLAZA_TILES } from './paving';
+import { usePaving } from './paving';
+import { sinceWas, townOf } from '../game/townLayout';
 import { PartsList } from './Decor';
 import Facade from './Facades';
 import { tree, LAMPPOST } from '../game/worldParts';
@@ -27,6 +28,7 @@ const can = () => useGame.getState().tool === 'interact';
 const ptr = (on) => () => { if (can()) document.body.style.cursor = on ? 'pointer' : ''; };
 
 function Cobbles() {
+  const { PLAZA_TILES } = usePaving();
   return <group>{PLAZA_TILES.map(([x, z], i) => <Bx key={i} p={[x + 0.5, 0.03, z + 0.5]} s={[0.96, 0.06, 0.96]} c={['#d6cdbb', '#cfc5b0', '#dcd3c2'][(x * 3 + z) % 3]} />)}</group>;
 }
 
@@ -46,14 +48,22 @@ const N = '#ffffff';
 const FOUNTAIN = [['m', [0, 0, 0], ['fountain', 1.08, 0.44], N]], BENCH = [['m', [0, 0, 0], ['bench', 1.25], N]], STALL = [['m', [0, 0, 0], ['stall'], N]];
 const Bench = ({ x, z, r = 0 }) => <group position={[x, 0, z]} rotation={[0, r, 0]}><PartsList parts={BENCH} /></group>;
 const Stall = ({ x, z, r }) => <group position={[x, 0, z]} rotation={[0, r, 0]}><PartsList parts={STALL} /></group>;
-/** Lo quieto del pueblo de los vecinos (farolas, huerto de Marta, tendal, muelle, secadero, árboles), en una sola lista. */
-const STATIC = [
+/** Lo quieto del pueblo de los vecinos, en una sola lista: farolas, muelle y, según dónde esté cada casa (townLayout.js), el huerto de Marta y los árboles. */
+const FIXED = [
   ...VILLAGE_LIGHTS.flatMap(({ x, z }) => LAMPPOST.map(([k, p, ...o]) => [k, [x + p[0], p[1], z + p[2]], ...o])),
+  ['m', [40.0, 0, 17.95], ['fruitbox', 'no', 0.42, 0.26, 0.4], N], ['c', [39.9, 0.25, 17.2], [0.14, 0.3, 0.11], '#8fb8de'],
+];
+const MARTA = [
   ...[-1.9, 1.9].map((x) => ['b', [42.2 + x, 0.3, 11.4], [0.08, 0.6, 2.4], '#8a5e3c']), ['b', [42.2, 0.3, 12.6], [3.9, 0.08, 0.08], '#8a5e3c'], ['b', [42.2, 0.5, 12.6], [3.9, 0.08, 0.08], '#8a5e3c'],
   ...[-1.2, 0, 1.2].flatMap((x, i) => [['b', [42.2 + x, 0.07, 11.4], [0.9, 0.14, 2.0], '#6a4630'], ...[-0.7, -0.25, 0.2, 0.65].map((z, k) => ['m', [42.2 + x + (k % 2 ? 0.14 : -0.12), 0.13, 11.4 + z], ['veg', ['cabbage', 'pumpkin', 'cabbage'][(i + (k > 1 ? 1 : 0)) % 3], 0.17 + (k % 2) * 0.03], N])]),
-  ['m', [44.65, 0, 12.2], ['barrel', 0.22, 0.5, 1], N], ['m', [40.0, 0, 17.95], ['fruitbox', 'no', 0.42, 0.26, 0.4], N], ['c', [39.9, 0.25, 17.2], [0.14, 0.3, 0.11], '#8fb8de'],
-  ...tree(49.2, 10.5, 1.2), ...tree(39.8, 10.2, 1, '#7ab865'), ...tree(48.8, 17.6, 0.9, '#f4a6c0'),
+  ['m', [44.65, 0, 12.2], ['barrel', 0.22, 0.5, 1], N],
 ];
+const TREES = { marta: [[49.2, 10.5], [45.4, 10.6]], pablo: [[39.8, 10.2], [40.2, 9.4]], pink: [[48.8, 17.6], [50.6, 18.5]] }; // con la casa en su sitio de antes y en el de ahora
+const treesAt = (town) => ({ marta: TREES.marta[town.old.has('marta') ? 0 : 1], pablo: TREES.pablo[town.old.has('pablo') ? 0 : 1], pink: TREES.pink[town.old.has('marta') ? 0 : 1] });
+const still = (town) => {
+  const [dx, , dz] = sinceWas(town, 'marta'), q = treesAt(town);
+  return [...FIXED, ...MARTA.map(([k, [x, y, z], ...o]) => [k, [x + dx, y, z + dz], ...o]), ...tree(...q.marta, 1.2), ...tree(...q.pablo, 1, '#7ab865'), ...tree(...q.pink, 0.9, '#f4a6c0')];
+};
 function Laundry() {
   const cloths = useRef([]);
   useFrame((s) => { const t = s.clock.elapsedTime; cloths.current.forEach((c, i) => { if (c) c.rotation.x = Math.sin(t * 1.6 + i) * 0.2; }); });
@@ -86,9 +96,9 @@ function PabloLine() {
     </group>
   );
 }
-function DryRack() {
+function DryRack({ was }) {
   return (
-    <group position={[44.6, 0, 11.6]}>
+    <group position={was ? [44.6, 0, 11.6] : [44.5, 0, 13.4]} rotation={[0, was ? 0 : Math.PI / 2, 0]}>
       {[-0.9, 0.9].map((x) => <Bx key={x} p={[x, 0.65, 0]} s={[0.08, 1.3, 0.08]} c="#8a5e3c" />)}
       <Bx p={[0, 1.25, 0]} s={[1.9, 0.06, 0.06]} c="#8a5e3c" />
       {[-0.6, -0.2, 0.2, 0.6].map((x, i) => <Ball key={i} p={[x, 0.95, 0]} r={0.14} c={['#8fb8de', '#c9d8e8', '#8fb8de', '#f2c27a'][i]} s={[0.5, 1.5, 0.35]} />)}
@@ -129,8 +139,8 @@ function Cat() {
   );
 }
 
-function House({ n, visit }) {
-  const { x, z } = n.house;
+function House({ n, house, visit }) {
+  const { x, z } = house;
   return (
     <group position={[x + 1.5, 0, z + 1.5]} onClick={visit} onPointerOver={ptr(true)} onPointerOut={ptr(false)}>
       <Facade k={n.id} />
@@ -140,18 +150,19 @@ function House({ n, visit }) {
 }
 
 export default function Village() {
-  const buildings = useGame((s) => s.buildings);
+  const buildings = useGame((s) => s.buildings), town = useGame(townOf), parts = useMemo(() => still(town), [town]), T = treesAt(town), old = (g) => town.old.has(g);
+  const go = (g, x, z, w, d) => { const [dx, , dz] = sinceWas(town, g); return [x + dx, z + dz, w, d]; };
   const free = (id) => propFree(id, buildings);
-  const visit = (n) => (e) => { if (!can()) return; e.stopPropagation(); const { x, z } = n.house; goAndDo(x + 1.5, z + 3.6, () => useGame.getState().set({ panel: 'explore', exploreTab: 'neighbors', neighborFocus: n.id }), 2.4); };
+  const visit = (n) => (e) => { if (!can()) return; e.stopPropagation(); const { x, z } = town.houses[n.id]; goAndDo(x + 1.5, z + 3.6, () => useGame.getState().set({ panel: 'explore', exploreTab: 'neighbors', neighborFocus: n.id }), 2.4); };
   return (
     <group>
-      {[[PLAZA.x, PLAZA.z, 2.4, 2.4], [41.2, 19.1, 0.6, 1.3], [45.8, 18.6, 0.6, 1.3], [40.6, 20.6, 2.0, 1.2], [44.9, 20.2, 1.0, 0.7], [46.5, 22.55, 0.5, 0.5], [42.2, 11.4, 4.4, 2.7], [39.0, 17.6, 2.4, 1.4], [44.6, 11.6, 2.0, 0.5], [49.2, 10.5, 1.3, 1.3], [39.8, 10.2, 1.1, 1.1], [48.8, 17.6, 1.0, 1.0], ...VILLAGE_LIGHTS.map((q) => [q.x, q.z, 0.5, 0.5]), ...NEIGHBORS.map((n) => [n.house.x + 1.5, n.house.z + 1.5, 4.2, 4.2])].map(([x, z, w, d], i) => <group key={'sh' + i} position={[x, 0, z]}><ContactShadow w={w} d={d} k={1.25} y={0.02} /></group>)}
+      {[[PLAZA.x, PLAZA.z, 2.4, 2.4], [41.2, 19.1, 0.6, 1.3], [45.8, 18.6, 0.6, 1.3], [40.6, 20.6, 2.0, 1.2], go('luna', 44.9, 20.2, 1.0, 0.7), go('luna', 46.5, 22.55, 0.5, 0.5), go('marta', 42.2, 11.4, 4.4, 2.7), [39.0, 17.6, 2.4, 1.4], old('pablo') ? [44.6, 11.6, 2.0, 0.5] : [44.5, 13.4, 0.5, 2.0], [...T.marta, 1.3, 1.3], [...T.pablo, 1.1, 1.1], [...T.pink, 1.0, 1.0], ...VILLAGE_LIGHTS.map((q) => [q.x, q.z, 0.5, 0.5]), ...NEIGHBORS.map((n) => [town.houses[n.id].x + 1.5, town.houses[n.id].z + 1.5, 4.2, 4.2])].map(([x, z, w, d], i) => <group key={'sh' + i} position={[x, 0, z]}><ContactShadow w={w} d={d} k={1.25} y={0.02} /></group>)}
       {free('cobbles') && <Cobbles />}{free('fountain') && <Fountain />}
-      <PartsList parts={STATIC} />
+      <PartsList parts={parts} />
       {free('benchA') && <Bench x={41.2} z={19.1} r={Math.PI / 2} />}{free('benchB') && <Bench x={45.8} z={18.6} r={-Math.PI / 2} />}
       {free('stall') && <Stall x={40.6} z={20.6} r={0.35} />}
-      <Laundry /><Pier /><PabloLine /><DryRack /><Easel /><Cat /><Arch />
-      {NEIGHBORS.map((n) => <House key={n.id} n={n} visit={visit(n)} />)}
+      <group position={sinceWas(town, 'marta')}><Laundry /></group><Pier /><PabloLine /><DryRack was={old('pablo')} /><group position={sinceWas(town, 'luna')}><Easel /><Cat /></group><Arch />
+      {NEIGHBORS.map((n) => <House key={n.id} n={n} house={town.houses[n.id]} visit={visit(n)} />)}
       <Npcs />
     </group>
   );

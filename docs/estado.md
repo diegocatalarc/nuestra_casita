@@ -213,3 +213,6 @@ Hecho; ver docs/03. **Sin probar:** iPad real y Firebase real. Los números (can
 
 ## Calidad en la cocina (v60, cierra la fase 1 del plan)
 Hecha; ver docs/03. **Sin probar:** iPad real y Firebase real. La fase 1 queda completa; sigue la fase 2 (proponer antes de construir). Posible ampliación: huevos y leche ⭐ según el cariño a los animales.
+
+## El pueblo, con sitio (v71)
+Hecho en `feature/pueblo`; ver docs/03. Cada edificio se aparta de los demás y las partidas con algo en medio conservan el sitio de antes, edificio por edificio. **Sin probar:** iPad real, Firebase real y la partida de verdad: puede que algún edificio se quede en su sitio de antes si ya hay algo en el nuevo.

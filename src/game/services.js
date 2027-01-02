@@ -7,8 +7,11 @@ import { premiumCount } from './garden';
 import { PITCH, knows, learnData } from './fogones';
 import { hashStr, mulberry32 } from './rng';
 import { projectDone } from './story/projects';
+import { SPOT } from './serviceSites';
+import { TOWN_NOW, spotsOf, townOf } from './townLayout';
 import { t } from '../i18n';
 
+export * from './serviceSites';
 export const SERVICE_IDS = ['school', 'mill', 'tower'];
 export const SCHOOL = { crops: 3, compost: 6, extra: 1 };
 export const MILL = { min: 3, max: 8, bond: 1 };
@@ -20,24 +23,23 @@ export const SERVICES = {
   tower: { project: 'clock', npc: 'inigo', emoji: '🕰️' },
 };
 
-// ---------- Sitio ----------
-/** Centro y giro de cada pieza (el pueblo es igual en todas las partidas). */
-export const TABLE = [72.35, 20.35, 0.1], GARDEN = [67.6, 20.9, 0], SHED = [71.35, 30, -0.35], TROUGH = [69.5, 30.75, Math.PI / 4], BENCH = [63.02, 17.05, 0], FRAME = [64.45, 17.1, 0];
-/** `at`: origen de la vista de cerca · `go`: a dónde se va andando · `host`: dónde espera quien atiende · `dist`: cámara más lejos, para no cortar los tejados de al lado · `block`: casillas que ocupa · `bare`: rectángulos sin hierba. */
-export const SPOT = {
-  school: { at: GARDEN, go: [70.5, 22.4], host: [67.95, 19.4], block: ['66_20', '67_20', '68_20', '69_20', '66_21', '67_21', '68_21', '69_21', '71_20', '72_20'], bare: [[65.5, 19.8, 69.6, 22], [70.9, 19.8, 73.7, 21]] },
-  mill: { at: SHED, go: [69.5, 28.6], host: [71.25, 28.4], dist: 4.5, block: ['70_29', '71_29', '72_29', '70_30', '71_30', '72_30', '69_30'], bare: [[70.5, 28.9, 72.4, 31.1], [69, 30.2, 70.5, 31.3]] },
-  tower: { at: FRAME, go: [64.3, 18.6], host: [65.7, 18.3], dist: 5, block: ['62_16', '63_16', '64_16', '62_17', '63_17', '64_17'], bare: [[62, 16.5, 65, 17.7]] },
-};
+// ---------- Sitio (las medidas, en serviceSites.js) ----------
 export const serviceOpen = (couple, id) => projectDone(couple, SERVICES[id].project);
 export const openServices = (couple) => SERVICE_IDS.filter((id) => serviceOpen(couple, id));
 /** Como texto, para usarlo de selector: qué servicios hay en pie. */
 export const serviceKey = (st) => (st.couple ? openServices(st.couple).join() : '');
-export const serviceBlocks = (couple) => (couple ? openServices(couple).flatMap((id) => SPOT[id].block) : []);
-export const serviceBare = (couple) => (couple ? openServices(couple).flatMap((id) => SPOT[id].bare) : []);
-/** ¿Algo nuevo en (x, z, w, d) taparía un servicio o su acceso? Se reserva desde antes de abrirlo. */
-export const touchesService = (x, z, w, d) => SERVICE_IDS.some((id) => SPOT[id].bare.some(([a, b, c, e]) => x < c && x + w > a && z < e + 0.6 && z + d > b)
-  || [SPOT[id].go, SPOT[id].host].some(([a, b]) => x < Math.floor(a) + 1 && x + w > Math.floor(a) && z < Math.floor(b) + 1 && z + d > Math.floor(b))); // y las casillas desde las que se usa y se atiende
+/** Lo que se suma a las medidas de un servicio: va con su edificio. */
+export const serviceOff = (id, town = TOWN_NOW) => town.off(SPOT[id].group);
+/** `go`, `host` y `at` de un servicio en esta partida. */
+export function serviceSpot(id, town = TOWN_NOW) {
+  const q = SPOT[id], [dx, dz] = serviceOff(id, town), to = ([x, z, ...r]) => [x + dx, z + dz, ...r];
+  return { ...q, at: to(q.at), go: to(q.go), host: to(q.host) };
+}
+export const serviceBlocks = (couple, town = TOWN_NOW) => (couple ? openServices(couple).flatMap((id) => { const [dx, dz] = serviceOff(id, town); return SPOT[id].block.map((k) => { const [x, z] = k.split('_'); return `${+x + dx}_${+z + dz}`; }); }) : []);
+export const serviceBare = (couple, town = TOWN_NOW) => (couple ? openServices(couple).flatMap((id) => { const [p, q] = serviceOff(id, town); return SPOT[id].bare.map(([a, b, c, d]) => [a + p, b + q, c + p, d + q]); }) : []);
+/** ¿Algo nuevo en (x, z, w, d) taparía un servicio o su acceso? Se reserva desde antes de abrirlo, y también su sitio nuevo si el edificio sigue en el de antes. */
+export const touchesService = (x, z, w, d, st) => { const town = townOf(st); return SERVICE_IDS.some((id) => spotsOf(town, SPOT[id].group).some(([p, q]) => SPOT[id].bare.some(([a, b, c, e]) => x < c + p && x + w > a + p && z < e + q + 0.6 && z + d > b + q)
+  || [SPOT[id].go, SPOT[id].host].some(([a, b]) => x < Math.floor(a) + p + 1 && x + w > Math.floor(a) + p && z < Math.floor(b) + q + 1 && z + d > Math.floor(b) + q))); }; // y las casillas desde las que se usa y se atiende
 
 // ---------- Cuándo ----------
 const DAY = 86400000, msToWeek = (now) => (weekIdx(now) + 1) * 7 * DAY + 4 * DAY - now;

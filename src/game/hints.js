@@ -16,7 +16,7 @@ import { crossesFor, seedBlock, varietyName } from './varieties';
 import { nooksPending } from './nooks';
 import { SITE } from './sites';
 import { pinHint } from './pinned';
-import { SPOT, SERVICES, servicesReady } from './services';
+import { serviceSpot, SERVICES, servicesReady } from './services';
 import { TASKS, countOf, isOpen, needsNew, pending, seasonAt, sheetOf } from './expediente';
 import { t } from '../i18n';
 
@@ -100,7 +100,7 @@ function explore(st, ctx, add) {
   if (spot) add('nook', SITE[spot.id].emoji, t("Un rincón conocido tiene algo para hoy"), { how: `${SITE[spot.id].name}.`, action: { type: 'go', x: spot.x, z: spot.z, reach: 3.5 } });
   const job = here === 'valley' && !ctx.me.boat && servicesReady(c, st.animals, ctx.now)[0];
   if (job) add(`service.${job}`, SERVICES[job].emoji, { school: t("Celia espera tres cosechas ⭐"), mill: t("Tomás puede moler para los animales"), tower: t("Íñigo puede dar cuerda a la torre") }[job], {
-    how: { school: t("En los bancales de la escuela se cambian por compost, una vez por semana."), mill: t("Junto al molino del pueblo, con restos o cosecha, comen todos de una vez."), tower: t("Junto al reloj: las cinco fabricaciones siguientes tardan la mitad.") }[job], action: { type: 'service', id: job, x: SPOT[job].go[0], z: SPOT[job].go[1] } });
+    how: { school: t("En los bancales de la escuela se cambian por compost, una vez por semana."), mill: t("Junto al molino del pueblo, con restos o cosecha, comen todos de una vez."), tower: t("Junto al reloj: las cinco fabricaciones siguientes tardan la mitad.") }[job], action: { type: 'service', id: job, x: serviceSpot(job, ctx.town).go[0], z: serviceSpot(job, ctx.town).go[1] } });
   if (here === 'valley' && isOpen(c)) { // el expediente del Ayuntamiento: lo primero que falte de esta estación
     const k = seasonAt(c, ctx.now), sh = sheetOf(c, k), task = !needsNew(c, k, ctx.now) && TASKS[k].find((q) => !sh.ok?.[q.key] && countOf(sh, q) < q.n);
     if (task) add('exp.task', task.emoji, t("El expediente pide: {0}", [task.text]), { how: task.how, action: { type: 'expediente' } });

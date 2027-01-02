@@ -1,6 +1,7 @@
 // Guía siempre visible: qué toca hacer ahora, a quién ir a ver y hacia dónde (flecha según la cámara). Sustituye a «abrir el diario».
 import { useEffect, useMemo, useRef } from 'react';
 import { useGame } from '../store/gameStore';
+import { townOf } from '../game/townLayout';
 import { objectiveFor, guidePos, arrowAngle, useScene } from '../game/story/director';
 import { chapterLabel } from '../game/story/chapters';
 import { castById } from '../game/story/characters';
@@ -18,7 +19,7 @@ export default function Objective() {
   useEffect(() => {
     if (!obj) return;
     const id = setInterval(() => {
-      const p = guidePos(obj, npcPos, useGame.getState().world, me.x, me.z);
+      const p = guidePos(obj, npcPos, useGame.getState().world, me.x, me.z, townOf(useGame.getState()));
       if (!arrow.current || !p || p.x == null) { if (arrow.current) arrow.current.style.display = 'none'; if (dist.current) dist.current.textContent = ''; return; }
       const dx = p.x - me.x, dz = p.z - me.z, d = Math.hypot(dx, dz);
       arrow.current.style.display = d < 4 ? 'none' : 'inline-block';

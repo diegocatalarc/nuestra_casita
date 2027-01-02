@@ -6,7 +6,7 @@ import { goAndDo, openExpediente, openMesa, openService, ordersFor } from '../ga
 import { SERVICES, serviceLabel, servicesReady } from '../game/services';
 import { SHOPS, SHOP_IDS, dishOfDay, seedOfDay, shopPending } from '../game/town';
 import { FRIENDS, friendStory } from '../game/story/friendship';
-import { TOWN_BUILDINGS } from '../game/exploreData';
+import { townOf } from '../game/townLayout';
 import { currentChapter, nextStep, chapterStatus, canClaim } from '../game/story/engine';
 import { SITE, activeSites } from '../game/sites';
 import { nooksPending } from '../game/nooks';
@@ -94,7 +94,7 @@ export default function TodayPanel() {
   const goTown = () => {
     open(null);
     if (!shops.length) return openService(jobs[0], { walk: true });
-    const q = TOWN_BUILDINGS.find((b) => b.id === shops[0]);
+    const q = townOf(gs).buildings.find((b) => b.id === shops[0]);
     goAndDo(q.x + q.w / 2, q.z + q.d + 1.8, () => useGame.getState().set({ panel: 'shop', shopId: shops[0] }), 2.6);
   };
   const town = (shops.length > 0 || tellers.length > 0 || jobs.length > 0) && (

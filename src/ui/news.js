@@ -567,6 +567,16 @@ export const NEWS = [
       { emoji: '🪝', text: t("Arreglado: Pablo recoge el hilo al irse. Ya no pesca mientras duerme.") },
     ],
   },
+  {
+    v: 71, title: t("Un pueblo con más sitio"),
+    items: [
+      { emoji: '🏘️', text: t("Los edificios del pueblo y las casas de Marta, Pablo y Luna están más separados, con caminos hasta cada puerta.") },
+      { emoji: '🛝', text: t("El parque infantil está ahora detrás de la escuela, y el cobertizo, pegado al molino.") },
+      { emoji: '🌱', text: t("¿Ya había algo vuestro en el sitio nuevo de un edificio? Entonces ese edificio se queda donde estaba.") },
+      { emoji: '🔨', text: t("Ya no se puede construir, decorar ni arar encima de un edificio del pueblo. Lo que ya estaba se respeta.") },
+      { emoji: '✋', text: t("Los carteles de «Cerrado» solo salen de cerca.") },
+    ],
+  },
 ];
 export const NEWS_VERSION = NEWS[NEWS.length - 1].v;
 

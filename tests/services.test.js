@@ -133,7 +133,7 @@ describe('sitio, encuadre e invitación', () => {
   it('solo ocupa casillas cuando está abierto, y nadie espera ni entra dentro de una', () => {
     expect(serviceBlocks({ projects: {} })).toEqual([]); const all = new Set(serviceBlocks(base()));
     for (const id of SERVICE_IDS) for (const p of [SPOT[id].go, SPOT[id].host]) expect(all.has(`${Math.floor(p[0])}_${Math.floor(p[1])}`), id).toBe(false);
-    expect(touchesService(66, 20, 2, 2)).toBe(true); expect(touchesService(60, 30, 3, 3)).toBe(false); expect(touchesService(56, 17, 2, 1.5)).toBe(false); // el sitio del expediente
+    expect(touchesService(71, 20, 2, 2)).toBe(true); expect(touchesService(60, 30, 3, 3)).toBe(false); expect(touchesService(54, 14, 2, 1.5)).toBe(false); // el sitio del expediente
   });
   it('del mundo a la pantalla y vuelta', () => {
     for (const id of SERVICE_IDS) for (const [w, h] of [[390, 844], [844, 390], [1180, 820]]) { const f = serviceFrame(id, w, h, false), [px, py] = project(f, [0.3, 0.5, -0.2]), [x, z] = unproject(f, px, py, 0.5); expect(x).toBeCloseTo(0.3); expect(z).toBeCloseTo(-0.2); expect(f.u).toBeGreaterThan(90); }

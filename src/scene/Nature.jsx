@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { mesaAt } from '../game/mesaSite';
 import { bareKey, bareList, isBare } from '../game/fogones';
 import { siteCleared } from '../game/sites';
+import { TOWN_CLEAR } from '../game/townLayout';
 import { useGame } from '../store/gameStore';
 import { NODE_DEFS, TILE, MAP } from '../game/constants';
 import { SEASON_COLORS } from '../game/lighting';
@@ -124,7 +125,7 @@ export default function Nature() {
         for (let k = 0; k < n; k++) {
           const along = (rnd() - 0.5) * 0.8;
           const bush = [(rnd() * 2) | 0, { x: x + 0.5 + dx * 0.38 + dz * along, z: z + 0.5 + dz * 0.38 + dx * along, s: 0.7 + rnd() * 0.6, v: rnd(), ry: rnd() * 6.28 }];
-          if (!siteCleared(world, bush[1].x, bush[1].z)) g.bushes[bush[0]].push(bush[1]);
+          if (!siteCleared(world, bush[1].x, bush[1].z) && !TOWN_CLEAR.has(`${Math.floor(bush[1].x)}_${Math.floor(bush[1].z)}`)) g.bushes[bush[0]].push(bush[1]);
         }
       }
     }

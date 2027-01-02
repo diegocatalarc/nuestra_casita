@@ -5,7 +5,7 @@
 `exp` tablón y mesa (`.luz`, farol; `.techo`, lo único que coge nieve) · `exp.hoja0`…`3` las seis hojas de cada estación · `exp.sello0`…`5` sellos · `exp.acta0`…`3` acta con lacre
 `exp.bola0`…`3` copia de la bola sobre la mesa (`exp.pie`, `exp.oro` peanas; `exp.cristal`) · `exp.pendon0`…`3` los dos pendones de la fachada · `exp.vitrina` (`.vidrio`)
 `bola0`…`3` la bola como adorno (`.pie`, `.oro`, `.cristal`). Todo lo que empieza por `exp` comparte origen (el centro de la mesa, frente hacia +Z):
-así el juego lo junta en una sola malla según lo conseguido. AT y HALL deben coincidir con game/expediente.js y TOWN_BUILDINGS.
+así el juego lo junta en una sola malla según lo conseguido. AT y HALL deben coincidir con game/expedienteSite.js y TOWN_BUILDINGS (se mueven juntos).
 """
 import math
 import sys
@@ -22,7 +22,7 @@ CREAM, PAPER, RED, INK = '#fbf3e4', '#fff8e8', '#d9544a', '#3f5478'
 SEA = ('#f48aa8', '#f2b93c', '#d9703a', '#6fa3d8')  # primavera, verano, otoño, invierno
 CLOTH = ('#d9668a', '#e0a02c', '#b9532a', '#4f7fb8')
 LEATHER = '#4d7d63'
-AT, HALL = (56.98, 17.5, .38), (60, 14)
+AT, HALL = (54.98, 14.5, .38), (58, 11)
 T, ZC, ZB = .632, .3, -.42  # alto de la mesa, su centro y el plano del tablón
 
 
@@ -101,7 +101,7 @@ def expediente(p, luz, q):
     for i in range(60): a, b = r.uniform(-1, 1), r.uniform(.75, 1.8); flat(p, [(a, b, zb + .0165), (a + .02, b, zb + .0165), (a + .02, b + .014, zb + .0165), (a, b + .014, zb + .0165)], '#b98348')
     c = K.Casa('t', 2.4, .56, 1, W, '#66789c', seed=3); c.p = q; c.r = r
     for s in (-1, 1):  # tejadillo a dos aguas de tejas azules como el Ayuntamiento
-        c.slope(lambda u, v, s=s: V((u - .5) * 2.44 * s, 2.06 + .3 * v, zb + s * .37 * (1 - v)), lambda v: 2.44, 4, tw=.24, lip=.03, alt='#7f90b0', under=True)
+        c.slope(lambda u, v, s=s: V(u * 1.22 * s, 2.06 + .3 * v, zb + s * .37 * (1 - v)), lambda v: 2.44, 4, tw=.24, lip=.03, alt='#7f90b0', under=True)
         q.tri([(s * 1.14, 2.05, zb - .34), (s * 1.14, 2.05, zb + .34), (s * 1.14, 2.34, zb)], '#efe3cf', .95, (s, 0, 0), 0.0)
     q.tube([(-1.23, 2.37, zb), (1.23, 2.37, zb)], .045, '#5a6b8d', 7); [q.ball((s * 1.24, 2.38, zb), .06, GOLD, 7, 5) for s in (-1, 1)]
     # rótulo con las cuatro estaciones

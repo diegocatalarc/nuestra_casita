@@ -55,7 +55,7 @@ async function solo(size = { width: 760, height: 620 }) {
   const ctx = await newContext(browser, { viewport: SHOTS && size.width === 760 ? { width: 1180, height: 820 } : size, hasTouch: true }), page = await ctx.newPage(), errors = watchErrors(page);
   await startGame(page, v.url); const k = kit(page); await k.patch(START);
   await k.write(['h1:chicken', 'h2:sheep', 'h3:cow', 'h4:rabbit'].map((q) => { const [id, type] = q.split(':'); return { op: 'set', col: 'animals', id, data: { type, name: id, bornAt: Date.now() - 9e7, bond: 2, home: { x: 30, z: 26 } } }; }));
-  await k.get(() => window.__nc.useGame.getState().set({ tutorialSkip: true, panel: null })); await k.go(69, 23.6); await page.waitForSelector('[data-service="school"]', { timeout: 90000 }); await page.waitForTimeout(1500);
+  await k.get(() => window.__nc.useGame.getState().set({ tutorialSkip: true, panel: null })); await k.go(74, 23.6); await page.waitForSelector('[data-service="school"]', { timeout: 90000 }); await page.waitForTimeout(1500);
   return { ...k, ctx, errors, uid: await k.get(() => window.__nc.useGame.getState().user.uid) };
 }
 const WEEK = { 'services.school': null, 'services.mill': null, 'services.tower': null };
@@ -86,7 +86,7 @@ try {
 
   // ---------- 2 · Molino ----------
   if (ONLY.includes('2')) {
-    const k = await solo(), { page } = k; await k.go(69.5, 29.5); await page.waitForTimeout(SHOTS ? 4000 : 500); await k.shot('2-pueblo');
+    const k = await solo(), { page } = k; await k.go(71.5, 30.5); await page.waitForTimeout(SHOTS ? 4000 : 500); await k.shot('2-pueblo');
     await page.locator('[data-service="mill"]').dispatchEvent('click'); await page.waitForSelector('.fogon.mill .serv-card', { timeout: 30000 }); await page.waitForTimeout(SHOTS ? 3000 : 200); await k.shot('2-tarjeta');
     const sel = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.serv-step.on')].map((e) => [e.dataset.pay, +e.querySelector('i').textContent])));
     const s0 = await sel(); check(s0.scraps === 3 && s0.carrot === 1 && Object.keys(s0).length === 2, `por defecto, restos y luego cosecha corriente, sin ⭐ (${JSON.stringify(s0)})`);
@@ -102,14 +102,14 @@ try {
     await k.patch({ 'services.mill': null }); await k.write(['h1', 'h2', 'h3', 'h4'].map((id) => ({ op: 'del', col: 'animals', id }))); const n = (await k.couple()).inventory.scraps; await k.open('mill'); await k.shot('2-sin-animales');
     check(/aún no hay animales/.test(await page.locator('.serv-lack').innerText()) && await page.locator('[data-act="sin"]').count() === 0 && (await k.couple()).inventory.scraps === n, 'sin animales lo explica y no cobra');
     // una partida antigua con algo construido justo donde se para: se abre igual
-    await page.keyboard.press('Escape'); await k.write([{ op: 'set', col: 'buildings', id: 'viejo', data: { type: 'barn', x: 68, z: 27, w: 3, d: 2, level: 1 } }]); await k.go(66, 24); await page.waitForTimeout(600); await k.get(async () => (await import('/src/game/actions/index.js')).openService('mill', { walk: true }));
+    await page.keyboard.press('Escape'); await k.write([{ op: 'set', col: 'buildings', id: 'viejo', data: { type: 'barn', x: 69, z: 28, w: 3, d: 2, level: 1 } }]); await k.go(66, 24); await page.waitForTimeout(600); await k.get(async () => (await import('/src/game/actions/index.js')).openService('mill', { walk: true }));
     check(await page.waitForSelector('.fogon.mill .serv-card', { timeout: 15000 }).then(() => true, () => false), 'con un edificio antiguo delante se puede seguir usando');
     check(k.errors.length === 0, `sin errores (${k.errors.slice(0, 2)})`); await k.ctx.close();
   }
 
   // ---------- 3 · Torre y tiempos de fabricación ----------
   if (ONLY.includes('3')) {
-    const k = await solo(), { page } = k; await k.go(64.3, 19.5); await page.waitForTimeout(SHOTS ? 4000 : 500); await k.shot('3-pueblo');
+    const k = await solo(), { page } = k; await k.go(66.3, 19.5); await page.waitForTimeout(SHOTS ? 4000 : 500); await k.shot('3-pueblo');
     await k.open('tower'); await page.waitForTimeout(SHOTS ? 3000 : 100); await k.shot('3-tarjeta'); check(await page.locator('[data-pay="larch"]').isDisabled() && await page.locator('[data-pay="slate"].on').count() === 1 && await page.locator('[data-pay="crystal"]').isEnabled(), 'alerce, pizarra o cristales: se ofrece lo que hay');
     await k.start(); let r = await k.play('fast'); check(!r.good && r.why === 'fast', 'a tirones salta el trinquete'); await k.shot('3-repetir'); await page.click('.fogon-again'); await k.ready(); r = await k.play('early'); check(!r.good && r.why === 'early' && (await k.couple()).inventory.slate === 6, 'soltar antes del clic resbala; nada gastado');
     await page.click('.fogon-again'); await k.ready(); r = await k.play('good'); if (SHOTS) { await page.waitForTimeout(300); await k.shot('3-gesto'); } await k.won(); await page.waitForTimeout(SHOTS ? 1200 : 0); await k.shot('3-final');
@@ -142,7 +142,7 @@ try {
   if (ONLY.includes('4')) {
     const P = await startPair(browser, v.url, { viewport: SHOTS ? { width: 900, height: 700 } : { width: 620, height: 520 } }), a = kit(P.A), b = kit(P.B); await a.patch({ ...START });
     const [ua, ub] = [await a.get(() => window.__nc.useGame.getState().user.uid), await b.get(() => window.__nc.useGame.getState().user.uid)];
-    await a.go(69, 23.6); await b.go(70.5, 23.6); for (const q of [a, b]) await q.page.waitForSelector('[data-service="school"]', { timeout: 120000 });
+    await a.go(74, 23.6); await b.go(75.5, 23.6); for (const q of [a, b]) await q.page.waitForSelector('[data-service="school"]', { timeout: 120000 });
     const invite = async (id) => { await P.A.bringToFront(); await a.open(id); await P.A.waitForSelector('[data-act="juntos"]', { timeout: 30000 }); await a.act('juntos'); await P.B.bringToFront(); await P.B.waitForSelector('.duobar.ask button.primary', { timeout: 20000 }); await P.B.click('.duobar.ask button.primary'); await b.ready(); await P.A.bringToFront(); await a.ready(); };
     await invite('school'); check(true, 'escuela: invitar y aceptar abre los bancales a las dos personas'); const n0 = (await a.couple()).inventory;
     await a.play('good'); check((await a.couple()).inventory.compost === 0, 'con solo una parte hecha todavía no se cobra'); await P.B.bringToFront(); await b.play('good'); if (SHOTS) await b.shot('4-escuela'); await P.A.bringToFront(); const ta = await a.won(); await P.B.bringToFront(); const tb = await b.won(); await b.shot('4-final'); let c = await a.couple();

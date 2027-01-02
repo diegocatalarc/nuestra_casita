@@ -286,14 +286,15 @@ export const UPGRADES = {
 };
 
 // Vecinos y visitantes del Tablón de pedidos
+/** `house`: esquina de la casa (3×3) en su sitio de ahora; la posición de cada partida la da townLayout.js. */
 export const NEIGHBORS = [
-  { id: 'marta', name: 'Marta', emoji: '👵', role: t("Granjera"), house: { x: 40, z: 13, wall: '#f6d9a8', roof: '#c9643c' }, hours: [7, 21],
+  { id: 'marta', name: 'Marta', emoji: '👵', role: t("Granjera"), house: { x: 48, z: 10, wall: '#f6d9a8', roof: '#c9643c' }, hours: [7, 21],
     likes: ['lettuce', 'carrot', 'tomato', 'rose', 'pumpkin', 'sunflower'], prize: 'hat:6',
     look: { skin: 1, hair: 4, hairColor: 7, topStyle: 2, top: 4, bottom: 1, shoes: 0, eyes: 1, mouth: 0, cheeks: 2 } },
-  { id: 'pablo', name: 'Pablo', emoji: '🧔', role: t("Pescador"), house: { x: 45, z: 13, wall: '#bcd7ee', roof: '#3f6d8f' }, hours: [6, 20],
+  { id: 'pablo', name: 'Pablo', emoji: '🧔', role: t("Pescador"), house: { x: 40, z: 12, wall: '#bcd7ee', roof: '#3f6d8f' }, hours: [6, 20],
     likes: ['minnow', 'shrimp', 'carp', 'trout', 'catfish', 'crab', 'sushi', 'grilled'], prize: 'topStyle:3',
     look: { skin: 3, hair: 0, hairColor: 1, topStyle: 0, top: 6, bottom: 2, shoes: 3, hat: 9, eyes: 0, mouth: 0 } },
-  { id: 'luna', name: 'Luna', emoji: '👩‍🎨', role: t("Pintora"), house: { x: 46, z: 19, wall: '#e8c9f0', roof: '#8a5ad6' }, hours: [9, 23],
+  { id: 'luna', name: 'Luna', emoji: '👩‍🎨', role: t("Pintora"), house: { x: 42, z: 28, wall: '#e8c9f0', roof: '#8a5ad6' }, hours: [9, 23],
     likes: ['flower', 'sunflower', 'lavender', 'jam', 'pie', 'shell5', 'shell6', 'min2'], prize: 'glasses:2',
     look: { skin: 2, hair: 9, hairColor: 10, topStyle: 1, top: 13, bottom: 8, shoes: 6, eyes: 2, mouth: 1, hat: 3 } },
 ];

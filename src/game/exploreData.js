@@ -10,23 +10,23 @@ export const EXPLORE = { chunk: 4, radius: 7.5, base: { x: 20, z: 23, r: 15 }, d
 export const TOWN = [51, 7, 79, 33];
 export const TOWN_STREET = { z0: 23, z1: 25, x1: 79 };
 
-/** Edificios del pueblo (decorativos; bloquean el paso). x,z = esquina; w,d = huella; style = modelo */
+/** Edificios del pueblo (bloquean el paso). x,z = esquina; w,d = huella; style = modelo. Es el sitio de ahora: en una partida antigua puede seguir en el de antes, así que la posición se pide siempre a townLayout.js. */
 export const TOWN_BUILDINGS = [
   { id: 'bakery', emoji: '🥖', name: t("Panadería"), x: 52, z: 17, w: 3, d: 3, style: 'bakery', reward: { coins: 40, hearts: 3 }, hint: t("Huele a pan recién hecho desde la calle.") },
-  { id: 'hall', emoji: '🏛️', name: t("Ayuntamiento"), x: 57, z: 12, w: 6, d: 4, style: 'hall', reward: { coins: 60, hearts: 4 }, hint: t("Un edificio señorial con columnas y bandera.") },
-  { id: 'clock', emoji: '🕰️', name: t("Torre del reloj"), x: 65, z: 16, w: 2, d: 2, style: 'clock', reward: { coins: 50, hearts: 4 }, hint: t("Marca la hora de todo el pueblo.") },
-  { id: 'school', emoji: '🏫', name: t("Escuela"), x: 68, z: 16, w: 5, d: 3, style: 'school', reward: { coins: 45, hearts: 3 }, hint: t("Se oyen risas de peques en el patio.") },
+  { id: 'hall', emoji: '🏛️', name: t("Ayuntamiento"), x: 55, z: 9, w: 6, d: 4, style: 'hall', reward: { coins: 60, hearts: 4 }, hint: t("Un edificio señorial con columnas y bandera.") },
+  { id: 'clock', emoji: '🕰️', name: t("Torre del reloj"), x: 67, z: 16, w: 2, d: 2, style: 'clock', reward: { coins: 50, hearts: 4 }, hint: t("Marca la hora de todo el pueblo.") },
+  { id: 'school', emoji: '🏫', name: t("Escuela"), x: 73, z: 16, w: 5, d: 3, style: 'school', reward: { coins: 45, hearts: 3 }, hint: t("Se oyen risas de peques en el patio.") },
   { id: 'chapel', emoji: '⛪', name: t("Capilla"), x: 70, z: 8, w: 3, d: 4, style: 'chapel', reward: { coins: 50, hearts: 4 }, hint: t("Una capilla pequeña con un campanario blanco.") },
-  { id: 'store', emoji: '🏪', name: t("Tienda general"), x: 52, z: 26, w: 4, d: 3, style: 'store', reward: { coins: 40, hearts: 3 }, hint: t("De todo un poco, desde clavos hasta caramelos.") },
-  { id: 'cafe', emoji: '🍵', name: t("Café del Puente"), x: 58, z: 26, w: 3, d: 3, style: 'cafe', reward: { coins: 40, hearts: 4 }, hint: t("Una terraza con sombrillas junto a la calle.") },
-  { id: 'cottageA', emoji: '🏠', name: t("Casita de campo"), x: 63, z: 26, w: 3, d: 3, style: 'cottage', plain: true },
-  { id: 'cottageB', emoji: '🏡', name: t("Casita de campo"), x: 67, z: 26, w: 3, d: 3, style: 'cottage2', plain: true },
-  { id: 'windmill', emoji: '🌬️', name: t("Molino"), x: 73, z: 27, w: 3, d: 3, style: 'windmill', reward: { coins: 60, hearts: 4 }, hint: t("Sus aspas giran despacio con el viento.") },
+  { id: 'store', emoji: '🏪', name: t("Tienda general"), x: 50, z: 27, w: 4, d: 3, style: 'store', reward: { coins: 40, hearts: 3 }, hint: t("De todo un poco, desde clavos hasta caramelos.") },
+  { id: 'cafe', emoji: '🍵', name: t("Café del Puente"), x: 58, z: 27, w: 3, d: 3, style: 'cafe', reward: { coins: 40, hearts: 4 }, hint: t("Una terraza con sombrillas junto a la calle.") },
+  { id: 'cottageA', emoji: '🏠', name: t("Casita de campo"), x: 65, z: 27, w: 3, d: 3, style: 'cottage', plain: true },
+  { id: 'cottageB', emoji: '🏡', name: t("Casita de campo"), x: 49, z: 40, w: 3, d: 3, style: 'cottage2', plain: true },
+  { id: 'windmill', emoji: '🌬️', name: t("Molino"), x: 75, z: 28, w: 3, d: 3, style: 'windmill', reward: { coins: 60, hearts: 4 }, hint: t("Sus aspas giran despacio con el viento.") },
 ];
 export const TOWN_LANDMARKS = [
   { id: 'square', emoji: '⛲', name: t("Plaza Mayor"), x: 60, z: 19.5, reward: { coins: 50, hearts: 5 }, hint: t("El corazón del pueblo, con su fuente.") },
   { id: 'orchard', emoji: '🍎', name: t("El huerto de manzanos"), x: 54, z: 10.5, reward: { coins: 40, hearts: 3 }, hint: t("Filas de manzanos con fruta madura.") },
-  { id: 'playground', emoji: '🛝', name: t("El parque infantil"), x: 75.5, z: 20, reward: { coins: 35, hearts: 3 }, hint: t("Columpios y un tobogán detrás de la escuela.") },
+  { id: 'playground', emoji: '🛝', name: t("El parque infantil"), x: 75.7, z: 13.2, reward: { coins: 35, hearts: 3 }, hint: t("Columpios y un tobogán detrás de la escuela.") },
 ];
 
 /**

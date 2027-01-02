@@ -1,6 +1,7 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useGame } from '../store/gameStore';
+import { usePaving } from './paving';
 import { scatterDetails, h01 } from './scatter';
 import { windMaterial } from './wind';
 import { plant, tintMaterial } from './plants';
@@ -13,15 +14,15 @@ const put = (m, i, x, y, z, sx, sy, sz, ry = 0, rx = 0) => { e.set(rx, ry, 0); q
 /** Detalles de ambientación no interactivos: juncos, nenúfares, guijarros y flores de pradera. */
 export default function Details() {
   const world = useGame((s) => s.world);
-  const season = useGame((s) => s.env.season);
+  const season = useGame((s) => s.env.season), { PAVED } = usePaving();
   const r = { pad: useRef(), padF: useRef() };
 
   const dock = useGame((s) => dockSpot(s.world, s.buildings, s.decor)?.join() || ''); // texto: solo cambia si el muelle se mueve
   const d = useMemo(() => {
-    const o = scatterDetails(world), [mx, , mz] = dock.split(',').map(Number);
+    const o = scatterDetails(world, PAVED), [mx, , mz] = dock.split(',').map(Number);
     if (dock) o.reeds = o.reeds.filter(([x, z]) => Math.abs(x - mx - 1.75) > 1.1 || Math.abs(z - mz) > 1.5); // sin juncos entre las tablas
     return { ...o, plan: makeChunks(o.pebbles), reedPlan: makeChunks(o.reeds) };
-  }, [world, dock]);
+  }, [world, dock, PAVED]);
 
   const peb = useChunkSet(d.plan), reed = useChunkSet(d.reedPlan);
   useLayoutEffect(() => {

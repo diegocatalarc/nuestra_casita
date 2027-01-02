@@ -3,6 +3,7 @@
 //   state = estado del store (usa state.couple); ctx = { base, marked, chapterId, stepId }
 //     ctx.base   = couple.story.base (contadores al empezar el capítulo)
 //     ctx.marked = el paso ya está marcado como hecho en couple.story.steps (lo escriben las acciones)
+import { TOWN_NOW, withTown } from '../townLayout';
 import { friendLevel, friendPts } from '../logic';
 import { HOUSE } from '../constants';
 import { islePoi } from '../austral';
@@ -100,7 +101,7 @@ export const DUO_HUG = 'd_hug';
 // ---------- Presencia (together / dusk) ----------
 export const PLACES = {
   plaza: { x: 60, z: 19.5, r: 9 },   // Plaza Mayor (exploreData: 'square')
-  clock: { x: 65, z: 16, r: 6 },     // Torre del reloj
+  clock: { x: 67, z: 16, r: 6 },     // Torre del reloj (en una partida antigua puede seguir en su sitio de antes: clockAt)
   benchA: { x: 41.2, z: 19.6, r: 3 },
   benchB: { x: 45.8, z: 18.6, r: 3 },
   // Libro II (el muelle, 'dock', depende de la semilla: lo pone quien observa)
@@ -108,15 +109,17 @@ export const PLACES = {
   stars: { x: islePoi('aus_stars').x, z: islePoi('aus_stars').z, r: 5 },
   home: { x: HOUSE.x + HOUSE.w / 2, z: HOUSE.z + HOUSE.d / 2, r: 7 },
 };
+const clockAt = (town) => withTown(town || TOWN_NOW, 'clock', PLACES.clock);
 const near = (p, place) => !!p && Math.hypot(p.x - place.x, p.z - place.z) <= place.r;
 export const isNight = (hour) => hour >= 19 || hour < 5;
 export const isDusk = (hour) => hour >= 18 && hour < 21;
 
 /** ¿Está `p` en el sitio (y a la hora) que pide la condición? */
 function inPlace(cond, p, obs) {
-  if (cond.type === 'dusk') return isDusk(obs.hour) && (near(p, PLACES.plaza) || near(p, PLACES.clock));
+  if (cond.type === 'dusk') return isDusk(obs.hour) && (near(p, PLACES.plaza) || near(p, clockAt(obs.town)));
   switch (cond.what) {
-    case 'plaza': case 'clock': case 'beach': case 'home': return near(p, PLACES[cond.what]);
+    case 'clock': return near(p, clockAt(obs.town));
+    case 'plaza': case 'beach': case 'home': return near(p, PLACES[cond.what]);
     case 'bench': return [PLACES.benchA, PLACES.benchB].some((b) => near(p, b));
     case 'dock': return !!obs.dock && near(p, { ...obs.dock, r: 7 });
     case 'stars': return isNight(obs.hour) && near(p, PLACES.stars);
@@ -128,7 +131,7 @@ function inPlace(cond, p, obs) {
 /**
  * ¿Quién cumple ahora una condición de presencia? 'duo' (hay otra persona contigo en el sitio), 'solo' (estás en el sitio y no hay
  * nadie más conectado: te acompaña `cond.host`) o null. Puro: recibe lo observado.
- * obs = { others: [{ x, z }] (las demás personas conectadas), me: { x, z }, hour, chatOpen, dock: { x, z } }
+ * obs = { others: [{ x, z }] (las demás personas conectadas), me: { x, z }, hour, chatOpen, dock: { x, z }, town (townOf) }
  */
 export function presenceWho(cond, obs) {
   if (!obs || !['together', 'dusk'].includes(cond?.type) || !inPlace(cond, obs.me, obs)) return null;
@@ -139,8 +142,8 @@ export function presenceWho(cond, obs) {
 export const presenceMet = (cond, obs) => !!presenceWho(cond, obs);
 
 /** Centro del sitio de un paso de presencia (`dock` depende de la semilla). */
-export const placeOf = (cond, dock) => (cond?.type === 'dusk' ? PLACES.plaza : cond?.what === 'dock' ? dock && { ...dock, r: 7 } : PLACES[cond?.what] || null);
+export const placeOf = (cond, dock, town) => (cond?.type === 'dusk' ? PLACES.plaza : cond?.what === 'dock' ? dock && { ...dock, r: 7 } : cond?.what === 'clock' ? clockAt(town) : PLACES[cond?.what] || null);
 /** Dónde espera el vecino que acompaña en solitario. Matilda, Wes y Theo ya están en su sitio. */
 export const HOST_SPOT = {
-  plaza: { x: 60.3, z: 22.4 }, dusk: { x: 60.3, z: 22.4 }, clock: { x: 65.8, z: 19 }, home: { x: HOUSE.x + HOUSE.w / 2 + 1.7, z: HOUSE.z + HOUSE.d + 0.9 },
+  plaza: { x: 60.3, z: 22.4 }, dusk: { x: 60.3, z: 22.4 }, clock: { x: 67.8, z: 19 }, home: { x: HOUSE.x + HOUSE.w / 2 + 1.7, z: HOUSE.z + HOUSE.d + 0.9 },
 };

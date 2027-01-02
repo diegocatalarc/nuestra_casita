@@ -8,6 +8,7 @@ import { WILD, WILD_SLOTS, wildAt, ISLE_POIS, valleyDock } from '../austral';
 import { fmtHour } from '../time';
 import { CROPS, DISHES, FISH, ITEMS, NEIGHBORS } from '../constants';
 import { castById } from './characters';
+import { TOWN_NOW, stopAt } from '../townLayout';
 import { isDusk, isNight, placeOf, stepGot } from './conditions';
 import { projectProgress, projectReady } from './projects';
 import { across, dishHint, growHint, itemHint, itemText, lackOf, lackText, nearNode, regionOf, sellable } from '../hintNeeds';
@@ -24,8 +25,8 @@ const SPOT_HOW = {
   dusk: () => t("Es en la plaza o la torre del reloj, de 18 a 21 h."),
 };
 const name = (id) => castById[id]?.name || id;
-const homeOf = (id) => { const h = NEIGHBORS.find((n) => n.id === id)?.house; return h ? { x: h.x + 1.5, z: h.z + 4 } : null; }; // mientras no se sabe dónde anda
-const posOf = (id, ctx) => { const p = ctx.npcPos?.[id]; return p?.x != null && !p.hidden ? p : castById[id]?.stops?.work || homeOf(id); };
+const homeOf = (id, town) => { const h = town.houses[id]; return h ? { x: h.x + 1.5, z: h.z + 4 } : null; }; // mientras no se sabe dónde anda
+const posOf = (id, ctx) => { const p = ctx.npcPos?.[id]; return p?.x != null && !p.hidden ? p : stopAt(ctx.town || TOWN_NOW, id, castById[id]?.stops?.work) || homeOf(id, ctx.town || TOWN_NOW); };
 
 /** Ir a ver a alguien: dónde suele estar y, si ahora está dentro de casa, a qué horas sale. */
 export function personHint(st, ctx, id, extra = '') {
@@ -113,7 +114,7 @@ export function condHint(ch, step, st, ctx) {
       return { how, action: near ? { type: 'go', x: near[1].x, z: near[1].z, reach: 2 } : null, wait: !near && !ctx.company };
     }
     case 'together': case 'dusk': {
-      const what = c.type === 'dusk' ? 'dusk' : c.what, p = placeOf(c, valleyDock(st.world)), night = what === 'stars' ? !isNight(ctx.hour) : what === 'dusk' ? !isDusk(ctx.hour) : false;
+      const what = c.type === 'dusk' ? 'dusk' : c.what, p = placeOf(c, valleyDock(st.world), ctx.town), night = what === 'stars' ? !isNight(ctx.hour) : what === 'dusk' ? !isDusk(ctx.hour) : false;
       const who = ctx.company ? t("Tenéis que estar a la vez.") : ctx.last === false ? t("Déjalo para el final: entonces te acompañará {0}.", [name(c.host)]) : t("Te acompañará {0}.", [name(c.host)]);
       const how = [SPOT_HOW[what]?.() || t("Ve al sitio que marca la flecha."), night ? t("Ahora son las {0}.", [fmtHour(ctx.hour)]) : who].join(' ');
       if (!p) return { how, action: null, wait: true };

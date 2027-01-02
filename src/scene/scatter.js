@@ -14,7 +14,7 @@ const tmp = new THREE.Color();
  * Dónde van juncos, nenúfares y piedras (los dibuja Details.jsx). Sale solo del mundo: igual en los dos dispositivos.
  * reeds [x, z, escala] · pads [x, z, escala, conFlor] · pebbles [x, z, escala, y]
  */
-export function scatterDetails(world) {
+export function scatterDetails(world, paved = PAVED) {
   const tiles = world.tiles, at = (x, z) => (x < 0 || z < 0 || x >= MAP || z >= MAP ? TILE.WATER : tiles[idx(x, z)]);
   const reeds = [], pads = [], pebbles = [];
   const nodeAt = (x, z) => world.byTile.has(`${x}_${z}`);
@@ -23,7 +23,7 @@ export function scatterDetails(world) {
   /** Piedra apoyada en el suelo (o en la superficie, si está en el agua) y algo hundida; nunca en losas, nodos ni la casa. */
   const stone = (x, z, k) => {
     const i = Math.floor(x), j = Math.floor(z);
-    if (PAVED.has(`${i},${j}`) || nodeAt(i, j) || (x > HOUSE.x - 0.3 && x < HOUSE.x + HOUSE.w + 0.3 && z > HOUSE.z - 0.3 && z < HOUSE.z + HOUSE.d + 0.3)) return;
+    if (paved.has(`${i},${j}`) || nodeAt(i, j) || (x > HOUSE.x - 0.3 && x < HOUSE.x + HOUSE.w + 0.3 && z > HOUSE.z - 0.3 && z < HOUSE.z + HOUSE.d + 0.3)) return;
     pebbles.push([x, z, k, Math.max(sampleGround(world, 0, x, z, tmp), WATER_Y) - 0.012 * k]);
   };
   for (let z = 1; z < MAP - 1; z++) for (let x = 1; x < MAP - 1; x++) {

@@ -9,10 +9,11 @@ import { useGame } from '../store/gameStore';
 import { fogonRun as R, useFogon } from '../store/fogonStore';
 import { ANIMALS, CROPS } from '../game/constants';
 import { openService } from '../game/actions';
-import { BENCH, FIELD, FRAME, GARDEN, SERVICES, SHED, TABLE, TROUGH, TOWER, beamNow, schoolStage, serviceKey, serviceLabel, serviceState, windOf } from '../game/services';
+import { BENCH, FIELD, FRAME, GARDEN, SERVICES, SHED, TABLE, TROUGH, TOWER, beamNow, schoolStage, serviceKey, serviceLabel, serviceOff, serviceState, windOf } from '../game/services';
 import { dayUTC } from '../game/logic';
 import { L } from '../game/lighting';
 import { me } from '../game/runtime';
+import { townOf } from '../game/townLayout';
 import { place, usePlaces } from './placeGeo';
 import { applySnow } from './snow';
 import { mat as SHADE } from './shadow';
@@ -26,7 +27,7 @@ const LAMP = new THREE.MeshStandardMaterial({ vertexColors: true, emissive: '#ff
 const SEED = new THREE.MeshStandardMaterial({ color: '#f6d98c', roughness: 0.6, emissive: '#f6d98c', emissiveIntensity: 0.25 }), SEED_GEO = new THREE.SphereGeometry(0.024, 7, 5);
 const SPIN = [0, 2.65, -0.36], POLE = [-0.96, 2.5, 0.7]; // eje de las aspas · mástil de la manga
 const WHEEL = 1.5, LINK = 0.09, BACK = -0.15, BALL = 0.16; // rueda y las dos puntas de la cadena, respecto al caballete
-const KIDS = [{ id: 'lola', look: { skin: 1, hair: 5, hairColor: 2, top: 2, bottom: 1 }, x: 66.95, z: 19.5, s: 0.7 }, { id: 'biel', look: { skin: 3, hair: 1, hairColor: 0, top: 4, bottom: 2 }, x: 68.75, z: 19.5, s: 0.64 }];
+const KIDS = [{ id: 'lola', look: { skin: 1, hair: 5, hairColor: 2, top: 2, bottom: 1 }, x: 71.95, z: 19.5, s: 0.7 }, { id: 'biel', look: { skin: 3, hair: 1, hairColor: 0, top: 4, bottom: 2 }, x: 73.75, z: 19.5, s: 0.64 }];
 
 const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), e3 = new THREE.Euler(), v3 = new THREE.Vector3(), s3 = new THREE.Vector3();
 const mat = (x, y, z, ry = 0, s = 1, rz = 0) => new THREE.Matrix4().compose(v3.set(x, y, z), q4.setFromEuler(e3.set(0, ry, rz)), s3.setScalar(s));
@@ -47,21 +48,27 @@ function plants(crops, stage) {
   });
   return out;
 }
+/** Lo que se ha quedado atrás un servicio por estar su edificio en el sitio de antes (townLayout.js). Aquí todo se mide con el edificio en el de ahora. */
+const shift = (id, town) => { const [dx, dz] = serviceOff(id, town); return new THREE.Matrix4().makeTranslation(dx, 0, dz); };
 function build(ids, o) {
-  const list = [], add = (k, m) => { const g = place(k, F); if (g) list.push([g, m]); }, W = (p, x, y, z, ...r) => at(p).multiply(mat(x, y, z, ...r));
+  const list = [], all = [], add = (k, m) => { const g = place(k, F); if (g) list.push([g, m]); }, W = (p, x, y, z, ...r) => at(p).multiply(mat(x, y, z, ...r));
+  const close = (id) => { const T = shift(id, o.town); for (const [g, m] of list.splice(0)) all.push([g, m.premultiply(T)]); }; // cada uno, con su edificio
   if (ids.includes('school')) { add('esc', at(TABLE)); add('esc.huerto', at(GARDEN)); for (const [g, m] of plants(o.crops, o.stage)) list.push([g, at(GARDEN).multiply(m)]); }
+  close('school');
   if (ids.includes('mill')) {
     add('mol', at(SHED)); add('mol.comedero', at(TROUGH)); if (o.milled) add('mol.pienso', at(TROUGH));
     if (o.open !== 'mill') { add('mol.tejado', at(SHED)); add('mol.viga', W(SHED, 0, 0, 0, o.beam)); }
   }
+  close('mill');
   if (ids.includes('tower')) {
     add('tor', at(BENCH)); add('tor.marco', at(FRAME));
     if (o.open !== 'tower') { const up = o.left / TOWER.jobs; add('tor.rueda', W(FRAME, 0, WHEEL, 0)); add('tor.gatillo', W(FRAME, 0.24, 1.6, 0.06)); add('tor.pesa', W(FRAME, BACK, weightY(up), 0)); add('tor.tirador', W(FRAME, BALL, ballY(0), 0)); for (const [x, y] of chain(up, 0)) add('tor.eslabon', W(FRAME, x, y, 0)); }
   }
-  return list.length ? mergeGeometries(list.map(([g, m]) => { const q = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'color']) q.setAttribute(k, g.attributes[k].clone()); if (g.index) q.setIndex(g.index.clone()); return q.applyMatrix4(m); })) : null;
+  close('tower');
+  return all.length ? mergeGeometries(all.map(([g, m]) => { const q = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'color']) q.setAttribute(k, g.attributes[k].clone()); if (g.index) q.setIndex(g.index.clone()); return q.applyMatrix4(m); })) : null;
 }
 const SHADES = { school: [[...TABLE, 2.9, 1.5], [...GARDEN, 4.7, 2.8]], mill: [[...SHED, 2.9, 2.5], [...TROUGH, 1.8, 0.8]], tower: [[...BENCH, 2.6, 1.3], [...FRAME, 1.3, 0.8]] };
-const shades = (ids) => mergeGeometries(ids.flatMap((id) => SHADES[id]).map(([x, z, r, w, d]) => new THREE.PlaneGeometry(w, d).rotateX(-PI / 2).applyMatrix4(mat(x, 0.02, z, r))));
+const shades = (ids, town) => mergeGeometries(ids.flatMap((id) => SHADES[id].map(([x, z, r, w, d]) => new THREE.PlaneGeometry(w, d).rotateX(-PI / 2).applyMatrix4(mat(x, 0.02, z, r)).applyMatrix4(shift(id, town)))));
 
 /** Los tres letreros de los bancales en una sola lámina: el nombre de lo sembrado, pintado por los peques (o una flor si no hay nada). */
 function labels(crops) {
@@ -165,10 +172,11 @@ function Touch({ id }) {
 }
 
 export default function Services() {
+  const town = useGame(townOf), off = (id) => { const [dx, dz] = serviceOff(id, town); return [dx, 0, dz]; }, mill = serviceOff('mill', town);
   const key = useGame(serviceKey), [near, setNear] = useState(false), [by, setBy] = useState(false), open = useFogon((s) => (SERVICES[s.open] ? s.open : null));
   useFrame(() => {
-    const d = Math.hypot(me.x - 68, me.z - 22); if (!near && key && (d < NEAR_AT || open)) setNear(true);
-    const b = Math.hypot(me.x - SHED[0], me.z - SHED[1]) < 16; if (b !== by) setBy(b);
+    const d = Math.hypot(me.x - 70, me.z - 22); if (!near && key && (d < NEAR_AT || open)) setNear(true);
+    const b = Math.hypot(me.x - SHED[0] - mill[0], me.z - SHED[1] - mill[1]) < 16; if (b !== by) setBy(b);
     LAMP.emissiveIntensity = 0.3 + (L.hour > 19 || L.hour < 6.5 ? 1.2 : 0); SOLID.emissiveIntensity = open ? 0.1 : 0;
   });
   const ready = usePlaces(near ? F : null) && near, green = usePlaces(near ? 'huerto' : null) && near;
@@ -176,21 +184,17 @@ export default function Services() {
   const crops = useGame((s) => (serviceState(s.couple || {}, 'school', s.now).done ? s.couple.services.school.crops.join() : '')), stage = useGame((s) => schoolStage(s.couple?.services?.school, s.now));
   const milled = useGame((s) => serviceState(s.couple || {}, 'mill', s.now).done), left = useGame((s) => serviceState(s.couple || {}, 'tower', s.now).left), beam = useGame((s) => beamNow(s.couple, s.couple?.seed || 1, s.now));
   const list = useMemo(() => (crops ? crops.split(',') : null), [crops]);
-  const solid = useMemo(() => (ready && ids.length ? build(ids, { crops: list, stage, milled, left, beam, open }) : null), [ready, green, ids, list, stage, milled, left, beam, open]);
-  const shade = useMemo(() => (ids.length ? shades(ids) : null), [ids]);
+  const solid = useMemo(() => (ready && ids.length ? build(ids, { crops: list, stage, milled, left, beam, open, town }) : null), [ready, green, ids, list, stage, milled, left, beam, open, town]);
+  const shade = useMemo(() => (ids.length ? shades(ids, town) : null), [ids, town]);
   useEffect(() => () => solid?.dispose(), [solid]); useEffect(() => () => shade?.dispose(), [shade]);
   if (!solid) return null;
   return (
     <group>
       <mesh geometry={shade} material={SHADE} renderOrder={-1} raycast={none} />
       <mesh name="servicios" geometry={solid} material={SOLID} castShadow receiveShadow raycast={none} />
-      {ids.includes('tower') && <mesh geometry={place('tor.luz', F)} material={LAMP} position={[BENCH[0], 0, BENCH[1]]} raycast={none} />}
-      {ids.includes('school') && <Names crops={list} />}
-      {ids.includes('mill') && <Wind seed={seed} day={day} beam={beam} close={open === 'mill'} />}
-      {ids.includes('mill') && milled && by && <Guests />}
-      {open === 'school' && <><Field />{KIDS.map((k) => <Kid key={k.id} k={k} />)}</>}
-      {open === 'tower' && <Weights left={left} />}
-      {ids.map((id) => <Touch key={id} id={id} />)}
+      {ids.includes('school') && <group position={off('school')}><Names crops={list} />{open === 'school' && <><Field />{KIDS.map((k) => <Kid key={k.id} k={k} />)}</>}<Touch id="school" /></group>}
+      {ids.includes('mill') && <group position={off('mill')}><Wind seed={seed} day={day} beam={beam} close={open === 'mill'} />{milled && by && <Guests />}<Touch id="mill" /></group>}
+      {ids.includes('tower') && <group position={off('tower')}><mesh geometry={place('tor.luz', F)} material={LAMP} position={[BENCH[0], 0, BENCH[1]]} raycast={none} />{open === 'tower' && <Weights left={left} />}<Touch id="tower" /></group>}
     </group>
   );
 }

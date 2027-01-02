@@ -36,7 +36,8 @@ import Gifts from './Gifts';
 import Explore from './Explore';
 import Mushrooms from './Mushrooms';
 import Expediente from './Expediente';
-import { FRONT, onSpot } from '../game/expediente';
+import { FRONT, TILES } from '../game/expedienteSite';
+import { townOf } from '../game/townLayout';
 import Discover from './Discover';
 import Plaza from './Plaza';
 import Austral from './Austral';
@@ -73,14 +74,15 @@ function CollisionSync() {
   const sierra = useGame((s) => (s.couple?.sierra?.bridge ? 1 : 0) + (s.couple?.sierra?.lake ? 2 : 0)); // puente y calzada: abren casillas
   const tick = useGame((s) => Math.floor(s.now / 4000));
   const mesa = useGame((s) => (s.couple?.mesa ? `${s.couple.mesa.x},${s.couple.mesa.z}` : ''));
-  const sites = useGame(activeSites), services = useGame(serviceKey);
+  const sites = useGame(activeSites), services = useGame(serviceKey), town = useGame(townOf);
   useEffect(() => {
-    rebuildCollision(world, nodes, buildings, serverNow(), useGame.getState().couple, sites);
+    rebuildCollision(world, nodes, buildings, serverNow(), useGame.getState().couple, sites, town);
     // había alguien donde ha salido un rincón: a pie, a su entrada; en el bote, al agua libre más cercana
-    const w = me.boat && !me.passenger && parkedAt({ x: me.x, z: me.z }, true), p = me.boat ? w && (w.x !== me.x || w.z !== me.z) && w : stepOut(sites, me.x, me.z) || (onSpot(me.x, me.z) ? { x: FRONT.x, z: FRONT.z } : null);
+    const w = me.boat && !me.passenger && parkedAt({ x: me.x, z: me.z }, true), p = me.boat ? w && (w.x !== me.x || w.z !== me.z) && w : stepOut(sites, me.x, me.z), here = `${Math.floor(me.x)}_${Math.floor(me.z)}`, [hx, hz] = town.off('hall');
     if (p) Object.assign(me, p, { path: [], pending: null });
-    else if (!me.boat && serviceBlocks(useGame.getState().couple).includes(`${Math.floor(me.x)}_${Math.floor(me.z)}`)) { const q = parkedAt({ x: me.x, z: me.z }); Object.assign(me, { x: q.x, z: q.z, path: [], pending: null }); } // acaba de abrirse un servicio del pueblo justo ahí
-  }, [world, nodes, buildings, tick, sierra, mesa, sites, services]);
+    else if (!me.boat && TILES.some(([x, z]) => here === `${x + hx}_${z + hz}`)) Object.assign(me, { x: FRONT.x + hx, z: FRONT.z + hz, path: [], pending: null }); // en la mesa del Ayuntamiento: delante
+    else if (!me.boat && !me.passenger && (town.solid.has(here) || serviceBlocks(useGame.getState().couple, town).includes(here))) { const q = parkedAt({ x: me.x, z: me.z }); Object.assign(me, { x: q.x, z: q.z, path: [], pending: null }); } // un edificio del pueblo ha cambiado de sitio o acaba de abrirse un servicio justo ahí
+  }, [world, nodes, buildings, tick, sierra, mesa, sites, services, town]);
   return null;
 }
 

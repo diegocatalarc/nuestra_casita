@@ -2,6 +2,7 @@ import { serverNow } from '../time';
 import { me } from '../runtime';
 import { sfx } from '../audio';
 import { t } from '../../i18n';
+import { townOf, withTown } from '../townLayout';
 import { FRONT, PRIZE, SEASONS, SPOT, fullKeys, isOpen, needsNew, nota as plan, prizePlan, renewPlan, seasonAt, stampPlan } from '../expediente';
 import { buildingAt } from '../logic';
 import { goAndDo } from './base';
@@ -14,9 +15,10 @@ import { doAnim, fx, logActivity, once, st, toast } from './core';
 export const nota = (couple, tipo, id, n) => plan(couple, serverNow(), tipo, id, n);
 
 export function openExpediente() {
-  const open = () => { if (!me.boat) me.rot = Math.atan2(SPOT.x - me.x, SPOT.z - me.z); st().set({ panel: 'expediente' }); };
-  if (buildingAt(st().buildings, Math.floor(FRONT.x), Math.floor(FRONT.z))) return open(); // una partida antigua puede tener algo construido delante: se abre desde donde se esté
-  return goAndDo(FRONT.x, FRONT.z, open, FRONT.reach);
+  const town = townOf(st()), desk = withTown(town, 'hall', SPOT), front = withTown(town, 'hall', FRONT);
+  const open = () => { if (!me.boat) me.rot = Math.atan2(desk.x - me.x, desk.z - me.z); st().set({ panel: 'expediente' }); };
+  if (buildingAt(st().buildings, Math.floor(front.x), Math.floor(front.z))) return open(); // una partida antigua puede tener algo construido delante: se abre desde donde se esté
+  return goAndDo(front.x, front.z, open, front.reach);
 }
 
 const few = () => ({ done: t("🤝 Ya está hecho: se te han adelantado."), few: t("Todavía falta algo para eso") });

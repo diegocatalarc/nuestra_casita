@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest';
-import { generateWorld } from '../src/game/worldGen';
+import { openWorld } from '../src/game/sites';
 import { rebuildCollision, ctx, tileBlocked, findPath } from '../src/game/movement';
 import { MAP } from '../src/game/constants';
 import { CAST } from '../src/game/story/characters';
@@ -7,7 +7,7 @@ import { buildRoutines, positionAt, SCHEDULES, CHAT_DIST, hasNews } from '../src
 
 const SEEDS = [1, 7, 99, 1234];
 const HOURS = Array.from({ length: 24 * 12 }, (_, i) => i / 12); // cada 5 min de juego
-const world = (seed) => { const w = generateWorld(seed, {}); rebuildCollision(w, {}, {}, Date.now()); return w; };
+const world = (seed) => { const w = openWorld(seed, {}); rebuildCollision(w, {}, {}, Date.now()); return w; };
 const build = (seed) => { world(seed); return buildRoutines(findPath, tileBlocked); };
 const free = (x, z) => !tileBlocked(Math.floor(x), Math.floor(z));
 

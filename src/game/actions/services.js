@@ -1,7 +1,8 @@
 import { useMesa } from '../../store/mesaStore';
 import { calmRun, useFogon } from '../../store/fogonStore';
 import { CAPTION_MAX, albumPhotos } from '../photo';
-import { SERVICES, SPOT, millPlan, packArg, schoolPlan, serviceOpen, towerPlan } from '../services';
+import { townOf } from '../townLayout';
+import { SERVICES, serviceSpot, millPlan, packArg, schoolPlan, serviceOpen, towerPlan } from '../services';
 import { company, me, others } from '../runtime';
 import { partnerUid } from '../../store/gameStore';
 import { groundY } from '../sierra';
@@ -19,8 +20,8 @@ import { proposePlay } from './play';
 // =====================================================================
 /** Abre la vista de cerca. `walk`: antes se va andando. `item`: lo que se paga, si ya se ha elegido (en compañía). */
 export function openService(id, { walk = false, item = null } = {}) {
-  const s = st(), q = SPOT[id];
-  if (!SERVICES[id] || !serviceOpen(s.couple, id)) return undefined;
+  const s = st(), q = SERVICES[id] && serviceSpot(id, townOf(s));
+  if (!q || !serviceOpen(s.couple, id)) return undefined;
   const go = () => {
     me.path = []; me.moving = false; calmRun(); useMesa.getState().set({ open: false, jobs: false, sheet: false }); st().set({ panel: null, hover: null });
     useFogon.getState().set({ open: id, at: { x: q.at[0], y: groundY(q.at[0], q.at[1]), z: q.at[1], yaw: q.at[2], s: 1, dist: q.dist }, item, decorId: null });
@@ -51,7 +52,7 @@ export async function useService(id, { pay, good = false, memory = false, duo = 
 
 // ---------- En compañía ----------
 /** La otra persona, si está conectada y en el pueblo (a unos pasos del sitio). */
-export function serviceMate(id) { const u = partnerUid(st()), o = u && others[u], [x, z] = SPOT[id].go; return o?.online && !o.inside && Math.hypot(o.x - x, o.z - z) < 14 ? o : null; }
+export function serviceMate(id) { const u = partnerUid(st()), o = u && others[u], [x, z] = serviceSpot(id, townOf(st())).go; return o?.online && !o.inside && Math.hypot(o.x - x, o.z - z) < 14 ? o : null; }
 export const askService = (id, pay) => proposePlay('serv', packArg(id, pay));
 /** El dibujo que Lola hace de los dos en el huerto, para el álbum. */
 export function keepDrawing(image) {

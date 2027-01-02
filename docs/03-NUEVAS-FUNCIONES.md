@@ -555,3 +555,22 @@ Diez más, en el mismo sistema que los de Costa y Lago. Reglas en `game/nooksWil
 - **Repasar:** 🎓 en la barra de cada herramienta, en la fragua y en ⚙️ Ajustes → Lecciones (la de la fragua necesita una pieza en marcha).
 - **Dónde está:** reglas en `game/lessons.js`, estado en `store/lessonStore.js`, tarjetas del jardín en `ui/FieldLesson.jsx`, fragua en `ui/Lesson.jsx`, marcas del suelo en `scene/LessonMarks.jsx`.
 - Pruebas: `ONLY=6..10 npm run lecciones` y `tests/lessons.test.js`.
+
+## El pueblo, con sitio entre edificios (v71)
+| Edificio | Esquina (x, z) | Antes |
+|---|---|---|
+| Panadería · Capilla | 52, 17 · 70, 8 | igual |
+| Ayuntamiento, con la mesa del expediente | 55, 9 | 57, 12 |
+| Torre del reloj, con el banco de Íñigo | 67, 16 | 65, 16 |
+| Escuela, con los bancales y el parque (ahora detrás) | 73, 16 | 68, 16 |
+| Tienda · Café | 50, 27 · 58, 27 | 52, 26 · 58, 26 |
+| Casitas de campo | 65, 27 · 49, 40 | 63, 26 · 67, 26 |
+| Molino, con el cobertizo al lado | 75, 28 | 73, 27 |
+| Marta · Pablo · Luna | 48, 10 · 40, 12 · 42, 28 | 40, 13 · 45, 13 · 46, 19 |
+
+- **Hay al menos cuatro casillas libres entre cada dos.** El mirador, el santuario y los demás puntos de interés no se han movido.
+- **Partidas antiguas:** si en el sitio nuevo de un edificio hay algo de la partida (edificio, objeto, tierra arada, planta, mesa o regalo escondido), ese edificio se queda donde estaba, con su mesa, su servicio, su vecino y su camino. Cuando el sitio queda libre, se muda. No se guarda nada.
+- **Ya no se puede construir, decorar, arar ni plantar** encima de un edificio del pueblo, de una casa de un vecino, de su puerta ni del parque. Lo que ya hubiera se respeta.
+- **El cartel «Cerrado»** solo sale al acercarse (7 casillas).
+- **Dónde está:** `game/townLayout.js` (qué va en cada sitio), `game/townPaths.js` (caminos), `game/serviceSites.js` (medidas de los servicios), `scene/paving.js` (losas).
+- Pruebas: `tests/pueblo.test.js` (200 semillas).

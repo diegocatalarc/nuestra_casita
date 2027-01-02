@@ -1,5 +1,5 @@
 // Colisiones y pathfinding sobre la rejilla. Estado mutable, fuera de React.
-import { GRID, TILE, NODE_DEFS, BUILDINGS, NEIGHBORS, TOWN_BUILDINGS } from './constants';
+import { GRID, TILE, NODE_DEFS, BUILDINGS } from './constants';
 import { idx, inBounds } from './worldGen';
 import { BLOCKED } from './austral';
 import { closedTiles, ground } from './sierra';
@@ -8,24 +8,22 @@ import { nodeAlive } from './logic';
 import { propFree } from './villageProps';
 import { MESA_D, MESA_W } from './mesaSite';
 import { serviceBlocks } from './services';
-import { TILES as EXPEDIENTE } from './expedienteSite';
+import { TOWN_NOW } from './townLayout';
 
-export const ctx = { blocked: new Uint8Array(GRID * GRID), tiles: null, deck: new Set(), moored: new Set(), walls: [], ready: false, services: '' };
+export const ctx = { blocked: new Uint8Array(GRID * GRID), tiles: null, deck: new Set(), moored: new Set(), walls: [], ready: false, services: '', town: TOWN_NOW };
 
-export function rebuildCollision(world, nodesState, buildings, now, couple = null, sites = []) {
+export function rebuildCollision(world, nodesState, buildings, now, couple = null, sites = [], town = TOWN_NOW) {
   const g = ctx.blocked;
   ctx.tiles = world.tiles;
   for (let i = 0; i < g.length; i++) g[i] = world.tiles[i] === TILE.WATER || world.tiles[i] === TILE.VOID ? 1 : 0;
-  for (const nb of NEIGHBORS) for (let dz = 0; dz < 3; dz++) for (let dx = 0; dx < 3; dx++) g[idx(nb.house.x + dx, nb.house.z + dz)] = 1;
   const fr = { fountain: propFree('fountain', buildings), stall: propFree('stall', buildings) };
   for (const [x, z, k] of [[43, 18, 'fountain'], [43, 19, 'fountain'], [40, 20, 'stall'], [40, 21, 'stall'], [59, 19], [60, 19]]) if (!k || fr[k]) g[idx(x, z)] = 1; // fuentes y puesto del pueblo (si no hay un edificio encima)
-  for (const b of TOWN_BUILDINGS) if (world.tiles[idx(b.x, b.z)] !== TILE.VOID) for (let dz = 0; dz < b.d; dz++) for (let dx = 0; dx < b.w; dx++) g[idx(b.x + dx, b.z + dz)] = 1;
-  if (world.tiles[idx(57, 17)] !== TILE.VOID) for (const [x, z] of EXPEDIENTE) g[idx(x, z)] = 1; // tablón y mesa del Ayuntamiento
+  for (const k of town.solid) { const [x, z] = k.split('_'), i = idx(+x, +z); if (world.tiles[i] !== TILE.VOID) g[i] = 1; } // pueblo, casas de los vecinos y mesa del Ayuntamiento (townLayout.js)
   if (world.tiles[idx(62, 62)] !== TILE.VOID) for (let dx = -1; dx <= 1; dx++) g[idx(62 + dx, 62)] = 1;
   for (const k of BLOCKED) { const [x, z] = k.split('_'); g[idx(+x, +z)] = 1; } // construcciones de la isla
   for (const k of closedTiles(couple)) g[k] = 1; // en la Sierra: puente sin arreglar y calzada bajo el agua
   if (couple?.mesa) for (let dz = 0; dz < MESA_D; dz++) for (let dx = 0; dx < MESA_W; dx++) g[idx(couple.mesa.x + dx, couple.mesa.z + dz)] = 1; // mesa de trabajo
-  const posts = serviceBlocks(couple); ctx.services = posts.join(); // escuela, molino y torre (las rutas de los vecinos se rehacen si cambian)
+  const posts = serviceBlocks(couple, town); ctx.services = `${posts.join()}|${town.key}`; ctx.town = town; // escuela, molino y torre (las rutas de los vecinos se rehacen si cambian)
   for (const k of posts) { const [x, z] = k.split('_'); if (world.tiles[idx(+x, +z)] !== TILE.VOID) g[idx(+x, +z)] = 1; }
   // rincones de Costa y Lago (game/sites.js): su huella cierra el paso y las tablas del muelle lo abren
   ctx.deck = new Set(); ctx.moored = new Set();

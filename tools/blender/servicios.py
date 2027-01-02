@@ -135,7 +135,7 @@ def tejado(p):
     for z, y in ((PZ0, 1.96), (PZ1, 1.66)): p.box((0, y, z), (2.06, .1, .1), W3)
     for x in (-PX, PX): p.beam((x, 1.99, PZ0), (x, 1.69, PZ1), .07, .07, W3)
     c = K.Casa('t', 1.9, 1.5, 1, W, '#b2563f', seed=4); c.p = p; c.r = p.rnd
-    c.slope(lambda u, v: V((u - .5) * 2.16, 1.7 + .36 * v, .9 - 1.78 * v), lambda v: 2.16, 6, tw=.25, lip=.032, alt='#bd6246', under=True)
+    c.slope(lambda u, v: V(u * 1.08, 1.7 + .36 * v, .9 - 1.78 * v), lambda v: 2.16, 6, tw=.25, lip=.032, alt='#bd6246', under=True)
     p.lathe([(.17, 1.84), (.15, 2.0), (.1, 2.06)], 12, W2)  # collarín del eje
 
 

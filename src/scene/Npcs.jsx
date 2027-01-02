@@ -73,7 +73,7 @@ export default function Npcs() {
 
   useFrame((_, rawDt) => {
     if (!ctx.ready) return;
-    if (R.current.tiles !== ctx.tiles || R.current.services !== ctx.services) R.current = { tiles: ctx.tiles, services: ctx.services, data: buildRoutines(findPath, tileBlocked) }; // una vez por mundo, y al abrirse un servicio del pueblo
+    if (R.current.tiles !== ctx.tiles || R.current.services !== ctx.services) R.current = { tiles: ctx.tiles, services: ctx.services, data: buildRoutines(findPath, tileBlocked, undefined, ctx.town) }; // una vez por mundo, y al abrirse un servicio del pueblo
     const { npcs } = R.current.data;
     const s = useGame.getState(), dt = Math.min(rawDt, 0.1);
     const hour = hourNow(s.env), rain = isRaining(s.env.weather);

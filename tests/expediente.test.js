@@ -194,7 +194,7 @@ describe('en la plaza', () => {
     for (const seed of [1, 7, 99]) {
       const w = generateWorld(seed, {}); rebuildCollision(w, {}, {}, 0);
       for (const [x, z] of TILES) expect(blockedPoint(x + 0.5, z + 0.5)).toBe(true); expect(blockedPoint(FRONT.x, FRONT.z)).toBe(false);
-      for (const [x, z] of [[60, 23.5], [53.5, 21.4], [60, 17.6], [64.3, 20.1], [54, 15.2], [56.5, 15.3]]) expect(!!findPath(x, z, Math.floor(FRONT.x), Math.floor(FRONT.z), 0.6), `${x},${z}`).toBe(true);
+      for (const [x, z] of [[60, 23.5], [53.5, 21.4], [60, 17.6], [64.3, 20.1], [52, 12.2], [54.5, 12.3]]) expect(!!findPath(x, z, Math.floor(FRONT.x), Math.floor(FRONT.z), 0.6), `${x},${z}`).toBe(true);
     }
   });
   it('están todas las piezas del modelo, pesan poco y la bola no se compra, no se fabrica ni sale en otras listas', () => {
@@ -207,8 +207,8 @@ describe('en la plaza', () => {
 });
 
 it('sobre la mesa y delante de ella no se construye, no se decora ni se ara', () => {
-  expect(touchesDesk(56, 17, 1, 1)).toBe(true);
+  expect(touchesDesk(54, 14, 1, 1)).toBe(true);
   expect(touchesDesk(Math.floor(FRONT.x), Math.floor(FRONT.z), 1, 1)).toBe(true);
-  expect(touchesDesk(54, 15, 4, 4)).toBe(true);
-  expect(touchesDesk(58, 19, 2, 2)).toBe(false);
+  expect(touchesDesk(52, 12, 4, 4)).toBe(true);
+  expect(touchesDesk(56, 16, 2, 2)).toBe(false);
 });

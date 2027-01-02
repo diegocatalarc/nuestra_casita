@@ -1,4 +1,5 @@
 // Pistas: observar la partida (lo que la lógica pura de game/hints.js no puede ver sola) y hacer lo que dice una pista.
+import { touchesTown, townOf } from '../game/townLayout';
 import { useHints } from '../store/hintStore';
 import { useGame } from '../store/gameStore';
 import { isUnlocked } from '../game/unlocks';
@@ -35,8 +36,8 @@ export function hintContext() {
   return {
     now: serverNow(), hour: (s.env?.hour ?? 12) % 24, uid, me: { x: me.x, z: me.z, boat: !!me.boat }, npcPos, sites: s.couple ? openSites() : [],
     unlocked: (id) => isUnlocked(s.couple, id, { evidence }), company: !!s.partner?.online || Object.entries(others).some(([u, o]) => u !== uid && o?.online),
-    extra: extraNodes, pin: currentPin(),
-    taken: (x, z) => touchesSite(s, x, z),
+    extra: extraNodes, town: townOf(s), pin: currentPin(),
+    taken: (x, z) => touchesSite(s, x, z) || touchesTown(x, z, 1, 1, s),
   };
 }
 

@@ -79,7 +79,7 @@ describe('condiciones', () => {
     expect(presenceMet({ type: 'dusk' }, { ...obs, hour: 12 })).toBe(false);
     expect(presenceMet({ type: 'dusk' }, { ...obs, me: { x: 16, z: 22 } })).toBe(false); // hay que estar en la plaza o la torre
     expect(presenceMet({ type: 'dusk' }, { ...obs, others: [{ x: 16, z: 22 }] })).toBe(false); // conectada, pero en otro sitio
-    expect(presenceWho({ type: 'dusk' }, { ...obs, others: [{ x: 16, z: 22 }, { x: 65, z: 16 }] })).toBe('duo'); // basta con una más
+    expect(presenceWho({ type: 'dusk' }, { ...obs, others: [{ x: 16, z: 22 }, { x: 67, z: 16 }] })).toBe('duo'); // basta con una más
     expect(presenceWho({ type: 'dusk' }, { ...obs, others: [] })).toBe('solo');
   });
 });

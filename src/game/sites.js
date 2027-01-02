@@ -5,6 +5,7 @@
 import { DECOR, MAP, NODE_DEFS, TILE, WAYSTONES, ZONES } from './constants';
 import { generateWorld, idx } from './worldGen';
 import { waystoneSpot } from './travel';
+import { TOWN_CLEAR } from './townLayout';
 import { t } from '../i18n';
 
 const { GRASS, MEADOW, SAND, FOREST, PATH, WATER } = TILE;
@@ -194,12 +195,11 @@ export function placeSites(world, trails = []) {
   return out;
 }
 
-/** El mundo de la partida: el de siempre más los sitios. Lo que se quita solo deja de estar; sus claves no se reutilizan. */
+/** El mundo de la partida: el de siempre más los sitios, y con los solares del pueblo despejados. Lo que se quita solo deja de estar; sus claves no se reutilizan. */
 export function openWorld(seed, zones) {
   const w = generateWorld(seed, zones), trails = [], sites = placeSites(w, trails);
-  if (!sites.length) return { ...w, sites, cleared: new Set() };
-  const cleared = new Set([...sites.flatMap((s) => s.clear), ...trails]), nodes = w.nodes.filter((n) => !cleared.has(K(n.x, n.z)));
-  return { ...w, sites, cleared, nodes, tufts: w.tufts.filter((q) => !cleared.has(K(Math.floor(q.x), Math.floor(q.z)))), byTile: new Map(nodes.map((n) => [K(n.x, n.z), n])), byKey: new Map(nodes.map((n) => [n.key, n])) };
+  const cleared = new Set([...sites.flatMap((s) => s.clear), ...trails]), out = (k) => cleared.has(k) || TOWN_CLEAR.has(k), nodes = w.nodes.filter((n) => !out(K(n.x, n.z)));
+  return { ...w, sites, cleared, nodes, tufts: w.tufts.filter((q) => !out(K(Math.floor(q.x), Math.floor(q.z)))), byTile: new Map(nodes.map((n) => [K(n.x, n.z), n])), byKey: new Map(nodes.map((n) => [n.key, n])) };
 }
 /** ¿Se ha despejado esta casilla para un sitio? */
 export const siteCleared = (world, x, z) => !!world?.cleared?.has(K(Math.floor(x), Math.floor(z)));
