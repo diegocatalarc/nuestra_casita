@@ -444,3 +444,7 @@ Se reutilizan las ⭐⭐/⭐⭐⭐ de cocinar a dúo en lugar de crear otra esca
 - **En el móvil se esconden el zoom y el giro (quedan los dos dedos), los materiales, el renombre y quién está en casa;** por debajo de 410 px, también el tiempo que hace, que sale en Hoy.
 - **Los textos nombran el camino entero («Valle › Mercado»), sin el emoji de antes.** `tests/menu.test.js` lo vigila.
 - **Las semillas van en una fila baja** (se desliza en el móvil): en varias filas tapaban medio huerto. Al plantar, el tutorial sube arriba a la izquierda.
+
+## Reparto de subagentes (02-01-2027)
+- **Fallo:** un agente pasó 37 pruebas de navegador (unos 105 min) mientras el chat principal cambiaba el mismo menú. Repitió parte y siguió con una copia antigua después de guardar la versión final. Además compartía la máquina con el agente del pueblo.
+- **Desde ahora:** la regla «Subagentes que no se topen ni se esperen» de `AGENTS.md`.

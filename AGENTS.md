@@ -138,6 +138,11 @@ Lectura obligada antes de tocar nada grande: `docs/plan-fases.md` (qué toca aho
 
 ## Reglas de la persona dueña
 - **Usar subagentes** para el trabajo que llene el contexto (análisis amplios, implementaciones largas, revisiones). El chat principal reparte, comprueba lo que entregan y lo integra.
+- **Subagentes que no se topen ni se esperen.** Antes de lanzar uno, comprobar:
+  - No comparte archivos, copia de trabajo ni navegador con otro en marcha, y ninguno necesita el resultado del otro. Si no se cumple, se hace en orden o lo hace el chat principal.
+  - Recibe una versión cerrada: no se cambia el código que está probando. Si hay que cambiarlo, primero se para.
+  - Encargo pequeño, con final claro y solo las pruebas de lo que toca el cambio. La batería completa se pasa una vez, al final, con un script y no con un agente.
+  - Se para en cuanto su trabajo deja de hacer falta.
 - **Proponer antes de construir** y esperar su visto bueno. Las propuestas completas se enseñan en una presentación web, no en un `.md`.
 - **La trama actual le gusta:** se amplía y se adapta, no se sustituye.
 
